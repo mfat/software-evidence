@@ -159,8 +159,11 @@ def compile_files(data, snapshot, profiles=None, no_trust=False):
         license_path = BASE/'licenses'/f'{key}.txt'
         if license_path.is_file():
             files[f'licenses/{key}.txt'] = license_path.read_bytes()
-    files['catalog.json'] = encode(dict(schema=FORMAT, indexes=indexes, trust=mode,
-                                        order=list(projects), snapshot='snapshot.json'))
+    catalog = dict(schema=FORMAT, indexes=indexes, trust=mode, order=list(projects),
+                   snapshot='snapshot.json')
+    if mode == 'publisher':
+        catalog['declarations'] = {key: f'{key}/trust.md' for key in projects}
+    files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode)
     for row, digest, raw in cards:
         key = row['project']

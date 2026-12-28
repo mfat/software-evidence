@@ -2,7 +2,9 @@
 
 [Open the evidence site](https://mfat.github.io/software-evidence/) · [Machine-readable catalog](https://mfat.github.io/software-evidence/catalog.json) · [Publication guide](DEPLOY.md)
 
-The published site uses the checked-in `docs/` directory. It omits sample TRUST.md declarations. Repository observations reflect the date on each record.
+[SSH Pilot TRUST.md](https://mfat.github.io/software-evidence/sshpilot/trust.md) · [Flickterm TRUST.md](https://mfat.github.io/software-evidence/flickterm/trust.md) · [Live observations](https://mfat.github.io/software-evidence/snapshot.json) · [Refresh history](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
+
+GitHub Actions refreshes both projects daily at 04:23 UTC, on pushes to main and on manual dispatch. The declarations identify the publisher and link each question to a specific version and digest. They make no security assessments. The checked-in `docs/` directory is an offline baseline. For the most recent check, read `checked_at` in each project's live observations.
 
 A small Python generator serves two audiences. A person can read a question about an app and follow the answer to the exact lines that support it. An agent can read the same record as JSON and check it against Git. Everything runs locally. The project has no public brand, account, analytics or required AI service.
 
@@ -10,16 +12,15 @@ A small Python generator serves two audiences. A person can read a question abou
 
 Open [docs/index.html](docs/index.html) in a local checkout. Select **Saved logins → Check the SSH folder** to inspect the assertion. In **Credential display → History**, compare the original public issue, the fix and the release that included it. Under **Flickterm → Command notifications**, compare the desktop behavior with what the test actually observes. The HTML includes the excerpts and downloads. Outbound links require GitHub access.
 
-From the extracted project root with Python 3.11 or newer, run these commands. On Windows, use `py -3` in place of `python3`. The offline build and default verifier use the standard library.
+From the extracted project root with Python 3.11 or newer, run these commands. On Windows, use `py -3` in place of `python3`. The offline build without declarations uses the standard library. Verifying the publisher declarations requires the packages in requirements-publish.txt.
 
 ```sh
-python3 -m portal verify --site docs
 python3 -m portal build --no-trust
 python3 -m portal verify
 python3 -m unittest discover -v
 ```
 
-The first check confirms the published copy in docs/. The next commands reproduce the site locally. The generator only replaces an existing output folder if its manifest is intact. For a fresh build after a manual edit to generated files, pass `--out preview` and use `--site preview` with the verifier.
+These commands build a local copy without declarations. For the full build and the reference validator, see [DEPLOY.md](DEPLOY.md). The generator only replaces an existing output folder if its manifest is intact. For a fresh build after a manual edit to generated files, pass `--out preview` and use `--site preview` with the verifier.
 
 To preview over HTTP, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and open [localhost](http://127.0.0.1:8000/). Press Ctrl+C to stop.
 
@@ -80,7 +81,7 @@ python3 -m portal verify
 python3 -m portal verify --project sshpilot --git ../sshpilot
 ```
 
-A refresh reads the public GitHub API without tokens. It checks tag targets, current default branch and release trees, unique pinned blobs, public issue states and published advisory IDs. It rejects redirects, truncated trees, unexpected blob identities, mismatched excerpts and moved tags. A failed core lookup leaves the prior snapshot intact. Unknown advisory data is stored as null. The pilot limits a refresh to 48 requests and 8 MiB per API response. GitHub may rate-limit anonymous requests.
+A local refresh reads the public GitHub API anonymously. The scheduled workflow explicitly supplies a short-lived GitHub job token for that step. It checks tag targets, current default branch and release trees, unique pinned blobs, public issue states and published advisory IDs. It rejects redirects, truncated trees, unexpected blob identities, mismatched excerpts and moved tags. A failed core lookup leaves the prior snapshot intact. Unknown advisory data is stored as null. The pilot limits a refresh to 48 requests and 8 MiB per API response. GitHub may rate-limit anonymous requests.
 
 When a new release appears or a cited file differs on the default branch, readers see **Review needed**. Unchanged files can still behave differently because of other code. A new release never inherits an old result automatically. For this pilot one version per app is active at a time. Keep the previous output and Git revision before replacing pins. A rebuild does not host old releases automatically.
 
@@ -96,20 +97,20 @@ The first command lists IDs. A requested ID returns one record. Use `verify` for
 
 | Path relative to the site root | Contents |
 |---|---|
-| `catalog.json` | Project IDs, index digests and declaration mode |
+| `catalog.json` | Project IDs, index digests, declaration paths and mode |
 | `snapshot.json` | Observation time, current branch, release and public issue metadata |
 | `<project>/evidence.json` | Alias of the project's current index |
 | `<project>/indexes/<sha256>.json` | Frozen project index and question digests |
 | `<project>/records/<sha256>.json` | One question, pinned release, excerpts, job summary, exceptions and history |
 | `<project>/claims/<sha256>/` | Human-readable record with the dated repository snapshot |
-| `<project>/trust.md` | Optional TRUST.md declaration |
+| `<project>/trust.md` | Public TRUST.md declaration |
 | `SHA256SUMS` | Every generated file except the inventory itself |
 
 Compute SHA-256 on the downloaded bytes without parsing and reserializing. The generator writes sorted UTF-8 JSON keys with compact separators and one final LF. An index or claim filename must match its hash. The HTML and snapshot can change without changing the record ID. The source link for each span is `https://github.com/{release.repo}/blob/{release.commit}/{path}#L{first}-L{last}` with a URL-encoded path. A job link uses `https://github.com/{release.repo}/actions/runs/{run.workflow}/job/{run.job}`.
 
 ## Publish and extend
 
-This repository is separate from both app repositories. Read [DEPLOY.md](DEPLOY.md) for the optional Pages workflow. The supplied example is inactive. It omits demo declarations. For actual declarations, supply public publisher details and run the reference validator as described in [TRUST-SUPPORT.md](TRUST-SUPPORT.md).
+This repository is separate from both app repositories. Read [DEPLOY.md](DEPLOY.md) for the live workflow and its failure behavior. Both declarations are generated from [publisher profiles](data/publishers.json) and checked with the [TRUST.md reference validator](TRUST-SUPPORT.md).
 
 Recommended next milestones are a permanent per-release archive with explicit corrections, retention of narrowly scoped test artifacts for repeatable checks, then a component map showing sensitive entry points and missing coverage. Use a concrete question to test each new capability. No human audit is assumed.
 

@@ -143,18 +143,23 @@ def render_card(record, digest, raw, state, decl, mode, single):
     else:
         advisories = 'Public repository advisories · ' + ' · '.join(
             ext(f'{repo}/security/advisories/{item}',item) for item in state['advisories'])
-    trust = ''
+    trust, trust_link = '', ''
+    if mode == 'publisher':
+        url = '../../trust.md' if single else f'{key}/trust.md'
+        trust_link = ext(url, 'TRUST.md', 'repo')
     if decl:
         description = ('Local example with placeholder metadata. Do not publish.' if mode=='demo' else
                        'Publisher declaration. No assessments are issued.')
         trust = f'<h3>TRUST.md</h3><p>{description}</p>'+download(decl,key+'-trust.md','Download '+('example ' if mode=='demo' else '')+'TRUST.md')
+        if mode == 'publisher':
+            trust += ' &nbsp; ' + ext(url, 'Open public declaration')
     back = (f'<a class="button" href="../../../index.html#{issue}">All questions</a>' if single else
             f'<button class="menu" aria-label="Browse questions" aria-expanded="false">{icon("menu")}</button>')
     alert = (f'<div class="warning"><b>Review needed</b> · {e(info)}</div>' if review else '')
     artifacts = download(raw,issue+'.json','Record JSON','button export')
     return f'''<article data-id="{issue}">
     <header>{back}<div class="crumb"><strong>{name}</strong><span class="tag">{tag}</span><span class="topic">/ &nbsp; {e(r["topic"])}</span></div>
-    <div class="actions">{ext(repo+"/tree/"+commit,"Repository","repo")}{artifacts}</div></header>
+    <div class="actions">{ext(repo+"/tree/"+commit,"Repository","repo")}{trust_link}{artifacts}</div></header>
     <div class="content">
     {alert}<div class="meta">{icon('dots')}{ext(repo+"/commit/"+commit,commit[:10])} <span>·</span> {e(p['release_date'])}</div>
     <h1>{e(r["question"])}</h1><p class="lead">{e(r['summary'])}</p>

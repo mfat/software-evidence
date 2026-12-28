@@ -1,5 +1,9 @@
 # TRUST.md support
 
+[SSH Pilot declaration](https://mfat.github.io/software-evidence/sshpilot/trust.md) · [Flickterm declaration](https://mfat.github.io/software-evidence/flickterm/trust.md)
+
+The live workflow uses [data/publishers.json](data/publishers.json) for both projects. These are self-published declarations with automated checks. The publisher has not specified a separate declaration license, so the license field is NOASSERTION. The date records the automated declaration review. Automatic refreshes update the observation timestamps independently. See [DEPLOY.md](DEPLOY.md) to reproduce a public build.
+
 Each app gets a separate `<project>/trust.md`. A reader can open the project index, follow one subject to a claim page and compare the SHA-256 of the downloaded JSON record with the subject’s digest. The index and records have content-addressed URLs. Check the linked source revision separately.
 
 A build without a publisher profile runs offline using the Python standard library. It produces **DO NOT PUBLISH** examples with `example.invalid` addresses, a placeholder publisher, license and date. Even these examples can pass format validation. A clean validation result cannot authenticate the publisher or establish that an app is secure.
@@ -29,7 +33,7 @@ py -3 -m venv .venv
 
 ## Supply publisher details
 
-Create `data/publishers.json` with a profile for **every** project. This partial example illustrates the fields for `sshpilot`. Add a sibling `flickterm` object with the same fields and its own accurate values. Replace the example URL and every placeholder. The profile becomes public metadata, so use only information appropriate for publication.
+Maintain `data/publishers.json` with a profile for **every** project. This partial example illustrates the fields for `sshpilot`. Add a sibling `flickterm` object with the same fields and its own accurate values. Replace the example URL and every placeholder. The profile becomes public metadata, so use only information appropriate for publication.
 
 ```json
 {

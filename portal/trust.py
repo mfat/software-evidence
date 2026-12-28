@@ -164,6 +164,15 @@ def make_declaration(project: str, index: dict, index_hash: str, profile: dict |
         "This declaration makes no assessments. A matching digest identifies the record. "
         "You still need to check what the evidence covers and what remains unknown.", "",
     ]
+    if not demo and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._+-]*', index.get("tag", "")) and re.fullmatch(
+            r"[a-zA-Z0-9_-]+/[a-zA-Z0-9._-]+", index.get("repo", "")) and re.fullmatch(
+            r"[0-9a-f]{40}", index.get("commit", "")):
+        prose[2:2] = [f"Source revision [{index['tag']}](https://github.com/{index['repo']}/tree/{index['commit']}).",
+                      "", "See the [latest automated observations](" + profile["base_url"].rstrip("/") +
+                      "/snapshot.json) for changes to the cited files and release status.", ""]
+        if profile["license"] == "NOASSERTION":
+            prose += ["No separate license is specified for this declaration. "
+                      "Source excerpts retain their project licenses.", ""]
     if demo:
         prose[2:2] = ["**DO NOT PUBLISH.** This local example uses placeholder URLs, publisher "
                        "details, license and date. No review is claimed.", ""]

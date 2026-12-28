@@ -1,7 +1,10 @@
-# Opt in by following DEPLOY.md in the separate evidence repository.
 name: Publish software evidence
 
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -24,16 +27,26 @@ jobs:
           persist-credentials: false
       - name: Require a clean output location
         run: test ! -e public && test ! -L public
-      - name: Refresh public GitHub metadata
+      - name: Install declaration validator dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/evidence-venv"
+          "$RUNNER_TEMP/evidence-venv/bin/python3" -m pip install --only-binary=:all: -r requirements-publish.txt
+          echo "$RUNNER_TEMP/evidence-venv/bin" >> "$GITHUB_PATH"
+      - name: Run the generator tests
+        run: python3 -m unittest discover -v
+      - name: Refresh both projects and compare pinned excerpts
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m portal refresh
       - name: Build the two project reports
-        run: python3 -m portal build --out public --no-trust
+        run: python3 -m portal build --out public --profiles data/publishers.json
       - name: Check the generated site
-        run: python3 -m portal verify --site public
+        run: python3 -m portal verify --site public --trust
       - name: Upload only the verified site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public
+          include-hidden-files: true
 
   deploy:
     needs: build

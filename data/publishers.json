@@ -1,0 +1,56 @@
+{
+  "sshpilot": {
+    "base_url": "https://mfat.github.io/software-evidence",
+    "license": "NOASSERTION",
+    "last_reviewed": "2026-12-28",
+    "produced_by": {
+      "humans": [
+        {
+          "name": "mfat",
+          "role": "Project maintainer and publisher"
+        }
+      ],
+      "agents": [
+        {
+          "name": "OpenAI Codex",
+          "role": "Prepared evidence summaries and declarations, compared excerpts with source and ran automated validation.",
+          "oversight": "automated"
+        }
+      ]
+    },
+    "governance": {
+      "source_of_truth": "https://github.com/mfat/sshpilot at the commit in each record. The authored questions and citations are maintained in https://github.com/mfat/software-evidence/blob/main/data/records.json.",
+      "no_fabricated_citations": true,
+      "review_policy": "Automated checks compare the cited excerpts with the tagged source and validate the declaration format. The review date reflects the automated declaration review. A scheduled refresh does not review the conclusions, repeat application tests or constitute an independent audit.",
+      "correction_policy": "Report public evidence errors at https://github.com/mfat/software-evidence/issues with the question and record digest. Use private reporting for undisclosed security concerns. Corrections change the record digest and appear in repository history.",
+      "conflict_of_interest": "The maintainer of SSH Pilot also publishes this evidence. No independent security assessment is claimed."
+    }
+  },
+  "flickterm": {
+    "base_url": "https://mfat.github.io/software-evidence",
+    "license": "NOASSERTION",
+    "last_reviewed": "2026-12-28",
+    "produced_by": {
+      "humans": [
+        {
+          "name": "mfat",
+          "role": "Project maintainer and publisher"
+        }
+      ],
+      "agents": [
+        {
+          "name": "OpenAI Codex",
+          "role": "Prepared evidence summaries and declarations, compared excerpts with source and ran automated validation.",
+          "oversight": "automated"
+        }
+      ]
+    },
+    "governance": {
+      "source_of_truth": "https://github.com/mfat/flickterm at the commit in each record. The authored questions and citations are maintained in https://github.com/mfat/software-evidence/blob/main/data/records.json.",
+      "no_fabricated_citations": true,
+      "review_policy": "Automated checks compare the cited excerpts with the tagged source and validate the declaration format. The review date reflects the automated declaration review. A scheduled refresh does not review the conclusions, repeat application tests or constitute an independent audit.",
+      "correction_policy": "Report public evidence errors at https://github.com/mfat/software-evidence/issues with the question and record digest. Use private reporting for undisclosed security concerns. Corrections change the record digest and appear in repository history.",
+      "conflict_of_interest": "The maintainer of Flickterm also publishes this evidence. No independent security assessment is claimed."
+    }
+  }
+}

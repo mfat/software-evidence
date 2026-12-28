@@ -3,6 +3,7 @@ import io
 import unittest
 from copy import deepcopy
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from portal.refresh import github, refresh
 
@@ -126,8 +127,9 @@ class RefreshTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     github(repo, endpoint)
 
-    def test_transport_does_not_read_tokens_or_follow_redirects(self):
-        with patch.dict('os.environ', {'GITHUB_TOKEN': 'not-used'}), \
+    def test_transport_ignores_ambient_tokens_and_rejects_redirects(self):
+        with patch.dict('os.environ', {'GITHUB_TOKEN': 'not-used', 'GH_TOKEN': 'not-used',
+                                       'GITHUB_ACTIONS': 'true'}, clear=True), \
                 patch('portal.refresh.build_opener') as make:
             make.return_value.open.return_value = io.BytesIO(b'{"state":"open"}')
             self.assertEqual(github(REPO, 'issues/1'), {'state': 'open'})
@@ -138,6 +140,46 @@ class RefreshTests(unittest.TestCase):
             self.assertGreater(call.kwargs['timeout'], 0)
             blocker = next(h for h in make.call_args.args if hasattr(h, 'redirect_request'))
             self.assertIsNone(blocker.redirect_request(None, None, 302, '', {}, 'https://example.org'))
+
+    def test_only_explicit_actions_job_token(self):
+        for actions, expected in [('false', None), ('true', 'Bearer test-token')]:
+            env = {'PORTAL_GITHUB_TOKEN': 'test-token', 'GITHUB_ACTIONS': actions}
+            with patch.dict('os.environ', env, clear=True), patch('portal.refresh.build_opener') as make:
+                make.return_value.open.return_value = io.BytesIO(b'{}')
+                github(REPO, '')
+                req = make.return_value.open.call_args.args[0]
+                self.assertEqual(req.get_header('Authorization'), expected)
+                self.assertNotIn('Authorization', req.headers)
+                self.assertNotIn('test-token', req.full_url)
+
+    def test_invalid_header_never_sent_or_echoed(self):
+        env = {'GITHUB_ACTIONS': 'true', 'PORTAL_GITHUB_TOKEN': 'test-token\nextra:value'}
+        with patch.dict('os.environ', env), patch('portal.refresh.build_opener') as make:
+            with self.assertRaisesRegex(ValueError, '^Invalid Actions token format$'):
+                github(REPO, '')
+            make.assert_not_called()
+
+    def test_retry_only_transient_statuses_with_sanitized_errors(self):
+        for status, attempts in [(301, 1), (403, 1), (429, 1), (500, 3), (503, 3)]:
+            with self.subTest(status=status), patch('portal.refresh.build_opener') as make, \
+                    patch('portal.refresh.sleep') as pause:
+                make.return_value.open.side_effect = [
+                    HTTPError('private-url', status, 'private-message', {}, io.BytesIO(b'private'))
+                    for _ in range(attempts)]
+                with self.assertRaisesRegex(ValueError, f'^GitHub HTTP {status} for {REPO}/$'):
+                    refresh(DATA)
+                self.assertEqual(make.return_value.open.call_count, attempts)
+                self.assertEqual(pause.call_count, attempts - 1)
+
+    def test_transient_recovery(self):
+        with patch('portal.refresh.build_opener') as make, patch('portal.refresh.sleep') as pause:
+            make.return_value.open.side_effect = [
+                HTTPError('private', 502, 'private', {}, io.BytesIO()),
+                io.BytesIO(b'{"state":"open"}')]
+            def get(repo, endpoint):
+                return github(repo, endpoint) if endpoint == 'issues/1' else self.get(repo, endpoint)
+            self.assertEqual(refresh(DATA, get)['app']['issues'], {'1': 'open'})
+            pause.assert_called_once_with(1)
 
 
 if __name__ == '__main__':

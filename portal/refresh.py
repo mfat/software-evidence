@@ -1,11 +1,14 @@
-"""Optional public GitHub metadata reads. No target code, credentials or writes."""
+"""Public GitHub reads. Anonymous unless an Actions step opts into a job token."""
 
 import base64
 import hashlib
 from datetime import datetime, timezone
 from http.client import HTTPException
 import json
+import os
 import re
+from time import sleep
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -26,6 +29,10 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class _TransientError(ValueError):
+    """Retryable read failure, carrying only the route and status code."""
+
+
 def _require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -44,7 +51,7 @@ def _ref(name):
 
 
 def github(repo, endpoint):
-    """Fetch only a supported GET route. Ignore proxy credentials and tokens."""
+    """Fetch a single allowed route. Never inherit proxy or CLI credentials."""
     _require(re.fullmatch(_REPO, repo) and (endpoint == '' or _ALLOWED.fullmatch(endpoint)),
              'Unsupported GitHub route')
     if endpoint.startswith(('branches/', 'git/ref/tags/')):
@@ -52,10 +59,21 @@ def github(repo, endpoint):
     url = f'https://api.github.com/repos/{repo}' + (f'/{endpoint}' if endpoint else '')
     request = Request(url, headers={'Accept': 'application/vnd.github+json',
                                     'User-Agent': 'software-evidence-reader/1'})
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        token = os.environ.get('PORTAL_GITHUB_TOKEN')
+        if token:
+            _require(re.fullmatch(r'[A-Za-z0-9._~+/-]+=*', token), 'Invalid Actions token format')
+            request.add_unredirected_header('Authorization', 'Bearer ' + token)
     opener = build_opener(ProxyHandler({}), _NoRedirect())
     limit = 8 * 1024 * 1024
-    with opener.open(request, timeout=15) as response:
-        body = response.read(limit + 1)
+    try:
+        with opener.open(request, timeout=15) as response:
+            body = response.read(limit + 1)
+    except HTTPError as exc:
+        exc.close()
+        failure = _TransientError if exc.code in (500, 502, 503, 504) else ValueError
+        # Ignore response bodies, redirect targets, server messages and headers.
+        raise failure(f'GitHub HTTP {exc.code} for {repo}/{endpoint}') from None
     _require(len(body) <= limit, 'GitHub response too large')
     return json.loads(body.decode('utf-8'))
 
@@ -175,9 +193,15 @@ def refresh(data: dict, get=github, *, check_bytes=False) -> dict:
 
     def fetch(repo, endpoint):
         nonlocal remaining
-        _require(remaining > 0, 'Refresh request budget exhausted')
-        remaining -= 1
-        return get(repo, endpoint)
+        for attempt in range(3):
+            _require(remaining > 0, 'Refresh request budget exhausted')
+            remaining -= 1
+            try:
+                return get(repo, endpoint)
+            except _TransientError:
+                if attempt == 2 or not remaining:
+                    raise
+                sleep(2 ** attempt)
 
     result = {}
     for key, pin in data['projects'].items():
