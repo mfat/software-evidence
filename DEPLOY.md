@@ -10,6 +10,8 @@ Open **Actions → Publish software evidence → Run workflow**, select main and
 
 Only read-only test jobs run [the integration setup](tools/integration-deps.sh) and the release checks. The jobs that append records, build the site and deploy it never run application code. The two Pages jobs exercise identical fixed inputs and services. The local switch `--integration-only` is rejected in Actions mode.
 
+The `desktop` and `desktop-replay` jobs run the [Linux desktop checks](DESKTOP.md) in separate disposable containers. The build binds the results to this run and validates agreement before rendering the page. Verification downloads and checks the desktop page and report after deployment.
+
 A separate job runs the [isolated release tests](AUTOMATION.md). It passes the five original test results, 56 investigation results, 37 fixed daily results and 338 generated input results (236 simulations and 102 local integrations) to the build as structured data. A second read-only job repeats all 37 daily checks, regenerates the inputs and exercises the combinations in reverse order. Any disagreement blocks deployment. When rerunning, select all jobs so that the release tests and the build have the same run attempt. A measured failure is published. Wrong source pins block execution.
 
 The build runs the generator tests, fetches release tags and Git trees, compares every cited range with the tagged source, checks the default branch and public issue states, and looks up published advisory IDs. Only the refresh step receives a short-lived read-only GitHub job token. No personal token is required. Local refresh is anonymous.

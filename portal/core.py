@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -178,6 +178,10 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         catalog['generated_tests'] = matrix.publish(files,generated_tests,execution['origin'])
         files['investigations/index.html'] = investigation_page.render(
             decode(files['investigations/report.json']),show_generated=True)
+    if desktop_tests is not None:
+        from . import desktop
+        require(generated_tests is not None,'Desktop tests require the full release inventory')
+        catalog['desktop_tests'] = desktop.publish(files,desktop_tests,execution['origin'],projects)
     if agent_inputs is not None:
         from . import agent_site
         require(pilot is not None,'Agent requests require the release investigation inventory')
@@ -189,7 +193,8 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
                                pilot=pilot is not None, agents=agent_inputs is not None,
-                               automatic=auto_history is not None, generated=generated_tests is not None)
+                               automatic=auto_history is not None, generated=generated_tests is not None,
+                               desktop=desktop_tests is not None)
     for row, digest, raw in cards:
         key = row['project']
         files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
@@ -216,9 +221,9 @@ def _read_tree(root):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests)
     root = Path(root).absolute()
     require(not root.is_symlink() and root.name not in ('', '.', '..'), 'Unsafe output path')
     root.parent.mkdir(parents=True, exist_ok=True)
@@ -319,9 +324,13 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'generated_tests' in catalog:
         from .matrix import PATH
         generated_tests = decode(files[PATH])['execution']
+    desktop_tests = None
+    if 'desktop_tests' in catalog:
+        from . import desktop
+        desktop_tests = decode(files[desktop.PATH])['execution']
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
                                 execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                                generated_tests=generated_tests)
+                                generated_tests=generated_tests,desktop_tests=desktop_tests)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
@@ -345,6 +354,9 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
             report['recorded_cases'] = {key:entry['results'] for key,entry in execution['projects'].items()}
         if generated_tests is not None:
             report['recorded_combinations'] = sum(map(len,generated_tests['results'].values()))
+        if desktop_tests is not None:
+            report['recorded_desktop_steps'] = {
+                k:desktop.outcomes(k,result) for k,result in desktop_tests['results'].items()}
         if pilot is not None:
             report['recorded_investigations'] = pilot['results']
     if git is not None:

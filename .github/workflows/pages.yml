@@ -79,9 +79,58 @@ jobs:
       - id: combinations
         run: python3 -B -m portal.matrix --actions
 
+  desktop:
+    name: Drive the released AppImages on disposable desktops
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'mfat/software-evidence' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the isolated desktop environment
+        run: docker build -f probes/desktop.Dockerfile -t software-evidence-desktop probes
+      - name: Verify the pinned packages and exercise the windows
+        id: check
+        run: python3 -B -m portal.desktop --actions
+
+  desktop-replay:
+    name: Repeat the desktop checks on a separate runner
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'mfat/software-evidence' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the isolated desktop environment
+        run: docker build -f probes/desktop.Dockerfile -t software-evidence-desktop probes
+      - name: Verify the pinned packages and exercise the windows
+        id: check
+        run: python3 -B -m portal.desktop --actions
+
   build:
-    needs: [probes, regenerate]
+    needs: [probes, regenerate, desktop, desktop-replay]
     env:
+      DESKTOP_REPLAY: ${{ needs.desktop-replay.outputs.digest }}
       REGENERATED_DIGEST: ${{ needs.regenerate.outputs.digest }}
       CHECKED_HISTORY: ${{ needs.probes.outputs.history }}
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -122,6 +171,7 @@ jobs:
         run: python3 -m portal refresh
       - name: Inventory pinned releases and current branches, then build both reports
         env:
+          DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
           GENERATED_CASES: ${{ needs.probes.outputs.matrix }}
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
@@ -135,7 +185,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -173,7 +223,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p automatic agents sshpilot flickterm architecture investigations history/tests
+          mkdir -p desktop automatic agents sshpilot flickterm architecture investigations history/tests
           printf '%s\n' "$EXPECTED" > expected.txt
           test "$(wc -l < expected.txt)" -ge 18
           for attempt in {1..10}; do

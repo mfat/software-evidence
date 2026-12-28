@@ -62,7 +62,7 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            execution = pilot = agent_inputs = auto_history = generated_tests = None
+            execution = pilot = agent_inputs = auto_history = generated_tests = desktop_tests = None
             if args.with_probes:
                 from .core import decode
                 from .probe_runner import validate as validate_results
@@ -72,13 +72,16 @@ def main():
                 from .matrix import agree
                 generated_tests=agree(decode(os.environ['GENERATED_CASES'].encode()),
                                       os.environ['REGENERATED_DIGEST'])
+                from . import desktop
+                desktop_tests=desktop.agree(decode(os.environ['DESKTOP_TESTS'].encode()),
+                                            os.environ['DESKTOP_REPLAY'])
                 from .agent_site import collect as collect_requests
                 agent_inputs = collect_requests
                 from .automatic_site import load_history
                 auto_history = load_history()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                        generated_tests=generated_tests)
+                        generated_tests=generated_tests,desktop_tests=desktop_tests)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -105,6 +108,9 @@ def main():
                     from . import matrix
                     require('generated_tests' in catalog,'Missing generated tests')
                     matrix.agree(decode(site_files[matrix.PATH])['execution'],os.environ['REGENERATED_DIGEST'])
+                    from . import desktop
+                    require('desktop_tests' in catalog,'Missing desktop results')
+                    desktop.agree(decode(site_files[desktop.PATH])['execution'],os.environ['DESKTOP_REPLAY'])
                     from .automatic_site import load_history, restore
                     archived, saved = load_history()
                     published, items = restore(site_files)

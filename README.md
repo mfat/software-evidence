@@ -24,6 +24,12 @@ To [use your own agent](AGENT.md#use-your-own-agent), copy a v2 request, keep th
 
 Each of the 28 questions per app links to the release code, a behavioral test with a control, its result and an open question. Try [what happens to a temporary password file after a failed unlock](https://mfat.github.io/software-evidence/investigations/#rbw-unlock-cleanup) or [how Flickterm responds to a cancelled plugin update](https://mfat.github.io/software-evidence/investigations/#plugin-install-cancel). Each test exercises selected functions with simulated dependencies. The findings apply only to the named release and tested inputs.
 
+## Linux desktop tests
+
+[Check the results](https://mfat.github.io/software-evidence/desktop/) · [Replay the tests](DESKTOP.md) · [Download the evidence](https://mfat.github.io/software-evidence/desktop/report.json)
+
+Two isolated runners drive the released Linux AppImages with real keyboard events. SSH Pilot opens two local shells and switches back to the first. Flickterm routes input between tabs and continues after one shell exits. The checks verify which process received each command. These ten desktop steps are counted separately from the generated inputs.
+
 ## Generated behavior tests
 
 [See all 338 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Local integration tests](https://mfat.github.io/software-evidence/investigations/generated.html#integration) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)

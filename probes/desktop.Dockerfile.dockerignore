@@ -1,0 +1,5 @@
+*
+!desktop.Dockerfile
+!desktop_session.py
+!desktop_sshpilot.py
+!desktop_flickterm.py
