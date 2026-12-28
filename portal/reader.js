@@ -20,6 +20,8 @@
         a.setAttribute("aria-current", "page");
       } else a.removeAttribute("aria-current");
     }
+    const explore = document.getElementById("explore");
+    if (explore) explore.hash = active.dataset.project;
     document.title = active.querySelector("h1").textContent + " · Software evidence";
     openMenu(false);
     if (tab === "source" && index && /^[1-9][0-9]*$/.test(index)) {

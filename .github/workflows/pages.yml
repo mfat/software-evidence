@@ -27,6 +27,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Require append-only publication history
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            git diff --quiet --no-renames --diff-filter=DMRTUXB "$BEFORE" "$GITHUB_SHA" -- data/archive/ ||
+              { echo "::error::Archive entries must only be appended."; exit 1; }
+          fi
       - name: Require a clean output location
         run: test ! -e public && test ! -L public
       - name: Install declaration validator dependencies
@@ -40,17 +51,17 @@ jobs:
         env:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m portal refresh
-      - name: Build the two project reports
-        run: python3 -m portal build --out public --profiles data/publishers.json
+      - name: Inventory pinned releases and current branches, then build both reports
+        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources
       - name: Check the generated site
-        run: python3 -m portal verify --site public --trust
+        run: python3 -m portal verify --site public --trust --published
       - name: Record the expected public file hashes
         id: fingerprints
         working-directory: public
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md
+            sha256sum catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -88,12 +99,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p sshpilot flickterm
+          mkdir -p sshpilot flickterm architecture history
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -eq 4
+          test "$(wc -l < expected.txt)" -eq 8
           for attempt in {1..10}; do
             ok=yes
-            for path in catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md; do
+            for path in catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json; do
               url="https://mfat.github.io/software-evidence/$path"
               if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
                 "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then
@@ -101,7 +112,7 @@ jobs:
               fi
             done
             if [[ "$ok" == yes ]] && sha256sum --strict --check expected.txt; then
-              echo 'Both public declarations, the catalog and the snapshot match the validated build.'
+              echo 'The public declarations, catalog, snapshot, architecture and history match the validated build.'
               exit 0
             fi
             sleep 8

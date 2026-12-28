@@ -157,7 +157,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
             f'<button class="menu" aria-label="Browse questions" aria-expanded="false">{icon("menu")}</button>')
     alert = (f'<div class="warning"><b>Review needed</b> · {e(info)}</div>' if review else '')
     artifacts = download(raw,issue+'.json','Record JSON','button export')
-    return f'''<article data-id="{issue}">
+    return f'''<article data-id="{issue}" data-project="{key}">
     <header>{back}<div class="crumb"><strong>{name}</strong><span class="tag">{tag}</span><span class="topic">/ &nbsp; {e(r["topic"])}</span></div>
     <div class="actions">{ext(repo+"/tree/"+commit,"Repository","repo")}{trust_link}{artifacts}</div></header>
     <div class="content">
@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -199,12 +199,19 @@ def page(cards, snapshot, declarations, mode, single=False):
                            +icon(NAV.get(r['id'],'file'))+e(r['title'])+'</a>')
         articles.append(render_card(r,digest,raw,snapshot[key],declarations.get(key),mode,single))
     if not single:
+        links = ''
+        if explorer:
+            links += '<a class="item" href="architecture/index.html" id="explore">' + icon('branch')+'Architecture &amp; coverage</a>'
+        if mode == 'publisher':
+            links += '<a class="item" href="history/index.html">' + icon('retry')+'Release history</a>'
+        if links:
+            links = '<nav class="more" aria-label="Explore">'+links+'</nav>'
         sidebar = f'''<aside><div class="brand"><i>{icon("layers")}</i>Software evidence
         <button aria-label="Close navigation" class="close">×</button></div>
         <label class="search">{icon("search")}<input type="search" aria-label="Search questions" placeholder="Search questions"><kbd>/</kbd></label>
         <nav aria-label="All questions">{''.join(''.join(g)+'</div>' for g in groups.values())}</nav>
         <p class="empty" hidden>No matching questions</p>
-        <div class="base">{icon('file')}{len(cards)} questions · {len(groups)} projects</div></aside><div class="shade"></div>'''
+        {links}<div class="base">{icon('file')}{len(cards)} questions · {len(groups)} projects</div></aside><div class="shade"></div>'''
     title = e(cards[0][0]['question']) if single else 'Software evidence'
     css = (HERE/'style.css').read_text(encoding='utf-8')
     js = (HERE/'reader.js').read_text(encoding='utf-8')

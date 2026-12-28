@@ -15,10 +15,18 @@ def main():
     actions = app.add_subparsers(dest='action', required=True)
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
+    make.add_argument('--fetch-sources', action='store_true', help='Fetch exact source revisions on GitHub Actions')
+    make.add_argument('--sshpilot', type=Path, help='Local clone for the architecture inventory')
+    make.add_argument('--flickterm', type=Path, help='Local clone for the architecture inventory')
+    freeze = actions.add_parser('archive', help='Append release records and corrections')
+    freeze.add_argument('--site', type=Path, required=True)
+    freeze.add_argument('--date', required=True)
+    freeze.add_argument('--note', required=True)
     mode = make.add_mutually_exclusive_group()
     mode.add_argument('--profiles', type=Path)
     mode.add_argument('--no-trust', action='store_true')
     check = actions.add_parser('verify', help='Rebuild and compare the site, optionally with Git')
+    check.add_argument('--published', action='store_true', help='Require the inventory and both archive heads')
     check.add_argument('--expected', help='Independent SHA-256 of SHA256SUMS')
     check.add_argument('--git', type=Path, help='Local clone with release tag')
     check.add_argument('--project')
@@ -38,13 +46,33 @@ def main():
         if args.action == 'build':
             profiles = read(args.profiles) if args.profiles else None
             require(not args.profiles or isinstance(profiles, dict), 'Expected a profile mapping')
-            pin = build(args.out, *load(args.data), profiles=profiles, no_trust=args.no_trust)
+            values, snapshot = load(args.data)
+            scans = None
+            if args.fetch_sources or args.sshpilot or args.flickterm:
+                from .architecture import collect
+                local = None
+                if args.sshpilot or args.flickterm:
+                    require(args.sshpilot and args.flickterm, 'Supply both local clones')
+                    local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
+                validate(values, snapshot)
+                scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
+            pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust, scans=scans)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
+        elif args.action == 'archive':
+            from .archive import capture
+            verify(args.site, trust=True)
+            digests = capture(args.site, DATA/'archive', date=args.date, note=args.note)
+            print(json.dumps({'new_entries': digests}))
         elif args.action == 'verify':
             require(bool(args.project) == bool(args.git), 'Use --project and --git together')
             report = verify(args.site, args.expected, trust=args.trust, git=args.git, project=args.project)
+            if args.published:
+                from .archive import ensure_current
+                require(report.get('inventory'), 'Missing source inventory')
+                ensure_current(args.site, DATA/'archive')
+                report['archive'] = 'current'
             print(json.dumps(report, indent=2))
             return {'mismatch': 1, 'incomplete': 2}.get(report['git'], 0)
         elif args.action == 'inspect':
