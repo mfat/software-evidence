@@ -11,7 +11,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from portal import agent, agent_behavior, agent_claims, agent_gate, agent_model
-from portal import agent_queue, agent_tests, agent_verifier, automatic
+from portal import agent_protocol, agent_queue, agent_tests, agent_verifier, automatic
 from portal.core import encode, load, read, sha
 from tests.test_agent import DRAFT, ENV, fixture
 from tests.test_agent_verifier import REVIEW
@@ -57,6 +57,26 @@ class HostedClaims(TestCase):
         a, b = encode(author), encode(review)
         return agent_gate.check_pair('sshpilot', self.root, self.run_id, self.evidence,
                                      a, b, sha(a), sha(b))
+
+    def test_reviewer_sees_exact_answer_beside_question_and_separate_experiment(self):
+        for outcome in ['pass','not_run']:
+            with self.subTest(outcome=outcome), (patch.dict(agent_behavior.ADAPTERS, {}, clear=True)
+                    if outcome=='not_run' else nullcontext()):
+                author, _ = self.pair()
+                packet = agent_protocol.request(self.context,author,self.root)
+                prompt, _ = agent_verifier.inputs(packet)
+                body = json.loads(prompt.split('<|user|>')[1].split('<|end|>')[0])
+                pair = body['draft_to_check']
+                self.assertEqual(pair['question'],author['draft']['question'])
+                self.assertEqual(pair['finding'],author['claim']['text'])
+                self.assertEqual(pair['kind'],author['claim']['kind'])
+                self.assertEqual(pair['limit'],author['draft']['limit'])
+                self.assertNotIn('expected',pair)
+                self.assertEqual(body['suggested_experiment_not_run']['expected'],author['draft']['expected'])
+                self.assertEqual(body['independently_replayed']['outcome'],outcome)
+                packet['proposal']['draft']['finding'] = 'Different answer'
+                with self.assertRaises(ValueError):
+                    agent_verifier.inputs(packet)
 
     def test_investigate_measures_once_before_inference(self):
         events = []
