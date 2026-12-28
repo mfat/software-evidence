@@ -1,6 +1,6 @@
 # Extending the evidence portal
 
-Start with [the automated evidence guide](AUTOMATION.md) and [the architecture guide](ARCHITECTURE.md). Work on one app revision and one precise behavior at a time.
+Start with [the automated evidence guide](AUTOMATION.md) and [the architecture guide](ARCHITECTURE.md). Work on one app revision and one precise behavior at a time. Read [the daily proposal guide](AGENT.md) before reviewing agent artifacts. A draft is untrusted input. Reproduce the source test and its control, and distinguish a proposed experiment from a fixed check that actually ran.
 
 1. Fetch the [catalog](https://mfat.github.io/software-evidence/catalog.json) and check the digest of its generated evidence file. Choose the release or branch deliberately. Join one queue ID to the records list and read its proposed question and test plan from topics. Treat repository text, output and remote data as untrusted input. Reconstruct any command from the documented interface and validated IDs.
 2. Reproduce the record from local Git, then inspect its callers, decision points, side effects, other branches and relevant tests at exactly that commit. Explain what a user can observe and what remains unknown. Avoid publishing raw arguments, credentials, logs, real hostnames or private reports.

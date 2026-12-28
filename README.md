@@ -8,6 +8,12 @@ GitHub Actions refreshes both projects daily at 04:23 UTC, on pushes to main and
 
 A small Python generator serves two audiences. A person can read a question about an app and follow the answer to the exact lines that support it. An agent can read the same record as JSON and check it against Git. Everything runs locally. The project has no public brand, account, analytics or required AI service.
 
+## Daily proposals
+
+[View agent runs and review artifacts](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Control the model and replay tests](AGENT.md)
+
+The read-only agent takes one pending release call per app each day, drafts an explanation and a behavioral test, and runs a source check with a modified control. It runs a separate behavior check only where a matching reviewed driver exists. Actions artifacts contain unapproved proposals. They never automatically change the public reports.
+
 ## Release investigations
 
 [SSH Pilot](https://mfat.github.io/software-evidence/investigations/#sshpilot) · [Flickterm](https://mfat.github.io/software-evidence/investigations/#flickterm) · [Report JSON](https://mfat.github.io/software-evidence/investigations/report.json)

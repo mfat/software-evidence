@@ -1,0 +1,50 @@
+name: Draft evidence for review
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/evidence-agent.yml'
+      - 'portal/agent*.py'
+      - 'probes/agent_*'
+      - 'tests/test_agent*.py'
+
+permissions: {}
+concurrency:
+  group: daily-evidence-agent
+  cancel-in-progress: false
+
+jobs:
+  investigate:
+    name: Prepare SSH Pilot and Flickterm proposals
+    if: github.repository == 'mfat/software-evidence' && github.ref == 'refs/heads/main' && vars.EVIDENCE_AGENT_MODEL != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the read-only agent and test restrictions
+        run: python3 -B -m unittest discover -s tests -p 'test_agent*.py' -v
+      - name: Generate and verify one draft per pinned app
+        env:
+          EVIDENCE_AGENT_MODEL: ${{ vars.EVIDENCE_AGENT_MODEL }}
+          EVIDENCE_AGENT_TOKENS: ${{ vars.EVIDENCE_AGENT_TOKENS }}
+        run: python3 -B -m portal.agent investigate
+      - name: Retain proposals for review only
+        if: ${{ !cancelled() && hashFiles('review-output/*.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-proposals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            review-output/sshpilot.json
+            review-output/sshpilot.txt
+            review-output/flickterm.json
+            review-output/flickterm.txt
+          retention-days: 14
+          if-no-files-found: error
