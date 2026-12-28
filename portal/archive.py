@@ -293,6 +293,49 @@ def _card(row, index):
 <p>TRUST.md<br><code>{row['declaration_sha256']}</code></p></details></article>'''
 
 
+def _investigation_summary(report):
+    """Index a frozen report without reinterpreting it with the current drivers."""
+    run = report['execution']
+    plan = report['plan']
+    require(run['schema']=='software-evidence/investigation-results/1'
+            and set(run)=={'schema','origin','checked','platform','python','plan_sha256','results'}
+            and run['plan_sha256']==sha(encode(plan)) and re.fullmatch(DIGEST,plan['runner_sha256']),
+            'Invalid archived investigation plan')
+    projects = {}
+    ids = set()
+    records = set()
+    for key,app in report['projects'].items():
+        results, inputs = {}, {}
+        drivers = {'portal/investigations.py':plan['runner_sha256']}
+        for name,spec in plan['suites'].items():
+            if spec['project'] != key:
+                continue
+            require(app['commit']==spec['commit'], 'Archived suite revision mismatch')
+            inputs.update(spec['inputs'])
+            drivers.update(spec['drivers'])
+            for case in spec['cases']:
+                ident = case['id']
+                rows = [item for item in app['cases'] if item['id']==ident]
+                require(len(rows)==1 and ident not in ids and case['record'] not in records,
+                        'Missing or repeated historical investigation')
+                row = rows[0]
+                location = dict(row['location'])
+                require(row['suite']==name and row['outcome']==run['results'][ident]
+                        and all(row[k]==v for k,v in case.items() if k!='references')
+                        and [{k:r[k] for k in ('path','lines','why')} for r in row['references']]==case['references']
+                        and location.pop('id')==case['record']==sha(encode(location))
+                        and location['commit']==app['commit'] and location['project']==key,
+                        'Archived finding disagrees with its execution or source')
+                ids.add(ident)
+                records.add(case['record'])
+                results[ident]=row['outcome']
+        require(len(results)==len(app['cases']), 'Unexpected historical investigation')
+        projects[key]=dict(commit=app['commit'],drivers=drivers,inputs=inputs,results=results)
+    require(ids==run['results'].keys(), 'Incomplete archived investigations')
+    return dict(schema='software-evidence/probes/1',projects=projects,
+                **{k:run[k] for k in ('origin','checked','platform','python')})
+
+
 def _test_history(directory, entries, put):
     """Keep the original report bytes, including the historic driver digests."""
     from .probe_runner import REPO
@@ -304,11 +347,14 @@ def _test_history(directory, entries, put):
     seen=set()
     for path in sorted(directory.iterdir()):
         require(path.is_file() and not path.is_symlink() and re.fullmatch(DIGEST+r'\.json',path.name)
-                and path.stat().st_size<=65536,'Unexpected test archive file')
+                and path.stat().st_size<=262144,'Unexpected test archive file')
         raw=path.read_bytes()
         require(sha(raw)==path.stem,'Changed test report')
         data=decode(raw)
-        require(encode(data)==raw and data['schema']=='software-evidence/probes/1'
+        require(encode(data)==raw,'Noncanonical archived report')
+        if data['schema']=='software-evidence/investigations/1':
+            data=_investigation_summary(data)
+        require(data['schema']=='software-evidence/probes/1'
             and data.keys()=={'schema','origin','checked','platform','python','projects'}
             and data['platform']=='ubuntu-24.04' and re.fullmatch(r'3\.\d+\.\d+',data['python'])
             and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00',data['checked']),

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from portal import generated, investigation_page as page, investigations as pilot
+from portal import archive, generated, investigation_page as page, investigations as pilot
 from portal.core import decode, encode, load, read, sha
 
 
@@ -64,6 +64,17 @@ class Investigations(TestCase):
                 self.assertIn(case['open'],html)
                 self.assertTrue(all(app['commit'] in r['url'] for r in case['references']))
                 self.assertTrue(all(self.origin['revision'] in link for link in case['drivers']))
+
+    def test_archive_uses_original_plan_and_outcomes(self):
+        report=page.bind(fixture(),self.plan,self.receipt)
+        index=archive._investigation_summary(report)
+        self.assertEqual(len(index['projects']['sshpilot']['results']),10)
+        self.assertEqual(len(index['projects']['flickterm']['results']),10)
+        with patch.dict(report['projects']['sshpilot']['cases'][0],outcome='fail'), self.assertRaises(ValueError):
+            archive._investigation_summary(report)
+        self.plan['runner_sha256']='b'*64
+        with self.assertRaises(ValueError):
+            archive._investigation_summary(report)
 
     def test_failures_return_to_queue(self):
         report,files = fixture(),{}
