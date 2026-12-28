@@ -24,7 +24,7 @@ Each of the 28 questions per app links to the release code, a behavioral test wi
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the six fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the six fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 

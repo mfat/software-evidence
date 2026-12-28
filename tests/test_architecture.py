@@ -59,6 +59,15 @@ class ArchitectureTests(unittest.TestCase):
         self.assertEqual(catalog['sha256'],sha(files[catalog['inventory']]))
         self.assertEqual(a.extract(decode(files[catalog['inventory']])),self.raw)
 
+    def test_source_check_status_explains_coverage(self):
+        files={}
+        a.add_explorer(files,self.data,self.snap,self.raw)
+        html=files['architecture/index.html'].decode()
+        self.assertIn('<th>Awaiting explanation</th>',html)
+        self.assertIn("pending:'Awaiting explanation'",html)
+        self.assertIn('does not indicate a security problem',html)
+        self.assertNotIn('unresolved calls',html)
+
     def test_unreadable_files_never_count_as_processed(self):
         fixtures=[('src/sshpilot/bad.py','a'*40,b'if :',''),
                   ('src/sshpilot/raw.py','b'*40,b'\xff',''),

@@ -20,11 +20,11 @@
 <div class="auto-grid">
 <div><h3>Source checks</h3>
 <p id="checked-count" class="sub"></p>
-<table class="topic-table"><thead><tr><th>Area</th><th>Matched</th><th>No rule match</th></tr></thead><tbody id="topics"></tbody></table>
+<table class="topic-table"><thead><tr><th>Area</th><th>Matched</th><th>Awaiting explanation</th></tr></thead><tbody id="topics"></tbody></table>
 </div>
 <div><h3>Release tests</h3><div id="test-cases"></div></div>
 </div>
-<div class="row auto-bottom"><p class="sub">Source checks describe the code. Each release test exercises only the behavior named in its result.</p>
+<div class="row auto-bottom"><p class="sub"><strong>Awaiting explanation</strong> means the scanner found a call that its rules cannot explain yet. This label alone does not indicate a security problem. Release tests are listed separately.</p>
 <button type="button" class="link" id="queue">View agent queue →</button></div>
 </section>
 <section id="walkthrough"><div class="row"><h2>Follow a code path</h2><select id="chooseFlow" aria-label="Code path"></select></div>

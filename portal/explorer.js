@@ -36,7 +36,7 @@
   const qlink = id => '../index.html#'+id;
 
   const automatic=report.automatic;
-  const extraStatus={fact:'Source check matched',pending:'No matching check',queue:'Agent queue',investigation:'Release investigations'};
+  const extraStatus={fact:'Source check matched',pending:'Awaiting explanation',queue:'Agent queue',investigation:'Release investigations'};
   const outcomes={pass:'Passed',fail:'Failed',error:'Run error'};
   function displayCases() {
     const area=el('test-cases');
@@ -85,8 +85,9 @@
         const cell=node('td'), b=node('button',fmt(counts[field]),'link');
         b.type='button';
         b.disabled=!counts[field];
-        const unit=field==='checked'?'source check':'call without a matching rule';
-        b.setAttribute('aria-label',topic.title+' · '+counts[field]+' '+unit+(counts[field]===1?'':'s'));
+        const unit=counts[field]===1?'call':'calls';
+        const status=field==='checked'?'matched a source rule':'awaiting explanation';
+        b.setAttribute('aria-label',topic.title+' · '+fmt(counts[field])+' '+unit+' '+status);
         b.onclick=()=>{
           clear(filter,'',kind);
           el('results').scrollIntoView();
@@ -104,11 +105,11 @@
     const rule=automatic.rules[c.fact];
     const topic=automatic.topics[c.category];
     const box=node('div',null,'check-block');
-    box.append(node('h3',rule?'Automated source check':'No matching source check'));
+    box.append(node('h3',rule?'Automated source check':extraStatus.pending));
     if (rule) {
       box.append(node('p',rule.claim),node('p',rule.method),node('p',rule.limit,'sub'));
     } else {
-      box.append(node('p','The scanner located this call. No rule established a more specific claim.'));
+      box.append(node('p','The scanner recognized this call, but none of its rules explain how the app uses it.'));
     }
     if (c.investigation) {
       const item=c.investigation, line=node('p');
@@ -249,8 +250,9 @@
     const hint=el('focus-help');
     hint.hidden=!Object.hasOwn(extraStatus,kind);
     hint.textContent=kind==='investigation'?'Expand a call to follow its release test and read the limits.':
+      kind==='pending'?'These calls lack an automatic explanation. A call may already have a walkthrough or a release test.':
       kind==='queue'?(release?'Priority calls without a walkthrough note or passing investigation. ':'All priority calls on this branch. ')+
-      'Changed files and unresolved calls come first. Open a row for the proposed investigation.':
+      'Changed files come first, with calls awaiting explanation at the top of each group. A listed call does not imply a defect.':
       'These checks cover credentials, processes, network communication and plugins. No runtime behavior is inferred.';
     const max=Math.max(1,Math.ceil(filtered.length/perPage));
     page=Math.max(0,Math.min(page,max-1));
@@ -271,6 +273,7 @@
         if (c.related_test) tags.append(node('span','Related test'));
       } else tags.append(node('span',changeText[f.change],f.change==='same'?'un':'review'));
       if (c.fact) tags.append(node('span','Source check','found'));
+      else if (c.evidence && !n && !c.investigation) tags.append(node('span',extraStatus.pending,'un'));
       if (c.review && release) tags.append(node('span','Review','review'));
       title.append(left,right,tags);
       const more=node('div',null,'detail');

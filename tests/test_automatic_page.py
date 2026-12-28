@@ -90,7 +90,7 @@ class AutomaticPage(TestCase):
         self.assertNotIn('Inspect test code', html)
         self.assertIn('Revision requested', html)
         self.assertIn('Run error', html)
-        self.assertIn('Unresolved.', html)
+        self.assertIn('Awaiting explanation.', html)
         self.assertIn('The test could not run.', html)
         self.assertIn('No source check was recorded.', html)
         self.assertIn('https://github.com/mfat/flickterm/blob/', html)
@@ -99,7 +99,7 @@ class AutomaticPage(TestCase):
         row = entry(3, status='source_only', advisory='insufficient', behavior='not_run',
                     driver=None, current=False, reason='Only source checks were available.')
         html = render(row)
-        self.assertIn('Behavior unresolved.', html)
+        self.assertIn('Behavior not tested.', html)
         self.assertIn('Earlier release', html)
         self.assertIn('Insufficient evidence', html)
         self.assertIn('Not run', html)

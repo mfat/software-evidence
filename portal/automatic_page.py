@@ -84,18 +84,18 @@ def _entry(row):
     if row['findings'] and status != 'withheld':
         items = ''.join(f'<li>{e(fact)}</li>' for fact in row['findings'])
         facts = f'<ul class="facts">{items}</ul>'
-    unresolved = ''
+    prefix = ''
     if status == 'source_only':
-        unresolved = '<strong>Behavior unresolved.</strong> '
+        prefix = '<strong>Behavior not tested.</strong> '
     elif status == 'withheld':
-        unresolved = '<strong>Unresolved.</strong> '
+        prefix = '<strong>Awaiting explanation.</strong> '
     return f'''<article id="{digest}" aria-labelledby="title-{digest}">
 <div class="meta"><span class="badge {status}">{LABELS[status]}</span>
 <time datetime="{day.isoformat()}">{when}</time>
 <span>{release} <bdi>{e(row['tag'])}</bdi></span></div>
 <h3 id="title-{digest}"><a href="#{digest}"><code>{e(row['symbol'])}</code></a></h3>
 <div class="file">{location}</div>
-<p class="reason">{unresolved}{e(row['reason'])}</p>
+<p class="reason">{prefix}{e(row['reason'])}</p>
 {facts}
 <div class="limit"><strong>Limits</strong> {e(row['limit'])}</div>
 {_details(row, base)}
@@ -184,7 +184,7 @@ in a specific release. Agent-written explanations stay out of this report.</p>
 <p><strong>Behavior tested</strong> means a fixed test passed with simulated inputs.
 Only the behavior described in that test was checked.</p>
 <p><strong>Source only</strong> describes the code. A control changes part of the excerpt to see
-whether the check can tell the difference. Actual behavior remains unresolved.</p>
+whether the check can tell the difference. This check does not run the app.</p>
 <p><strong>Withheld</strong> means no finding was published for that call. The record explains why.</p>
 <p>Machine checks and agent recommendations grant no approval.
 <a href="{GUIDE}">Learn how to replay a result offline {icon('ext')}</a></p></details>
