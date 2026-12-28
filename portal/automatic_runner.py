@@ -22,12 +22,17 @@ def origin(env, job):
 def prepare(env, run, evidence, roots):
     batch = []
     today = datetime.now(timezone.utc).date()
-    complete = env.get('AUTHOR_RESULT')==env.get('REVIEW_RESULT')=='success'
+    # A sibling app may fail in either read-only job. Only a same-app pair
+    # with both upload digests can reach the independent replay below.
+    finished = ('success','failure')
+    require(env.get('AUTHOR_RESULT') in finished and env.get('REVIEW_RESULT') in (*finished,'skipped'),
+            'Cancelled or unknown upstream job')
     for key in agent.KEYS:
         selected = agent_queue.select(evidence,key,today)
         if not selected:
             continue
-        if complete:
+        if (env['REVIEW_RESULT'] in finished and env.get('AUTHOR_'+key.upper())
+                and env.get('REVIEW_'+key.upper())):
             try:
                 item = automatic.issue(*agent_gate.load_pair(key,roots[key],run,evidence,env))
                 automatic.validate(item,run)

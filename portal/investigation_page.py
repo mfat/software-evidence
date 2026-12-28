@@ -112,10 +112,11 @@ containing this release next to the evidence repository. Run this command from t
 {''.join(rows)}<a class="top" href="#top">Back to both apps ↑</a></section>'''
 
 
-def render(report):
+def render(report, *, show_generated=False):
     receipt = report['execution']
     origin = receipt['origin']
     revision = 'https://github.com/'+origin['repo']+'/tree/'+origin['revision']
+    generated_link = '<a href="generated.html">Generated behavior tests →</a>' if show_generated else ''
     when = receipt['checked'].replace('T',' ').replace('+00:00',' UTC')
     css = Path(__file__).with_name('investigations.css').read_text(encoding='utf-8')
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -131,7 +132,7 @@ These checks leave the full desktop apps, real services and other versions untes
 <div class="meta"><a href="{e(report['run'])}">GitHub run {origin['run']} · attempt {origin['attempt']}</a>
 <a href="{revision}">Evidence revision {origin['revision'][:12]}</a><a href="{e(report['runner'])}">Test runner</a></div>
 <p class="stamp">{e(when)} · Ubuntu 24.04 · Python {e(receipt['python'])}</p>
-<nav class="switch"><a href="#sshpilot">SSH Pilot ↓</a><a href="#flickterm">Flickterm ↓</a></nav>
+<nav class="switch"><a href="#sshpilot">SSH Pilot ↓</a><a href="#flickterm">Flickterm ↓</a>{generated_link}</nav>
 {''.join(section(k,report['projects'][k]) for k in ('sshpilot','flickterm'))}
 </main></body></html>'''.encode()
 

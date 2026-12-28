@@ -1,6 +1,8 @@
 """The proposal runner never trusts remote output as a command or execution record."""
+from contextlib import redirect_stdout
 from copy import deepcopy
 from datetime import date
+from io import StringIO
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -82,6 +84,42 @@ class Agent(TestCase):
             self.assertNotIn('DO_NOT_INHERIT',run.call_args.kwargs['env'])
             self.assertNotIn('shell',run.call_args.kwargs)
             self.assertNotIn('destination',' '.join(args))
+
+    def test_retries_invalid_author_data_once_with_the_same_budget(self):
+        engine=(self.root/'runner',self.root/'model')
+        for invalid in (b'{"untrusted partial text"', encode(dict(DRAFT,support=999))):
+            outputs=[SimpleNamespace(returncode=0,stdout=raw) for raw in (invalid,encode(DRAFT))]
+            log=StringIO()
+            with self.subTest(invalid=invalid), redirect_stdout(log), \
+                    patch.object(model.subprocess,'run',side_effect=outputs) as run:
+                self.assertEqual(model.infer(engine,self.context,self.options,640),DRAFT)
+                first,second=[call.args[0] for call in run.call_args_list]
+                for cmd in (first,second):
+                    self.assertIn('--offline',cmd)
+                    self.assertEqual(cmd[cmd.index('-n')+1],'640')
+                self.assertNotEqual(first[first.index('--seed')+1],second[second.index('--seed')+1])
+                self.assertNotIn('untrusted partial text',log.getvalue())
+                self.assertNotIn(DRAFT['question'],log.getvalue())
+
+    def test_invalid_author_replies_stop_after_two_draws(self):
+        with patch.object(model,'complete',side_effect=[
+                model.MalformedReply('sensitive details'), dict(DRAFT,choice=True), DRAFT]) as draw, \
+                redirect_stdout(StringIO()) as log, self.assertRaises(model.MalformedReply):
+            model.infer((),self.context,self.options,640)
+        self.assertEqual([call.kwargs['retry'] for call in draw.call_args_list],[False,True])
+        self.assertEqual(draw.call_args_list[0].args,draw.call_args_list[1].args)
+        self.assertNotIn('sensitive details',log.getvalue())
+
+    def test_inference_failures_never_retry(self):
+        engine=(self.root/'runner',self.root/'model')
+        for failure,error in [(SimpleNamespace(returncode=1,stdout=b''), ValueError),
+                              (SimpleNamespace(returncode=0,stdout=b'x'*8193), ValueError),
+                              (model.subprocess.TimeoutExpired('runner',300), model.subprocess.TimeoutExpired),
+                              (OSError('missing runtime'),OSError)]:
+            with self.subTest(error=error), patch.object(model.subprocess,'run',side_effect=[failure]) as run:
+                with self.assertRaises(error):
+                    model.infer(engine,self.context,self.options,640)
+                run.assert_called_once()
 
     def test_wrong_model_bytes(self):
         path=self.root/'model'

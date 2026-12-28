@@ -159,9 +159,56 @@ class HostedVerifier(TestCase):
         self.assertNotIn(REVIEW['reason'], logs)
         self.assertNotIn(DRAFT['finding'], logs)
 
+    def test_missing_peer_keeps_valid_review_but_fails_the_job(self):
+        self.job()
+        os.environ['AUTHOR_FLICKTERM']='d'*64
+        with redirect_stdout(StringIO()) as log:
+            self.assertEqual(verifier.main(),1)
+        self.complete.assert_called_once()
+        output=self.root/'verification-output'
+        self.assertEqual(read(output/'sshpilot.json')['proposal_sha256'],sha(encode(self.proposal)))
+        self.assertFalse((output/'flickterm.json').exists())
+        self.assertIn('flickterm',log.getvalue())
+
+    def test_rejected_review_retries_without_replaying_tests_or_reusing_text(self):
+        self.job()
+        self.complete.side_effect=[dict(REVIEW,reason='private invalid reply',support=999),REVIEW]
+        with patch.object(verifier,'check_input',wraps=verifier.check_input) as replay, \
+                patch.object(verifier,'evaluation',wraps=verifier.evaluation) as evaluate, \
+                redirect_stdout(StringIO()) as log:
+            self.assertEqual(verifier.main(),0)
+        replay.assert_called_once()
+        evaluate.assert_called_once()
+        self.assertEqual([call.kwargs['retry'] for call in self.complete.call_args_list],[False,True])
+        self.assertEqual(self.complete.call_args_list[0].args,self.complete.call_args_list[1].args)
+        report=read(self.root/'verification-output/sshpilot.json')
+        self.assertEqual(report['review'],REVIEW)
+        self.assertNotIn('private invalid reply',log.getvalue()+str(report))
+
+    def test_valid_negative_review_does_not_retry(self):
+        self.job()
+        self.complete.return_value=dict(REVIEW,judgment='insufficient')
+        with redirect_stdout(StringIO()):
+            self.assertEqual(verifier.main(),0)
+        self.complete.assert_called_once()
+        report=read(self.root/'verification-output/sshpilot.json')
+        self.assertEqual(report['review']['judgment'],'insufficient')
+
+    def test_failed_behavior_is_recorded_without_retry(self):
+        self.proposal['reviewed_behavior']['outcome']='fail'
+        behavior=self.stub(protocol.agent_behavior,'run',return_value=self.proposal['reviewed_behavior'])
+        self.job()
+        with redirect_stdout(StringIO()):
+            self.assertEqual(verifier.main(),1)
+        self.complete.assert_called_once()
+        behavior.assert_called_once()
+        report=read(self.root/'verification-output/sshpilot.json')
+        self.assertEqual(report['behavior_replay']['outcome'],'fail')
+
     def test_bad_review_never_creates_a_report(self):
         self.job()
         self.complete.return_value = dict(REVIEW, support=999)
         with redirect_stdout(StringIO()):
             self.assertEqual(verifier.main(), 1)
+        self.assertEqual(self.complete.call_count,2)
         self.assertEqual(list((self.root / 'verification-output').iterdir()), [])

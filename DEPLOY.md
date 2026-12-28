@@ -8,7 +8,7 @@ The [public catalog](https://mfat.github.io/software-evidence/catalog.json) list
 
 Open **Actions → Publish software evidence → Run workflow**, select main and run it. Wait for the release tests, build, deploy and public verification jobs. Check each project's checked_at in the live snapshot and follow the two URLs in the catalog's declarations object. GitHub may serve cached files for several minutes.
 
-A separate job runs the [isolated release tests](AUTOMATION.md). It passes the five original test results and twenty investigation results to the build as structured data. When rerunning, select all jobs so that the release tests and the build have the same run attempt. A measured failure is published. Wrong source pins block execution.
+A separate job runs the [isolated release tests](AUTOMATION.md). It passes the five original test results, 56 investigation results and 35 generated input results to the build as structured data. A second read-only job regenerates the inputs and exercises them in reverse order. Any disagreement blocks deployment. When rerunning, select all jobs so that the release tests and the build have the same run attempt. A measured failure is published. Wrong source pins block execution.
 
 The build runs the generator tests, fetches release tags and Git trees, compares every cited range with the tagged source, checks the default branch and public issue states, and looks up published advisory IDs. Only the refresh step receives a short-lived read-only GitHub job token. No personal token is required. Local refresh is anonymous.
 

@@ -90,6 +90,11 @@ def observations(proposal):
                                   'd9ace3659bb71f137065a21171ea334adf8beb20e601a8c1f6c1173acf334c86'}:
             facts = ['The shortcut helper requested Close once for an active session and skipped Close without one.',
                      'It dropped the connection. Stopping again sent no further requests.']
+        else:
+            for adapter in agent_behavior.ADAPTERS.values():
+                if 'driver_sha256' in adapter and checked['drivers']=={adapter['driver']:adapter['driver_sha256']}:
+                    facts = list(adapter['facts'])
+                    break
     return dict(observed=facts,possible_overlap=overlaps)
 
 

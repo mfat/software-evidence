@@ -1,0 +1,171 @@
+{
+  "registry": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "0e3d2b045f5f7e42ca2e4b4b0731733f968229a9c5de197c54badbdba44200d5",
+    "path": "src/sshpilot/plugins/builtin/docker_manager/registry.py",
+    "blob": "e2130bdde8b649bcc45819b065520bcbff11d6ee",
+    "line": 107,
+    "filesha256": "afafa45d11b8b52eb8dfc1499252fda7bd541e5f2fc5995de535569340cc5628",
+    "driver_sha256": "4de3c19b1bd021334935bb2c385a3305a83f70e66ac7b6e0b0326996f577becc",
+    "driver": "probes/matrix_registry.py",
+    "lines": [
+      103,
+      111
+    ],
+    "axes": [
+      {
+        "name": "Method",
+        "values": [
+          "HEAD",
+          "GET"
+        ]
+      },
+      {
+        "name": "Reply",
+        "values": [
+          "200",
+          "401",
+          "404"
+        ]
+      },
+      {
+        "name": "Headers",
+        "values": [
+          "Absent",
+          "Present"
+        ]
+      }
+    ],
+    "question": "When does the Docker registry helper read a reply body?",
+    "method": "Switch between HEAD and GET. Return a successful response or raise one of two simulated HTTP errors, with and without response headers. Count body reads and compare the returned status, headers and bytes.",
+    "facts": [
+      "Only GET with a 200 response read the body, exactly once. HEAD and the two HTTP errors returned an empty body.",
+      "The helper kept the status code, converted the sample header name to lowercase and returned an empty header map when no header was supplied."
+    ],
+    "limit": "A fake web client supplies the replies. The test skips real transfers, authentication retries and registry availability."
+  },
+  "bitwarden": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "1fd17cb038db91ee817f80b3b063f3a6239282d00e092cf75f4dbb34d90d766c",
+    "path": "src/sshpilot/platform_utils.py",
+    "blob": "b4c6766850f7fa2d6e51406bba6fa3daa75deee4",
+    "line": 43,
+    "filesha256": "7d397d5a5dcfb3a035c23f0bafc44d67b5679245811bd57e6546c2f524e414c3",
+    "driver_sha256": "c3043e6bfd11631447bb2d1f416ae806a09fac72ca5dc5f8f174c9da0c932b34",
+    "driver": "probes/matrix_bitwarden.py",
+    "lines": [
+      40,
+      50
+    ],
+    "axes": [
+      {
+        "name": "Route",
+        "values": [
+          "Direct",
+          "Flatpak host"
+        ]
+      },
+      {
+        "name": "Version check",
+        "values": [
+          "Exit 0",
+          "Exit 1",
+          "Missing program",
+          "Timeout",
+          "OS error"
+        ]
+      }
+    ],
+    "question": "When does SSH Pilot accept a candidate Bitwarden command?",
+    "method": "Give the version checker a direct command or a Flatpak host command. Record the requested arguments and timeout. Compare a successful exit with a nonzero exit and three simulated failures.",
+    "facts": [
+      "Both routes requested the version once with a 20-second timeout and preserved the supplied command.",
+      "The helper accepted exit code zero. It rejected exit code one, a missing program, a timeout and an operating system error."
+    ],
+    "limit": "The launcher is simulated and the fixture supplies the release timeout setting. No Bitwarden program, vault, login or actual delay is tested."
+  },
+  "website": {
+    "project": "flickterm",
+    "tag": "v0.1.13",
+    "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+    "record": "65d9dd927736f7e1fdb66d9c58f61a23255d6f83ef9430d3237b89f63cb595c4",
+    "path": "src/flick-preferences-plugins.c",
+    "blob": "30eff2ce21f15b608ba0a9c8cd2b1d364200ec04",
+    "line": 153,
+    "filesha256": "47c970c1efff835b3afc9f4a06ee3d818a4207253bcb3cc96878ceb03d6106c8",
+    "driver_sha256": "e045afb9b080bb4d3e896a8a0fe00d97076d4ba14829a60269b4d97137a5ae23",
+    "driver": "probes/matrix_website.c",
+    "lines": [
+      144,
+      167
+    ],
+    "axes": [
+      {
+        "name": "Action",
+        "values": [
+          "Website",
+          "Close",
+          "Remove"
+        ]
+      },
+      {
+        "name": "Plugin details",
+        "values": [
+          "Missing",
+          "Unloaded",
+          "Loaded"
+        ]
+      }
+    ],
+    "question": "Which plugin dialog actions ask to open a website?",
+    "method": "Send each dialog response with missing details, an unloaded plugin or a loaded plugin. Check the requested address and parent window, count launches and record the order of any removal and refresh requests.",
+    "facts": [
+      "Website requested one launch of the plugin address when details were available. Missing details, Close and Remove produced no launch.",
+      "Remove requested a rescan and both list updates after simulated removal. Only the loaded plugin received a request to turn off first."
+    ],
+    "limit": "The test calls the handler directly with simulated services. It cannot establish which buttons appear, whether a browser opens or whether files change."
+  },
+  "rescan": {
+    "project": "flickterm",
+    "tag": "v0.1.13",
+    "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+    "record": "3915b854ec47d92f8ca5b297aa4cc02b8143d944db3866f9541f9283ec9022cc",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 797,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "3b36a13e6c2b968a46122b194f90b2e128c6dba14bcf40d7bd639f786f5caf35",
+    "driver": "probes/matrix_rescan.c",
+    "lines": [
+      793,
+      798
+    ],
+    "axes": [
+      {
+        "name": "Plugin engine",
+        "values": [
+          "Absent",
+          "Present"
+        ]
+      },
+      {
+        "name": "Refresh requests",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "Does Flickterm forward each request to rescan plugins?",
+    "method": "Ask for a rescan once and twice, with and without a simulated plugin engine. Check the recipient and call count after each request.",
+    "facts": [
+      "With the engine present, each request reached that engine once. Two requests produced two scans in the recorder.",
+      "With no engine, both the single and repeated requests produced zero scan calls."
+    ],
+    "limit": "The recorder replaces the plugin engine. The test cannot tell which files a real scan reads or which plugins it discovers."
+  }
+}

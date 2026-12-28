@@ -147,7 +147,7 @@ def investigate():
     out.mkdir(mode=0o700,exist_ok=False)
     pins = {k:dict(main_sha=p['commit']) for k,p in data['projects'].items()}
     failed = False
-    print(f'UTC {today} · {model} · at most {tokens} output tokens per app · evidence {digest}',flush=True)
+    print(f'UTC {today} · {model} · at most two draws of {tokens} tokens per app · evidence {digest}',flush=True)
     # Both applications have a fixed, read-only source repository. Never check out their code.
     with repositories(data,pins,fetch=True) as roots, TemporaryDirectory(prefix='inference-') as tmp:
         engine = agent_model.provision(Path(tmp),model)

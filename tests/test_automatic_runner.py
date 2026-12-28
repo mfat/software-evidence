@@ -1,5 +1,5 @@
 """Exercise job separation, public revalidation and deterministic archive integration."""
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,10 +11,12 @@ from portal.core import decode, encode, load, sha
 from tests.test_agent import ENV, fixture
 
 
-def example():
+def example(source_fixture=None):
     from tests.test_automatic import AutomaticReceipts
     fixture_case = AutomaticReceipts()
     fixture_case.setUp()
+    if source_fixture:
+        fixture_case.row,fixture_case.files = source_fixture
     return fixture_case.pair()
 
 
@@ -31,9 +33,12 @@ class AutomaticRunner(TestCase):
         self.item = automatic.issue(*self.pair)
 
     def test_bad_incomplete_and_replayed_pair(self):
-        passed = dict(AUTHOR_RESULT='success',REVIEW_RESULT='success')
+        passed = dict(AUTHOR_RESULT='success',REVIEW_RESULT='success',
+                      AUTHOR_SSHPILOT=self.item['author_sha256'],REVIEW_SSHPILOT=self.item['review_sha256'])
         for env, result, expected in ((passed,self.pair,'structure'),(passed,None,'mismatch'),
-                (dict(passed,REVIEW_RESULT='failure'),None,'incomplete')):
+                (dict(passed,REVIEW_RESULT='failure',REVIEW_SSHPILOT=''),None,'incomplete'),
+                (dict(passed,AUTHOR_RESULT='failure',AUTHOR_SSHPILOT=''),None,'incomplete'),
+                (dict(passed,REVIEW_RESULT='skipped'),None,'incomplete')):
             with patch.object(agent_gate,'load_pair',return_value=result,
                               side_effect=None if result else ValueError), \
                     patch.object(agent_queue,'source_files',return_value=self.files):
@@ -43,6 +48,64 @@ class AutomaticRunner(TestCase):
                 if expected!='structure':
                     self.assertEqual(batch[0]['checks'],[])
                     self.assertEqual(batch[0]['advisory'],'unavailable')
+
+    def test_partial_runs_replay_each_app_and_flag_only_incomplete_pairs(self):
+        from tests.test_automatic import source
+        other = source('flickterm', 'void show (void) {\n'
+                       ' gtk_uri_launcher_launch (launcher, window, NULL, NULL, NULL);\n}\n')
+        row,files = other
+        self.evidence['projects']['flickterm']['release'] = dict(
+            commit=row['commit'],records=[row],queue=[row['id']])
+        roots = dict(self.roots,flickterm=Path('other'))
+        sources = dict(sshpilot=self.files,flickterm=files)
+        pairs = dict(sshpilot=self.pair,flickterm=example(other))
+        # Leave both files on disk. A file with no matching job output
+        # must never be admitted even if its contents would replay.
+        with TemporaryDirectory() as tmp, patch.object(agent_gate,'BASE',Path(tmp)), \
+                patch.object(agent_queue,'source_files',side_effect=lambda repo,commit,key:sources[key]), \
+                patch.object(runner,'repositories',return_value=nullcontext(roots)), \
+                patch.object(agent_queue,'live_queue',return_value=self.evidence):
+            output = Path(tmp)/'result'
+            base = dict(ENV,GITHUB_JOB='gate',GITHUB_OUTPUT=str(output),
+                        AUTHOR_RESULT='success',REVIEW_RESULT='success')
+            for role,index in [('author',1),('review',2)]:
+                folder = Path(tmp)/(role+'-artifact')
+                folder.mkdir()
+                for key,pair in pairs.items():
+                    raw = encode(pair[index])
+                    (folder/(key+'.json')).write_bytes(raw)
+                    base[(role+'_'+key).upper()] = sha(raw)
+            for missing,role,digest,reason in [
+                    ('flickterm','REVIEW','','incomplete'),
+                    ('sshpilot','AUTHOR','','incomplete'),
+                    ('flickterm','AUTHOR','d'*64,'mismatch'),
+                    ('sshpilot','REVIEW','d'*64,'mismatch')]:
+                with self.subTest(missing=missing,role=role,digest=digest):
+                    env = {**base,role+'_RESULT':'failure',role+'_'+missing.upper():digest}
+                    output.write_bytes(b'')
+                    with redirect_stdout(StringIO()):
+                        runner.gate(env)
+                    emitted = dict(line.split('=',1) for line in output.read_text().splitlines())
+                    batch = decode(emitted['batch'].encode())
+                    self.assertEqual(sha(encode(batch)),emitted['digest'])
+                    self.assertEqual(emitted['blocked'],'true')
+                    runner.require_batch(batch,self.run)
+                    by_key = {it['project']:it for it in batch}
+                    self.assertEqual(by_key[missing]['decision'],reason)
+                    self.assertFalse(by_key[missing]['checks'])
+                    peer, = set(pairs)-{missing}
+                    self.assertEqual(by_key[peer],automatic.issue(*pairs[peer]))
+                    self.assertEqual(automatic.status(by_key[peer]),'source_only')
+
+    def test_cancelled_or_unknown_job_cannot_supply_artifacts(self):
+        for key in ('AUTHOR_RESULT','REVIEW_RESULT'):
+            for result in ('cancelled','unknown',''):
+                env = dict(AUTHOR_RESULT='success',REVIEW_RESULT='success',
+                           AUTHOR_SSHPILOT=self.item['author_sha256'],REVIEW_SSHPILOT=self.item['review_sha256'])
+                env[key] = result
+                with patch.object(agent_gate,'load_pair') as replay, self.assertRaises(ValueError):
+                    runner.prepare(env,self.run,self.evidence,self.roots)
+                replay.assert_not_called()
 
     def test_no_authority_across_roles_or_runs(self):
         for key in ('GITHUB_JOB','GITHUB_REPOSITORY','GITHUB_REF','GITHUB_EVENT_NAME'):

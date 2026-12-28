@@ -46,6 +46,7 @@ Quoted stars and empty string literals may be redacted. Lines can be omitted.
 Describe the existing code. Do not speculate about changing code or about unseen downstream
 effects. If a reviewed test design is provided, focus on its decision and stay within its limits.
 Select one relevant source check by ID and one allowed line supporting your answer.
+Use distinct plain sentences of 8 to 180 characters. Avoid domain names and long numbers.
 Write one JSON object in order. The fields have these meanings
 choice and support are integers.
 question asks when the app does something, or what it sends or reads.
@@ -96,6 +97,11 @@ def provision(root, model):
     return root/'llama-b13758'/'llama-completion',weight
 
 
+# A grammar can enforce minimum field length, but never replace validation.
+TEXT_GRAMMAR = ("\ntext ::= [a-zA-Z0-9] ch ch ch ch ch ch ch+ "+json.dumps('"')+
+                "\nch ::= [a-zA-Z0-9 ,.?_()'-]\n")
+
+
 def make_input(context, options):
     rec = context['record']
     support = sorted({rec['line'],*context['decisions'],*context['references'],
@@ -122,7 +128,7 @@ def make_input(context, options):
         prefix = {'test_input':'Use a fake ', 'expected':'The fake ', 'control':'Repeat ', 'open':'What '}.get(k,'')
         root += ' '+json.dumps(',"'+k+'":"'+prefix)+' text'
     grammar = ('root ::= '+root+' "}"\nchoice ::= '+numbers(choices)+'\nsupport ::= '+numbers(support)+
-               '\ntext ::= [a-zA-Z0-9] [a-zA-Z0-9 ,.?_()\'-]+ "\\""\n')
+               TEXT_GRAMMAR)
     return prompt,grammar,choices,support
 
 
@@ -149,10 +155,38 @@ def validate_fields(draft, fields):
 
 def infer(engine, context, options, tokens):
     prompt, grammar, choices, support = make_input(context,options)
-    return validate_text(complete(engine,prompt,grammar,tokens),choices,support)
+    return checked_completion(engine, prompt, grammar, tokens,
+                              lambda draft: validate_text(draft, choices, support))
 
 
-def complete(engine, prompt, grammar, tokens):
+class MalformedReply(ValueError):
+    """Only a malformed completion may trigger a second draw."""
+
+
+def checked_completion(engine, prompt, grammar, tokens, validate):
+    """One retry for invalid model data. Never retry a test or a valid negative opinion."""
+    for draw in (1, 2):
+        try:
+            obj = complete(engine, prompt, grammar, tokens, retry=draw == 2)
+        except MalformedReply:
+            reason = 'malformed JSON'
+        else:
+            # validate must check model fields only. Execution and Git are outside this loop.
+            try:
+                return validate(obj)
+            except ValueError as exc:
+                reason = {
+                    'Unsupported draft content': 'text length, format or restricted content',
+                    'Repeated review fields': 'repeated review fields',
+                    'Expected an independent control': 'repeated test fields',
+                    'Invalid review or support line': 'review schema or citation',
+                    'Unexpected draft schema or reference': 'proposal schema or citation',
+                }.get(str(exc), 'invalid model data')
+        print('Model reply rejected on draw', draw, 'for', reason, flush=True)
+    raise MalformedReply('Two invalid model replies')
+
+
+def complete(engine, prompt, grammar, tokens, *, retry=False):
     binary, weight = engine
     require(type(tokens) is int and 384 <= tokens <= 896, 'Token limit out of range')
     with TemporaryDirectory(prefix='draft-') as name:
@@ -161,11 +195,15 @@ def complete(engine, prompt, grammar, tokens):
         (root/'format').write_text(grammar,encoding='ascii')
         cmd = [str(binary),'-m',str(weight),'--offline','--no-conversation','--no-display-prompt',
                '--no-escape','--no-context-shift','--no-warmup','--color','off','--no-perf',
-               '-t','4','-c',str(CONTEXT),'-n',str(tokens),'--seed','42','--temp','0',
+               '-t','4','-c',str(CONTEXT),'-n',str(tokens),'--seed','43' if retry else '42',
+               '--temp','0.25' if retry else '0',
                '--grammar-file','format','-f','prompt']
         result = subprocess.run(cmd,cwd=root,env=dict(HOME=name,TMPDIR=name,PATH='/usr/bin:/bin',
             LC_ALL='C.UTF-8',LD_LIBRARY_PATH=str(binary.parent)),stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=300)
         require(result.returncode==0 and len(result.stdout)<=8192, 'Inference failed')
         output = result.stdout.strip().removesuffix(b'[end of text]').strip()
-        return decode(output)
+        try:
+            return decode(output)
+        except (ValueError, RecursionError):
+            raise MalformedReply('Invalid model JSON') from None

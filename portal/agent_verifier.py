@@ -24,7 +24,11 @@ Use insufficient when evidence is missing. Cite a relevant allowed line. Explain
 important point in one sentence using the measured facts when available. Give one limitation.
 Ask a new question about something outside the test. Do not repeat a tested case.
 Return JSON in order with judgment, support, reason, limitation and follow_up.
-Use short plain English sentences. No commands, quotes, code, links or security ratings."""
+Use three distinct sentences, each 8 to 180 characters long. Use plain English without domains or long numbers. No commands, quotes, code, links or security ratings."""
+
+
+def review_lines(packet):
+    return sorted({packet['source']['record']['line'], *(c['line'] for c in packet['checks'])})
 
 
 def inputs(packet):
@@ -32,7 +36,7 @@ def inputs(packet):
     context = packet['source']
     record = context['record']
     # Keep the hosted citation on the operation or a checkable condition, not an unrelated caller.
-    support = sorted({record['line'],*(c['line'] for c in packet['checks'])})
+    support = review_lines(packet)
     observed = proposal['reviewed_behavior']
     replay = dict(outcome=observed['outcome'],**packet['replay_details'],limit=observed['limit'])
     if not replay['observed']:
@@ -52,7 +56,7 @@ def inputs(packet):
     grammar = ('root ::= '+root+' "}"\njudgment ::= '+
                ' | '.join(json.dumps(x) for x in protocol.JUDGMENTS)+
                '\nsupport ::= '+' | '.join(json.dumps(str(n)) for n in support)+
-               '\ntext ::= [a-zA-Z0-9] [a-zA-Z0-9 ,.?_()\'-]+ "\\""\n')
+               agent_model.TEXT_GRAMMAR)
     return prompt,grammar
 
 
@@ -148,27 +152,31 @@ def main():
     expected = {key:env['AUTHOR_'+key.upper()] for key in agent.KEYS}
     incoming = BASE/'author-artifact'
     require(incoming.is_dir() and not incoming.is_symlink(),'Missing author artifact')
-    proposals = {}
+    proposals, notes = {}, []
+    failed = False
     for key,digest in expected.items():
         if not digest:
             continue
-        path = incoming/(key+'.json')
-        require(re.fullmatch(DIGEST,digest) and path.is_file() and not path.is_symlink()
-                and path.stat().st_size<=65536, 'Invalid author file')
-        raw = path.read_bytes()
-        require(sha(raw)==digest,'Unexpected proposal bytes')
-        proposal = decode(raw)
-        require(encode(proposal)==raw,'Noncanonical proposal')
-        proposals[key] = proposal
+        try:
+            path = incoming/(key+'.json')
+            require(re.fullmatch(DIGEST,digest) and path.is_file() and not path.is_symlink()
+                    and path.stat().st_size<=65536, 'Invalid author file')
+            raw = path.read_bytes()
+            require(sha(raw)==digest,'Unexpected proposal bytes')
+            proposal = decode(raw)
+            require(encode(proposal)==raw,'Noncanonical proposal')
+            proposals[key] = proposal
+        except agent.ERRORS:
+            failed = True
+            print(key,'stopped during author file validation',flush=True)
+            notes.append(f'* {key} · author file did not verify')
     require(proposals,'No verifiable proposals')
     data,_ = load()
     evidence = agent_queue.live_queue()
     pins = {k:dict(main_sha=v['commit']) for k,v in data['projects'].items()}
     out = BASE/'verification-output'
     out.mkdir(mode=0o700,exist_ok=False)
-    notes = []
-    failed = False
-    print(f'Independent model {NAME} · at most {cap} tokens per app',flush=True)
+    print(f'Independent model {NAME} · at most two draws of {cap} tokens per app',flush=True)
     with repositories(data,pins,fetch=True) as roots, TemporaryDirectory(prefix='verifier-') as temp:
         engine = agent_model.provision(Path(temp),NAME)
         for key,proposal in proposals.items():
@@ -176,8 +184,10 @@ def main():
             try:
                 context,packet = check_input(key,proposal,roots[key],run,evidence)
                 stage = 'independent model review'
-                review = agent_model.complete(engine,*inputs(packet),cap)
-                stage = 'validation and additional controls'
+                allowed = review_lines(packet)
+                review = agent_model.checked_completion(engine,*inputs(packet),cap,
+                    lambda reply: protocol.validate_review(reply,allowed))
+                stage = 'independent source control and replay'
                 report = evaluation(context,packet,review,cap,run)
                 raw = encode(report)
                 (out/(key+'.json')).write_bytes(raw)

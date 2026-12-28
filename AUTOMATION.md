@@ -15,7 +15,7 @@ For example, inspect the [SSH Pilot session helper](https://mfat.github.io/softw
 The [Pages workflow](.github/workflows/pages.yml) runs daily, on pushes to the evidence repository’s main branch and on manual dispatch. It performs two kinds of checks.
 
 1. The [Python](portal/py_facts.py) and [C](portal/c_facts.py) rules inspect calls involving credentials, subprocesses, plugins, network sockets and local interprocess communication. The generator only emits fixed explanations for supported argument patterns. It reads both the release and the observed default branch at their exact commits. Other priority matches stay visible under **Awaiting explanation**. See [the inventory scope](ARCHITECTURE.md) for omissions.
-2. A separate Ubuntu 24.04 job exercises pinned release functions. Its first step runs the five checks listed below. Its next step runs 56 release investigations and checks the six fixed daily drivers. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
+2. A separate Ubuntu 24.04 job exercises pinned release functions. Its first step runs the five checks listed below. Its next step runs 56 release investigations and checks the eight fixed daily drivers. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
 
 | Test | What is measured | Limits |
 |---|---|---|
@@ -48,6 +48,26 @@ The runner reads exact Git blobs, compares every full-file SHA-256, reconstructs
 
 To check the report, read architecture.investigations in catalog.json and verify the SHA-256 of the referenced report. Its plan includes the source digests, driver digests and runner digest. Hash the plan using the canonical JSON encoding in portal/core.py and compare it to execution.plan_sha256. Match the execution origin to the workflow attempt. Each case links to its original call, the test driver and the cited lines. Compare the individual results with the job log or rerun them independently.
 
+## Generated inputs
+
+[Read the results](https://mfat.github.io/software-evidence/investigations/generated.html) or [inspect the JSON](https://mfat.github.io/software-evidence/investigations/generated.json). A [generator](portal/matrix.py) enumerates every combination in a [reviewed list of inputs](data/generated-tests.json). It binds the release commit, Git blob, full file digest, source record, line range and driver digest before executing a function. The driver receives only integers from the local plan. Each case gets a fresh process, temporary home, controlled environment and a timeout. Models cannot add executable code or select paths.
+
+| App and driver | Inputs | Cases |
+|---|---|---:|
+| SSH Pilot [registry](probes/matrix_registry.py) | HEAD or GET, three response codes, headers present or absent | 12 |
+| SSH Pilot [Bitwarden](probes/matrix_bitwarden.py) | Two launch routes and five command outcomes | 10 |
+| Flickterm [plugin dialog](probes/matrix_website.c) | Three actions and three plugin states | 9 |
+| Flickterm [rescan](probes/matrix_rescan.c) | Engine present or absent, one or two requests | 4 |
+
+On each publication a second read-only GitHub runner fetches the same releases, regenerates every case and runs each group in reverse order. The build compares SHA-256 digests of the ordered results including the workflow identity and program digests. Missing or disagreeing reports block publication. When both jobs observe a failure or execution error, the page shows the result and withholds the group’s measured statements. Both runners use the same code, so they can share an incorrect expectation. The 35 combinations exercise four functions. They do not count as 35 explained calls or change the daily queue.
+
+Run each set locally with Linux, Git, Python 3.12, a C compiler and clones containing the pinned commits. Read the drivers first. The commands use Git objects and exit nonzero if any case fails or cannot run.
+
+~~~sh
+python3 -B -m portal.matrix --project sshpilot --git ../sshpilot
+python3 -B -m portal.matrix --project flickterm --git ../flickterm
+~~~
+
 ## Reproduce from Git
 
 Use the evidence repository revision associated with the workflow and independently obtained clones containing the full application commits. From the evidence repository root, use Python 3.11 or newer. The source checks read committed Git objects. Local worktree edits are ignored.
@@ -67,7 +87,7 @@ python3 -B -m portal.investigations --project sshpilot --git ../sshpilot
 python3 -B -m portal.investigations --project flickterm --git ../flickterm
 ~~~
 
-Add `--with-daily` to either investigation command to also run all three [fixed daily checks](AGENT.md#fixed-behavior-checks) for that app. Each Pages refresh does this and logs the source ID, driver and result, including failures. These extra checks leave the investigation counts and rotating queue unchanged. They create no daily receipt. Only a paired daily run with independent replay can publish a measured daily finding.
+Add `--with-daily` to either investigation command to also run all four [fixed daily checks](AGENT.md#fixed-behavior-checks) for that app. Each Pages refresh does this and logs the source ID, driver and result, including failures. These extra checks leave the investigation counts and rotating queue unchanged. They create no daily receipt. Only a paired daily run with independent replay can publish a measured daily finding.
 
 These four commands explicitly run the allowlisted release units. They never use a moving branch. The ordinary build and verify commands do not run them. A verification report can contain recorded_cases from the public run while application_tests remains not_run for the local verifier. Comparing a downloaded report with its own checksums alone cannot establish that tests ran. Inspect the linked Actions attempt or reproduce the check independently.
 

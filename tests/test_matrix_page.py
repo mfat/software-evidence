@@ -1,0 +1,90 @@
+"""The generated test reader counts input combinations separately from release questions."""
+from html import escape
+from itertools import product
+from unittest import TestCase
+
+from portal import matrix_page
+from portal.core import DATA, decode, encode, read
+
+
+def sample():
+    suites = read(DATA/'generated-tests.json')
+    for suite in suites.values():
+        axes = [range(len(axis['values'])) for axis in suite['axes']]
+        suite['cases'] = [dict(inputs=list(indices), outcome='pass') for indices in product(*axes)]
+    return dict(origin=dict(repo='mfat/software-evidence', revision='d'*40, run=100, attempt=2,
+                            job='probes'), suites=suites)
+
+
+class MatrixPage(TestCase):
+    def setUp(self):
+        self.report = sample()
+        self.suites = self.report['suites']
+
+    def test_combinations_controls_sources_and_replay(self):
+        html = matrix_page.render(self.report).decode()
+        self.assertIn('35 of 35 input combinations passed', html)
+        self.assertIn('across 4 code locations', html)
+        self.assertEqual(html.count('<th scope="row">'), 35)
+        self.assertEqual(html.count('Only the first input changes.'), 4)
+        self.assertIn('Compare rows 1 and 7.', html)
+        self.assertIn('href="index.html"', html)
+        self.assertIn('href="generated.json"', html)
+        self.assertIn('/actions/runs/100/attempts/2"', html)
+        self.assertNotIn('<script', html)
+        self.assertIn("default-src 'none'", html)
+        self.assertEqual(matrix_page.render(decode(encode(self.report))).decode(), html)
+        for app in ('sshpilot', 'flickterm'):
+            self.assertIn(f'href="#{app}"', html)
+            self.assertIn(f'<section id="{app}">', html)
+            self.assertIn(f'python3 -B -m portal.matrix --project {app} --git ../{app}', html)
+        for key, s in self.suites.items():
+            self.assertIn(f'<article id="{key}">', html)
+            self.assertIn(f'/blob/{"d"*40}/{s["driver"]}"', html)
+            self.assertIn(f'../architecture/index.html#{s["project"]}/release/{s["record"]}', html)
+            a, b = s['lines']
+            self.assertIn(f'/{s["project"]}/blob/{s["commit"]}/{s["path"]}#L{a}-L{b}', html)
+            for value in [s['question'], s['method'], s['limit'], *s['facts']]:
+                self.assertIn(escape(value), html)
+            for axis in s['axes']:
+                self.assertIn(escape(axis['name']), html)
+                for value in axis['values']:
+                    self.assertIn(f'<td>{escape(value)}</td>', html)
+
+    def test_faults_show_rows_and_withhold_only_that_finding(self):
+        for name, outcome in [('registry', 'fail'), ('rescan', 'error')]:
+            self.suites[name]['cases'][-1]['outcome'] = outcome
+        html = matrix_page.render(self.report).decode()
+        self.assertIn('33 of 35 input combinations passed', html)
+        self.assertEqual(html.count('Finding withheld.'), 2)
+        self.assertEqual(html.count('<details open>'), 2)
+        self.assertIn('>Failed</span>', html)
+        self.assertIn('>Run error</span>', html)
+        for key, suite in self.suites.items():
+            for fact in suite['facts']:
+                self.assertEqual(escape(fact) in html, key in ('website', 'bitwarden'))
+
+    def test_escape_input_labels_and_discard_extra_fields(self):
+        suite = self.suites['registry']
+        suite['axes'][0]['values'][0] = '<script>alert(1)</script>'
+        suite['question'] = 'A < B & C?'
+        suite['cases'][0]['log'] = 'EXCLUDED'
+        html = matrix_page.render(self.report).decode()
+        self.assertNotIn('<script', html)
+        self.assertIn('&lt;script&gt;', html)
+        self.assertIn('A &lt; B &amp; C?', html)
+        self.assertNotIn('EXCLUDED', html)
+
+    def test_reject_bad_links_outcomes_and_indices(self):
+        for field, value in [('driver', '../wrong.py'), ('commit', 'wrong'),
+                             ('record', 'a"*'), ('path', 'src/../../test.py')]:
+            report = sample()
+            report['suites']['registry'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                matrix_page.render(report)
+        for edit in [dict(inputs=[-1, 0, 1]), dict(inputs=[0, 0, True]), dict(inputs=[1]),
+                     dict(inputs=[0, 0, 7]), dict(outcome='unknown')]:
+            report = sample()
+            report['suites']['registry']['cases'][0].update(edit)
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                matrix_page.render(report)

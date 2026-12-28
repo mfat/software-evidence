@@ -62,19 +62,23 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            execution = pilot = agent_inputs = auto_history = None
+            execution = pilot = agent_inputs = auto_history = generated_tests = None
             if args.with_probes:
                 from .core import decode
                 from .probe_runner import validate as validate_results
                 execution=decode(os.environ['EVIDENCE_PROBES'].encode())
                 validate_results(execution,values['projects'],live=True)
                 pilot=decode(os.environ['EVIDENCE_PILOT'].encode())
+                from .matrix import agree
+                generated_tests=agree(decode(os.environ['GENERATED_CASES'].encode()),
+                                      os.environ['REGENERATED_DIGEST'])
                 from .agent_site import collect as collect_requests
                 agent_inputs = collect_requests
                 from .automatic_site import load_history
                 auto_history = load_history()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
-                        scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history)
+                        scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
+                        generated_tests=generated_tests)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -97,7 +101,10 @@ def main():
                     from .probe_runner import validate as validate_results
                     site_files,catalog,data,_,_=unpack_site(args.site)
                     require('agents' in catalog and 'automatic_evidence' in catalog, 'Missing independent agent inputs')
-                    from .core import encode
+                    from .core import encode, decode
+                    from . import matrix
+                    require('generated_tests' in catalog,'Missing generated tests')
+                    matrix.agree(decode(site_files[matrix.PATH])['execution'],os.environ['REGENERATED_DIGEST'])
                     from .automatic_site import load_history, restore
                     archived, saved = load_history()
                     published, items = restore(site_files)

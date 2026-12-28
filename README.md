@@ -20,11 +20,17 @@ The read-only agent takes one pending release call per app each day, drafts an e
 
 Each of the 28 questions per app links to the release code, a behavioral test with a control, its result and an open question. Try [what happens to a temporary password file after a failed unlock](https://mfat.github.io/software-evidence/investigations/#rbw-unlock-cleanup) or [how Flickterm responds to a cancelled plugin update](https://mfat.github.io/software-evidence/investigations/#plugin-install-cancel). Each test exercises selected functions with simulated dependencies. The findings apply only to the named release and tested inputs.
 
+## Generated behavior tests
+
+[See all 35 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
+
+Two GitHub runners generate and exercise the same 22 SSH Pilot and 13 Flickterm cases in opposite orders. They vary the inputs to four release functions, including HTTP errors, command timeouts and missing plugin details. The build requires their results to match. A failure stays visible and removes the affected function’s summary. The tests use simulated services.
+
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the six fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the eight fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 
@@ -124,6 +130,7 @@ The first command lists IDs. A requested ID returns one record. Use `verify` for
 | `catalog.json` | Project IDs, index digests, declaration paths and mode |
 | `architecture/inventory.json` | Source calls, rules, file IDs, diagram steps and coverage by revision |
 | `architecture/evidence.json` | Generated source checks, case results and review queues |
+| `investigations/generated.json` | Input domains, individual outcomes, release links, driver hashes and reproduction limits |
 | `architecture/probes.json` | Per-case outcomes, source and test digests, environment and workflow attempt |
 | `history/catalog.json` | Release entries and correction links |
 | `snapshot.json` | Observation time, current branch, release and public issue metadata |

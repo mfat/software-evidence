@@ -4,7 +4,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from .core import BASE, sha
+from .core import BASE, sha, require
+from .case_plans import daily_drivers
 from .inventory_git import source_files
 
 
@@ -74,7 +75,14 @@ ADAPTERS = {
 }
 
 
-def _exercise(adapter, raw, driver):
+ADAPTERS.update(daily_drivers())
+
+
+def _exercise(adapter, raw, driver, indices=()):
+    # Indices are constructed by the local test generator. Never pass supplied text.
+    require(type(indices) is tuple and len(indices)<=3 and
+            all(type(i) is int and 0<=i<=8 for i in indices), 'Invalid generated input')
+    args = list(map(str,indices))
     start, end = adapter['lines']
     selected = b'\n'.join(raw.splitlines()[start-1:end]) + b'\n'
     with TemporaryDirectory(prefix='reviewed-check-') as home:
@@ -95,9 +103,9 @@ def _exercise(adapter, raw, driver):
             helper = root/'check'
             if invoke(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', str(script), '-o', str(helper)]):
                 return 'error'
-            code = invoke([str(helper)])
+            code = invoke([str(helper), *args])
         else:
-            code = invoke([sys.executable, '-I', '-S', '-B', str(script)])
+            code = invoke([sys.executable, '-I', '-S', '-B', str(script), *args])
         return {0: 'pass', 1: 'fail'}.get(code, 'error')
 
 
@@ -114,6 +122,8 @@ def run(context, repo: Path) -> dict:
     try:
         driver = (BASE/adapter['driver']).read_bytes()
         result['drivers'][adapter['driver']] = sha(driver)
+        if 'driver_sha256' in adapter and sha(driver) != adapter['driver_sha256']:
+            return result
         if (any(record.get(k) != v for k, v in expected.items())
                 or context.get('filesha256') != adapter['filesha256']):
             return result
