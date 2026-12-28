@@ -8,7 +8,12 @@ from .core import encode, require, sha
 
 LABELS = {'pass':'Passed', 'fail':'Failed', 'error':'Run error'}
 GROUPS = {'ssh_credentials':'Passwords and backups','ssh_connections':'Connections and local commands',
-          'flickterm_pilot':'Plugins, terminal actions and diagnostics'}
+          'ssh_storage':'Saved secrets and key passphrases',
+          'ssh_requests':'Downloads, network requests and ports',
+          'flickterm_pilot':'Plugins, terminal actions and diagnostics',
+          'flick_lifecycle':'Plugin startup, callbacks and shutdown',
+          'flick_preferences':'Plugin switches, updates and removal',
+          'flick_desktop':'Desktop integration and active terminals'}
 
 
 def bind(inventory, recipe, receipt):
@@ -50,7 +55,10 @@ def bind(inventory, recipe, receipt):
                     references=references,drivers=[source+f for f in spec['drivers']],
                     inventory=f"architecture/index.html#{key}/release/{record['id']}",
                     location=record))
-        require(len(app['cases']) == 10, 'Incomplete application investigations')
+        expected = {name:count for name,(owner,count,_) in investigations.SUITES.items() if owner==key}
+        require(expected.keys() <= GROUPS.keys() and
+                {n:len(s['cases']) for n,s in recipe['suites'].items() if s['project']==key} == expected
+                and len(app['cases']) == sum(expected.values()), 'Incomplete application investigations')
         project['investigations'] = dict(page='investigations/index.html#'+key,
             passed=sum(item['outcome'] == 'pass' for item in app['cases']),total=len(app['cases']))
     return result
@@ -67,7 +75,7 @@ def case_html(c):
     return f'''<article id="{ident}">
 <div class="heading"><h3><a href="#{ident}">{e(c['question'])}</a></h3>
 <span class="badge {outcome}">{LABELS[outcome]}</span></div>
-{caution}<p>{e(c['finding'])}</p>
+{caution}<p>{'' if outcome == 'pass' else '<strong>Expected behavior</strong> '}{e(c['finding'])}</p>
 <details><summary>Test, source and limits</summary>
 <div class="proof"><div><h4>What we tested</h4><p>{e(c['method'])}</p>
 <h4>What this leaves out</h4><p>{e(c['limit'])}</p>
@@ -81,11 +89,13 @@ def case_html(c):
 def section(key,app):
     cases = app['cases']
     passed = sum(c['outcome']=='pass' for c in cases)
-    rows = []
+    rows, links = [], []
     for suite,title in GROUPS.items():
         group = [c for c in cases if c['suite']==suite]
         if group:
-            rows.append('<p class="group">'+e(title)+'</p>')
+            anchor = 'group-'+suite
+            links.append(f'<a href="#{anchor}">{e(title)} ({len(group)})</a>')
+            rows.append(f'<p class="group" id="{anchor}">{e(title)} · <a href="#{key}">Topics ↑</a></p>')
             rows.extend(map(case_html,group))
     return f'''<section id="{key}">
 <div class="heading"><h2>{e(app['name'])} <small>{e(app['tag'])}</small></h2>
@@ -93,6 +103,7 @@ def section(key,app):
 <div class="meta"><a href="{e(app['revision'])}">Release {app['commit'][:12]}</a>
 <a href="../architecture/index.html#{key}/release/evidence">All evidence</a>
 <a href="../architecture/index.html#{key}/release/queue">Remaining work</a></div>
+<nav class="topics" aria-label="{e(app['name'])} topics">{''.join(links)}</nav>
 <details class="replay"><summary>Reproduce these tests</summary>
 <p>Use the linked evidence revision on Linux with Python 3.12, Git and GCC. Place a clone of the app
 containing this release next to the evidence repository. Run this command from the evidence repository.</p>
@@ -114,7 +125,7 @@ def render(report):
 <body id="top"><header><nav><a href="../index.html">← Software evidence</a>
 <a href="../architecture/index.html">Architecture</a><a href="report.json">Report JSON ↓</a></nav></header>
 <main><h1>Release investigations</h1>
-<p class="intro">Twenty questions about SSH Pilot and Flickterm. Each check runs selected release code
+<p class="intro">{len(receipt['results'])} questions about SSH Pilot and Flickterm. Each check runs selected release code
 with synthetic data and simulated services. A pass covers just the behavior described here.
 These checks leave the full desktop apps, real services and other versions untested.</p>
 <div class="meta"><a href="{e(report['run'])}">GitHub run {origin['run']} · attempt {origin['attempt']}</a>

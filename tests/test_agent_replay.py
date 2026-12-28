@@ -14,7 +14,13 @@ from tests.test_agent import DRAFT, ENV, fixture
 
 class ReviewReplay(TestCase):
     def test_only_known_passing_results_supply_observations(self):
-        for name, expected in [('website.c','zero launches'),('registry.py','timeout')]:
+        for name, expected in [
+                ('website.c','zero launches'),('registry.py','timeout'),
+                ('terminal.py','Ghostty'),
+                ('tools.py','sshpass'),
+                ('catalog.c','HTTPS'),
+                ('hotkey.c','shortcut'),
+        ]:
             path = 'probes/agent_'+name
             check = dict(outcome='pass',drivers={path:sha((BASE/path).read_bytes())})
             proposal = dict(reviewed_behavior=check,draft=dict(open='What happens on Close?'))

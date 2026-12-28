@@ -22,7 +22,10 @@ p{margin:.6rem 0 1rem}
 .switch{padding:14px 0 0;gap:10px}
 .switch a{border-radius:7px;padding:.5rem 1rem;background:var(--accent);color:white;text-decoration:none}
 section{margin-top:2.1rem;padding-top:1.6rem;border-top:1px solid var(--line)}
-section,article{scroll-margin-top:1rem}
+section,article,.group{scroll-margin-top:1rem}
+.topics{padding:1rem 0 0;align-items:stretch;gap:.5rem}
+.topics a{padding:.38rem .7rem;border:1px solid var(--line);border-radius:6px;background:white}
+.group a{float:right}
 .heading{justify-content:space-between;align-items:baseline}
 .meta{margin:.55rem 0}
 .replay{margin-top:1rem;font-size:.92rem}

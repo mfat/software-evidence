@@ -1,0 +1,360 @@
+{
+  "project": "sshpilot",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "inputs": {
+    "src/sshpilot/bitwarden_setup.py": "098132c41a4946ff77ac34ac003972ae9092096188bf83117152b744b7c11751",
+    "src/sshpilot/plugins/api.py": "c26eed1f4fa123ea6ff7f216b4510d8d493853519764b3e5e2318a5542ed2243",
+    "src/sshpilot/self_update.py": "89412607b7e17b8b3da5de804bf43279251f7aacfba8ea73b25ecb50c68ea008",
+    "src/sshpilot/wol.py": "954e01321bb6d34ce208a74a90114337a5377a5ea1dd38b93a5de351ede0b170",
+    "src/sshpilot/port_utils.py": "1ad35cc249b27ba1f560c28ebdbc0a9c6f0ecf0ed5098e7875d688e28c931ea2"
+  },
+  "cases": [
+    {
+      "id": "ssh-bitwarden-release",
+      "record": "3f75bd9b57771fb14e8b8df075cfcdd6b3bf8513ece7feb3f4f2a762286988c0",
+      "question": "How does Bitwarden setup choose a download for an ARM Linux machine?",
+      "finding": "The native installer asks GitHub for Bitwarden client releases. In the Linux ARM64 example it skips a desktop release and a CLI release with only the standard Linux file. It selects the first CLI release with a matching ARM64 archive. If none matches, the lookup reports an error.",
+      "method": "Simulate Linux on ARM64. Check the GitHub releases address, setup identifier and 120-second timeout on both requests. Supply a mixed release list, verify the selected version and filename, then repeat with only the standard Linux file.",
+      "limit": "The test reads sample release lists in memory. It stops before downloading, verifying or installing an archive.",
+      "open": "What checks does the installer make on the archive before it writes the executable?",
+      "references": [
+        {
+          "path": "src/sshpilot/bitwarden_setup.py",
+          "lines": [
+            232,
+            243
+          ],
+          "why": "The native installation starts by looking up the release and file."
+        },
+        {
+          "path": "src/sshpilot/bitwarden_setup.py",
+          "lines": [
+            69,
+            71
+          ],
+          "why": "This is the GitHub address for the Bitwarden client releases."
+        },
+        {
+          "path": "src/sshpilot/bitwarden_setup.py",
+          "lines": [
+            131,
+            139
+          ],
+          "why": "The setup request identifies itself, sets a timeout and reads the response."
+        },
+        {
+          "path": "src/sshpilot/bitwarden_setup.py",
+          "lines": [
+            142,
+            152
+          ],
+          "why": "The lookup checks the release tag and builds a Linux filename for the machine."
+        },
+        {
+          "path": "src/sshpilot/bitwarden_setup.py",
+          "lines": [
+            163,
+            166
+          ],
+          "why": "The first matching filename wins. Exhausting the list raises an error."
+        }
+      ]
+    },
+    {
+      "id": "ssh-plugin-get",
+      "record": "4534a448f769b565f17bb0c6acb2ab68ec5b4a2f5c82dc6c246aaa114b09a398",
+      "question": "Can a plugin use the built-in web helper to fetch a local file?",
+      "finding": "The plugin GET helper passes both HTTP and HTTPS addresses to the web client. It rejects the sample local file address before opening it. The plugin chooses the web address.",
+      "method": "Call the GET helper with two web addresses and one file address. Check that exactly the two web requests reach the fake client with a 30-second timeout and return the sample text. Check the error for the file address.",
+      "limit": "This covers the initial address in the GET helper. Redirects, other plugin code and direct file access are outside the test.",
+      "open": "Which destinations do installed plugins actually request through this helper?",
+      "references": [
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            895,
+            902
+          ],
+          "why": "The plugin context supplies a web helper."
+        },
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            783,
+            790
+          ],
+          "why": "GET forwards the address, headers and timeout."
+        },
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            804,
+            823
+          ],
+          "why": "The helper checks the address prefix before opening the request and reading the reply."
+        }
+      ]
+    },
+    {
+      "id": "ssh-update-redirect",
+      "record": "e27e1732cbb4866c42071ee201a0f49b0c9e089a1c480f663a5b94d4e06490f0",
+      "question": "What happens if a self-update request ends at an HTTP address?",
+      "finding": "For release details, the updater rejects an HTTP starting address before it makes a request. When a request starts with HTTPS but the client reports an HTTP final address, the updater closes the response without reading its body. It reads the response when the final address uses HTTPS.",
+      "method": "Return the same kind of release response from a fake client with two different final addresses. Track which body gets read and which responses close. Switch the starting address to HTTP and check that the client gets no third call.",
+      "limit": "The client supplies the final address after opening the request. The test cannot establish what a live client sends while following redirects.",
+      "open": "What requests would a real client send on each step of a redirect chain?",
+      "references": [
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            213,
+            218
+          ],
+          "why": "Update preparation starts with release details."
+        },
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            142,
+            146
+          ],
+          "why": "The release lookup asks for a JSON response and reads it after the address checks."
+        },
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            127,
+            139
+          ],
+          "why": "The initial check precedes the open call. The final address check follows it."
+        }
+      ]
+    },
+    {
+      "id": "ssh-windows-arp",
+      "record": "6426c7aa666abd6108f3c27e0804d6248e984cb38083083991af2db976e78b11",
+      "question": "How does Wake-on-LAN find the right hardware address on Windows?",
+      "finding": "With the initial connection disabled, the lookup asks Windows for its local address table. It selects the row with the exact IP address, converts the sample hardware address to lowercase with colons and returns no match for a missing IP.",
+      "method": "Simulate Windows and supply a table with two IP addresses that share a prefix. Check the command, five-second timeout and exact address selected. Repeat with an address absent from the table.",
+      "limit": "Both name lookup and command output are simulated. No computer's address table is read.",
+      "open": "How does this lookup handle the same IP appearing under two network adapters?",
+      "references": [
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            260,
+            271
+          ],
+          "why": "The lookup resolves the host and selects the Windows reader."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            225,
+            237
+          ],
+          "why": "The reader requests the Windows ARP table with a time limit."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            238,
+            245
+          ],
+          "why": "The parser checks the IP field before validating and normalizing the hardware address."
+        }
+      ]
+    },
+    {
+      "id": "ssh-windows-listeners",
+      "record": "8637dd202264a4b2fae84913d3b95fae780a2449403d92651a2bb1727f36ede7",
+      "question": "Can SSH Pilot list a Windows listening port when the status is in German?",
+      "finding": "In the Windows fallback, the sample TCP listener appears with its IPv6 address, port and process ID. Its remote port is zero. The existing TCP connection and the UDP row are skipped. A failed command returns an empty list even with the same output.",
+      "method": "Supply a fake netstat result with a German status word and two other rows. Check the command, ten-second timeout and single returned entry. Repeat with an unsuccessful exit code.",
+      "limit": "The check covers the Windows fallback parser using invented rows. It skips the main system library and runs no Windows command.",
+      "open": "Can users tell a failed lookup from a successful lookup that found no listeners?",
+      "references": [
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            255,
+            262
+          ],
+          "why": "The port list can fall back to a system command."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            315,
+            318
+          ],
+          "why": "On Windows the fallback chooses a separate reader."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            277,
+            291
+          ],
+          "why": "The Windows reader sets command options and handles an unsuccessful exit."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            292,
+            313
+          ],
+          "why": "The reader checks the protocol and remote port before collecting the address, local port and process ID."
+        }
+      ]
+    },
+    {
+      "id": "ssh-arp-trigger",
+      "record": "19b5c2550f0f7a46273180f09ea673d2f39f62b4dcf07b5ecdb11ac36915db17",
+      "question": "Does looking up a Wake-on-LAN hardware address try a connection first?",
+      "finding": "By default the lookup tries a TCP connection to the resolved IPv4 address and supplied port with a two-second timeout. A refusal still leads to a local address table lookup. Turning off the initial connection goes straight to the table. An unresolved name skips both steps.",
+      "method": "Record calls in order while a fake connection refuses the selected port. Compare the returned hardware address with the result when the initial connection is off. Finally simulate an unresolved name and check that no new calls occur.",
+      "limit": "The resolver, connection and Linux address table are simulated. This cannot show whether a real connection would populate the table.",
+      "open": "Which screens enable the initial connection when a user asks for a hardware address?",
+      "references": [
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            248,
+            258
+          ],
+          "why": "The lookup defaults to making an initial connection."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            260,
+            267
+          ],
+          "why": "Name resolution comes first, then the optional connection and Linux table lookup."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            152,
+            161
+          ],
+          "why": "The helper sets a timeout, attempts the connection and lets the lookup continue after refusal."
+        }
+      ]
+    },
+    {
+      "id": "ssh-temporary-port",
+      "record": "3254582df7d3bf4556637cd5d0ba96a375a56dbbe33737dd4c0cc1d149cc3405",
+      "question": "Does SSH Pilot keep a temporary local port reserved after choosing it?",
+      "finding": "The temporary port helper asks for a TCP port on the local computer using the loopback address. It closes the socket before returning the assigned number. If the system refuses the request, the helper returns no number.",
+      "method": "Capture a request for port zero on the default loopback address. Supply an assigned number and check the close order. Refuse the second request and check that the socket still closes without a number being read.",
+      "limit": "The socket is simulated. The test ends before the forwarding service tries to use the number, so another program could take it in the meantime.",
+      "open": "What happens if the forwarding service finds that another program took the selected port?",
+      "references": [
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            1599,
+            1615
+          ],
+          "why": "The plugin forwarding code asks for a temporary loopback port and has a fallback if that fails."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            610,
+            620
+          ],
+          "why": "The helper documents when it releases the port."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            622,
+            630
+          ],
+          "why": "It binds to port zero, reads the assigned number and exits the socket block before returning."
+        }
+      ]
+    },
+    {
+      "id": "ssh-preferred-port",
+      "record": "61155fd0cb4ecb21882079772cdc9dc2715ae61228238cfb3e3a31257a4133ab",
+      "question": "When does SSH Pilot choose a different local TCP port?",
+      "finding": "In the fallback search, a nonzero connection result makes SSH Pilot accept the preferred port. A successful connection means the port is in use, so the search tries a nearby port. In the example it chooses a port ten numbers lower.",
+      "method": "Run the search twice with the same preferred port. Have the fake local connection return a nonzero code first. Then return success for the preferred port and a nonzero code for the next candidate. Check both selections and the order of the loopback requests.",
+      "limit": "The test checks how the search interprets connection results. It never reserves a port or establishes that an actual bind would succeed.",
+      "open": "How does the forwarding service report a port that looked available but cannot be used?",
+      "references": [
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            1599,
+            1605
+          ],
+          "why": "If the temporary allocation fails, the plugin forward requests a search starting at port 49152."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            515,
+            539
+          ],
+          "why": "The search checks the preferred port before looking through nearby candidates."
+        },
+        {
+          "path": "src/sshpilot/port_utils.py",
+          "lines": [
+            183,
+            200
+          ],
+          "why": "The TCP check interprets a successful connection as an occupied port."
+        }
+      ]
+    },
+    {
+      "id": "ssh-wake-destination",
+      "record": "89878437fcf704ddd0bd371494771c7597a858f074405a6347cdc2ffc6ff7672",
+      "question": "Where does a Wake-on-LAN packet go when I enter a broadcast address?",
+      "finding": "With the sample IPv4 broadcast address, SSH Pilot sends one wake packet to that address on UDP port 9. The packet includes the hardware address 16 times. A hostname in the broadcast field or an invalid hardware address stops the send before a socket opens.",
+      "method": "Capture the broadcast setting, destination and exact packet bytes using a fake socket. Try a hostname and then a malformed hardware address. Check both errors and that no additional sockets open.",
+      "limit": "A local parser simulates IPv4 validation. The test covers an explicit destination and cannot show which devices would receive the packet.",
+      "open": "Which destination is chosen when the address field is empty and several network adapters are active?",
+      "references": [
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            57,
+            62
+          ],
+          "why": "The sender accepts an optional broadcast address and defaults to port 9."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            72,
+            81
+          ],
+          "why": "The sender checks the hardware address and any explicit destination."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            22,
+            25
+          ],
+          "why": "The wake packet contains a fixed prefix followed by the repeated hardware address."
+        },
+        {
+          "path": "src/sshpilot/wol.py",
+          "lines": [
+            88,
+            93
+          ],
+          "why": "The sender enables broadcasts and passes the packet and destination to the UDP socket."
+        }
+      ]
+    }
+  ]
+}

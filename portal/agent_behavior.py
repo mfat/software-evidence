@@ -1,4 +1,4 @@
-"""Optional release checks. Only two reviewed function bodies have an adapter."""
+"""Optional release checks. Only explicitly reviewed release functions may run."""
 from pathlib import Path
 import subprocess
 import sys
@@ -29,6 +29,48 @@ ADAPTERS = {
                'receives the plugin address once. Repeat without plugin information and with Close. '
                'Neither should request a launch.',
         limit='A fake launcher records the request. No plugin, browser or graphical interface runs.'),
+    '0019ec94472c5f6bc2856cec801fc6f8d03fb95d40064024d7489265266dba94': dict(
+        record=dict(project='sshpilot', commit='82532a45b280146a6ce8b776a6fdc1264e6a3da6',
+                    path='src/sshpilot/system_terminal.py',
+                    blob='855f8e2925f38d18c8dc4f46f7b1d9b27f7615e1', line=388),
+        filesha256='48a56528a59b17d654a25434b3e8f2b4186b0fb2074d74c2530c137bb509e091',
+        lines=(303, 456), driver='probes/agent_terminal.py',
+        method='Simulate macOS. Record the Ghostty launch, environment and activation in order. '
+               'Reject the launch and check that no activation follows.',
+        limit='The launcher, environment and delay are simulated. No terminal or SSH session runs.'),
+    '005fafad25405d59e72e4c1eaf5cf8db90ce5aacdf280bf620dbfa7299b873a7': dict(
+        record=dict(project='sshpilot', commit='82532a45b280146a6ce8b776a6fdc1264e6a3da6',
+                    path='src/sshpilot/startup_info.py',
+                    blob='35ab6b00915fd20d7c5ad38d0ee9bb9c8bd6054d', line=277),
+        filesha256='14ae30a6092ce846dbdb37607d4f5c3a00acd9f6837741112a4f9f4f9fe2431e',
+        lines=(247, 291), driver='probes/agent_tools.py',
+        method='Simulate tool discovery with verbose mode off and on. Check the version request, '
+               'two-second timeout and parsed result. Remove the path and check that no request '
+               'occurs.',
+        limit='The test supplies a simulated tool path and version response. No installed tool or '
+              'startup screen runs.'),
+    '5e417139c7b6f6186f0afcb4592344a2c36b718848595b3b525df0d6e637b3fa': dict(
+        record=dict(project='flickterm', commit='0caea0ef1734c2a1b643c4f415d61abacfc8ec13',
+                    path='src/flick-plugin-catalog.c',
+                    blob='3133c675bbd55eb229e4c11711caac398f9a5e6c', line=123),
+        filesha256='424e47bc78eb4a830b6290ae8a8564de6f432f24c5d369dc5a29536b4374ea9a',
+        lines=(112, 137), driver='probes/agent_catalog.c',
+        method='Compare the curl arguments for the default catalog and a local override. Check each '
+               'address, protocol, time and size limit. Simulate a failed transfer and check that '
+               'the helper returns an error.',
+        limit='A fake launcher records the arguments. No real transfer tests whether curl enforces '
+              'the limits.'),
+    '217e202960b2ac481c980dbe08754c96cb1df42f44030d35919c87894c10e6a9': dict(
+        record=dict(project='flickterm', commit='0caea0ef1734c2a1b643c4f415d61abacfc8ec13',
+                    path='src/flick-hotkey.c',
+                    blob='41e8ae9e09edcebba8e002e18271fbab6a556fab', line=387),
+        filesha256='7a757d62aea2b85305d521c30878fceaa83e0ccabeed9b383b74c5b60d146821',
+        lines=(378, 391), driver='probes/agent_hotkey.c',
+        method='Stop the shortcut helper with and without a session and an activation subscription. '
+               'Check unsubscribe and Close requests, then check that a second stop sends no more '
+               'requests.',
+        limit='A simulated desktop bus records requests. The test cannot confirm that a desktop '
+              'releases the shortcut.'),
 }
 
 

@@ -1,0 +1,144 @@
+{
+  "project": "sshpilot",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "inputs": {
+    "src/sshpilot/secret_storage.py": "bf445e5d4eb6b15f9e2442bdf7754f5d30e2a4f77d9b80b94ef092ef30d63de0",
+    "src/sshpilot/askpass_utils.py": "cf9dfe729d8ecac44762c91386a9b30a0ae12825d27941928e2e27b8c988e4b0",
+    "src/sshpilot/providers/file_key.py": "43fb7804d051fe73ee5a52402ba9abf0c2579b3524cf4a06a659cdb0877a217d"
+  },
+  "cases": [
+    {
+      "id": "rbw-host-write",
+      "record": "0576be46013d94087d62b750e33e1f7d703cb189b05597a9728f9516ce1a35bd",
+      "question": "How does the Flatpak version pass a vault password to the rbw unlock helper?",
+      "finding": "When the Flatpak host helper is available, SSH Pilot sends the password through standard input to a host command that requests a temporary file readable and writable only by its owner. The unlock request carries the file path in an environment variable. A failed write stops the unlock attempt.",
+      "method": "Record the complete host request with a synthetic value and a directory name containing a space. Check the input bytes, command arguments, requested permissions and path passed to unlock. Return a write error and verify that unlock is skipped. An empty password should skip the write too.",
+      "limit": "The test simulates the host helper and vault. It checks the request but cannot confirm the actual permissions, file contents or behavior of a Flatpak installation.",
+      "open": "Which permissions does the temporary file actually have while the host helper writes it on a deployed system?",
+      "references": [
+        {"path":"src/sshpilot/secret_storage.py","lines":[2037,2051],"why":"The helper chooses the host route when running under Flatpak with the launcher available."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2254,2270],"why":"Unlock prepares a temporary path, requests owner-only permissions and passes the path to rbw."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2053,2083],"why":"The host command sets a restrictive creation mask and receives the bytes on standard input. A nonzero result raises an error."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2286,2291],"why":"The caller reports failure on an exception and still requests cleanup."}
+      ]
+    },
+    {
+      "id": "rbw-unlock-cleanup",
+      "record": "43a07283059990758327628f6f91c6d50f6e8095eea7dbba0c16a5aac8b00f56",
+      "question": "Does SSH Pilot wait for vault sync before removing the temporary password file?",
+      "finding": "On the Flatpak host route, SSH Pilot requests that the file be emptied and removed as soon as rbw returns, before sync starts. It also requests cleanup if unlock reports failure or raises an exception. Those two failures skip sync.",
+      "method": "Record the unlock, host cleanup and sync requests in order. Check the exact cleanup target after success, rejection and an exception. With no password, expect none of these requests.",
+      "limit": "The simulated host accepts the cleanup request. No file is removed, and the check says nothing about data recovery or an abrupt process exit.",
+      "open": "How would a user know if the host command failed to remove the temporary file?",
+      "references": [
+        {"path":"src/sshpilot/secret_storage.py","lines":[2263,2285],"why":"The unlock result leads to a cleanup request before the success check and the optional sync."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2286,2291],"why":"The final cleanup path handles a still-pending file when unlock raises an exception."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2216,2228],"why":"The host request checks for a regular file, truncates it and requests removal."}
+      ]
+    },
+    {
+      "id": "rbw-stale-files",
+      "record": "0169fee548a7d321274bca320491626d323def6dcb72c84018da4b7ce0d3ceaf",
+      "question": "Which leftover password files does rbw cleanup target on a later unlock?",
+      "finding": "Before writing the new password, SSH Pilot looks for older names beginning with rbw-pin- in its helper directory. Locally it requests cleanup only after more than 300 seconds. The host route asks the find utility for regular files directly in that directory using its +5 minute filter.",
+      "method": "Capture the host command and verify its directory, depth, file type, name and age filters. Switch to a simulated local directory. Only the matching entry aged 301 seconds should reach cleanup. Entries aged 300 and 20 seconds and an older unrelated name should be skipped.",
+      "limit": "The test checks a simulated clock and directory plus the host command text. It does not execute find or assume that its minute rounding matches the local seconds check.",
+      "open": "How long can an abandoned file remain if the user never attempts another unlock?",
+      "references": [
+        {"path":"src/sshpilot/secret_storage.py","lines":[2254,2267],"why":"The unlock path requests the sweep before staging a new password."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2191,2206],"why":"The configured age determines the host command’s minute filter and the search stays at one level."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[2207,2214],"why":"Local cleanup compares the name and modification time before calling the wipe helper."}
+      ]
+    },
+    {
+      "id": "askpass-key-order",
+      "record": "b315ae80af4bf091f23a6efb9ae1f40f74807a131551d1ac4675b2223a9d5b5f",
+      "question": "When an SSH key needs a passphrase, which copy does the askpass helper try first?",
+      "finding": "Without a staged session file, the helper normally checks local storage first. For a session-backed vault or rbw it asks the main app first. If the first route has no answer it tries the other one. Two misses leave this helper with no passphrase.",
+      "method": "Give the two routes distinct answers and check which one wins for automatic selection and a simulated session vault. Force misses in both directions, including rbw, and check the exact order and key path of each request.",
+      "limit": "This exercises the askpass resolver directly with one candidate path. It skips the session file, real app communication and the separate prompt handling used by daemon launches.",
+      "open": "Which launch modes actually use this resolver for an encrypted SSH key?",
+      "references": [
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1294,1300],"why":"The command-line prompt handler hands a recognized key path to the resolver."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1102,1118],"why":"A staged session passphrase can answer before either tested route."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1128,1145],"why":"The selected vault determines the preferred route. The local route checks candidate key paths."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1147,1165],"why":"The resolver stops on the first nonempty answer and returns no value if both routes miss."}
+      ]
+    },
+    {
+      "id": "rbw-cached-reply",
+      "record": "e7c68e436a1dfe9c235f36125b51bf75ee3d535565158b23ab24e33b4bccaa61",
+      "question": "What reply does the main app give when rbw has no cached key passphrase?",
+      "finding": "The main app’s passphrase helper checks the rbw cache for alternative names of the same key. If none match, it requests a background lookup and returns an empty reply immediately. Automatic selection uses the ordinary lookup instead.",
+      "method": "Use a key under a simulated home directory. Provide a cached answer first under its home-relative name, then only under its absolute name. With an empty cache, require exactly one background request and no ordinary lookup. Switch to automatic selection and require only the ordinary lookup.",
+      "limit": "The cache and scheduling interfaces are simulated. This measures the choice of request and reply, without measuring latency or whether another process receives the reply.",
+      "open": "How long can a previously cached answer remain available after a passphrase changes?",
+      "references": [
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1381,1393],"why":"The main-process helper sends selections other than rbw to the normal lookup."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1395,1407],"why":"A cache hit returns the value. A miss schedules the lookup and returns an empty string."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[326,342],"why":"The candidate list checks a normalized name before the expanded path and skips duplicates."}
+      ]
+    },
+    {
+      "id": "rbw-lookup-retries",
+      "record": "3071bcbda8bd8ce9c517b82f0c152886667d0235b4c488995669fa64affff722",
+      "question": "Do repeated requests for the same missing passphrase start several background lookups?",
+      "finding": "While one lookup is pending, another request with exactly the same path is skipped. A different key can still get its own lookup. The pending entry is released when the worker finishes, including when the lookup raises an exception.",
+      "method": "Hold the worker callbacks in a queue. Submit one key twice and a second key once. Require two workers, run the first with a simulated error, then retry both keys. Check which key gets a new worker and that a completed successful lookup also permits a later retry.",
+      "limit": "Worker callbacks run one at a time under a simulated lock. The test does not measure real thread scheduling or simultaneous requests from multiple processes.",
+      "open": "Can two different path spellings for the same key trigger parallel vault lookups?",
+      "references": [
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1399,1407],"why":"An rbw cache miss requests a background lookup."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1410,1420],"why":"A shared set records the exact paths with work pending and suppresses duplicates."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1422,1429],"why":"The worker removes its path from the set when the lookup finishes, even after an exception."}
+      ]
+    },
+    {
+      "id": "file-key-status",
+      "record": "b02aa24304c444decfbf6cd594df5396a52023d51c6ecc7d3e5e80b3c9edb809",
+      "question": "Can the saved-passphrase check distinguish a missing entry from a failed read?",
+      "finding": "The file key provider reports a saved passphrase when lookup returns a nonempty value. An empty result and a lookup exception both produce a negative answer, so this status alone cannot tell the two apart.",
+      "method": "Supply a synthetic key and return a value under either its home-relative name or its older absolute name. Verify the lookup order and a positive status for both. Repeat with an empty store and with a read exception and require a negative status in each case.",
+      "limit": "A simulated store supplies the answers. The test does not read or unlock a key and cannot show whether a saved value is correct.",
+      "open": "What feedback does the user see when a store is unavailable during a key status check?",
+      "references": [
+        {"path":"src/sshpilot/providers/file_key.py","lines":[54,57],"why":"The status method converts the lookup answer to a yes or no result."},
+        {"path":"src/sshpilot/providers/file_key.py","lines":[77,84],"why":"The provider delegates the key path to the shared helper and converts exceptions to an empty string."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1367,1378],"why":"The shared helper checks each candidate until the manager returns a value."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[302,314],"why":"For a key under the home directory, the preferred stored name uses a tilde."}
+      ]
+    },
+    {
+      "id": "passphrase-clear-scope",
+      "record": "8604bcef36fe397a3ad1de28c6b926056bee8064847dccc6296a78e3323e7494",
+      "question": "Does clearing a key passphrase also remove copies in another vault?",
+      "finding": "The clear helper asks about each candidate name even after one deletion succeeds. The manager sends each request only to the explicitly selected store, or to the available platform defaults in automatic mode. One successful deletion makes the overall answer positive. Other stores can still hold copies.",
+      "method": "Offer two simulated platform stores and a third vault. Compare the exact requests for the home-relative and absolute names with automatic selection and with rbw selected. Try success on the first or last request, no matching entry and an empty path.",
+      "limit": "This covers ordinary passphrase clearing with a simulated list of available stores. It does not inspect persistent data, migration cleanup or backups.",
+      "open": "How can a user check for a retained copy after switching credential stores?",
+      "references": [
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1432,1446],"why":"The clear helper visits all candidate names and remembers whether any removal succeeded."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[326,342],"why":"The candidate builder keeps distinct name variants for the key."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[3023,3040],"why":"Automatic ordering uses the platform defaults and filters for available stores."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[3107,3123],"why":"The manager resolves an explicit selection separately from automatic mode."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[3288,3298],"why":"The deletion loop decides which stores receive each request and combines their answers."}
+      ]
+    },
+    {
+      "id": "sudo-keyring-account",
+      "record": "9e1eed166d9662780a8dd619df83571b78ef2b79e7b6b85dad7cf0584c00bfad",
+      "question": "Does saving a sudo password overwrite the SSH login password for the same user and host?",
+      "finding": "On the tested keyring path, SSH Pilot prefixes the sudo account name with sudo: and keeps the login account under the ordinary username and host name. Both values remain separately readable for the tested user. The sudo helper declines a save with no host.",
+      "method": "Start with a synthetic login in an in-memory keyring. Save a different sudo value for the same user and host. Check the exact service and account written, read back both values, try a different user and verify that an empty host causes no extra write.",
+      "limit": "This exercises the keyring adapter for one ordinary account pair. It does not check unusual account names, actual keyring persistence or which prompts offer to save a password.",
+      "open": "When does a privileged file operation offer to remember a sudo password?",
+      "references": [
+        {"path":"src/sshpilot/askpass_utils.py","lines":[1449,1463],"why":"The sudo helpers check the host and use a separate entry description for saving and reading."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[372,392],"why":"The sudo entry adds a prefix to the keyring account name."},
+        {"path":"src/sshpilot/askpass_utils.py","lines":[253,261],"why":"The login helper uses the ordinary account description."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[256,270],"why":"The login entry combines the username and host under the same service."},
+        {"path":"src/sshpilot/secret_storage.py","lines":[702,721],"why":"The keyring adapter passes the service and account to both the write and read operations."}
+      ]
+    }
+  ]
+}

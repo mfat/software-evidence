@@ -1,4 +1,4 @@
-"""Run and verify the twenty Phase 1 checks against pinned Git objects."""
+"""Run and verify fixed release checks against pinned Git objects."""
 import argparse
 from datetime import datetime, timezone
 import os
@@ -17,7 +17,12 @@ from .inventory_git import repositories, source_files
 SUITES = {
     'ssh_credentials': ('sshpilot', 5, ('ssh_credentials.py',)),
     'ssh_connections': ('sshpilot', 5, ('ssh_connections.py',)),
+    'ssh_storage': ('sshpilot', 9, ('ssh_storage.py',)),
+    'ssh_requests': ('sshpilot', 9, ('ssh_requests.py',)),
     'flickterm_pilot': ('flickterm', 10, ('flickterm_pilot.py', 'flickterm_pilot.c')),
+    'flick_lifecycle': ('flickterm', 10, ('flick_lifecycle.py', 'flick_lifecycle.c')),
+    'flick_preferences': ('flickterm', 4, ('flick_preferences.py', 'flick_preferences.c')),
+    'flick_desktop': ('flickterm', 4, ('flick_desktop.py', 'flick_desktop.c')),
 }
 FIELDS = ('question', 'finding', 'method', 'limit', 'open')
 SCHEMA = 'software-evidence/investigation-results/1'
@@ -65,13 +70,9 @@ def covers(case, record):
                 and ref['lines'][1] >= record['end'] for ref in case['references']))
 
 
-def confirm(spec, files):
+def reconstruct(key, commit, files):
     """Reconstruct each original source ID, including its Git blob and line digest."""
     from . import c_inventory, py_inventory
-    key = spec['project']
-    require(files.keys() == spec['inputs'].keys() and
-            all(sha(files[p][1]) == h for p,h in spec['inputs'].items()),
-            'Wrong or missing source bytes for investigation')
     scanner = py_inventory if key == 'sshpilot' else c_inventory
     found, lengths = {}, {}
     for path,(blob,raw) in files.items():
@@ -80,8 +81,16 @@ def confirm(spec, files):
         generated.annotate(key, raw, calls)
         for c in calls:
             if 'span' in c:
-                item = generated.record(key,spec['commit'],dict(path=path,blob=blob),c)
+                item = generated.record(key,commit,dict(path=path,blob=blob),c)
                 found[item['id']] = item
+    return found, lengths
+
+
+def confirm(spec, files):
+    require(files.keys() == spec['inputs'].keys() and
+            all(sha(files[p][1]) == h for p,h in spec['inputs'].items()),
+            'Wrong or missing source bytes for investigation')
+    found, lengths = reconstruct(spec['project'],spec['commit'],files)
     for case in spec['cases']:
         require(case['record'] in found and covers(case,found[case['record']])
                 and all(ref['lines'][1] <= lengths[ref['path']] for ref in case['references']),
@@ -154,17 +163,47 @@ def validate(receipt, origin):
     return recipe
 
 
+def check_daily(key, repo):
+    """Smoke-test every fixed daily driver, independently of the rotating model jobs.
+
+    These observations stay in the run log. Only the separate receipt workflow can
+    publish a daily finding. Use the same runner as a real proposal and verify each
+    driver still has a matching interpretation before treating it as available.
+    """
+    from . import agent_behavior, agent_protocol
+    commit = probe_runner.PINS[key][0]
+    adapters = {i:a for i,a in agent_behavior.ADAPTERS.items() if a['record']['project']==key}
+    paths = {a['record']['path'] for a in adapters.values()}
+    sources = {p:(oid,raw) for p,oid,raw,skip in source_files(repo,commit,key) if p in paths and not skip}
+    records, _ = reconstruct(key,commit,sources)
+    results = {}
+    for ident,adapter in adapters.items():
+        record = records.get(ident)
+        require(record and record['rule'] is None, 'Daily record did not reproduce')
+        context = dict(record=record,filesha256=sha(sources[record['path']][1]))
+        result = agent_behavior.run(context,repo)
+        if result['outcome']=='pass':
+            facts = agent_protocol.observations(dict(reviewed_behavior=result,draft={'open':''}))
+            require(facts['observed'], 'No matching interpretation for this daily driver')
+        results[ident] = result['outcome']
+        print('Daily driver',key,commit,adapter['driver'],ident,result['outcome'])
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project',choices=tuple(probe_runner.PINS))
     parser.add_argument('--git',type=Path)
     parser.add_argument('--actions',action='store_true')
+    parser.add_argument('--with-daily',action='store_true',help='Also exercise all fixed daily drivers')
     args = parser.parse_args()
     recipe = plan()
     if not args.actions:
         if not (args.project and args.git):
             parser.error('Supply --project and --git to reproduce one release')
         results = run_from_git(args.project,args.git,recipe)
+        if args.with_daily:
+            results.update(check_daily(args.project,args.git))
         return int(set(results.values()) != {'pass'})
     require(not (args.project or args.git) and os.environ.get('GITHUB_JOB') == 'probes','Wrong workflow job')
     origin = probe_runner.actions_identity()
@@ -176,6 +215,8 @@ def main():
     with repositories(data,pins,fetch=True) as roots:
         for key,root in roots.items():
             results.update(run_from_git(key,root,recipe))
+            if args.with_daily and set(check_daily(key,root).values()) != {'pass'}:
+                print('::warning::A fixed daily driver did not pass for '+key)
     receipt = dict(schema=SCHEMA, origin=origin, checked=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                    platform='ubuntu-24.04',python=platform.python_version(),plan_sha256=sha(encode(recipe)),
                    results=results)

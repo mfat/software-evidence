@@ -18,13 +18,13 @@ The read-only agent takes one pending release call per app each day, drafts an e
 
 [SSH Pilot](https://mfat.github.io/software-evidence/investigations/#sshpilot) · [Flickterm](https://mfat.github.io/software-evidence/investigations/#flickterm) · [Report JSON](https://mfat.github.io/software-evidence/investigations/report.json)
 
-Ten questions per app link to the release code, a behavioral test with a control, its result and an open question. Try [password lookup order](https://mfat.github.io/software-evidence/investigations/#askpass-login-order) or [what a new plugin receives](https://mfat.github.io/software-evidence/investigations/#plugin-initial-view). Each test exercises selected functions with simulated dependencies. The findings apply only to the named release and tested inputs.
+Each of the 28 questions per app links to the release code, a behavioral test with a control, its result and an open question. Try [what happens to a temporary password file after a failed unlock](https://mfat.github.io/software-evidence/investigations/#rbw-unlock-cleanup) or [how Flickterm responds to a cancelled plugin update](https://mfat.github.io/software-evidence/investigations/#plugin-install-cancel). Each test exercises selected functions with simulated dependencies. The findings apply only to the named release and tested inputs.
 
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and the twenty release investigations on pinned files. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the six fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 

@@ -74,6 +74,22 @@ def observations(proposal):
                                   '746b1e4255c95775245f52568868576d0a842a9a9a2bc9abdbeb4463d243daae'}:
             facts = ['HEAD read the simulated body zero times. GET read it once.',
                      'Each call supplied 15 as the timeout. No delay or timeout failure was simulated.']
+        elif checked['drivers']=={'probes/agent_terminal.py':
+                                  '0c04950f30412a2916908e3bae1d2e2911d9782aafebc9ed9a279ffd10544f32'}:
+            facts = ['The macOS path requested a new Ghostty session with the command and merged environment, then requested activation.',
+                     'A launch error returned failure and skipped activation.']
+        elif checked['drivers']=={'probes/agent_tools.py':
+                                  '0b1c191d1aac3d9e74da34e38f1695704a0deb110ba4d64e3370a32cc2716373'}:
+            facts = ['With a tool path, only verbose mode requested the sshpass version. The request specified a two-second timeout.',
+                     'With no tool path, even verbose mode skipped the request.']
+        elif checked['drivers']=={'probes/agent_catalog.c':
+                                  '1eaf56f849d969c9e95eb043071e0f5d2acfca3869992d7d29635db13f59f6bc'}:
+            facts = ['The default request allowed HTTPS. The local override allowed HTTPS and local files.',
+                     'Both specified 60 seconds and 10 MiB. A simulated failed transfer returned an error and no data.']
+        elif checked['drivers']=={'probes/agent_hotkey.c':
+                                  'd9ace3659bb71f137065a21171ea334adf8beb20e601a8c1f6c1173acf334c86'}:
+            facts = ['The shortcut helper requested Close once for an active session and skipped Close without one.',
+                     'It dropped the connection. Stopping again sent no further requests.']
     return dict(observed=facts,possible_overlap=overlaps)
 
 

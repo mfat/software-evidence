@@ -1,0 +1,68 @@
+{
+  "project": "flickterm",
+  "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+  "inputs": {
+    "src/flick-autostart.c": "bbb8031faea4ed8a38d32841b3f83225840a6cb4167b3572f62847d6550095b4",
+    "src/flick-hotkey.c": "7a757d62aea2b85305d521c30878fceaa83e0ccabeed9b383b74c5b60d146821",
+    "src/flick-instance.c": "234d08f2b3698e56624bdea84eb04ae894ae240d3dbad35377d97adcfaa1f521",
+    "src/flick-program.c": "c5a321def4ba1e52cd236845bc906e6ee6a3699bdded9177ef5e24297bc0cae3"
+  },
+  "cases": [
+    {
+      "id": "desktop-autostart",
+      "record": "84d8858c8f1156540ea59ff0187cdbd40b18415d418c74d563befafeaabd66aa",
+      "question": "What does the sandboxed app ask the desktop to do when I switch startup at login on or off?",
+      "finding": "Both settings sent the desktop a background request with the same command to start Flickterm in the background. The autostart flag followed the switch. The helper returned failure when there was no reply or no connection.",
+      "method": "Call the portal helper with the switch on and off. Check the destination, method, command and flag in a fake desktop service. Withhold the reply, then remove the session bus and check that the latter sends no request.",
+      "limit": "The reply only acknowledges the initial request. This test skips the desktop’s later permission decision and the next login.",
+      "open": "How does the app show a later refusal from the desktop?",
+      "references": [
+        {"path":"src/flick-autostart.c","lines":[150,156],"why":"The sandboxed path sends the selected setting to the portal helper."},
+        {"path":"src/flick-autostart.c","lines":[125,136],"why":"The helper checks the session bus and prepares the background command. The final decision arrives later."},
+        {"path":"src/flick-autostart.c","lines":[137,148],"why":"The request includes the reason, autostart flag and command. An immediate reply determines the return value."}
+      ]
+    },
+    {
+      "id": "desktop-hotkey",
+      "record": "5b941c4f8bd3b401af66af51f3cdd273b6b03b4d8e6537e101db2f2d93fe0674",
+      "question": "Does setting up the dropdown shortcut ask the desktop to register Flickterm first?",
+      "finding": "On the desktop portal path, the regular app requested registration with its app ID first. The sandboxed app went straight to starting a shortcut session. Without a session bus address, setup returned failure before either request.",
+      "method": "Run portal startup with no address, then with a simulated desktop connection in regular and sandboxed modes. Check the registration destination, synthetic app ID and whether session creation is requested immediately.",
+      "limit": "The test stops before the desktop answers registration. It skips retries, key binding and the separate X11, Windows and macOS paths.",
+      "open": "What feedback does the user get if the desktop refuses the shortcut after setup begins?",
+      "references": [
+        {"path":"src/flick-hotkey.c","lines":[567,577],"why":"The shortcut setup uses the portal after the platform-specific alternatives."},
+        {"path":"src/flick-hotkey.c","lines":[353,376],"why":"Portal startup requires a connection and chooses the next action based on whether Flickterm is sandboxed."},
+        {"path":"src/flick-hotkey.c","lines":[340,351],"why":"The registration request gives the registry the app ID and specifies a callback for the reply."}
+      ]
+    },
+    {
+      "id": "desktop-instance",
+      "record": "4a24a63f87de9c5172bf299d62490ee9fafd693dd0a690ba3da990a25ed76fa5",
+      "question": "What if the local address Flickterm wants to use for another launch is already taken?",
+      "finding": "When the simulated address answered, Flickterm left it in place and started no new listener. When the connection attempt failed, Flickterm requested removal of the old path and retried once. It started the service only after a successful retry.",
+      "method": "Simulate an occupied address with and without a working connection. Compare a successful retry with a failed retry and an unrelated initial error. Count connection attempts, removal requests and service starts.",
+      "limit": "No file or socket was touched. A failed connection alone cannot tell this test why the address was unreachable or whether another instance was starting.",
+      "open": "How does the desktop handle two launches that reach this step at the same time?",
+      "references": [
+        {"path":"src/flick-instance.c","lines":[17,25],"why":"This path applies when Flickterm uses a Unix socket for communication between launches."},
+        {"path":"src/flick-instance.c","lines":[225,248],"why":"An address-in-use error triggers a connection check. A working connection ends the attempt."},
+        {"path":"src/flick-instance.c","lines":[249,263],"why":"After a failed connection the function requests removal and retries before starting the listener."}
+      ]
+    },
+    {
+      "id": "desktop-foreground",
+      "record": "ce3c371eabb3606dd62a2d5fc07254345910f2fdef03dc61e56932abe001eb28",
+      "question": "Which terminal can Flickterm return when checking the foreground program for plugins?",
+      "finding": "The helper returned the active pane’s terminal when GTK marked the window as displayed and the simulated process ID was positive. With the window unmapped or no active pane, it still called the process helper with no terminal device. A zero process ID also produced no terminal.",
+      "method": "Track the device passed to a fake process lookup and the terminal returned. Compare a mapped window with an active pane against an unmapped window, a zero process ID and a window without a pane.",
+      "limit": "The test supplies the window state and process results. It skips real process inspection, polling and delivery to plugin callbacks.",
+      "open": "How quickly do plugins receive an update when the user switches between running programs?",
+      "references": [
+        {"path":"src/flick-program.c","lines":[207,219],"why":"A refresh with registered program watchers asks for the foreground terminal."},
+        {"path":"src/flick-program.c","lines":[175,182],"why":"Window state determines whether the active pane is consulted. The returned process ID determines whether the helper returns a terminal."},
+        {"path":"src/flick-program.c","lines":[238,245],"why":"A matching watch needs a terminal before it can attach to a new program."}
+      ]
+    }
+  ]
+}

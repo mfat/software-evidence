@@ -5,7 +5,8 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from portal import agent_behavior as behavior
+from portal import agent_behavior as behavior, investigations
+from tests.test_agent import fixture
 from portal.core import BASE, sha
 
 
@@ -24,6 +25,27 @@ class AgentBehavior(unittest.TestCase):
         ident, spec = next((k, v) for k, v in behavior.ADAPTERS.items() if v['record']['project'] == key)
         return dict(record=dict(spec['record'], id=ident), filesha256=spec['filesha256'])
 
+    def test_daily_sweep_reconstructs_id_before_running_and_checks_driver_digest(self):
+        row, sources = fixture()
+        adapter = dict(record={k:row[k] for k in ('project','commit','path','blob','line')},
+                       filesha256=sha(sources[0][2]), lines=(1,2), driver='probes/agent_registry.py',
+                       method='Synthetic', limit='Fixture only')
+        self.files.return_value = sources
+        with patch.object(investigations, 'source_files',return_value=sources), \
+                patch.dict(behavior.ADAPTERS,{row['id']:adapter},clear=True), \
+                patch.object(behavior, '_exercise', return_value='pass') as exercise, \
+                patch('builtins.print'):
+            self.assertEqual(investigations.check_daily('sshpilot',self.repo),{row['id']:'pass'})
+            exercise.assert_called_once()
+            with patch.dict(adapter, driver='probes/sshpilot.py'), self.assertRaisesRegex(ValueError,'interpretation'):
+                investigations.check_daily('sshpilot',self.repo)
+            exercise.return_value='fail'
+            self.assertEqual(investigations.check_daily('sshpilot',self.repo),{row['id']:'fail'})
+            exercise.reset_mock()
+            with patch.dict(behavior.ADAPTERS,{'a'*64:adapter},clear=True), self.assertRaisesRegex(ValueError,'reproduce'):
+                investigations.check_daily('sshpilot',self.repo)
+            exercise.assert_not_called()
+
     def test_unknown_records_do_not_even_open_git(self):
         for record in (None, {}, {'id': 'a'*64}, {'id': []}):
             result = behavior.run(dict(record=record), self.repo)
@@ -33,10 +55,10 @@ class AgentBehavior(unittest.TestCase):
         self.child.assert_not_called()
 
     def test_conflicting_record_pin_never_starts_a_check(self):
-        for key in ('sshpilot', 'flickterm'):
+        for ident, spec in behavior.ADAPTERS.items():
             for field in ('path', 'project', 'commit', 'blob', 'line', 'filesha256'):
-                with self.subTest(key=key, field=field):
-                    context = self.context(key)
+                with self.subTest(driver=spec['driver'], field=field):
+                    context = dict(record=dict(spec['record'], id=ident), filesha256=spec['filesha256'])
                     target = context if field == 'filesha256' else context['record']
                     target[field] = 'changed'
                     self.assertEqual(behavior.run(context, self.repo)['outcome'], 'error')

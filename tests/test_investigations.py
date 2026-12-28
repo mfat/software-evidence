@@ -9,7 +9,7 @@ from portal.core import decode, encode, load, read, sha
 
 
 def fixture():
-    # The 20 selected records from the first queue, without any application code.
+    # Original identities from the release queues, without application code.
     rows = read(Path(__file__).with_name('investigation_records.json'))
     data,_ = load()
     report = dict(scanner='0'*64,projects={})
@@ -54,9 +54,12 @@ class Investigations(TestCase):
         generated.add(files,report,None)
         app_records = decode(files['architecture/evidence.json'])['projects']
         for key,app in out['projects'].items():
-            self.assertEqual(len(app['cases']),10)
+            self.assertEqual(len(app['cases']),28)
+            for name in {c['suite'] for c in app['cases']}:
+                self.assertIn(f'href="#group-{name}"',html)
+                self.assertEqual(html.count(f'id="group-{name}"'),1)
             self.assertEqual(app_records[key]['release']['queue'],[])
-            self.assertEqual(len(app_records[key]['branch']['queue']),10)
+            self.assertEqual(len(app_records[key]['branch']['queue']),28)
             self.assertTrue(all('investigation' not in r for r in app_records[key]['branch']['records']))
             for case in app['cases']:
                 self.assertIn('id="'+case['id']+'"',html)
@@ -68,13 +71,27 @@ class Investigations(TestCase):
     def test_archive_uses_original_plan_and_outcomes(self):
         report=page.bind(fixture(),self.plan,self.receipt)
         index=archive._investigation_summary(report)
-        self.assertEqual(len(index['projects']['sshpilot']['results']),10)
-        self.assertEqual(len(index['projects']['flickterm']['results']),10)
+        self.assertEqual(len(index['projects']['sshpilot']['results']),28)
+        self.assertEqual(len(index['projects']['flickterm']['results']),28)
         with patch.dict(report['projects']['sshpilot']['cases'][0],outcome='fail'), self.assertRaises(ValueError):
             archive._investigation_summary(report)
         self.plan['runner_sha256']='b'*64
         with self.assertRaises(ValueError):
             archive._investigation_summary(report)
+
+    def test_omitted_suite_or_unrendered_group_rejected(self):
+        with patch.dict(page.GROUPS,{},clear=True), self.assertRaises(ValueError):
+            page.bind(fixture(),self.plan,self.receipt)
+        self.plan['suites'].pop('ssh_requests')
+        with self.assertRaises(ValueError):
+            page.bind(fixture(),self.plan,self.receipt)
+
+    def test_every_suite_rejects_changed_files_before_execution(self):
+        for name,spec in self.plan['suites'].items():
+            with self.subTest(name=name), patch('portal.investigations.subprocess.run') as run:
+                with self.assertRaises(ValueError):
+                    pilot.exercise(name,spec,{p:('a'*40,b'changed') for p in spec['inputs']})
+                run.assert_not_called()
 
     def test_failures_return_to_queue(self):
         report,files = fixture(),{}
@@ -83,6 +100,7 @@ class Investigations(TestCase):
         ref = page.add(files,report,self.receipt,self.origin)
         generated.add(files,report,None)
         html=files[ref['page']]
+        self.assertEqual(html.count(b'Expected behavior'),2)
         for label in (b'Failed',b'Run error'):
             self.assertIn(label,html)
         for app in decode(files['architecture/evidence.json'])['projects'].values():
@@ -106,12 +124,6 @@ class Investigations(TestCase):
             r['lines']=[1,1]
         with self.assertRaises(ValueError):
             page.bind(report,self.plan,self.receipt)
-
-    def test_reject_wrong_bytes_before_driver_starts(self):
-        spec=self.plan['suites']['ssh_credentials']
-        with patch('portal.investigations.subprocess.run') as run, self.assertRaises(ValueError):
-            pilot.exercise('ssh_credentials',spec,{p:('a'*40,b'changed') for p in spec['inputs']})
-        run.assert_not_called()
 
     def test_unsafe_input_paths_and_duplicate_ids_rejected(self):
         spec=self.plan['suites']['ssh_credentials']
