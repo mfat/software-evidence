@@ -115,7 +115,7 @@ def make_input(context, options):
     # Force a single data-only object. Even a valid completion must pass validate_text.
     root = json.dumps('{"choice":')+' choice '+json.dumps(',"support":')+' support'
     for k in FIELDS:
-        prefix = {'test_input':'Use a fake ', 'expected':'The fake ', 'control':'Repeat '}.get(k,'')
+        prefix = {'test_input':'Use a fake ', 'expected':'The fake ', 'control':'Repeat ', 'open':'What '}.get(k,'')
         root += ' '+json.dumps(',"'+k+'":"'+prefix)+' text'
     grammar = ('root ::= '+root+' "}"\nchoice ::= '+numbers(choices)+'\nsupport ::= '+numbers(support)+
                '\ntext ::= [a-zA-Z0-9] [a-zA-Z0-9 ,.?_()\'-]+ "\\""\n')

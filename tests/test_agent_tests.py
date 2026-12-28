@@ -21,6 +21,14 @@ def results(ctx):
 
 
 class AgentSourceChecks(TestCase):
+    def test_redacted_formatted_string_keeps_its_argument_position(self):
+        ctx = context('mod = import_module(f".{hidden}", __name__)', 'import_module', 1)
+        self.assertNotIn('hidden', str(ctx['lines']))
+        checks = results(ctx)
+        self.assertEqual(checks[-1]['property']['equals'], {'count': 2})
+        self.assertTrue(any(x['property']['equals']=={'reference':'__name__'} for x in checks))
+        self.assertFalse(any(x['property']['equals']=={'reference':'_'} for x in checks))
+
     def test_python_request_assignment_timeout_and_nearby_comparison(self):
         ctx = context('''req = urllib.request.Request(url, method=method, headers=headers)
 with urllib.request.urlopen(req, timeout=15) as resp:

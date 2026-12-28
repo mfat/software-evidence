@@ -138,6 +138,10 @@ def _py_tokens(text):
     for item in tokenize.generate_tokens(StringIO(text).readline):
         kind = tokenize.tok_name[item.type]
         if kind in ('FSTRING_START', 'TSTRING_START'):
+            # Python 3.12+ splits formatted strings. Keep one opaque token in
+            # the argument list, matching the older single-STRING view.
+            if depth == 0:
+                yield *item.start, item.string
             depth += 1
         elif kind in ('FSTRING_END', 'TSTRING_END'):
             depth -= 1
