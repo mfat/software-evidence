@@ -29,6 +29,10 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class NoRelease(ValueError):
+    """GitHub returned 404 specifically for releases/latest."""
+
+
 class _TransientError(ValueError):
     """Retryable read failure, carrying only the route and status code."""
 
@@ -71,6 +75,8 @@ def github(repo, endpoint):
             body = response.read(limit + 1)
     except HTTPError as exc:
         exc.close()
+        if exc.code == 404 and endpoint == "releases/latest":
+            raise NoRelease("No published GitHub release") from None
         failure = _TransientError if exc.code in (500, 502, 503, 504) else ValueError
         # Ignore response bodies, redirect targets, server messages and headers.
         raise failure(f'GitHub HTTP {exc.code} for {repo}/{endpoint}') from None

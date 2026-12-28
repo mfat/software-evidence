@@ -13,8 +13,11 @@ from .refresh import refresh
 def main():
     app = argparse.ArgumentParser(prog='python3 -m portal')
     actions = app.add_subparsers(dest='action', required=True)
+    from . import project_cli
+    project_cli.parser(actions)
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
+    make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
     make.add_argument('--fetch-sources', action='store_true', help='Fetch exact source revisions on GitHub Actions')
     make.add_argument('--sshpilot', type=Path, help='Local clone for the architecture inventory')
     make.add_argument('--flickterm', type=Path, help='Local clone for the architecture inventory')
@@ -49,7 +52,13 @@ def main():
         p.add_argument('--data', type=Path, default=DATA)
     args = app.parse_args()
     try:
+        if args.action == 'projects':
+            return project_cli.main(args)
         if args.action == 'build':
+            repositories=None
+            if args.projects:
+                from . import projects, project_site
+                repositories=project_site.read_site(args.projects,projects.registry(args.data/'projects'))
             profiles = read(args.profiles) if args.profiles else None
             require(not args.profiles or isinstance(profiles, dict), 'Expected a profile mapping')
             values, snapshot = load(args.data)
@@ -81,7 +90,7 @@ def main():
                 auto_history = load_history()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                        generated_tests=generated_tests,desktop_tests=desktop_tests)
+                        generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -103,6 +112,11 @@ def main():
                 if os.environ.get('GITHUB_ACTIONS')=='true':
                     from .probe_runner import validate as validate_results
                     site_files,catalog,data,_,_=unpack_site(args.site)
+                    from . import projects, project_site
+                    require('repositories' in catalog,'Missing registered repositories')
+                    actual=project_site.restore(site_files,project_site.PREFIX)
+                    require({k:r['project'] for k,r in actual.items()}==projects.registry(DATA/'projects'),
+                            'Published registry mismatch')
                     require('agents' in catalog and 'automatic_evidence' in catalog, 'Missing independent agent inputs')
                     from .core import encode, decode
                     from . import matrix

@@ -1,0 +1,113 @@
+"""Standalone reports and a nested, digest-bound section of the full portal."""
+from html import escape
+from pathlib import Path
+
+from . import core, projects, project_agent, project_page
+from .core import decode, encode, require, sha
+
+FORMAT='software-evidence/repositories/1'
+PREFIX='projects/'
+
+
+def directory(reports, nested):
+    back = '<a href="../index.html">← Software evidence</a>' if nested else 'Software evidence'
+    cards=[]
+    for key,report in sorted(reports.items()):
+        p,s=report['project'],report['snapshot']
+        counts=report['release']['counts']
+        name,tag=escape(p['name']),escape(p['tag'])
+        latest=s['latest_tag']
+        notice='' if latest==p['tag'] else (
+            ' · Latest release unknown' if not latest else ' · Latest release '+escape(latest))
+        changes=sum(map(len,report['changes'].values()))
+        revision='local HEAD' if s['branch']=='HEAD' else escape(s['branch'])
+        cards.append(f"""<article>
+<h2><a href="{key}/index.html">{name} <small>{tag}</small></a></h2>
+<div class="by">{p['repo']}{notice}</div>
+<dl><div><dt>Files read</dt><dd>{counts['read']:,}</dd></div>
+<div><dt>Detected calls</dt><dd>{counts['calls']:,}</dd></div>
+<div><dt>Source matches</dt><dd>{counts['matched']:,}</dd></div>
+<div><dt>Unresolved</dt><dd>{counts['unresolved']:,}</dd></div></dl>
+<p>{counts['skipped']:,} files skipped · {changes:,} file changes between this tag and {revision}</p>
+<nav><a href="{key}/index.html">Inspect source →</a>
+<a href="{key}/report.json">Report JSON</a><a href="{key}/agent.json">Agent request</a></nav></article>""")
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Repository reports · Software evidence</title><style>
+*{{box-sizing:border-box}}body{{background:#f6f8f8;color:#1b3239;margin:0;font:16px/1.55 system-ui,sans-serif}}
+main,header{{width:min(920px,92%);margin:auto}}main{{padding:1rem 0 3rem}}header{{padding:1rem 0;border-bottom:1px solid #dae3e4;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}}
+a{{color:#08695f;font-weight:600;text-underline-offset:4px}}a:hover{{color:#143c77}}
+h1{{letter-spacing:-.04em;font-size:clamp(2rem,5vw,2.7rem);margin:.6rem 0}}h2{{margin:0;font-size:1.42rem}}
+small,.by,article p{{color:#506368;font-size:.92rem}}.by{{margin-top:.2rem}}p{{max-width:78ch}}
+article{{background:white;border:1px solid #d4dfe1;border-radius:14px;margin:1.4rem 0;padding:clamp(1rem,4vw,1.8rem);overflow-wrap:anywhere}}
+dl{{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.35rem 0 .6rem}}dt{{color:#475f66;font-size:.9rem}}dd{{font-size:1.7rem;font-weight:650;margin:0}}
+nav{{border-top:1px solid #dce5e5;padding-top:1rem;display:flex;gap:.65rem 1.4rem;flex-wrap:wrap;font-size:.92rem}}
+@media(max-width:620px){{dl{{grid-template-columns:repeat(2,1fr)}}}}</style></head>
+<body><header>{back}<a href="catalog.json">Machine-readable catalog</a></header><main><h1>Repository reports</h1>
+<p>Inspect a tagged version, compare it with a second revision and check the findings against your own Git clone.
+Each project uses the same Python and C scanner.</p>
+<p>Counts below describe the selected tag. An unresolved call lacks a specific source observation.
+These reports measure source patterns only. They give no safety rating or runtime test credit.</p>
+{''.join(cards)}
+<h2>Check another repository</h2><p>From a copy of the generator, use <code>python3 -m portal projects add OWNER/REPO --out preview-site</code>.
+Review the selected paths before sharing the resulting site. The generator reads public source without running the target application.</p>
+</main></body></html>""".encode()
+
+
+def render(reports, *, nested=False):
+    require(type(reports) is dict and reports, 'Expected at least one repository report')
+    files={}
+    records={}
+    for key,report in sorted(reports.items()):
+        projects.validate(report)
+        p=report['project']
+        require(key==p['id'],'Wrong project path')
+        data={'index.html':project_page.render(report),'report.json':encode(report),
+              'agent.json':encode(project_agent.request(report))}
+        files.update({key+'/'+name:b for name,b in data.items()})
+        records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
+                          files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
+    files['index.html']=directory(reports,nested)
+    files['catalog.json']=encode(dict(schema=FORMAT,projects=records))
+    if not nested:
+        files['.nojekyll']=b''
+        files['SHA256SUMS']=core.inventory(files)
+    return files
+
+
+def save(root,reports):
+    return core.write_tree(root,render(reports),FORMAT)
+
+
+def restore(files, prefix=''):
+    catalog=decode(files[prefix+'catalog.json'])
+    require(catalog['schema']==FORMAT and type(catalog['projects']) is dict,'Wrong repository catalog')
+    reports={}
+    for key,row in catalog['projects'].items():
+        p=projects.pin(row['project'])
+        require(key==p['id'],'Wrong repository identifier')
+        raw=files[prefix+key+'/report.json']
+        require(sha(raw)==row['files']['report.json']['sha256'],'Report hash mismatch')
+        reports[key]=projects.validate(decode(raw))
+    return reports
+
+
+def read_site(root, registry=None):
+    files=core._read_tree(Path(root),FORMAT)
+    reports=restore(files)
+    require(render(reports)==files,'Repository pages differ from the reports')
+    if registry is not None:
+        require({k:r['project'] for k,r in reports.items()}==registry,
+                'Report identities differ from the registry')
+    return reports
+
+
+def publish(files,reports,curated):
+    for k in curated.keys() & reports.keys():
+        require(all(curated[k][field]==reports[k]['project'][field] for field in ('name','repo','tag','commit')),
+                'Conflicting source and curated project pins')
+    added=render(reports,nested=True)
+    files.update({PREFIX+path:raw for path,raw in added.items()})
+    return dict(path=PREFIX+'catalog.json',sha256=sha(added['catalog.json']),
+                page=PREFIX+'index.html',page_sha256=sha(added['index.html']),order=sorted(reports))

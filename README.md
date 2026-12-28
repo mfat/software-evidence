@@ -1,6 +1,19 @@
-# Software evidence for SSH Pilot and Flickterm
+# Software evidence
 
 [Open the evidence site](https://mfat.github.io/software-evidence/) · [Machine-readable catalog](https://mfat.github.io/software-evidence/catalog.json) · [Publication guide](DEPLOY.md)
+
+## Inspect a repository
+
+[Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)
+
+One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across all three projects. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below.
+
+```sh
+python3 -m portal projects add OWNER/REPO --registry my-projects --out preview-site
+python3 -m portal projects check --registry my-projects --site preview-site --replay
+```
+
+## Curated evidence for SSH Pilot and Flickterm
 
 [SSH Pilot TRUST.md](https://mfat.github.io/software-evidence/sshpilot/trust.md) · [Flickterm TRUST.md](https://mfat.github.io/software-evidence/flickterm/trust.md) · [Live observations](https://mfat.github.io/software-evidence/snapshot.json) · [Refresh history](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
 

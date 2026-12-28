@@ -1,0 +1,10 @@
+{
+  "id": "tvhplayer",
+  "repo": "mfat/tvhplayer",
+  "name": "TVHplayer",
+  "tag": "v4.9.1",
+  "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+  "roots": [
+    "tvhplayer"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "flickterm",
+  "roots": [
+    "plugin-api",
+    "src"
+  ],
+  "repo": "mfat/flickterm",
+  "name": "Flickterm",
+  "tag": "v0.1.16",
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50"
+}

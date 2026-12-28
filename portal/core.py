@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -190,11 +190,14 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         from . import automatic_site
         require(agent_inputs is not None, 'Missing pinned release requests')
         catalog['automatic_evidence'] = automatic_site.add(files,data,auto_history)
+    if repositories is not None:
+        from . import project_site
+        catalog['repositories'] = project_site.publish(files,repositories,projects)
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
                                pilot=pilot is not None, agents=agent_inputs is not None,
                                automatic=auto_history is not None, generated=generated_tests is not None,
-                               desktop=desktop_tests is not None)
+                               desktop=desktop_tests is not None, repositories=repositories)
     for row, digest, raw in cards:
         key = row['project']
         files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
@@ -208,7 +211,7 @@ def inventory(files):
                    if name != 'SHA256SUMS').encode()
 
 
-def _read_tree(root):
+def _read_tree(root, schema=FORMAT):
     require(not root.is_symlink() and root.is_dir(), 'Expected an ordinary site directory')
     files = {}
     for f in root.rglob('*'):
@@ -217,20 +220,25 @@ def _read_tree(root):
             files[f.relative_to(root).as_posix()] = f.read_bytes()
     require('catalog.json' in files and 'SHA256SUMS' in files and
             files['SHA256SUMS'] == inventory(files), 'Unexpected files or failed site checksums')
-    require(decode(files['catalog.json'])['schema'] == FORMAT, 'Unknown site format')
+    require(decode(files['catalog.json'])['schema'] == schema, 'Unknown site format')
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories)
+    return write_tree(root,files,FORMAT)
+
+
+def write_tree(root,files,schema):
+    """Safely replace an intact site of the same format."""
     root = Path(root).absolute()
     require(not root.is_symlink() and root.name not in ('', '.', '..'), 'Unsafe output path')
     root.parent.mkdir(parents=True, exist_ok=True)
     if root.exists():
         require(root.is_dir(), 'Output must be a directory')
         if any(root.iterdir()):
-            old = _read_tree(root)
+            old = _read_tree(root,schema)
             allowed_dirs = {str(p) for name in old for p in Path(name).parents}
             require(all(str(f.relative_to(root)) in allowed_dirs for f in root.rglob('*') if f.is_dir()),
                     'Unexpected directory in site')
@@ -240,7 +248,7 @@ def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execu
             target = stage/name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
-        _read_tree(stage)
+        _read_tree(stage,schema)
         if root.exists():
             root.rename(backup)
         try:
@@ -328,9 +336,13 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'desktop_tests' in catalog:
         from . import desktop
         desktop_tests = decode(files[desktop.PATH])['execution']
+    repositories = None
+    if 'repositories' in catalog:
+        from . import project_site
+        repositories=project_site.restore(files,project_site.PREFIX)
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
                                 execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                                generated_tests=generated_tests,desktop_tests=desktop_tests)
+                                generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
@@ -338,6 +350,8 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
                   pin='match' if expected else 'not_provided', site='match', declarations=mode,
                   reference_validator='pass' if (trust or profiles is not None) else 'not_run',
                   git='not_run', application_tests='not_run')
+    if repositories is not None:
+        report['repositories']={key:row['release']['counts'] for key,row in repositories.items()}
     if scans is not None:
         overview = decode(files['architecture/inventory.json'])
         report['inventory'] = {key:{label:item[label]['counts'] for label in ('release','branch')}
@@ -359,6 +373,10 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
                 k:desktop.outcomes(k,result) for k,result in desktop_tests['results'].items()}
         if pilot is not None:
             report['recorded_investigations'] = pilot['results']
+    if git is not None and project not in data['projects'] and repositories and project in repositories:
+        from . import projects
+        checks=projects.verify(repositories[project],project,git)
+        return dict(report,project=project,git=checks['git'],checks=[checks])
     if git is not None:
         require(project in data['projects'], 'Specify one catalog project for Git verification')
         sources = [src for r in rows if r['project'] == project for src in r['sources']]

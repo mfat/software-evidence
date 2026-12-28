@@ -96,7 +96,11 @@ def _in_scope(path, project):
 
 
 def _entries(root, commit, project):
-    raw = _git(root, "ls-tree", "-rzl", "--full-tree", commit, "--", *_ROOTS[project])
+    return _selected_entries(root, commit, _ROOTS[project], lambda path: _in_scope(path, project))
+
+
+def _selected_entries(root, commit, roots, include):
+    raw = _git(root, "ls-tree", "-rzl", "--full-tree", _oid(commit), "--", *roots)
     files = []
     for row in raw.split(b"\0"):
         if not row:
@@ -104,7 +108,7 @@ def _entries(root, commit, project):
         header, name = row.split(b"\t", 1)
         mode, kind, oid, length = header.decode("ascii").split()
         path = name.decode("utf-8", "backslashreplace")
-        if not _in_scope(path, project):
+        if not include(path):
             continue
         reason = ""
         size = 0
@@ -159,9 +163,20 @@ def source_files(directory: Path, commit: str, project: str):
         raise ValueError("Unsupported inventory project")
     root = Path(directory).resolve()
     _commit(root, commit)
+    yield from _bounded_files(root, _entries(root, commit, project))
+
+
+def selected_files(directory, commit, roots, include):
+    """Use the same bounded object reader for caller-specified source paths."""
+    root = Path(directory).resolve()
+    _commit(root, commit)
+    yield from _bounded_files(root, _selected_entries(root, commit, roots, include))
+
+
+def _bounded_files(root, entries):
     batch = []
     batch_size = read_count = total = 0
-    for path, oid, size, reason in _entries(root, commit, project):
+    for path, oid, size, reason in entries:
         if not reason:
             if read_count >= _MAX_FILES:
                 reason = "Inventory file count limit"

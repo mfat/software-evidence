@@ -1,0 +1,11 @@
+{
+  "id": "sshpilot",
+  "roots": [
+    "run.py",
+    "src/sshpilot"
+  ],
+  "repo": "mfat/sshpilot",
+  "name": "SSH Pilot",
+  "tag": "v6.6.10",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6"
+}

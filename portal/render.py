@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None):
     sidebar = ''
     groups = {}
     articles = []
@@ -200,6 +200,12 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
         articles.append(render_card(r,digest,raw,snapshot[key],declarations.get(key),mode,single))
     if not single:
         links = ''
+        if repositories:
+            links += '<a class="item" href="projects/index.html">'+icon('layers')+'Repository reports</a>'
+            for slug, item in sorted(repositories.items()):
+                if slug not in groups:
+                    links += (f'<a class="item" href="projects/{slug}/index.html">'+icon('code')
+                              +e(item['project']['name'])+' · Source report</a>')
         if explorer:
             links += '<a class="item" href="architecture/index.html" id="explore">' + icon('branch')+'Architecture &amp; coverage</a>'
             links += '<a class="item" href="architecture/index.html#sshpilot/release/evidence" id="auto-link">' + icon('test')+'Automated evidence</a>'
@@ -223,7 +229,7 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
         <label class="search">{icon("search")}<input type="search" aria-label="Search questions" placeholder="Search questions"><kbd>/</kbd></label>
         <nav aria-label="All questions">{''.join(''.join(g)+'</div>' for g in groups.values())}</nav>
         <p class="empty" hidden>No matching questions</p>
-        {links}<div class="base">{icon('file')}{len(cards)} questions · {len(groups)} projects</div></aside><div class="shade"></div>'''
+        {links}<div class="base">{icon('file')}{len(cards)} questions · {len(set(groups)|set(repositories or {}))} projects</div></aside><div class="shade"></div>'''
     title = e(cards[0][0]['question']) if single else 'Software evidence'
     css = (HERE/'style.css').read_text(encoding='utf-8')
     js = (HERE/'reader.js').read_text(encoding='utf-8')

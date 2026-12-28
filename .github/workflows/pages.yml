@@ -135,7 +135,7 @@ jobs:
       CHECKED_HISTORY: ${{ needs.probes.outputs.history }}
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     outputs:
       publication: ${{ steps.fingerprints.outputs.publication }}
     permissions:
@@ -169,13 +169,19 @@ jobs:
         env:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m portal refresh
-      - name: Inventory pinned releases and current branches, then build both reports
+      - name: Build reports from the repository registry
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B -m portal projects build --registry data/projects --fetch --out "$RUNNER_TEMP/repository-site"
+      - name: Replay all registered source reports from fresh Git objects
+        run: python3 -B -m portal projects check --site "$RUNNER_TEMP/repository-site" --registry data/projects --replay
+      - name: Inventory pinned releases and current branches, then build the combined site
         env:
           DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
           GENERATED_CASES: ${{ needs.probes.outputs.matrix }}
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
-        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes
+        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes --projects "$RUNNER_TEMP/repository-site"
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust --published
       - name: Record the expected public file hashes
@@ -185,7 +191,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -230,6 +236,7 @@ jobs:
             ok=yes
             while read -r digest path; do
               [[ "$digest" =~ ^[a-f0-9]{64}$ && "$path" =~ ^[a-z0-9./-]+$ && "$path" != /* && "$path" != *..* ]] || exit 1
+              mkdir -p -- "$(dirname -- "$path")"
               url="https://mfat.github.io/software-evidence/$path"
               if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
                 "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then

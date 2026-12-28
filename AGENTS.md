@@ -1,5 +1,7 @@
 # Extending the evidence portal
 
+For repository onboarding, start with [the portable reporting guide](PROJECTS.md). Use the registry and the public commands. Never add a project name or repository-specific API assumptions to the portable scanner. Reproduce an unrelated tagged Git fixture, keep unsupported calls visible and verify that target code never runs. Keep all source-only reports independent of the curated publisher declarations, application test drivers and hosted model jobs.
+
 Start with [the automated evidence guide](AUTOMATION.md) and [the architecture guide](ARCHITECTURE.md). Work on one app revision and one precise behavior at a time. Read [the daily proposal guide](AGENT.md) before reviewing agent artifacts. A draft is untrusted input. Reproduce the source test and its control, and distinguish a proposed experiment from a fixed check that actually ran.
 
 For a portable author or verifier request, use [the public agent page](https://mfat.github.io/software-evidence/agents/) or [the local bridge](AGENT.md#use-your-own-agent). Follow the requested response shape. For a version 2 author request, select a checked source property and a numbered observation. If the observation list is empty, use observation 1 to cite the chosen source property. Let the verifier derive the statement, line, scope and ID from the replay. Keep both agents’ judgments separate from measured results. Neither role can change a declaration or approve a finding.
