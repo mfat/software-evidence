@@ -201,6 +201,19 @@ class _Check(ast.NodeVisitor):
 
 
 @dataclass(frozen=True)
+class _Substitution:
+    """Keep Python's replacement-template parsing in a trusted library frame.
+
+    CPython resolves re helpers through the calling frame for backreferences.
+    A selected function must never receive an import built-in for this.
+    """
+    pattern: re.Pattern
+
+    def sub(self,replacement,text):
+        return self.pattern.sub(replacement,text)
+
+
+@dataclass(frozen=True)
 class _Selection:
     _function: ast.FunctionDef
     _names: tuple
@@ -223,7 +236,7 @@ class _Selection:
         available = dict(_BUILTINS,**_URLS,ipaddress=SimpleNamespace(ip_address=ipaddress.ip_address),
                          socket=SimpleNamespace(create_connection=None))
         env={name:available[name] for name in self._names if name in available}
-        env.update({key:re.compile(pattern) for key,pattern in self._regexes.items()})
+        env.update({key:_Substitution(re.compile(pattern)) for key,pattern in self._regexes.items()})
         env['__builtins__']={}
         code=compile(ast.Module(body=[self._function],type_ignores=[]),'<selected>','exec',
                      dont_inherit=True,optimize=0)

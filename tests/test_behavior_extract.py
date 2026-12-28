@@ -46,6 +46,18 @@ class BehaviorExtract(TestCase):
         with self.assertRaises(ValueError):
             self.pick(source,'web-address')
 
+    def test_backreferences_preserve_labels_without_import_access(self):
+        source = r"""
+            import re
+            HIDE = re.compile(r'(?i)(pass=)[^ ]+')
+            def sample(value):
+                return HIDE.sub(r'\1hidden', str(value))
+        """
+        fn=self.pick(source,'redact-text').load()
+        self.assertEqual(fn('a PASS=sample z'),'a PASS=hidden z')
+        self.assertEqual(fn.__globals__['__builtins__'],{})
+        self.assertNotIn('re',fn.__globals__)
+
     def test_vetted_standard_library_dependencies(self):
         source = '''
             import ipaddress
