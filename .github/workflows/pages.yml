@@ -92,7 +92,8 @@ jobs:
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json history/index.html history/catalog.json history/tests/*.json
+            shopt -s nullglob
+            sha256sum agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -130,9 +131,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p sshpilot flickterm architecture investigations history/tests
+          mkdir -p agents sshpilot flickterm architecture investigations history/tests
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -ge 14
+          test "$(wc -l < expected.txt)" -ge 16
           for attempt in {1..10}; do
             ok=yes
             while read -r digest path; do

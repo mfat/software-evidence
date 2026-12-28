@@ -32,6 +32,10 @@ MODELS = {
         '91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf',
         1117320736, '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e')
 }
+REVIEWER = Package(
+    'https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/resolve/'
+    '78eb92a46fc37e6b524df991ed9aca9bc6aa7b80/Phi-4-mini-instruct-Q4_K_M.gguf',
+    2491874272, '88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a')
 DEFAULT = 'qwen3-4b'
 CONTEXT = 8192
 FIELDS = ('question','finding','test_input','expected','control','limit','open')
@@ -66,7 +70,7 @@ def settings(env):
 
 def obtain(package, path):
     """Fetch a fixed HTTPS dependency and verify its exact size and digest before use."""
-    require(package in (RUNTIME,*MODELS.values()) and not path.exists(), 'Unexpected download')
+    require(package in (RUNTIME,REVIEWER,*MODELS.values()) and not path.exists(), 'Unexpected download')
     proc = subprocess.run(['/usr/bin/curl','--disable','--fail','--silent','--location','--proto','=https',
         '--proto-redir','=https','--max-redirs','5','--connect-timeout','20','--max-time','300',
         '--max-filesize',str(package.size),'--output',str(path),package.url],
@@ -86,7 +90,7 @@ def check_package(path, package):
 def provision(root, model):
     weight, archive = root/'model.gguf',root/'runtime.tar.gz'
     obtain(RUNTIME,archive)
-    obtain(MODELS[model],weight)
+    obtain(REVIEWER if model=='phi4-mini' else MODELS[model],weight)
     with tarfile.open(archive,'r:gz') as tar:
         tar.extractall(root,filter='data')
     return root/'llama-b13758'/'llama-completion',weight
@@ -127,20 +131,29 @@ def validate_text(draft, choices, support):
             and type(draft['choice']) is int and draft['choice'] in choices
             and type(draft['support']) is int and draft['support'] in support,
             'Unexpected draft schema or reference')
-    for field in FIELDS:
+    validate_fields(draft,FIELDS)
+    require(len({draft[k].strip().casefold() for k in ('test_input','expected','control')})==3,
+            'Expected an independent control')
+    return draft
+
+
+def validate_fields(draft, fields):
+    for field in fields:
         text = draft[field]
         require(isinstance(text,str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ,.?_()'-]{7,349}",text)
                 and not re.search(r'(?i)(?:\bwww\.|[a-z0-9_-]+\.(?:com|net|org|io|dev|app|me|ai)\b|'
                                   r'\d{7}|[a-z0-9_]{40}|(?:\d+[.]){3}\d+|github_pat_|gh[pousr]_|sk-[a-z0-9]{8}|'
                                   r'\b(?:guaranteed safe|certified|vulnerability|exploit|malware)\b)',text),
                 'Unsupported draft content')
-    require(len({draft[k].strip().casefold() for k in ('test_input','expected','control')})==3, 'Expected an independent control')
-    return draft
 
 
 def infer(engine, context, options, tokens):
-    binary, weight = engine
     prompt, grammar, choices, support = make_input(context,options)
+    return validate_text(complete(engine,prompt,grammar,tokens),choices,support)
+
+
+def complete(engine, prompt, grammar, tokens):
+    binary, weight = engine
     require(type(tokens) is int and 384 <= tokens <= 896, 'Token limit out of range')
     with TemporaryDirectory(prefix='draft-') as name:
         root = Path(name)
@@ -155,4 +168,4 @@ def infer(engine, context, options, tokens):
             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=300)
         require(result.returncode==0 and len(result.stdout)<=8192, 'Inference failed')
         output = result.stdout.strip().removesuffix(b'[end of text]').strip()
-        return validate_text(decode(output),choices,support)
+        return decode(output)

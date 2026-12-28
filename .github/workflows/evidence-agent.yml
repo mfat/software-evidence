@@ -25,6 +25,9 @@ jobs:
     timeout-minutes: 26
     permissions:
       contents: read
+    outputs:
+      sshpilot: ${{ steps.fingerprint.outputs.sshpilot }}
+      flickterm: ${{ steps.fingerprint.outputs.flickterm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +39,16 @@ jobs:
           EVIDENCE_AGENT_MODEL: ${{ vars.EVIDENCE_AGENT_MODEL }}
           EVIDENCE_AGENT_TOKENS: ${{ vars.EVIDENCE_AGENT_TOKENS }}
         run: python3 -B -m portal.agent investigate
+      - name: Bind the next job to the exact proposal files
+        id: fingerprint
+        run: |
+          set -euo pipefail
+          for app in sshpilot flickterm; do
+            file="review-output/$app.json"
+            if [[ -f "$file" ]]; then
+              echo "$app=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+            fi
+          done
       - name: Retain proposals for review only
         if: ${{ !cancelled() && hashFiles('review-output/*.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -46,5 +59,44 @@ jobs:
             review-output/sshpilot.txt
             review-output/flickterm.json
             review-output/flickterm.txt
+          retention-days: 14
+          if-no-files-found: error
+
+  verify:
+    name: Reproduce the checks and request an independent second opinion
+    needs: investigate
+    if: >-
+      github.repository == 'mfat/software-evidence' && github.ref == 'refs/heads/main' &&
+      vars.EVIDENCE_AGENT_REVIEWER != 'off' &&
+      (needs.investigate.outputs.sshpilot != '' || needs.investigate.outputs.flickterm != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read this run's proposals only
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence-proposals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: author-artifact
+      - name: Verify pinned Git sources and review drafts using Phi-4 mini
+        run: python3 -B -m portal.agent_verifier
+        env:
+          AUTHOR_SSHPILOT: ${{ needs.investigate.outputs.sshpilot }}
+          AUTHOR_FLICKTERM: ${{ needs.investigate.outputs.flickterm }}
+          EVIDENCE_AGENT_TOKENS: ${{ vars.EVIDENCE_AGENT_TOKENS }}
+      - name: Retain the second opinions separately
+        if: ${{ !cancelled() && hashFiles('verification-output/*.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-reviews-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            verification-output/sshpilot.json
+            verification-output/sshpilot.txt
+            verification-output/flickterm.json
+            verification-output/flickterm.txt
           retention-days: 14
           if-no-files-found: error

@@ -62,15 +62,17 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            execution = pilot = None
+            execution = pilot = agent_inputs = None
             if args.with_probes:
                 from .core import decode
                 from .probe_runner import validate as validate_results
                 execution=decode(os.environ['EVIDENCE_PROBES'].encode())
                 validate_results(execution,values['projects'],live=True)
                 pilot=decode(os.environ['EVIDENCE_PILOT'].encode())
+                from .agent_site import collect as collect_requests
+                agent_inputs = collect_requests
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
-                        scans=scans, execution=execution, pilot=pilot)
+                        scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -91,7 +93,8 @@ def main():
                 require(report.get('inventory'), 'Missing source inventory')
                 if os.environ.get('GITHUB_ACTIONS')=='true':
                     from .probe_runner import validate as validate_results
-                    _,_,data,_,_=unpack_site(args.site)
+                    _,catalog,data,_,_=unpack_site(args.site)
+                    require('agents' in catalog, 'Missing independent agent inputs')
                     from .investigations import validate as validate_investigations
                     receipt=read(args.site/'architecture/probes.json')
                     validate_results(receipt,data['projects'],live=True)

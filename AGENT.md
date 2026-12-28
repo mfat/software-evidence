@@ -4,11 +4,68 @@
 
 At 06:17 UTC each day, GitHub Actions requests a new proposal for **one SSH Pilot call and one Flickterm call**. The owner of this evidence repository controls its schedule, model, tests and workflow. A maintainer can run it manually on main. Changes on main to the agent workflow, implementation, drivers or agent tests also trigger a run. The Pages publisher runs separately.
 
-## Read a proposal
+## Use your own agent
+
+[Choose SSH Pilot or Flickterm](https://mfat.github.io/software-evidence/agents/). Select **Copy prompt** and paste it into any agent that can return JSON. Select **Download JSON** on the same card and save your agent’s answer as **response.json**. Keep the original request because the site rotates to another call each day. The page sends nothing to the agent. You decide which service sees the excerpt and what permissions it has. Use a chat without tools or repository access. Do not send private data.
+
+You can automate this exchange with a local model, a coding assistant or a service you control. Your adapter reads a request, supplies its SHA-256 and returns a JSON object matching the included response_shape. The bridge never launches an agent or requests a provider secret. It accepts no patches or commands. There is no remote callback, hosted account connection or provider-specific integration.
+
+### Check an answer
+
+Use a trusted clone of [software-evidence](https://github.com/mfat/software-evidence) with Python 3.12, Git and a C compiler on Linux. Keep a full [SSH Pilot](https://github.com/mfat/sshpilot) or [Flickterm](https://github.com/mfat/flickterm) clone next to it. Run these commands from the evidence repository. For Flickterm, replace every occurrence of sshpilot with flickterm. Choose unused output paths.
+
+If you already downloaded the request, **skip this export**. To obtain a request directly from the current public queue, run the following command. Add the optional --id argument with a full eligible release record ID to choose another call.
+
+~~~sh
+python3 -B -m portal.agent_bridge export --project sshpilot --git ../sshpilot --out sshpilot.json
+~~~
+
+Give the agent the request and its printed digest. If you copied the prompt, the digest is already there. Save just the JSON response, without a Markdown fence. Check it locally.
+
+~~~sh
+python3 -B -m portal.agent_bridge import --project sshpilot --git ../sshpilot --request sshpilot.json --response response.json --out proposal.json
+~~~
+
+The importer reconstructs the request from Git, validates the chosen line and check, runs the selected source assertion with its control and runs any matching fixed test. A valid response only means the exchange passed these checks. Its explanation can still be wrong.
+
+### Ask another agent to review the result
+
+Export a verifier request. Use the local proposal or an unmodified proposal JSON from a hosted run. The exporter independently reproduces the saved results first.
+
+~~~sh
+python3 -B -m portal.agent_bridge export --role verifier --project sshpilot --git ../sshpilot --proposal proposal.json --out verify.json
+~~~
+
+Give **verify.json** and the printed request SHA-256 to a second agent. Ask it to return only the specified JSON. Save that reply as **verdict.json**, then check it and replay the saved report.
+
+~~~sh
+python3 -B -m portal.agent_bridge import --project sshpilot --git ../sshpilot --request verify.json --response verdict.json --out review.json
+python3 -B -m portal.agent_bridge replay --project sshpilot --git ../sshpilot --request verify.json --proposal review.json
+~~~
+
+Only author export needs the live queue. Import, reviewer export and replay work offline with the matching generator revision and local Git objects. They never upload a reply. All external reports are marked **external_unverified** and **pending_review**. The interface cannot establish who wrote an answer or whether you chose independent agents.
+
+### For integration authors
+
+The [catalog](https://mfat.github.io/software-evidence/catalog.json) lists the current requests under agents.requests by project. Resolve each path relative to the site root and compare the SHA-256 of its exact bytes with sha256 in that entry. Missing keys mean there is no request for that project. The hash binds the request to the catalog. For independent checking, reconstruct the request against the local release as described above.
+
+- Read the [request and response definitions](portal/agent_protocol.py) and [local bridge](portal/agent_bridge.py). The request schema is software-evidence/agent-request/1. Always supply the original file digest as request_sha256. Do not ask a language model to calculate it.
+- An author returns request_sha256 and draft. The draft includes integer choice and support from the request, followed by question, finding, test_input, expected, control, limit and open.
+- A verifier returns request_sha256 and review. The review includes judgment (consistent, revise or insufficient), integer support, reason, limitation and follow_up.
+- The instructions field specifies text limits and allowed characters. No extra keys or Markdown. The local bridge rejects mismatched digests, unsupported choices, duplicate keys and unexpected result fields. Use a new output file for each run. Only this repository’s original, reviewed drivers can execute selected application code.
+
+## What the hosted reviewer does
+
+The second job uses a fresh runner, a fresh checkout of both pinned releases and a different model family. It compares proposal file digests with the first job’s outputs, checks the run and attempt, reconstructs the selected call, repeats the source check and control, and reruns any matching fixed behavior test. The [reviewer](portal/agent_verifier.py) receives the draft and filtered source with the observed results. A separate source assertion and edited control run when a different check is available.
+
+Read the measured observations separately from the model’s opinion. For example, the Flickterm driver simulates Close and counts launch requests. If a draft asks about Close after that test passed, a deterministic note flags the overlap even if both models miss it. A passing test cannot tell us whether a real browser opened. A disagreement calls for inspection. Even two agreeing models never grant approval. Both hosted jobs remain under the same repository owner.
+
+## Read a hosted proposal
 
 1. Open a completed agent run and check the summary for both project names. The links in the summary point to the exact lines in the release. An unsuccessful run can still retain a proposal for the other app.
 2. Download the **evidence-proposals** artifact at the bottom of the run. Open sshpilot.txt and flickterm.txt first. Each draft includes a proposed answer, a test idea with a control, a limit, an open question and source links. The matching JSON files contain the selected check, edited control, results, hashes and workflow identity.
-3. Compare the SHA-256 of each JSON file with the proposal hash logged by the generation step. Verify the workflow revision and run number on GitHub. The workflow requests 14 days of artifact retention. Save any observations you want to keep before they expire.
+3. Download **evidence-reviews** from the same attempt. Its text files separate the second model’s assessment from the independently replayed checks. Its JSON files bind each review to a specific proposal. If the second job failed or was disabled, a proposal alone has no second opinion.
+4. Compare the SHA-256 of each JSON file with the corresponding hash logged by the generation or verification step. Verify the workflow revision and run number on GitHub. The workflow requests 14 days of artifact retention. Save any observations you want to keep before they expire.
 
 **These are unapproved drafts.** The repository is public. Treat its Actions artifacts as public too. The agent posts no issues, comments or pull requests. No draft changes the live site, the declarations, the review queue, the historical archive or the applications. Only the separate publication process can publish a reviewed finding.
 
@@ -22,28 +79,31 @@ At 06:17 UTC each day, GitHub Actions requests a new proposal for **one SSH Pilo
 
 ## Control cost and access
 
-The agent uses an ordinary Ubuntu 24.04 GitHub-hosted runner with read-only repository permissions, no persisted checkout credential and no provider key. It downloads pinned public weights and a CPU build of llama.cpp, checks their sizes and SHA-256 digests, then runs offline inference with a reduced environment. The model has no tools. The process boundary is designed for these fixed dependencies and reviewed functions. It is not a sandbox for arbitrary code.
+Each job uses a separate Ubuntu 24.04 GitHub-hosted runner with read-only repository permissions, no persisted checkout credential and no provider key. It downloads pinned public weights and a CPU build of llama.cpp, checks their sizes and SHA-256 digests, then runs offline inference with a reduced environment. The model has no tools. The process boundary is designed for these fixed dependencies and reviewed functions. It is not a sandbox for arbitrary code.
 
-The model API budget is **zero**. There is no paid inference path. Each run has a 26-minute limit, at most two model calls, an 8,192-token context per call and a default maximum of 1,280 generated tokens in total. The caps apply to each run, including manual reruns. GitHub runner and artifact usage are governed by the repository plan. The workflow has no deployment, repository write or model-service permission.
+The model API budget is **zero**. There is no paid inference path. Each job has a 26-minute limit and makes at most two model calls with an 8,192-token context per call. A complete run allows up to four calls and defaults to a total limit of 2,560 generated tokens. The caps apply to each run, including manual reruns. GitHub runner and artifact usage are governed by the repository plan. The workflow has no deployment, repository write or model-service permission.
 
-Use [Actions variables](https://github.com/mfat/software-evidence/settings/variables/actions) in the evidence repository. Both variables are optional.
+Use [Actions variables](https://github.com/mfat/software-evidence/settings/variables/actions) in the evidence repository. All variables are optional.
 
 | Variable | Default | Options |
 |---|---|---|
 | EVIDENCE_AGENT_MODEL | qwen3-4b | qwen3-4b, qwen2.5-1.5b, off |
-| EVIDENCE_AGENT_TOKENS | 640 | Integer from 384 to 896 per app |
+| EVIDENCE_AGENT_REVIEWER | phi4-mini | Leave unset for Phi-4 mini or set off to skip the second job |
+| EVIDENCE_AGENT_TOKENS | 640 | Integer from 384 to 896 per app per job |
 
-The smaller model uses fewer resources and may give weaker answers. Lower token limits may truncate a draft. An unsupported setting fails closed. Set the model to **off** to skip generation. Disable the workflow in GitHub Actions to stop scheduling it. The five original release checks and twenty Phase 1 investigations continue independently.
+The smaller model uses fewer resources and may give weaker answers. Lower token limits may truncate a draft. Unknown author models and invalid token limits stop generation. The reviewer model is fixed. Set the model to **off** to skip generation. Disable the workflow in GitHub Actions to stop scheduling it. The five original release checks and twenty Phase 1 investigations continue independently.
 
-[Model and runtime pins](portal/agent_model.py) · [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9) · [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) · [llama.cpp b13758](https://github.com/ggml-org/llama.cpp/releases/tag/b13758)
+[Model and runtime pins](portal/agent_model.py) · [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9) · [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) · [Phi-4 mini Instruct](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/tree/78eb92a46fc37e6b524df991ed9aca9bc6aa7b80) · [llama.cpp b13758](https://github.com/ggml-org/llama.cpp/releases/tag/b13758)
 
 ## Replay without a model
 
-Use a trusted copy of the evidence repository at the revision from the original run, with Git, Python 3.12 and a C compiler on Linux. Place the downloaded files in review-output and the two app clones alongside the evidence repository. Use full clones containing the cited release commits. Inspect the fixed [Python](probes/agent_registry.py) and [C](probes/agent_website.c) drivers before running. Replays use the locally pinned release objects even if the working tree has changed.
+Use a trusted copy of the evidence repository at the revision from the original run, with Git, Python 3.12 and a C compiler on Linux. Place the proposals in review-output, the reviews in verification-output and the two app clones alongside the evidence repository. Use full clones containing the cited release commits. Inspect the fixed [Python](probes/agent_registry.py) and [C](probes/agent_website.c) drivers before running. Replays use the locally pinned release objects even if the working tree has changed.
 
 ~~~sh
 python3 -B -m portal.agent replay --proposal review-output/sshpilot.json --git ../sshpilot
 python3 -B -m portal.agent replay --proposal review-output/flickterm.json --git ../flickterm
+python3 -B -m portal.agent_verifier replay --proposal review-output/sshpilot.json --review verification-output/sshpilot.json --git ../sshpilot
+python3 -B -m portal.agent_verifier replay --proposal review-output/flickterm.json --review verification-output/flickterm.json --git ../flickterm
 ~~~
 
 Replay reconstructs the call and options, repeats the source check and control, runs any matching fixed check and compares the resulting data with the saved file. It uses no network or model. It does not authenticate the draft, regenerate prose, validate the truth of model text or establish that it came from a particular model. Compare the original run log and independently inspect each cited source. Model output can vary between CPUs.

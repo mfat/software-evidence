@@ -6,3 +6,5 @@ __pycache__/
 /preview/
 .DS_Store
 /review-output/
+/author-artifact/
+/verification-output/

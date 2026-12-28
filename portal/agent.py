@@ -18,9 +18,10 @@ KEYS = ('sshpilot','flickterm')
 ERRORS = (ValueError,KeyError,OSError,TypeError,AttributeError,RecursionError,subprocess.SubprocessError)
 
 
-def origin(env):
+def origin(env, *, job='investigate'):
     require(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_REPOSITORY')==REPO
-            and env.get('GITHUB_REF')=='refs/heads/main' and env.get('GITHUB_JOB')=='investigate'
+            and env.get('GITHUB_REF')=='refs/heads/main' and job in ('investigate','verify')
+            and env.get('GITHUB_JOB')==job
             and env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch','push'),
             'Unexpected agent workflow')
     return dict(repo=REPO,revision=env['GITHUB_SHA'],run=int(env['GITHUB_RUN_ID']),

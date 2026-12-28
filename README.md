@@ -10,9 +10,9 @@ A small Python generator serves two audiences. A person can read a question abou
 
 ## Daily proposals
 
-[View agent runs and review artifacts](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Control the model and replay tests](AGENT.md)
+[Use your own agent](https://mfat.github.io/software-evidence/agents/) · [View agent runs and review artifacts](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Control the model and replay tests](AGENT.md)
 
-The read-only agent takes one pending release call per app each day, drafts an explanation and a behavioral test, and runs a source check with a modified control. It runs a separate behavior check only where a matching reviewed driver exists. Actions artifacts contain unapproved proposals. They never automatically change the public reports.
+The read-only agent takes one pending release call per app each day, drafts an explanation and a behavioral test, and runs a source check with a modified control. It runs a separate behavior check only where a matching reviewed driver exists. A different model reviews the draft on a fresh runner after the checks are repeated. Anyone can also copy a request, use any agent that returns JSON and verify the reply against a local release clone. Actions artifacts contain unapproved proposals and separate opinions. They never automatically change the public reports.
 
 ## Release investigations
 
