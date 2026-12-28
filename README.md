@@ -8,11 +8,17 @@ GitHub Actions refreshes both projects daily at 04:23 UTC, on pushes to main and
 
 A small Python generator serves two audiences. A person can read a question about an app and follow the answer to the exact lines that support it. An agent can read the same record as JSON and check it against Git. Everything runs locally. The project has no public brand, account, analytics or required AI service.
 
+## Release investigations
+
+[SSH Pilot](https://mfat.github.io/software-evidence/investigations/#sshpilot) · [Flickterm](https://mfat.github.io/software-evidence/investigations/#flickterm) · [Report JSON](https://mfat.github.io/software-evidence/investigations/report.json)
+
+Ten questions per app link to the release code, a behavioral test with a control, its result and an open question. Try [password lookup order](https://mfat.github.io/software-evidence/investigations/#askpass-login-order) or [what a new plugin receives](https://mfat.github.io/software-evidence/investigations/#plugin-initial-view). Each test exercises selected functions with simulated dependencies. The findings apply only to the named release and tested inputs.
+
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs five isolated behavioral tests on pinned release files. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and the twenty release investigations on pinned files. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 

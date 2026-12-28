@@ -36,7 +36,7 @@
   const qlink = id => '../index.html#'+id;
 
   const automatic=report.automatic;
-  const extraStatus={fact:'Source check matched',pending:'No matching check',queue:'Agent queue'};
+  const extraStatus={fact:'Source check matched',pending:'No matching check',queue:'Agent queue',investigation:'Release investigations'};
   const outcomes={pass:'Passed',fail:'Failed',error:'Run error'};
   function displayCases() {
     const area=el('test-cases');
@@ -50,6 +50,12 @@
     summary.append(link('Workflow run ↗',first.run,true));
     if (report.history) summary.append(' · ',link('Archive','../history/index.html#tests'));
     area.append(summary);
+    const batch=project.investigations;
+    if (batch) {
+      const group=node('p');
+      group.append(link('Release investigations · '+batch.passed+' of '+batch.total+' passed →','../'+batch.page));
+      area.append(group);
+    }
     for (const test of project.cases) {
       const detail=node('details',null,'result'), title=node('summary');
       title.append(node('span',outcomes[test.outcome],'outcome '+test.outcome),node('span',test.title));
@@ -79,7 +85,7 @@
         const cell=node('td'), b=node('button',fmt(counts[field]),'link');
         b.type='button';
         b.disabled=!counts[field];
-        const unit=field==='checked'?'source check':'unresolved call';
+        const unit=field==='checked'?'source check':'call without a matching rule';
         b.setAttribute('aria-label',topic.title+' · '+counts[field]+' '+unit+(counts[field]===1?'':'s'));
         b.onclick=()=>{
           clear(filter,'',kind);
@@ -104,7 +110,11 @@
     } else {
       box.append(node('p','The scanner located this call. No rule established a more specific claim.'));
     }
-    if (!c.note) {
+    if (c.investigation) {
+      const item=c.investigation, line=node('p');
+      line.append(node('span',outcomes[item.outcome],'outcome '+item.outcome),' ',link(item.question,'../'+item.page));
+      box.append(node('h3','Release investigation'),line);
+    } else if (!c.note) {
       const plan=node('details',null,'next-check');
       plan.append(node('summary','Suggested investigation'),node('p',topic.question),
         node('p',topic.test_plan),node('p','Proposed work. No test result is inferred for this call.','sub'));
@@ -216,7 +226,7 @@
     if (kind==='documented') return Boolean(c.note);
     if (kind==='undocumented') return !c.note;
     if (kind==='pending') return !!c.evidence && !c.fact;
-    if (kind==='queue') return !!c.evidence && !c.note;
+    if (kind==='queue') return !!c.evidence && !c.note && c.investigation?.outcome!=='pass';
     return kind==='total' || Boolean(c[kind]);
   }
   function clear(status='total',area='',category='') {
@@ -238,7 +248,8 @@
     if(kind==='queue') filtered.sort((a,b)=>Number(a.f.change==='same')-Number(b.f.change==='same')||Number(!!a.c.fact)-Number(!!b.c.fact));
     const hint=el('focus-help');
     hint.hidden=!Object.hasOwn(extraStatus,kind);
-    hint.textContent=kind==='queue'?(release?'Priority calls without an authored note. ':'All priority calls on this branch. ')+
+    hint.textContent=kind==='investigation'?'Expand a call to follow its release test and read the limits.':
+      kind==='queue'?(release?'Priority calls without a walkthrough note or passing investigation. ':'All priority calls on this branch. ')+
       'Changed files and unresolved calls come first. Open a row for the proposed investigation.':
       'These checks cover credentials, processes, network communication and plugins. No runtime behavior is inferred.';
     const max=Math.max(1,Math.ceil(filtered.length/perPage));
@@ -254,7 +265,9 @@
       left.append(node('code',c.symbol),node('small',label(f,c)));
       right.append(node('b',report.categories[c.category]),node('small',f.area));
       if (release) {
-        tags.append(node('span',n?'Documented':'Undocumented',n?'':'un'));
+        if (c.investigation) tags.append(node('span','Investigation · '+outcomes[c.investigation.outcome],
+          c.investigation.outcome==='pass'?'found':'review'));
+        else tags.append(node('span',n?'Documented':'Undocumented',n?'':'un'));
         if (c.related_test) tags.append(node('span','Related test'));
       } else tags.append(node('span',changeText[f.change],f.change==='same'?'un':'review'));
       if (c.fact) tags.append(node('span','Source check','found'));
@@ -289,7 +302,7 @@
     const areas=new Map(),cats=new Map();
     for (const f of view.files) for (const c of f.calls) {
       const n=c.note?project.notes[c.note]:null;
-      const row={f,c,n,index:[f.path,c.symbol,c.function,c.line,c.rule,f.area,c.evidence,c.fact,automatic.rules[c.fact]?.claim,n?.label,n?.description].join(' ').toLowerCase()};
+      const row={f,c,n,index:[f.path,c.symbol,c.function,c.line,c.rule,f.area,c.evidence,c.fact,c.investigation?.question,automatic.rules[c.fact]?.claim,n?.label,n?.description].join(' ').toLowerCase()};
       rows.push(row);
       if (n) byNote.set(c.note,row);
       areas.set(f.area,1+(areas.get(f.area)||0));
@@ -307,7 +320,7 @@
       return b;
     }));
     el('explain').textContent=(release?
-      'Each match is one call site. Undocumented means no authored note. Automatic checks are counted separately. Test links do not prove execution. Review and test counts overlap other categories. ':
+      'Each match is one call site. Undocumented means no walkthrough note. Release investigations and source checks are counted separately. Test links do not prove execution. Review and test counts overlap other categories. ':
       'This is a separate scan of the latest observed branch. Explanations and test links stay with the release. ')+
       'Review flags cover calls in differing files, computed Python open modes and C opens without an explicit write flag.';
     el('walkthrough').hidden=!release || !project.flows.length;

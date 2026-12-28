@@ -1,0 +1,246 @@
+{
+  "project": "sshpilot",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "inputs": {
+    "src/sshpilot/window.py": "684880788c5e03e9e2e73117df2a91278592a5d01acc2f77e8c26b40825c2777",
+    "src/sshpilot/update_checker.py": "d06561b6c32591ad123bca1b3f9ea645f43b21fc07366da6a4f7bbc3d3bba985",
+    "src/sshpilot/plugins/registry_client.py": "ffab069b614f0859ad8a2e36237dd1c8083f7b444f9fb2bea8006ba585de5255",
+    "src/sshpilot/daemon/pre_connection_command.py": "5cc19881cd3369f6695e865d2a75b445810dc99d28f38910123d77021819828e",
+    "src/sshpilot/plugins/api.py": "c26eed1f4fa123ea6ff7f216b4510d8d493853519764b3e5e2318a5542ed2243",
+    "src/sshpilot/self_update.py": "89412607b7e17b8b3da5de804bf43279251f7aacfba8ea73b25ecb50c68ea008",
+    "src/sshpilot/appimage_env.py": "f2153ecdc8ff355a1fe998e8fc0144a05a70cfa5bd315bf9b71594a9a0eb8c4d"
+  },
+  "cases": [
+    {
+      "id": "ssh-startup-check",
+      "record": "eae3eb6f1e51ea49e3c6d005d461cc42d82a7641cd3861903a2fef2d12fffc84",
+      "question": "Does SSH Pilot contact GitHub when the window opens?",
+      "finding": "After the first frame, SSH Pilot applies the installer choice and reads the startup update setting. If the setting is missing, it defaults to on. When enabled, the checker requests the latest SSH Pilot release from GitHub and includes the app version in its User-Agent header. Turning the setting off skips this request.",
+      "method": "Use a fake installer and run the worker synchronously. With the setting missing or enabled, capture the destination, version header and five-second timeout. Return a newer release and then the current version. Only the newer one produces an update. Disable the setting and check that no third request occurs.",
+      "limit": "The installer does nothing in this test. A simulated reply replaces the network and the desktop callback. This covers only the startup update check.",
+      "open": "Which setting does each installer leave in place before the first launch?",
+      "references": [
+        {
+          "path": "src/sshpilot/window.py",
+          "lines": [
+            1725,
+            1738
+          ],
+          "why": "The window defers the check until after the first frame and reads the preference."
+        },
+        {
+          "path": "src/sshpilot/window.py",
+          "lines": [
+            1747,
+            1758
+          ],
+          "why": "The enabled path starts the check. The disabled path cleans up downloads."
+        },
+        {
+          "path": "src/sshpilot/update_checker.py",
+          "lines": [
+            19,
+            19
+          ],
+          "why": "The release address points to the GitHub API."
+        },
+        {
+          "path": "src/sshpilot/update_checker.py",
+          "lines": [
+            82,
+            97
+          ],
+          "why": "The request includes the version header and asks for the latest release tag."
+        },
+        {
+          "path": "src/sshpilot/update_checker.py",
+          "lines": [
+            118,
+            129
+          ],
+          "why": "The checker returns a version only if it is newer."
+        },
+        {
+          "path": "src/sshpilot/update_checker.py",
+          "lines": [
+            138,
+            147
+          ],
+          "why": "The background worker reports the result to the window."
+        }
+      ]
+    },
+    {
+      "id": "ssh-plugin-catalog-limit",
+      "record": "a311a6e686780f7d5f195b17bd8c943eb0362e2706972ec69e1eff8da7b77456",
+      "question": "Where does the plugin list come from, and how much will SSH Pilot read?",
+      "finding": "When asked to fetch the catalog with default settings, SSH Pilot requests the plugin list from the main branch of its plugin repository on GitHub. It sets a ten-second timeout and reads up to one byte beyond 4 MiB to detect an oversized list. It rejects an oversized response before parsing it.",
+      "method": "Capture two default requests with a fake reader. Return the same valid list format padded to exactly 4 MiB and then to one byte more. Check the destination, timeout and read size. The first succeeds and the second raises a size error.",
+      "limit": "The test starts at the catalog request. It does not open the preferences window, verify a publisher or install any plugin.",
+      "open": "Which actions in the interface trigger a fresh catalog request?",
+      "references": [
+        {
+          "path": "src/sshpilot/plugins/registry_client.py",
+          "lines": [
+            20,
+            23
+          ],
+          "why": "The default registry address and timeouts are defined here."
+        },
+        {
+          "path": "src/sshpilot/plugins/registry_client.py",
+          "lines": [
+            50,
+            64
+          ],
+          "why": "The reader asks for one extra byte and rejects oversized replies."
+        },
+        {
+          "path": "src/sshpilot/plugins/registry_client.py",
+          "lines": [
+            67,
+            81
+          ],
+          "why": "The catalog sets the limit and checks the format after reading."
+        }
+      ]
+    },
+    {
+      "id": "ssh-wake-probe",
+      "record": "321e17712d776c06f6b79e56bf3ed9f679674767a59919380b8eac53b061d5a0",
+      "question": "Will SSH Pilot send a wake packet if the computer refuses the connection?",
+      "finding": "With Wake-on-LAN enabled and a target port set, the connection helper first tries the configured host and port with a 1.5-second timeout. A successful connection or an explicit refusal counts as a response and skips the wake packet. A timeout leads to a wake request.",
+      "method": "Give the same host and port to three simulated connections. Accept one, refuse the second and time out the third. Check all three addresses and timeouts, then confirm that only the last attempt asks the fake sender to wake the computer.",
+      "limit": "The test covers the initial decision with waiting disabled. It sends no packets and does not measure whether the machine wakes or SSH becomes available.",
+      "open": "How long does a real machine take to accept SSH after the wake request?",
+      "references": [
+        {
+          "path": "src/sshpilot/daemon/pre_connection_command.py",
+          "lines": [
+            83,
+            105
+          ],
+          "why": "The port check distinguishes refusal from a timeout."
+        },
+        {
+          "path": "src/sshpilot/daemon/pre_connection_command.py",
+          "lines": [
+            178,
+            189
+          ],
+          "why": "The runner uses this port check by default."
+        },
+        {
+          "path": "src/sshpilot/daemon/pre_connection_command.py",
+          "lines": [
+            275,
+            286
+          ],
+          "why": "The wake stage can run before other connection steps."
+        },
+        {
+          "path": "src/sshpilot/daemon/pre_connection_command.py",
+          "lines": [
+            378,
+            393
+          ],
+          "why": "The host and port come from the connection settings. A reply skips the sender."
+        }
+      ]
+    },
+    {
+      "id": "ssh-plugin-local-command",
+      "record": "52cc2b63d367a8e9f6a57cd9bf08c953b46f13da74c88fef807136f1a7bc95ca",
+      "question": "Where does a plugin’s local command run, and what environment does it get?",
+      "finding": "On the tested Unix path, the plugin command helper requests a local login shell. In Flatpak it asks the host to run the shell through flatpak-spawn. Both launch requests pass a copy of SSH Pilot’s environment to the immediate program. Without the Flatpak helper, the call returns an error before launching anything.",
+      "method": "Record the launch arguments, a synthetic environment, standard input and timeout for a direct request and a simulated Flatpak request. Remove the host helper and confirm there is an error with no third launch.",
+      "limit": "The test stops at the process request. It cannot show which settings reach a real host shell after Flatpak or shell startup changes them.",
+      "open": "Which environment variables reach the final shell on each supported installation?",
+      "references": [
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            117,
+            131
+          ],
+          "why": "The non-Windows helper selects a login shell."
+        },
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            1227,
+            1241
+          ],
+          "why": "The public plugin method turns a missing host helper into an error result."
+        },
+        {
+          "path": "src/sshpilot/plugins/api.py",
+          "lines": [
+            1252,
+            1271
+          ],
+          "why": "The execution path selects a local or host launch and copies the environment."
+        }
+      ]
+    },
+    {
+      "id": "ssh-restart-environment",
+      "record": "079c039fc4c013537b398e8953276d7dbc8755dde9d726046989eb569c20ce50",
+      "question": "Does an AppImage update reopen the previous SSH destination?",
+      "finding": "When an update restart is pending, the AppImage launcher keeps selected logging and isolation options and leaves the old host argument out of the new command. It restores saved host settings, drops variables added by the bundle and requests the original working directory when available. The restart request is consumed once.",
+      "method": "Supply a synthetic host, two retained options and a fake bundle environment. Capture the launch and check the command, restored search path, removed bundle-only setting, unchanged unrelated setting and working directory. Call the quit handler again and confirm there is no second launch.",
+      "limit": "This checks the launch request with a fake filesystem. No update is installed. Saved sessions could independently reopen connections.",
+      "open": "When session restoration is enabled, which connections reopen after the updated application starts?",
+      "references": [
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            50,
+            51
+          ],
+          "why": "Only selected options are kept over a restart."
+        },
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            88,
+            95
+          ],
+          "why": "The launcher looks up the running AppImage file."
+        },
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            327,
+            347
+          ],
+          "why": "After quitting, the launcher consumes a pending restart once."
+        },
+        {
+          "path": "src/sshpilot/self_update.py",
+          "lines": [
+            354,
+            367
+          ],
+          "why": "The new process receives filtered arguments, an environment and a working directory."
+        },
+        {
+          "path": "src/sshpilot/appimage_env.py",
+          "lines": [
+            55,
+            68
+          ],
+          "why": "Saved host values replace bundle settings. The helper removes its bookkeeping."
+        },
+        {
+          "path": "src/sshpilot/appimage_env.py",
+          "lines": [
+            71,
+            78
+          ],
+          "why": "The original working directory is used if it still exists."
+        }
+      ]
+    }
+  ]
+}

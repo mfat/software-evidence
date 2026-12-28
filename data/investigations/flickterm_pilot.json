@@ -1,0 +1,156 @@
+{
+  "project": "flickterm",
+  "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+  "inputs": {
+    "src/flick-pane.c": "722afbd274a7e2fb3af9d72a353e43cf5ecf2aa4b368ae0e4bacdc7ddb446840",
+    "src/flick-plugins.c": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "src/flick-window.c": "890eb7edb809cdced0e17e3dc4b2773c135d44724f2adfcbf84d9dcadcdc4b15",
+    "src/flick-preferences-plugins.c": "47c970c1efff835b3afc9f4a06ee3d818a4207253bcb3cc96878ceb03d6106c8",
+    "src/flick-pane-menu.c": "02e1d60ec3df7bea9dd86d8fe03a9ba48aa2d1ff14242f34be955632b24bcc00",
+    "src/flick-diagnostics-report.c": "d40767178cb48e1a4504d3a7641f75758ddb81f5150ebaa675c7c12d7970e6c1"
+  },
+  "cases": [
+    {
+      "id": "plugin-terminal-added",
+      "record": "4a7e8802525d7dec070111308ce17f90985b04efe75a58033ef12ae32c3a0e0b",
+      "question": "Can a window plugin hear about a terminal I have not focused?",
+      "finding": "After the panes change, Flickterm compares the terminals it saw with the ones already reported. It gives an existing window plugin the window and the newly seen terminal widget, even when a different pane is active.",
+      "method": "Keep the second pane active and already known. Add the first pane and check that the test plugin receives only its widget and the correct window. Repeat the check with the same panes and expect no extra notification.",
+      "limit": "The test supplies the pane lists directly. It checks which objects the callback receives. It does not measure what a plugin can read through a real widget.",
+      "open": "Which terminal contents can a plugin read through a background pane’s widget?",
+      "references": [
+        {"path":"src/flick-plugins.c","lines":[256,270],"why":"A pane change records each visible terminal for a later check."},
+        {"path":"src/flick-plugins.c","lines":[208,218],"why":"The host compares the recorded terminals with the previous list."},
+        {"path":"src/flick-plugins.c","lines":[103,118],"why":"The callback gets the plugin’s window and the terminal object."}
+      ]
+    },
+    {
+      "id": "plugin-terminal-removed",
+      "record": "2a71e61d4607d3746c54c417a73eb92599af0c12cb546864f7902ab06388e9a9",
+      "question": "Will a plugin hear about a terminal that opened and closed between checks?",
+      "finding": "If Flickterm recorded a terminal before it disappeared, the next pane check can report both its addition and its removal. An attached plugin receives the same terminal widget in that order.",
+      "method": "Include a short-lived terminal in the recorded list but leave it out of the current panes. Expect an addition followed by a removal for that one widget. Keep another pane open and verify that it produces neither event.",
+      "limit": "The test starts with a recorded terminal. It cannot show which changes a live window records or how long a removed widget remains usable.",
+      "open": "What happens to later notifications if a plugin closes the window while handling the first one?",
+      "references": [
+        {"path":"src/flick-plugins.c","lines":[261,269],"why":"The host remembers terminals until the scheduled check."},
+        {"path":"src/flick-plugins.c","lines":[200,222],"why":"A newly seen terminal joins the previous list before the removal comparison."},
+        {"path":"src/flick-plugins.c","lines":[110,121],"why":"The removal callback receives the terminal object."}
+      ]
+    },
+    {
+      "id": "plugin-directory-change",
+      "record": "d2152a70de3fd5acf10dc58b5356ba1fd693028c6075e5656f48f81b23a9172e",
+      "question": "Can a plugin learn the active terminal’s folder as I work?",
+      "finding": "A change in terminal output or a reported folder can schedule a folder check. When the active pane’s folder changes, Flickterm offers the new path to the window’s attached plugins. An unchanged path ends the check early.",
+      "method": "Change a simulated active pane’s folder and verify the exact path delivered to a test plugin. Repeat the same path, then change it again after detaching the plugin set. Expect no further messages.",
+      "limit": "The test calls the folder check directly. It skips timer scheduling, live shell integration and anything a plugin might do with the path.",
+      "open": "How quickly does a folder change reach plugins when the shell does not report its folder?",
+      "references": [
+        {"path":"src/flick-plugins.c","lines":[180,198],"why":"The active terminal’s output and folder signals schedule the check."},
+        {"path":"src/flick-plugins.c","lines":[163,176],"why":"The check compares the active pane’s folder with the stored value."},
+        {"path":"src/flick-plugins.c","lines":[150,161],"why":"The host visits the window’s plugins if the set still exists."},
+        {"path":"src/flick-plugins.c","lines":[108,129],"why":"The folder callback passes the stored path to each eligible plugin."}
+      ]
+    },
+    {
+      "id": "plugin-initial-view",
+      "record": "91071b3a1b7a73cf51f76a4288546042d2c3b1454a3813a10e94498e5462a0ee",
+      "question": "What can a newly loaded plugin see about terminals that are already open?",
+      "finding": "At the next pane check, a new window plugin gets the existing terminal widgets. If available, it also gets the active terminal and the active folder path. The host clears the new-plugin marker before sending this initial view.",
+      "method": "Mark a synthetic plugin as new in a window with two panes. Check that it receives both widgets, then the active widget and its folder. Run the check again with no changes and verify that nothing repeats.",
+      "limit": "A test double stands in for the plugin loader and signal connections. The check covers the initial notifications to one plugin.",
+      "open": "What initial view does a plugin receive if the active tab changes during its first callback?",
+      "references": [
+        {"path":"src/flick-plugins.c","lines":[71,79],"why":"Loading a window plugin marks it as new and requests a pane check."},
+        {"path":"src/flick-plugins.c","lines":[224,254],"why":"The check refreshes the active terminal and folder before visiting new plugins."},
+        {"path":"src/flick-plugins.c","lines":[132,148],"why":"The marker controls the initial list, active terminal and directory notifications."}
+      ]
+    },
+    {
+      "id": "plugin-tab-closed",
+      "record": "5601a0e2bb922a77b05a4f7087d770f0f41111d0d06e723b6589363877675ab0",
+      "question": "Which plugin hears when I confirm closing its tab content?",
+      "finding": "On a confirmed close of a plugin pane, Flickterm removes the pane and asks the plugin host which plugin owned its widget. That plugin gets its window and the closed widget if it still has a window. Cancelling the close leaves the pane in place.",
+      "method": "Cancel and then confirm a simulated close. Verify that removal happens before the owner lookup and only the confirmed close reaches the owner. Repeat with a plugin that has lost its window and expect no callback.",
+      "limit": "The owner lookup and pane removal are simulated. This checks the call order and recipient, without testing how ownership was registered.",
+      "open": "When another plugin keeps a reference to the closed widget, when is the widget released?",
+      "references": [
+        {"path":"src/flick-window.c","lines":[264,275],"why":"The confirmation handler removes the plugin pane and forwards its widget."},
+        {"path":"src/flick-plugins.c","lines":[354,366],"why":"The callback uses the widget’s owner and skips a missing window."}
+      ]
+    },
+    {
+      "id": "plugin-install-enable",
+      "record": "35a562eb7a21ad33d057631a83df6ed302f01908aca893b5a87265760f674e5b",
+      "question": "Does installing a catalog plugin also turn it on?",
+      "finding": "After a successful installation, Preferences rescans the plugins. If the plugin was not loaded when installation began, Preferences asks Flickterm to enable it. For an already loaded plugin it shows a restart message. A cancelled task skips both actions.",
+      "method": "Complete a simulated installation and check that the same module is requested for enablement after the rescan. Repeat with the module already loaded and check for the restart message. Mark the task cancelled and expect neither action.",
+      "limit": "The test supplies the installation result and previous load state. It checks the request to enable a plugin. No files are installed and the real loader can still decline.",
+      "open": "How does Preferences report an installation that succeeds when the subsequent load fails?",
+      "references": [
+        {"path":"src/flick-preferences-plugins.c","lines":[52,57],"why":"The lookup checks whether the module is loaded."},
+        {"path":"src/flick-preferences-plugins.c","lines":[347,364],"why":"The Install button records that state before starting the work."},
+        {"path":"src/flick-preferences-plugins.c","lines":[314,345],"why":"Completion checks cancellation and selects a restart message or enable request."},
+        {"path":"src/flick-plugins.c","lines":[721,738],"why":"The loader can return failure after receiving the request."}
+      ]
+    },
+    {
+      "id": "new-tab-directory",
+      "record": "2dbfa81abe24d9bc3a35b6db27c66e5b823f72fca227b85d431f426e876c0192",
+      "question": "Which folder does a new tab use when my active terminal reports a remote path?",
+      "finding": "For a new tab, Flickterm first tries a local folder reported by the active pane. A path from a different host falls through to a lookup of the running process’s folder. If that yields nothing, Flickterm tries the pane’s starting folder and then the window’s folder.",
+      "method": "Run the new-tab action with synthetic local and remote folder reports. Check that only the remote case consults the running process. Simulate a failed lookup and then a stopped process with no starting folder to check both fallbacks.",
+      "limit": "The test uses simple Linux-style paths, a fake machine name and a simulated process. It stops at the new-tab request and skips shell startup and Windows path conversion.",
+      "open": "What folder does the shell actually enter when the selected folder no longer exists?",
+      "references": [
+        {"path":"src/flick-window.c","lines":[1690,1696],"why":"The new-tab action sends the chosen folder to the tab creator."},
+        {"path":"src/flick-window.c","lines":[105,113],"why":"The window supplies a last fallback if the active pane has no path."},
+        {"path":"src/flick-pane.c","lines":[158,183],"why":"A file address naming another host is rejected as a local path."},
+        {"path":"src/flick-pane.c","lines":[1195,1205],"why":"A running process can supply the folder before the pane falls back to its starting value."}
+      ]
+    },
+    {
+      "id": "pane-termination",
+      "record": "b10ff92610fb3e7bfab7cbc2c02da56eed9fd0556c21ade46fc17e19f946e1d6",
+      "question": "Who receives a request to stop a program when a terminal pane goes away?",
+      "finding": "During pane cleanup, Flickterm checks whether the terminal session is running. For a host-managed session it asks the host helper to stop it. For another running session it uses the terminal library. Missing and stopped sessions skip both requests.",
+      "method": "Mark a simulated running session as host-managed and check its identity at the host helper. Switch ownership and check that only the terminal library gets the request. Repeat with a stopped and then missing session.",
+      "limit": "The test supplies the ownership and running state. It records the chosen helper without sending any signals or observing a process exit.",
+      "open": "How does the interface handle a program that continues running after a stop request?",
+      "references": [
+        {"path":"src/flick-pane.c","lines":[686,695],"why":"Pane cleanup disconnects the session’s signals and asks it to terminate."},
+        {"path":"src/flick-pane.c","lines":[1315,1324],"why":"The helper selects the destination from session state and ownership."}
+      ]
+    },
+    {
+      "id": "terminal-link-click",
+      "record": "2360a7fb3834dbdca9aa720f2618681a5a760b87763d7d50fbdaa084c98470ac",
+      "question": "When does clicking a link in the terminal ask another app to open it?",
+      "finding": "For the terminal click handler, the first press with the primary modifier held can open a link. If the lookup finds a link, Flickterm claims the click and passes its address to GTK with the parent window. Plain clicks and later presses skip this request.",
+      "method": "Supply a synthetic link and compare an ordinary click, a modified second press and a modified first press. Check the exact address and parent window for the single request. Return no link and verify the click remains unclaimed.",
+      "limit": "The link lookup, modifier flag and GTK launcher are simulated. The test does not choose an external application or open a link.",
+      "open": "How does the desktop handle a link when no application is registered for it?",
+      "references": [
+        {"path":"src/flick-pane-menu.c","lines":[312,317],"why":"The pane installs a primary-button handler before ordinary terminal click handling."},
+        {"path":"src/flick-pane-menu.c","lines":[153,168],"why":"The handler checks the modifier, press count and link lookup."},
+        {"path":"src/flick-pane-menu.c","lines":[103,111],"why":"The address and parent window go to the GTK launcher."}
+      ]
+    },
+    {
+      "id": "diagnostic-report-link",
+      "record": "4ef79873d6eb4a83af21417ff53a073865ad49d2fd534786d760a45107d33d65",
+      "question": "Does Report a Problem include my diagnostic text in the link it opens?",
+      "finding": "The button copies the displayed diagnostics to the clipboard and asks GTK to open a new GitHub issue. The link’s message contains questions and a prompt to paste the diagnostics. The displayed report itself goes to the clipboard.",
+      "method": "Use two different synthetic reports. Check that the clipboard receives each report while the issue address and message stay identical. Verify that Copy alone changes the clipboard without requesting a launch.",
+      "limit": "The test captures the English message before URL encoding. It uses a fake clipboard and launcher and does not test report redaction, clipboard history or the browser.",
+      "open": "What private information could remain in the displayed report before I decide to paste it?",
+      "references": [
+        {"path":"src/flick-diagnostics-report.c","lines":[474,481],"why":"The same generated report supplies the text shown in the dialog."},
+        {"path":"src/flick-diagnostics-report.c","lines":[497,498],"why":"The Copy and Report a Problem buttons use distinct handlers."},
+        {"path":"src/flick-diagnostics-report.c","lines":[361,388],"why":"Both handlers copy the report. The reporting handler separately constructs the issue link."},
+        {"path":"src/flick-diagnostics-report.c","lines":[24,24],"why":"The destination is the project’s new-issue page."}
+      ]
+    }
+  ]
+}

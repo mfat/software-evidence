@@ -266,9 +266,13 @@ def extract(report):
     return data
 
 
-def add_explorer(files, data, snapshot, inputs, execution=None):
+def add_explorer(files, data, snapshot, inputs, execution=None, pilot=None):
     report = summarize(data, snapshot, inputs, read(DATA/'architecture.json'))
     report['history'] = 'history/catalog.json' in files
+    extra = {}
+    if pilot is not None:
+        from .investigation_page import add
+        extra['investigations'] = add(files,report,pilot,execution['origin'])
     evidence = generated.add(files,report,execution)
     payload = encode(report)
     files['architecture/inventory.json'] = payload
@@ -279,4 +283,4 @@ def add_explorer(files, data, snapshot, inputs, execution=None):
     html = template.replace('@@CSS@@',(HERE/'explorer.css').read_text(encoding='utf-8'))
     html = html.replace('@@DIGEST@@',digest).replace('@@SCRIPT@@',script)
     files['architecture/index.html'] = html.replace('@@DATA@@',payload.decode().replace('<','\\u003c')).encode()
-    return {'generated':evidence,'page':'architecture/index.html','inventory':'architecture/inventory.json','sha256':sha(payload)}
+    return {**extra,'generated':evidence,'page':'architecture/index.html','inventory':'architecture/inventory.json','sha256':sha(payload)}

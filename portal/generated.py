@@ -117,10 +117,14 @@ def add(files,report,execution):
                         comparison=f['change'],runtime='not_inferred',
                         page=f"architecture/index.html#{key}/{rev}/{obj['id']}",
                         reproduce=f"python3 -m portal reproduce --project {key} --git ../{key} --commit {view['commit']} --id {obj['id']}"))
+                    if 'investigation' in c:
+                        require(rev == 'release', 'Case linked to the wrong revision')
+                        records[-1]['investigation'] = c['investigation']
             # Prioritize uncovered calls in changed files, then remaining unannotated calls.
             records.sort(key=lambda r:(bool(r['note']),r['comparison']=='same',bool(r['rule']),
                                        list(TOPICS).index(r['topic']),r['path'],r['line'],r['column']))
-            queue=[r['id'] for r in records if not r['note']]
+            queue=[r['id'] for r in records if not r['note']
+                   and r.get('investigation',{}).get('outcome') != 'pass']
             require(len({r['id'] for r in records})==len(records),'Duplicate automatic evidence')
             view['automatic']=stats
             app[rev]=dict(commit=view['commit'],counts=stats,records=records,queue=queue,

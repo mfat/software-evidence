@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -203,6 +203,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False):
         if explorer:
             links += '<a class="item" href="architecture/index.html" id="explore">' + icon('branch')+'Architecture &amp; coverage</a>'
             links += '<a class="item" href="architecture/index.html#sshpilot/release/evidence" id="auto-link">' + icon('test')+'Automated evidence</a>'
+        if pilot:
+            links += '<a class="item" href="investigations/index.html">' + icon('file')+'Release investigations</a>'
         if mode == 'publisher':
             links += '<a class="item" href="history/index.html">' + icon('retry')+'Release history</a>'
         if links:

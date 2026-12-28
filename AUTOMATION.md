@@ -4,7 +4,7 @@
 
 ## Read a result
 
-Select a **Matched** number to see calls with a specific source observation. Expand a row to inspect the assertion, how the rule checked it, its limits and its source link. **Unresolved** lists recognized calls for which the generator cannot make a narrower assertion. For example, an indirect set of options can prevent the checker from deciding which shell argument was passed.
+Select a **Matched** number to see calls with a specific source observation. Expand a row to inspect the assertion, how the rule checked it, its limits and its source link. **No rule match** lists recognized calls for which the generator cannot make a narrower assertion. For example, an indirect set of options can prevent the checker from deciding which shell argument was passed.
 
 A source match describes syntax. The result can be true even if that branch never runs. A release test has its own outcome, scope and reproduction command. No call earns authored documentation or execution credit from an automatic source match. The six original evidence records, release archive and TRUST.md declarations are independent of these live observations.
 
@@ -15,7 +15,7 @@ For example, inspect the [SSH Pilot session helper](https://mfat.github.io/softw
 The [Pages workflow](.github/workflows/pages.yml) runs daily, on pushes to the evidence repository’s main branch and on manual dispatch. It performs two kinds of checks.
 
 1. The [Python](portal/py_facts.py) and [C](portal/c_facts.py) rules inspect calls involving credentials, subprocesses, plugins, network sockets and local interprocess communication. The generator only emits fixed explanations for supported argument patterns. It reads both the release and the observed default branch at their exact commits. Every other priority match stays visible as unresolved. See [the inventory scope](ARCHITECTURE.md) for omissions.
-2. A separate Ubuntu 24.04 job exercises two small pieces of the pinned releases. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
+2. A separate Ubuntu 24.04 job exercises pinned release functions. Its first step runs the five checks listed below. Its next step runs the twenty release investigations. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
 
 | Test | What is measured | Limits |
 |---|---|---|
@@ -27,23 +27,46 @@ The [Pages workflow](.github/workflows/pages.yml) runs daily, on pushes to the e
 
 The build accepts only the expected case IDs, driver digests, app pins, workflow revision, run and attempt. A failed assertion is displayed as **Failed**. A missing prerequisite, timeout or malformed test output produces **Run error**. A wrong source digest stops the job before executing that unit. An incomplete workflow or stale report prevents publication, so check the displayed observation time. Rerun the entire workflow to generate a new set of results for a new attempt. No test output, secret or raw argument value is copied into the public report.
 
+## Twenty release investigations
+
+[Read the questions](https://mfat.github.io/software-evidence/investigations/) · [Download the report](https://mfat.github.io/software-evidence/investigations/report.json) · [Read the runner](portal/investigations.py)
+
+The first set came from the release queues in [this publication](https://github.com/mfat/software-evidence/actions/runs/52328457382). The original generated evidence file had SHA-256 4f4eaadddd28f7d5dead8079219ef38d53950eb7e17aa4eb5afd50507bb9b332. The [fixture](tests/investigation_records.json) preserves the twenty source identities. Each appeared in the queue with no walkthrough note or matching rule. The selection was deliberate and does not estimate whole-app coverage.
+
+| Cases | Scope | Driver |
+|---|---|---|
+| [SSH Pilot passwords](data/investigations/ssh_credentials.json) | Consent, store selection, login order, password changes and profile backup | [Python](probes/ssh_credentials.py) |
+| [SSH Pilot connections](data/investigations/ssh_connections.json) | Startup, plugin catalog, wake packets, command environment and restarts | [Python](probes/ssh_connections.py) |
+| [Flickterm](data/investigations/flickterm_pilot.json) | Window plugin events, installation, directories, session cleanup, link clicks and diagnostic reports | [Controller](probes/flickterm_pilot.py) and [C fixture](probes/flickterm_pilot.c) |
+
+The runner reads exact Git blobs, compares every full-file SHA-256, reconstructs the original source IDs and checks the line ranges. The Python drivers extract named functions. The C driver compiles listed ranges with simulated dependencies and runs each case in a separate process. The workflow passes only fixed result labels and execution metadata to the build. A pass means the measured decisions agreed with the expected outcomes for those inputs. The tests skip real keyrings, terminal contents, operating-system effects, other versions and third-party plugin behavior.
+
+To check the report, read architecture.investigations in catalog.json and verify the SHA-256 of the referenced report. Its plan includes the source digests, driver digests and runner digest. Hash the plan using the canonical JSON encoding in portal/core.py and compare it to execution.plan_sha256. Match the execution origin to the workflow attempt. Each case links to its original call, the test driver and the cited lines. Compare the individual results with the job log or rerun them independently.
+
 ## Reproduce from Git
 
 Use the evidence repository revision associated with the workflow and independently obtained clones containing the full application commits. From the evidence repository root, use Python 3.11 or newer. The source checks read committed Git objects. Local worktree edits are ignored.
 
 1. Open a priority record and expand **Reproduce this source record**. Run the displayed command with the local clone path. It rescans the named revision and compares the full evidence ID. An unresolved observation can be reproduced too. Its observation field remains null.
-2. To exercise the five behavioral cases on Linux, inspect [the Python driver](probes/sshpilot.py), [the C driver](probes/flickterm.c) and [the guard test controller](probes/flickterm.py) first. Install a C compiler, pkg-config and GLib development headers version 2.72 or newer for Flickterm. Run the following commands.
+2. To exercise the five original behavioral cases on Linux, inspect [the Python driver](probes/sshpilot.py), [the C driver](probes/flickterm.c) and [the guard test controller](probes/flickterm.py) first. Install a C compiler, pkg-config and GLib development headers version 2.72 or newer for Flickterm. Run the following commands.
 
 ```sh
 python3 -m portal.probe_runner --project sshpilot --git ../sshpilot
 python3 -m portal.probe_runner --project flickterm --git ../flickterm
 ```
 
-These two commands explicitly run the allowlisted release units. They never use a moving branch. The ordinary build and verify commands do not run them. A verification report can contain recorded_cases from the public run while application_tests remains not_run for the local verifier. Comparing a downloaded report with its own checksums alone cannot establish that tests ran. Inspect the linked Actions attempt or reproduce the check independently.
+For the twenty investigations, use Linux with Git, Python 3.12 and GCC. The following commands run ten checks each. Output gives the app, release commit, case name, source ID and result. A nonzero exit indicates a failed check or a setup problem.
+
+~~~sh
+python3 -B -m portal.investigations --project sshpilot --git ../sshpilot
+python3 -B -m portal.investigations --project flickterm --git ../flickterm
+~~~
+
+These four commands explicitly run the allowlisted release units. They never use a moving branch. The ordinary build and verify commands do not run them. A verification report can contain recorded_cases from the public run while application_tests remains not_run for the local verifier. Comparing a downloaded report with its own checksums alone cannot establish that tests ran. Inspect the linked Actions attempt or reproduce the check independently.
 
 ## Agent interface
 
-Read catalog.json, then architecture.generated.path and its sha256. In the referenced JSON, choose projects, the project ID and release or branch. Each record includes the exact Git link, blob, line range, column, function, scope, record ID and replay command. The span digest covers the raw full lines joined with LF, excluding the final LF. The ID covers the canonical source identity and the specific observation. Changed evidence receives a different ID. Queue IDs identify calls without authored notes in these four areas. The queue starts with differing files and prioritizes unresolved calls within each group. All branch matches are independent of release notes.
+Read catalog.json, then architecture.generated.path and its sha256. In the referenced JSON, choose projects, the project ID and release or branch. Each record includes the exact Git link, blob, line range, column, function, scope, record ID and replay command. The span digest covers the raw full lines joined with LF, excluding the final LF. The ID covers the canonical source identity and the specific observation. Changed evidence receives a different ID. Queue IDs identify calls without a walkthrough note or passing investigation in these four areas. A failure or error keeps a call in the queue. The investigation field links a measured release result. The source state and rule counts describe syntax alone. The queue starts with differing files and prioritizes unresolved calls within each group. All branch matches are independent of release notes.
 
 The topics table contains proposed questions and test plans. Use the entry’s topic to look these up. The execution field contains per-case results independently of the source records. The site publishes the latest run. The [test archive](https://mfat.github.io/software-evidence/history/#tests) preserves selected reports, starting with the first successful execution for both releases. To retain a new observation, compare the exact bytes of architecture/probes.json with the corresponding SHA-256 in the post-deployment job. Check each case against the original job log and commit those unchanged bytes as data/probe-history/ followed by the digest and .json extension. Regenerate docs and verify the site. The publisher will reject modifications to older reports on push builds. Save the JSON with the workflow revision and run ID if you need to retain a specific daily observation. The live report and the authored release archive have different retention periods.
 

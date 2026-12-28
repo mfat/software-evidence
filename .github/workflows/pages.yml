@@ -23,6 +23,7 @@ jobs:
       contents: read
     outputs:
       report: ${{ steps.cases.outputs.report }}
+      pilot: ${{ steps.pilot.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +37,9 @@ jobs:
       - name: Run isolated tests on allowlisted release files
         id: cases
         run: python3 -B -m portal.probe_runner --actions
+      - name: Reproduce and exercise 20 release investigations
+        id: pilot
+        run: python3 -B -m portal.investigations --actions
 
   build:
     needs: probes
@@ -78,6 +82,7 @@ jobs:
       - name: Inventory pinned releases and current branches, then build both reports
         env:
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
+          EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
         run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust --published
@@ -87,7 +92,7 @@ jobs:
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -125,9 +130,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p sshpilot flickterm architecture history/tests
+          mkdir -p sshpilot flickterm architecture investigations history/tests
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -ge 12
+          test "$(wc -l < expected.txt)" -ge 14
           for attempt in {1..10}; do
             ok=yes
             while read -r digest path; do

@@ -62,13 +62,15 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            execution = None
+            execution = pilot = None
             if args.with_probes:
                 from .core import decode
                 from .probe_runner import validate as validate_results
                 execution=decode(os.environ['EVIDENCE_PROBES'].encode())
                 validate_results(execution,values['projects'],live=True)
-            pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust, scans=scans, execution=execution)
+                pilot=decode(os.environ['EVIDENCE_PILOT'].encode())
+            pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
+                        scans=scans, execution=execution, pilot=pilot)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -90,7 +92,10 @@ def main():
                 if os.environ.get('GITHUB_ACTIONS')=='true':
                     from .probe_runner import validate as validate_results
                     _,_,data,_,_=unpack_site(args.site)
-                    validate_results(read(args.site/'architecture/probes.json'),data['projects'],live=True)
+                    from .investigations import validate as validate_investigations
+                    receipt=read(args.site/'architecture/probes.json')
+                    validate_results(receipt,data['projects'],live=True)
+                    validate_investigations(read(args.site/'investigations/report.json')['execution'],receipt['origin'])
                 ensure_current(args.site, DATA/'archive')
                 report['archive'] = 'current'
             print(json.dumps(report, indent=2))
