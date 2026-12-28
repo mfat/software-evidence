@@ -95,3 +95,38 @@ class Desktops(TestCase):
             first, last=run.call_args_list
             argv=first.args[0]
             self.assertEqual(last.args[0],['docker','rm','-f',argv[argv.index('--name')+1]])
+
+    def test_shell_requires_two_fresh_responses_before_typing_once(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            response=root/'.pilot-focus-7'
+            events=[]
+            clock=[0.]
+            class UI:
+                def key(self,key):
+                    events.append(key)
+                    if key=='ctrl+g':
+                        response.write_bytes(b'7\n')
+                    elif key=='Return':
+                        (root/'.pilot-first').write_bytes(b'7\n')
+
+                def type(self,command):
+                    events.append(command)
+
+                def wait(self,predicate,label,timeout=8):
+                    for _ in range(30):
+                        if predicate():
+                            return
+                        clock[0]+=.1
+                    raise TimeoutError(label)
+
+            # A response left behind by the previous tab selection cannot count.
+            response.write_bytes(b'7\n')
+            with patch.object(desktop_sshpilot.time,'monotonic',side_effect=lambda: clock[0]):
+                desktop_sshpilot._send(UI(),root,'first','7')
+                self.assertGreaterEqual(clock[0],.55)
+                self.assertEqual(events,['ctrl+g','ctrl+g','pilotfirst','Return'])
+                events.clear()
+                with self.assertRaisesRegex(TimeoutError,'keyboard-second'):
+                    desktop_sshpilot._send(UI(),root,'second','8')
+                self.assertEqual(set(events),{'ctrl+g'})

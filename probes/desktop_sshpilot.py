@@ -2,16 +2,19 @@
 import os
 from pathlib import Path
 import re
+import time
 
 
 CASES = ('startup', 'fullscreen', 'local-shell', 'second-shell', 'previous-tab')
 
 # An interactive shell reports its own identity only after it has a real terminal.
 # These functions are defined in a new home, never in the release or its process.
-# The only input entered through the window is a fixed, lowercase function name.
+# Ctrl+G provides a fresh input acknowledgement without inserting any text.
 _BASHRC = r"""
 if [[ $- == *i* && -t 0 && -t 1 ]]; then
     unset HISTFILE
+    pilotfocus()  { printf '%s\n' "$BASHPID" > "$HOME/.pilot-focus-$BASHPID"; }
+    bind -x '"\C-g":pilotfocus'
     pilotfirst()  { printf '%s\n' "$BASHPID" >> "$HOME/.pilot-first"; }
     pilotsecond() { printf '%s\n' "$BASHPID" >> "$HOME/.pilot-second"; }
     pilotback()   { printf '%s\n' "$BASHPID" >> "$HOME/.pilot-back"; }
@@ -40,6 +43,29 @@ def _send(ui, home, name, pid):
     marker = home/('.pilot-'+name)
     if marker.exists():
         raise ValueError('unexpected-shell-marker')
+    # A prompt can exist before GTK transfers keyboard focus. Require a new
+    # Readline acknowledgement from the intended shell on every selection.
+    # Only this non-printing readiness signal may repeat. Send the command once.
+    response = home/('.pilot-focus-'+pid)
+    response.unlink(missing_ok=True)
+    confirm_after = None
+
+    def focused():
+        nonlocal confirm_after
+        if confirm_after is not None and time.monotonic() < confirm_after:
+            return False
+        if response.exists() and response.read_bytes() == (pid+'\n').encode():
+            response.unlink()
+            if confirm_after is not None:
+                return True
+            # window_tabs.py defers focus for 50 ms and retries up to 350
+            # ms later. Check the target again beyond that transition.
+            confirm_after = time.monotonic()+0.55
+            return False
+        ui.key('ctrl+g')
+        return False
+
+    ui.wait(focused, label='keyboard-'+name, timeout=8)
     ui.type('pilot'+name)
     ui.key('Return')
     ui.wait(lambda: marker.exists() and marker.read_bytes() == (pid+'\n').encode(),
@@ -87,9 +113,7 @@ def run(ui):
         raise ValueError('missing-distinct-ptys')
     ui.passed('second-shell')
 
-    # Use an ordinary chord with paced key events. GTK transfers focus to the
-    # selected tab asynchronously. The identity marker is the success signal.
-    ui.cmd('xdotool','key','--clearmodifiers','--delay','150','ctrl+Page_Up')
+    ui.key('ctrl+Page_Up')
     _send(ui,home,'back',pid1)
     if _terminals(home) != running:
         raise ValueError('unexpected-final-shells')

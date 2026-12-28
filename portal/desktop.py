@@ -19,7 +19,7 @@ PINS = {
     'sshpilot': dict(tag='v6.6.10',commit='82532a45b280146a6ce8b776a6fdc1264e6a3da6',
         asset='sshpilot-6.6.10-linux-x86_64.AppImage',size=128788984,
         sha256='f5186609f3f2f48abaa0d777adfcdd8360be95a9bde454589ce6b1e7ba7179d9',
-        limit='Two local Bash terminals use a disposable startup file. This session checks neither remote login nor saved credentials.',
+        limit='The test waits for each local Bash terminal to acknowledge keyboard focus twice before typing. It does not cover input during transitions, remote login or saved credentials.',
         steps=[
             ('startup','Does the app open a usable window?',
              'The SSH Pilot window appeared and the window manager confirmed it had focus.',
