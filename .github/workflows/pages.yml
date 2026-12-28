@@ -18,6 +18,8 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      publication: ${{ steps.fingerprints.outputs.publication }}
     permissions:
       contents: read
     steps:
@@ -42,6 +44,15 @@ jobs:
         run: python3 -m portal build --out public --profiles data/publishers.json
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust
+      - name: Record the expected public file hashes
+        id: fingerprints
+        working-directory: public
+        run: |
+          {
+            echo 'publication<<END_HASHES'
+            sha256sum catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md
+            echo 'END_HASHES'
+          } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -63,3 +74,37 @@ jobs:
       - name: Publish this run's artifact to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-live:
+    name: Check the public declarations and snapshot
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    permissions: {}
+    steps:
+      - name: Compare the deployed files with the validated build
+        env:
+          EXPECTED: ${{ needs.build.outputs.publication }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p sshpilot flickterm
+          printf '%s\n' "$EXPECTED" > expected.txt
+          test "$(wc -l < expected.txt)" -eq 4
+          for attempt in {1..10}; do
+            ok=yes
+            for path in catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md; do
+              url="https://mfat.github.io/software-evidence/$path"
+              if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
+                "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then
+                ok=no
+              fi
+            done
+            if [[ "$ok" == yes ]] && sha256sum --strict --check expected.txt; then
+              echo 'Both public declarations, the catalog and the snapshot match the validated build.'
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::The public files could not be verified after deployment."
+          exit 1
