@@ -173,3 +173,19 @@ class PublicationTests(unittest.TestCase):
         plan['commit']='a'*40
         with self.assertRaisesRegex(ValueError,'different release'):
             freeze()
+
+    def test_archived_execution_rejects_modification_and_missing_release(self):
+        archive=self.folder.parent/'probe-history'
+        archive.mkdir()
+        src=next((DATA/'probe-history').glob('*.json'))
+        target=archive/src.name
+        target.write_bytes(src.read_bytes())
+        with self.assertRaisesRegex(ValueError,'no corresponding release'):
+            add_archive({},self.folder)
+        target.write_bytes(src.read_bytes()+b' ')
+        with self.assertRaisesRegex(ValueError,'Changed test report'):
+            add_archive({},self.folder)
+        files={}
+        add_archive(files,DATA/'archive')
+        self.assertEqual(files['history/tests/'+src.name],src.read_bytes())
+        self.assertIn(src.stem.encode(),files['history/index.html'])

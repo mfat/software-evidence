@@ -48,6 +48,7 @@
     const first=project.cases[0];
     const summary=node('p','Linux · '+first.checked.replace('T',' ').replace('+00:00',' UTC')+' · ','sub');
     summary.append(link('Workflow run ↗',first.run,true));
+    if (report.history) summary.append(' · ',link('Archive','../history/index.html#tests'));
     area.append(summary);
     for (const test of project.cases) {
       const detail=node('details',null,'result'), title=node('summary');
@@ -78,7 +79,8 @@
         const cell=node('td'), b=node('button',fmt(counts[field]),'link');
         b.type='button';
         b.disabled=!counts[field];
-        b.setAttribute('aria-label',topic.title+' · '+counts[field]+' '+(field==='checked'?'source checks':'unresolved calls'));
+        const unit=field==='checked'?'source check':'unresolved call';
+        b.setAttribute('aria-label',topic.title+' · '+counts[field]+' '+unit+(counts[field]===1?'':'s'));
         b.onclick=()=>{
           clear(filter,'',kind);
           el('results').scrollIntoView();
@@ -330,7 +332,11 @@
     }
   }
   for (const id of ['area','category','status','search']) el(id).addEventListener('input',()=>{page=0;list();});
-  el('queue').onclick=()=>{clear('queue');el('results').scrollIntoView();};
+  el('queue').onclick=()=>{
+    const hash='#'+key+'/'+revision+'/queue';
+    if(location.hash===hash){clear('queue');el('results').scrollIntoView();}
+    else location.hash=hash;
+  };
   el('reset').onclick=()=>clear();
   el('prev').onclick=()=>{page--;list();el('results').scrollIntoView();};
   el('next').onclick=()=>{page++;list();el('results').scrollIntoView();};

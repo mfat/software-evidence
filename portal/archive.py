@@ -293,6 +293,68 @@ def _card(row, index):
 <p>TRUST.md<br><code>{row['declaration_sha256']}</code></p></details></article>'''
 
 
+def _test_history(directory, entries, put):
+    """Keep the original report bytes, including the historic driver digests."""
+    from .probe_runner import REPO
+    require(not directory.is_symlink(),'Unexpected test archive link')
+    rows=[]
+    if not directory.exists():
+        return rows
+    indexed={(key,index['commit']):index for _,_,key,_,index in entries}
+    seen=set()
+    for path in sorted(directory.iterdir()):
+        require(path.is_file() and not path.is_symlink() and re.fullmatch(DIGEST+r'\.json',path.name)
+                and path.stat().st_size<=65536,'Unexpected test archive file')
+        raw=path.read_bytes()
+        require(sha(raw)==path.stem,'Changed test report')
+        data=decode(raw)
+        require(encode(data)==raw and data['schema']=='software-evidence/probes/1'
+            and data.keys()=={'schema','origin','checked','platform','python','projects'}
+            and data['platform']=='ubuntu-24.04' and re.fullmatch(r'3\.\d+\.\d+',data['python'])
+            and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00',data['checked']),
+            'Invalid historical test report')
+        origin=data['origin']
+        require(origin.keys()=={'repo','run','attempt','revision','job'} and origin['repo']==REPO
+             and origin['job']=='probes' and re.fullmatch('[a-f0-9]{40}',origin['revision'])
+             and all(type(origin[f]) is int and origin[f]>0 for f in ('run','attempt')),
+             'Invalid historical workflow')
+        identity=origin['run'],origin['attempt']
+        require(identity not in seen and set(data['projects'])=={'sshpilot','flickterm'},
+                'Duplicate run or missing test project')
+        seen.add(identity)
+        projects={}
+        for key,app in data['projects'].items():
+            require(app.keys()=={'commit','inputs','drivers','results'} and (key,app['commit']) in indexed,
+                    'Archived tests have no corresponding release')
+            index=indexed[key,app['commit']]
+            for part in ('inputs','drivers'):
+                require(app[part] and all(re.fullmatch(r'[a-zA-Z0-9_./-]+',name) and
+                        re.fullmatch(DIGEST,digest) for name,digest in app[part].items()),
+                        'Invalid historical test inputs')
+            require(app['results'] and all(re.fullmatch(PROJECT,name) and state in ('pass','fail','error')
+                for name,state in app['results'].items()),'Invalid historical results')
+            projects[key]=dict(tag=index['tag'],commit=app['commit'],results=app['results'])
+        put('history/tests/'+path.name,raw)
+        rows.append(dict(checked=data['checked'],sha256=path.stem,path='history/tests/'+path.name,
+            run=f'https://github.com/{REPO}/actions/runs/{identity[0]}/attempts/{identity[1]}',
+            code=f'https://github.com/{REPO}/tree/{origin["revision"]}/probes',projects=projects))
+    return sorted(rows,key=lambda x:x['checked'],reverse=True)
+
+
+def _test_card(run):
+    groups=[]
+    for key,app in run['projects'].items():
+        name={'sshpilot':'SSH Pilot','flickterm':'Flickterm'}[key]
+        results=''.join('<li>'+escape(case)+'<b>'+escape(state)+'</b></li>'
+                        for case,state in app['results'].items())
+        groups.append(f'<h3>{name} {escape(app["tag"])}</h3><ul>{results}</ul>')
+    return f'''<article id="{run['sha256']}"><small>{run['checked']} · Linux</small>
+{''.join(groups)}
+<nav><a href="../{run['path']}">Original test JSON</a> · <a href="{run['run']}">Workflow attempt</a> ·
+<a href="{run['code']}">Test drivers</a></nav>
+<details><summary>Report SHA-256</summary><code>{run['sha256']}</code></details></article>'''
+
+
 def add_archive(files: dict[str, bytes], folder: Path) -> None:
     """Restore old content-addressed routes and render a release history."""
     def put(name, raw):
@@ -330,14 +392,20 @@ def add_archive(files: dict[str, bytes], folder: Path) -> None:
                 if html not in files:
                     files[html] = _archived_claim(record, rec, digest, d)
     entries.sort(key=lambda item: item[:3], reverse=True)
-    put('history/catalog.json', encode(dict(schema=SCHEMA, entries=[x[3] for x in entries])))
+    tests=_test_history(Path(folder).parent/'probe-history',entries,put)
+    put('history/catalog.json', encode(dict(schema=SCHEMA, entries=[x[3] for x in entries],tests=tests)))
     body = '''<nav><a href="../index.html">← Software evidence</a> ·
 <a href="catalog.json">History JSON</a></nav><h1>Release history</h1>
 <p>Each publication keeps its original records, source revision and declaration.
 Corrections appear as new entries. Daily status checks do not change past publications.</p>'''
+    if tests:
+        body += '<a href="#tests">Archived test results ↓</a>'
     if not entries:
         body += '<p>No archived releases yet.</p>'
     body += ''.join(_card(row, index) for _, _, _, row, index in entries)
+    if tests:
+        body += '<h2 id="tests">Archived test results</h2><p>Selected workflow attempts are preserved here. The live explorer shows the latest checks.</p>'
+        body += ''.join(_test_card(run) for run in tests)
     body += '''<footer>Compare the SHA-256 of a publication’s JSON with a digest saved independently.
 A match identifies the same evidence. It cannot establish whether the claims are complete.</footer>'''
     put('history/index.html', _page('Release history', body))

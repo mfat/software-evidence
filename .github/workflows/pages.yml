@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
-            git diff --quiet --no-renames --diff-filter=DMRTUXB "$BEFORE" "$GITHUB_SHA" -- data/archive/ ||
+            git diff --quiet --no-renames --diff-filter=DMRTUXB "$BEFORE" "$GITHUB_SHA" -- data/archive/ data/probe-history/ ||
               { echo "::error::Archive entries must only be appended."; exit 1; }
           fi
       - name: Require a clean output location
@@ -87,7 +87,7 @@ jobs:
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json
+            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -125,18 +125,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p sshpilot flickterm architecture history
+          mkdir -p sshpilot flickterm architecture history/tests
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -eq 11
+          test "$(wc -l < expected.txt)" -ge 12
           for attempt in {1..10}; do
             ok=yes
-            for path in index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json; do
+            while read -r digest path; do
+              [[ "$digest" =~ ^[a-f0-9]{64}$ && "$path" =~ ^[a-z0-9./-]+$ && "$path" != /* && "$path" != *..* ]] || exit 1
               url="https://mfat.github.io/software-evidence/$path"
               if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
                 "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then
                 ok=no
               fi
-            done
+            done < expected.txt
             if [[ "$ok" == yes ]] && sha256sum --strict --check expected.txt; then
               echo 'The public declarations, catalog, snapshot, architecture and history match the validated build.'
               exit 0
