@@ -25,6 +25,10 @@ def parser(actions):
     check=commands.add_parser('check',help='Validate a standalone site against its registry')
     check.add_argument('--site',type=Path,required=True)
     check.add_argument('--replay',action='store_true',help='Fetch the same public commits and repeat every scan')
+    for p in (build,check):
+        p.add_argument('--with-behavior',action='store_true',help='Check two matching Actions results')
+        p.add_argument('--plans',type=Path,default=DATA/'behavior')
+    build.add_argument('--local-results',type=Path,help='Include local behavior reports named ID.json')
     for p in (add,build,check):
         p.add_argument('--registry',type=Path,default=DATA/'projects')
     verify=commands.add_parser('verify',help='Reproduce both revisions or one call from a clone')
@@ -68,7 +72,7 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out):
+def _build(pins,clones,out,tests=None):
     reports={}
     for key,p in sorted(pins.items()):
         local=clones.get(key)
@@ -76,7 +80,7 @@ def _build(pins,clones,out):
         report=reports[key]=projects.collect(p,s,local)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
-    return project_site.save(out,reports)
+    return project_site.save(out,reports,tests)
 
 
 def main(args):
@@ -94,9 +98,24 @@ def main(args):
     elif op=='build':
         pins=projects.registry(args.registry)
         clones={} if args.fetch else _clones(pins,args.git)
-        result=dict(manifest_sha256=_build(pins,clones,args.out))
+        from . import behavior
+        require(not (args.with_behavior and args.local_results),'Choose one source of test results')
+        tests={}
+        if args.with_behavior:
+            tests=behavior.hosted(pins,args.plans)
+        elif args.local_results:
+            for k,plan in behavior.plans(pins,args.plans).items():
+                saved=read(args.local_results/(k+'.json'))
+                require(saved['origin'] is None,'Expected local behavior results')
+                behavior.unpack(saved,plan=plan)
+                tests[k]=saved
+        result=dict(manifest_sha256=_build(pins,clones,args.out,tests))
     elif op=='check':
-        reports=project_site.read_site(args.site,projects.registry(args.registry))
+        pins=projects.registry(args.registry)
+        reports,tests=project_site.read_site(args.site,pins,with_tests=True)
+        if args.with_behavior:
+            from . import behavior
+            require(tests==behavior.hosted(pins,args.plans),'Behavior test replay mismatch')
         result=dict(site='match',git='not_run',projects=sorted(reports))
         if args.replay:
             result['verified']=[projects.verify(report,k) for k,report in reports.items()]

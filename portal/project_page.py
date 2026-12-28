@@ -133,7 +133,7 @@ def _revision(key, title, revision, changes, root, verify):
 <a class="top" href="#top">Back to overview ↑</a></section>"""
 
 
-def render(report):
+def render(report,tests=None):
     project, snap = report['project'], report['snapshot']
     key, repo, name = project['id'], project['repo'], e(project['name'])
     release, branch = project['commit'], snap['commit']
@@ -151,6 +151,13 @@ def render(report):
         status = (f'Latest GitHub release <a href="{root}/tree/{snap["latest_commit"]}">'
                   f'{e(snap["latest_tag"])}</a> · ' + ('Matches selected tag.' if current else
                   'Differs from the selected tag. This report keeps the original release pin.'))
+    runtime=''
+    if tests is not None:
+        counts=tests['counts']
+        runtime=(f'<p class="sub"><a class="download" href="behavior.html">Behavior tests · '
+                 f'{counts["pass"]} of {counts["cases"]} passed →</a> '
+                 f' {counts["functions"]} isolated release functions · '
+                 '<a href="behavior.json">Results JSON</a></p>')
     packet = request(report)
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'
@@ -183,7 +190,7 @@ def render(report):
 <div class="revision"><a href="{root}">{repo}</a> · Checked {checked}</div>
 <p class="intro">Explore where the code calls external services and system APIs.
 This scan runs no application tests and issues no TRUST.md declaration.</p>
-<p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>
+<p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>{runtime}
 <details class="scope"><summary>Changes from release to {compared} · {stats}</summary>
 <p>These counts cover files in scope. A change to a file can leave individual calls untouched.</p>
 <div class="paths">{files or '<p>No file differences in scope.</p>'}</div></details>

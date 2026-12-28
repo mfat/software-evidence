@@ -127,9 +127,59 @@ jobs:
         id: check
         run: python3 -B -m portal.desktop --actions
 
+  behavior:
+    name: Generate and run reusable behavior tests
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'mfat/software-evidence' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      receipt: ${{ steps.check.outputs.receipt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test onboarding, generated inputs and a deliberately incorrect implementation
+        env:
+          PORTAL_DOCKER_TEST: '1'
+        run: python3 -B -m unittest -v tests.test_behavior_cli
+      - name: Exercise the approved release functions in isolated workers
+        id: check
+        run: python3 -B -m portal behavior actions
+
+  behavior-replay:
+    name: Independently replay behavior tests in reverse order
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'mfat/software-evidence' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise the approved release functions in isolated workers
+        id: check
+        run: python3 -B -m portal behavior actions
+
   build:
-    needs: [probes, regenerate, desktop, desktop-replay]
+    needs: [probes, regenerate, desktop, desktop-replay, behavior, behavior-replay]
     env:
+      BEHAVIOR_TESTS: ${{ needs.behavior.outputs.receipt }}
+      BEHAVIOR_REPLAY: ${{ needs.behavior-replay.outputs.digest }}
       DESKTOP_REPLAY: ${{ needs.desktop-replay.outputs.digest }}
       REGENERATED_DIGEST: ${{ needs.regenerate.outputs.digest }}
       CHECKED_HISTORY: ${{ needs.probes.outputs.history }}
@@ -172,9 +222,9 @@ jobs:
       - name: Build reports from the repository registry
         env:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -B -m portal projects build --registry data/projects --fetch --out "$RUNNER_TEMP/repository-site"
+        run: python3 -B -m portal projects build --registry data/projects --fetch --with-behavior --out "$RUNNER_TEMP/repository-site"
       - name: Replay all registered source reports from fresh Git objects
-        run: python3 -B -m portal projects check --site "$RUNNER_TEMP/repository-site" --registry data/projects --replay
+        run: python3 -B -m portal projects check --site "$RUNNER_TEMP/repository-site" --registry data/projects --replay --with-behavior
       - name: Inventory pinned releases and current branches, then build the combined site
         env:
           DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
@@ -191,7 +241,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/behavior.json projects/*/behavior.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site

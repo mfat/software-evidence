@@ -1,0 +1,252 @@
+"""Opt-in behavioral tests for exact, explicitly selected Python release functions."""
+import ast
+import os
+from pathlib import Path
+import re
+import warnings
+
+from . import behavior_cases as templates, behavior_container as sandbox, behavior_extract as extract
+from . import projects, inventory_git
+from .core import BASE, DIGEST, OID, decode, encode, read, require, sha
+
+SCHEMA='software-evidence/behavior/1'
+PLAN='software-evidence/behavior-plan/1'
+RECEIPT='software-evidence/behavior-run/1'
+STATES={'P':'pass','F':'fail','E':'error'}
+FIELDS=('path','blob','sha256','function','contract','line','end','dependencies','span_sha256')
+LIMIT=32
+
+
+def programs():
+    return {'portal/'+name:sha((BASE/'portal'/name).read_bytes())
+            for name in ('behavior.py','behavior_container.py',*sandbox.MODULES)}
+
+
+def _suggest(fn):
+    """Only propose a family. Recognition is never permission to execute."""
+    attrs={n.attr for n in ast.walk(fn) if isinstance(n,ast.Attribute)}
+    words={n.value.lower() for n in ast.walk(fn)
+           if isinstance(n,ast.Constant) and type(n.value) is str and len(n.value)<96}
+    args=fn.args.posonlyargs+fn.args.args
+    if len(args)==2 and ('create_connection' in attrs or '127.0.0.1' in words):
+        return 'connection-ready'
+    if len(args)!=1:
+        return None
+    if 'sub' in attrs and re.search('redact|scrub|mask|sanit|censor|hide',fn.name,re.I):
+        return 'redact-text'
+    if 'startswith' in attrs and {'http://','https://'}<=words:
+        return 'web-address'
+    if 'hostname' in attrs and 'scheme' in attrs and {'password','username'} & attrs:
+        return 'public-url-error'
+    if 'hostname' in attrs and ('is_loopback' in attrs or 'localhost' in words):
+        return 'loopback-url'
+    return None
+
+
+def signature(path,blob,source,name,contract):
+    require(contract in templates.CONTRACTS and len(source)<=1024**2, 'Unsupported contract or file size')
+    unit=extract.select(source,name,contract)
+    span=b'\n'.join(source.split(b'\n')[unit.line-1:unit.end])
+    return dict(path=path,blob=blob,sha256=sha(source),function=name,contract=contract,
+                line=unit.line,end=unit.end,dependencies=unit.dependencies,span_sha256=sha(span))
+
+
+def _case_plan(target):
+    key=target['contract']
+    return dict(target,**templates.CONTRACTS[key],cases=templates.cases(key))
+
+
+def _plan(project,targets):
+    return dict(schema=PLAN,project=project,image=sandbox.IMAGE,programs=programs(),
+                targets=[_case_plan(t) for t in targets])
+
+
+def discover(project,entries,only=None):
+    """Inspect pinned bytes without importing, compiling or calling application functions."""
+    projects.pin(project)
+    requested=set(only or [])
+    found=set()
+    targets=[]
+    for path,blob,source,skip in entries:
+        if skip or not path.endswith('.py') or len(source)>1024**2:
+            continue
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                tree=ast.parse(source.decode('utf-8-sig'),filename='<candidate>')
+        except (ValueError,UnicodeError,RecursionError,SyntaxError,OverflowError):
+            continue
+        for node in tree.body:
+            if not isinstance(node,ast.FunctionDef):
+                continue
+            label=path+':'+node.name
+            if requested and label not in requested:
+                continue
+            contract=_suggest(node)
+            if contract:
+                try:
+                    target=signature(path,blob,source,node.name,contract)
+                except (ValueError,SyntaxError,RecursionError,OverflowError):
+                    continue
+                targets.append(target)
+                found.add(label)
+                require(len(targets)<=LIMIT,'Too many candidates. Limit discovery with --only PATH:FUNCTION.')
+    require(found>=requested,'Requested function missing or unsupported')
+    require(targets,'No compatible functions found. No tests were generated.')
+    targets.sort(key=lambda t:(t['path'],t['function']))
+    return validate_plan(_plan(project,targets),project)
+
+
+def validate_plan(plan,p):
+    projects.pin(p)
+    require(type(plan) is dict and type(plan['targets']) is list and 0<len(plan['targets'])<=LIMIT,
+            'Missing or oversized test plan')
+    targets=[]
+    previous=None
+    for t in plan['targets']:
+        path,name=t['path'],t['function']
+        require(isinstance(path,str) and path.isprintable() and path.endswith('.py') and
+                '\\' not in path and not any(part in ('','.','..') for part in path.split('/'))
+                and projects._include(path,p['roots']) and isinstance(name,str) and name.isidentifier()
+                and t['contract'] in templates.CONTRACTS and re.fullmatch(OID,t['blob'])
+                and all(re.fullmatch(DIGEST,t[k]) for k in ('sha256','span_sha256'))
+                and type(t['line']) is type(t['end']) is int and 0<t['line']<=t['end']
+                and type(t['dependencies']) is list and all(isinstance(dep,str) and dep.isprintable()
+                                                             for dep in t['dependencies']),
+                'Unexpected function binding')
+        require(previous is None or (path,name)>previous,'Duplicate or out-of-order function')
+        previous=path,name
+        targets.append({k:t[k] for k in FIELDS})
+    require(encode(plan)==encode(_plan(p,targets)), 'Plan differs from the registered release or generator')
+    return plan
+
+
+def release_files(p,local=None,paths=None):
+    """The execution route fetches only the configured release, never a branch or an agent selection."""
+    with projects.release_repository(p,local) as root:
+        roots=sorted(paths) if paths else ([] if p['roots']==['.'] else p['roots'])
+        def accepts(path):
+            return path.endswith('.py') and projects._include(path,p['roots']) and (not paths or path in paths)
+        yield from inventory_git.selected_files(root,p['commit'],roots,accepts)
+
+
+def approved_sources(plan,p,entries):
+    validate_plan(plan,p)
+    sources={path:(blob,data) for path,blob,data,skip in entries if not skip}
+    for t in plan['targets']:
+        require(t['path'] in sources,'Missing or skipped approved file')
+        blob,source=sources[t['path']]
+        target=signature(t['path'],blob,source,t['function'],t['contract'])
+        require(encode(_case_plan(target))==encode(t),'Release bytes or selected function changed')
+    return {t['path']:sources[t['path']][1] for t in plan['targets']}
+
+
+def execute(plan,p,local=None,reverse=False):
+    validate_plan(plan,p)
+    paths={t['path'] for t in plan['targets']}
+    sources=approved_sources(plan,p,release_files(p,local,paths))
+    image=sandbox.build(plan['programs'])
+    targets=plan['targets']
+    codes={value:k for k,value in STATES.items()}
+    states=[]
+    for t in reversed(targets) if reverse else targets:
+        signature_only={k:t[k] for k in FIELDS}
+        raw=sandbox.run(image,signature_only,sources[t['path']],reverse)
+        ids=[case['id'] for case in t['cases']]
+        require(type(raw) is dict and set(raw)==set(ids) and all(v in codes for v in raw.values()),
+                'Incomplete worker results')
+        states.append(''.join(codes[raw[k]] for k in ids))
+    if reverse:
+        states.reverse()
+    return dict(plan_sha256=sha(encode(plan)),states=states)
+
+
+def origin():
+    env=os.environ
+    require(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_EVENT_NAME') in
+            ('push','schedule','workflow_dispatch','workflow_run') and
+            env.get('GITHUB_REF','').startswith('refs/heads/'), 'Unexpected workflow event')
+    return dict(repo=env['GITHUB_REPOSITORY'],revision=env['GITHUB_SHA'],
+                run=int(env['GITHUB_RUN_ID']),attempt=int(env['GITHUB_RUN_ATTEMPT']))
+
+
+def report(plan,execution,where=None):
+    validate_plan(plan,plan['project'])
+    if where is not None:
+        projects._repo(where['repo'])
+        require(set(where)=={'repo','revision','run','attempt'} and re.fullmatch(OID,where['revision'])
+                and all(type(where[k]) is int and 0<where[k]<10**18 for k in ('run','attempt')),
+                'Invalid behavior test origin')
+    require(set(execution)=={'plan_sha256','states'} and execution['plan_sha256']==sha(encode(plan))
+            and type(execution['states']) is list,'Results are from a different test plan')
+    results=[]
+    for target,codes in zip(plan['targets'],execution['states'],strict=True):
+        require(type(codes) is str and all(code in STATES for code in codes),'Invalid outcome')
+        cases=[dict(case,outcome=STATES[code]) for case,code in zip(target['cases'],codes,strict=True)]
+        results.append(dict(target,cases=cases))
+    rows=[c for group in results for c in group['cases']]
+    counts={state:sum(c['outcome']==state for c in rows) for state in STATES.values()}
+    counts.update(functions=len(results),cases=len(rows),controls=sum(c['control'] for c in rows))
+    return dict(schema=SCHEMA,project=plan['project'],origin=where,plan_sha256=execution['plan_sha256'],
+                programs=plan['programs'],image=plan['image'],results=results,counts=counts)
+
+
+def unpack(data,source=None,plan=None):
+    """Reconstruct every case and count. This checks structure, not execution."""
+    if plan is None:
+        bindings=[{k:t[k] for k in FIELDS} for t in data['results']]
+        plan=_plan(data['project'],bindings)
+    if source is not None:
+        require(source['project']==plan['project'],'Test belongs to another project')
+        files={f['path']:f for f in source['release']['files']}
+        for t in plan['targets']:
+            f=files[t['path']]
+            require(f['skip'] is None and (f['sha256'],f['blob'])==(t['sha256'],t['blob']),
+                    'Behavior target differs from the source report')
+    codes={v:k for k,v in STATES.items()}
+    states=[''.join(codes[c['outcome']] for c in t['cases']) for t in data['results']]
+    result=dict(plan_sha256=data['plan_sha256'],states=states)
+    require(encode(report(plan,result,data['origin']))==encode(data),'Changed test results or definitions')
+    return result
+
+
+def plans(pins,directory):
+    directory=Path(directory)
+    require(not directory.is_symlink() and directory.is_dir(),'Missing behavior plan directory')
+    records={}
+    for path in sorted(directory.glob('*.json')):
+        require(path.is_file() and not path.is_symlink() and path.stem in pins and
+                path.stat().st_size<=1024**2, 'Unexpected behavior plan')
+        key=path.stem
+        records[key]=validate_plan(read(path),pins[key])
+    require(records,'No approved test plans')
+    return records
+
+
+def receipt(records,where,reverse=False):
+    items={}
+    for key in sorted(records,reverse=reverse):
+        plan=records[key]
+        execution=items[key]=execute(plan,plan['project'],reverse=reverse)
+        measured=report(plan,execution,where)
+        for group in measured['results']:
+            print('Behavior',key,group['contract'],sha(encode([group['path'],group['function']]))[:16],
+                  ' '.join(c['id']+'='+c['outcome'] for c in group['cases']),flush=True)
+        print('Behavior report SHA-256',key,sha(encode(measured)),measured['counts'],flush=True)
+        if measured['counts']['error'] or measured['counts']['fail']:
+            print('::warning::A behavioral check failed or could not run for',key)
+    return dict(schema=RECEIPT,origin=where,projects=items)
+
+
+def agreed(records,where,raw,digest):
+    require(sha(raw)==digest,'Independent behavior runs disagreed')
+    data=decode(raw)
+    require(encode(data)==raw and set(data)=={'schema','origin','projects'} and
+            data['schema']==RECEIPT and encode(data['origin'])==encode(where) and data['projects'].keys()==records.keys(),
+            'Wrong behavioral test receipt or workflow attempt')
+    return {k:report(plan,data['projects'][k],where) for k,plan in records.items()}
+
+
+def hosted(pins,directory):
+    raw=os.environ['BEHAVIOR_TESTS'].encode()
+    return agreed(plans(pins,directory),origin(),raw,os.environ['BEHAVIOR_REPLAY'])

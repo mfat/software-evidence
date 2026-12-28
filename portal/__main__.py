@@ -15,6 +15,8 @@ def main():
     actions = app.add_subparsers(dest='action', required=True)
     from . import project_cli
     project_cli.parser(actions)
+    from . import behavior_cli
+    behavior_cli.parser(actions)
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
     make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
@@ -52,13 +54,16 @@ def main():
         p.add_argument('--data', type=Path, default=DATA)
     args = app.parse_args()
     try:
+        if args.action == 'behavior':
+            return behavior_cli.main(args)
         if args.action == 'projects':
             return project_cli.main(args)
         if args.action == 'build':
-            repositories=None
+            repositories=behavior_tests=None
             if args.projects:
                 from . import projects, project_site
-                repositories=project_site.read_site(args.projects,projects.registry(args.data/'projects'))
+                repositories,behavior_tests=project_site.read_site(
+                    args.projects,projects.registry(args.data/'projects'),with_tests=True)
             profiles = read(args.profiles) if args.profiles else None
             require(not args.profiles or isinstance(profiles, dict), 'Expected a profile mapping')
             values, snapshot = load(args.data)
@@ -90,7 +95,8 @@ def main():
                 auto_history = load_history()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                        generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories)
+                        generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
+                        behavior_tests=behavior_tests)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -117,6 +123,10 @@ def main():
                     actual=project_site.restore(site_files,project_site.PREFIX)
                     require({k:r['project'] for k,r in actual.items()}==projects.registry(DATA/'projects'),
                             'Published registry mismatch')
+                    from . import behavior
+                    measured=project_site.restore_tests(site_files,project_site.PREFIX)
+                    trusted=behavior.hosted(projects.registry(DATA/'projects'),DATA/'behavior')
+                    require(measured==trusted,'Published outcomes differ from the replayed tests')
                     require('agents' in catalog and 'automatic_evidence' in catalog, 'Missing independent agent inputs')
                     from .core import encode, decode
                     from . import matrix

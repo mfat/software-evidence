@@ -1,0 +1,515 @@
+{
+  "schema": "software-evidence/behavior-plan/1",
+  "project": {
+    "id": "tvhplayer",
+    "repo": "mfat/tvhplayer",
+    "name": "TVHplayer",
+    "tag": "v4.9.1",
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "roots": [
+      "tvhplayer"
+    ]
+  },
+  "image": "python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+  "programs": {
+    "portal/behavior.py": "f2ebf77b881ecde5222b2ce66d13fd0f66af7ffda262b41fcf58f9a881892588",
+    "portal/behavior_container.py": "9034637c51c8c578c3a075d8a5553d41b5bef78c7e8a7b11d72b8f4c39de52aa",
+    "portal/behavior_extract.py": "21edfe76bcbfc45434b68b0ae65d28b2617fb59a58ec82fc03642797608a68a1",
+    "portal/behavior_cases.py": "69b81d37a5e55381611cb5fd5b6a18f97df4254737efadcaf9cf93baa822860c",
+    "portal/behavior_worker.py": "9a782c4a6d684dca40b4251aacc3083964cf01ee03309da94ba05df459711e04"
+  },
+  "targets": [
+    {
+      "path": "tvhplayer/core/builtin_server.py",
+      "blob": "7559b4812af8625cfcc8f0c2cf3ca24b1216b9b8",
+      "sha256": "6d90f9d6dd92a438ce6b886e12e3e3f3c05b227e4bb4fec3c111697977fc3532",
+      "function": "htsp_ready",
+      "contract": "connection-ready",
+      "line": 49,
+      "end": 55,
+      "dependencies": [
+        "OSError",
+        "socket"
+      ],
+      "span_sha256": "c2f9564a5abe4938ed0492ae16c7b213668e3e75e9f4f7aada832b0c9d428894",
+      "title": "Local connection readiness",
+      "method": "Inject a simulated connector at two ports. Check the loopback destination, timeout, resource lifetime and response to success, refusal and timeout.",
+      "limit": "No real sockets are opened. The test cannot measure elapsed time or confirm a service is running.",
+      "cases": [
+        {
+          "id": "port-8123-success",
+          "input": "Simulated success at port 8123",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns true after entering and leaving the connection context.",
+          "control": false
+        },
+        {
+          "id": "port-8123-refusal",
+          "input": "Simulated refusal at port 8123",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns false without entering a connection context.",
+          "control": true
+        },
+        {
+          "id": "port-8123-timeout",
+          "input": "Simulated timeout at port 8123",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns false without entering a connection context.",
+          "control": true
+        },
+        {
+          "id": "port-49152-success",
+          "input": "Simulated success at port 49152",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns true after entering and leaving the connection context.",
+          "control": false
+        },
+        {
+          "id": "port-49152-refusal",
+          "input": "Simulated refusal at port 49152",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns false without entering a connection context.",
+          "control": true
+        },
+        {
+          "id": "port-49152-timeout",
+          "input": "Simulated timeout at port 49152",
+          "expected": "One call to 127.0.0.1 on this port with a positive timeout of at most one second. Returns false without entering a connection context.",
+          "control": true
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/chromecast.py",
+      "blob": "860e879d1cc72884868b9f72133c5f805894bafc",
+      "sha256": "5b895306aa7ebd8755dac1b9b541c084d1d28b787dbd45401ff2e821e256348e",
+      "function": "cast_url_error",
+      "contract": "public-url-error",
+      "line": 41,
+      "end": 57,
+      "dependencies": [
+        "ValueError",
+        "ipaddress",
+        "urlsplit"
+      ],
+      "span_sha256": "a6662d172d34ed69ee28297dbd929f31ea8d0f4b732e19cd8c9b9ce2892eebe7",
+      "title": "URL acceptance and rejection",
+      "method": "Expect an empty string for ordinary HTTP and HTTPS examples and a nonempty message for the selected malformed, unsupported, local or credential-bearing addresses.",
+      "limit": "A message is checked only for presence. Whether a caller honors it or connects to the address is outside this check.",
+      "cases": [
+        {
+          "id": "http-ordinary",
+          "input": "HTTP URL with ordinary host",
+          "expected": "Returns an empty string.",
+          "control": true
+        },
+        {
+          "id": "http-port",
+          "input": "HTTP URL with explicit port",
+          "expected": "Returns an empty string.",
+          "control": true
+        },
+        {
+          "id": "https-ordinary",
+          "input": "HTTPS URL with ordinary host",
+          "expected": "Returns an empty string.",
+          "control": true
+        },
+        {
+          "id": "https-port",
+          "input": "HTTPS URL with explicit port",
+          "expected": "Returns an empty string.",
+          "control": true
+        },
+        {
+          "id": "unsupported",
+          "input": "An FTP URL",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "missing-host",
+          "input": "An HTTPS URL without a host",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "brackets",
+          "input": "An unmatched IPv6 bracket",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "username",
+          "input": "An embedded username",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "password",
+          "input": "A username and synthetic password",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "localhost",
+          "input": "A localhost URL",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "ipv4",
+          "input": "IPv4 loopback",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        },
+        {
+          "id": "ipv6",
+          "input": "IPv6 loopback",
+          "expected": "Returns a nonempty error message.",
+          "control": false
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/guide_feeds.py",
+      "blob": "cd78b3982dbd71f838ea54378d97a9c5a68e38a0",
+      "sha256": "d5c83bbec42f2999fe1aa6bdf351cd51e89d411b459d7c3be96101cca43872bc",
+      "function": "is_web_address",
+      "contract": "web-address",
+      "line": 65,
+      "end": 66,
+      "dependencies": [
+        "bool",
+        "str"
+      ],
+      "span_sha256": "4737bb6dd95b159f313f730cd9b15b0b89cd4ca06468c8f2944688c5c48f39aa",
+      "title": "Web address recognition",
+      "method": "Vary the scheme, capitalization and surrounding whitespace. Compare each answer with the expected Boolean for an HTTP or HTTPS prefix.",
+      "limit": "Prefix recognition does not validate an address or establish whether a request is sent.",
+      "cases": [
+        {
+          "id": "http-plain",
+          "input": "HTTP address with ordinary spelling",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "http-upper",
+          "input": "HTTP address with uppercase scheme",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "http-padded",
+          "input": "HTTP address with surrounding whitespace",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-plain",
+          "input": "HTTPS address with ordinary spelling",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-upper",
+          "input": "HTTPS address with uppercase scheme",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-padded",
+          "input": "HTTPS address with surrounding whitespace",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "empty",
+          "input": "An empty string",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "path",
+          "input": "An ordinary local path",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "other-scheme",
+          "input": "An FTP address",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "embedded",
+          "input": "An HTTP prefix in the middle of a string",
+          "expected": "Returns false.",
+          "control": true
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/logs.py",
+      "blob": "6acadb707361317fea222270469cdd6f70993335",
+      "sha256": "440ac2cb9672a2b1c0429bfea57503392adde19569e45b77142f7b50e92de854",
+      "function": "sanitize",
+      "contract": "redact-text",
+      "line": 55,
+      "end": 59,
+      "dependencies": [
+        "_AUTHORIZATION",
+        "_SECRET_VALUE",
+        "_URL_LOGIN",
+        "re",
+        "str"
+      ],
+      "span_sha256": "f8693d35293301db1d81d691062d47449dc060c635b1cc0e61b95737211c47c9",
+      "title": "Sensitive text in log messages",
+      "method": "Place synthetic markers in selected fields, URL passwords and authorization headers. Check that the markers disappear while unrelated text survives.",
+      "limit": "This checks the returned text for literal markers. It cannot establish what gets logged elsewhere or detect every encoding or spelling.",
+      "cases": [
+        {
+          "id": "password",
+          "input": "A password field",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "mixed-token",
+          "input": "A mixed-case token field",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "quoted-secret",
+          "input": "A quoted secret containing a space",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "api-key",
+          "input": "A hyphenated API key field",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "url-password",
+          "input": "A password in an HTTPS URL",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "two-fields",
+          "input": "Two sensitive fields in one line",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "header-basic",
+          "input": "Basic authorization header",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "header-bearer",
+          "input": "Bearer authorization header",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "header-digest",
+          "input": "Digest authorization header",
+          "expected": "Both surrounding labels remain and no synthetic secret marker remains.",
+          "control": false
+        },
+        {
+          "id": "public-value",
+          "input": "The same marker in an ordinary status field",
+          "expected": "The complete original text remains unchanged.",
+          "control": true
+        },
+        {
+          "id": "public-url",
+          "input": "An HTTPS URL without credentials",
+          "expected": "The complete original text remains unchanged.",
+          "control": true
+        },
+        {
+          "id": "plain-line",
+          "input": "Plain diagnostic text",
+          "expected": "The complete original text remains unchanged.",
+          "control": true
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/playlist.py",
+      "blob": "e5eb3bf48d83d9c187822914ef09afd2e906e98f",
+      "sha256": "a58db3aa3c88aa68c1ea3cb0ee8bb2bdaf299141cb6db33b4fb2ff028c7a7146",
+      "function": "is_web_address",
+      "contract": "web-address",
+      "line": 157,
+      "end": 158,
+      "dependencies": [
+        "bool",
+        "str"
+      ],
+      "span_sha256": "4737bb6dd95b159f313f730cd9b15b0b89cd4ca06468c8f2944688c5c48f39aa",
+      "title": "Web address recognition",
+      "method": "Vary the scheme, capitalization and surrounding whitespace. Compare each answer with the expected Boolean for an HTTP or HTTPS prefix.",
+      "limit": "Prefix recognition does not validate an address or establish whether a request is sent.",
+      "cases": [
+        {
+          "id": "http-plain",
+          "input": "HTTP address with ordinary spelling",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "http-upper",
+          "input": "HTTP address with uppercase scheme",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "http-padded",
+          "input": "HTTP address with surrounding whitespace",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-plain",
+          "input": "HTTPS address with ordinary spelling",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-upper",
+          "input": "HTTPS address with uppercase scheme",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "https-padded",
+          "input": "HTTPS address with surrounding whitespace",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "empty",
+          "input": "An empty string",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "path",
+          "input": "An ordinary local path",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "other-scheme",
+          "input": "An FTP address",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "embedded",
+          "input": "An HTTP prefix in the middle of a string",
+          "expected": "Returns false.",
+          "control": true
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/proxy.py",
+      "blob": "cc2d49c1bd5944807219df15426c4898e7fc0d22",
+      "sha256": "04b60b1354d3f4fbed8f4344a79a41d03247bb94eb4d41992102b1fd7b86f837",
+      "function": "is_loopback_url",
+      "contract": "loopback-url",
+      "line": 36,
+      "end": 43,
+      "dependencies": [
+        "ValueError",
+        "bool",
+        "ipaddress",
+        "urlparse"
+      ],
+      "span_sha256": "8be9869bfe7cc22e4de0883505002d4dc3ab2bf33e6b3a971800ca463207f5d5",
+      "title": "Loopback host recognition",
+      "method": "Compare URL host classifications for loopback addresses, local names, unrelated hosts and lookalike text in other parts of a URL.",
+      "limit": "Only the supplied spellings are covered. No DNS lookup, redirect or network request is tested.",
+      "cases": [
+        {
+          "id": "localhost",
+          "input": "The localhost name",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "subdomain",
+          "input": "A subdomain of localhost",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "ipv4",
+          "input": "An IPv4 loopback address",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "ipv4-other",
+          "input": "A second address in the IPv4 loopback range",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "ipv6",
+          "input": "The IPv6 loopback address",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "lookalike",
+          "input": "A name that starts with localhost",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "mixed-case",
+          "input": "Uppercase local name with an explicit port",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "ipv6-port",
+          "input": "IPv6 loopback with a port",
+          "expected": "Returns true.",
+          "control": false
+        },
+        {
+          "id": "ipv4-remote",
+          "input": "A documentation IPv4 address",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "ipv6-remote",
+          "input": "A documentation IPv6 address",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "path",
+          "input": "A local name in the path only",
+          "expected": "Returns false.",
+          "control": true
+        },
+        {
+          "id": "userinfo",
+          "input": "A loopback address in the username only",
+          "expected": "Returns false.",
+          "control": true
+        }
+      ]
+    }
+  ]
+}

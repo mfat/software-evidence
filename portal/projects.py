@@ -159,6 +159,17 @@ def repository(p, snapshot, local=None):
     """Fetch two immutable Git objects without checking out a tree or reading submodules."""
     pin(p)
     _snapshot(p,snapshot)
+    with release_repository(p,local,also=snapshot['commit']) as root:
+        yield root
+
+
+@contextmanager
+def release_repository(p,local=None,*,also=None):
+    """Read a release, optionally including a second, explicitly selected commit."""
+    pin(p)
+    commits={p['commit']}
+    if also is not None:
+        commits.add(git._oid(also))
     if local is not None:
         path=Path(local).resolve()
         require(local_tag(path,p['tag'])==p['commit'],'Local release tag mismatch')
@@ -169,7 +180,7 @@ def repository(p, snapshot, local=None):
         git._git(root,'init','--bare','--template=','--object-format=sha1','-q')
         git._git(root,'fetch','--depth=1','--no-tags','--no-recurse-submodules','--no-write-fetch-head',
                  '--no-auto-maintenance','https://github.com/'+p['repo']+'.git',
-                 *sorted({p['commit'],snapshot['commit']}),fetch=True)
+                 *sorted(commits),fetch=True)
         yield root
 
 

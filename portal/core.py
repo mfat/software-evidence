@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -190,9 +190,10 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         from . import automatic_site
         require(agent_inputs is not None, 'Missing pinned release requests')
         catalog['automatic_evidence'] = automatic_site.add(files,data,auto_history)
+    require(not behavior_tests or repositories, 'Behavior results require source reports')
     if repositories is not None:
         from . import project_site
-        catalog['repositories'] = project_site.publish(files,repositories,projects)
+        catalog['repositories'] = project_site.publish(files,repositories,projects,behavior_tests)
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
                                pilot=pilot is not None, agents=agent_inputs is not None,
@@ -224,9 +225,9 @@ def _read_tree(root, schema=FORMAT):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests)
     return write_tree(root,files,FORMAT)
 
 
@@ -336,13 +337,15 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'desktop_tests' in catalog:
         from . import desktop
         desktop_tests = decode(files[desktop.PATH])['execution']
-    repositories = None
+    repositories = behavior_tests = None
     if 'repositories' in catalog:
         from . import project_site
         repositories=project_site.restore(files,project_site.PREFIX)
+        behavior_tests=project_site.restore_tests(files,project_site.PREFIX)
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
                                 execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
-                                generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories)
+                                generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
+                                behavior_tests=behavior_tests)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
@@ -350,6 +353,8 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
                   pin='match' if expected else 'not_provided', site='match', declarations=mode,
                   reference_validator='pass' if (trust or profiles is not None) else 'not_run',
                   git='not_run', application_tests='not_run')
+    if behavior_tests:
+        report['recorded_behavior']={k:r['counts'] for k,r in behavior_tests.items()}
     if repositories is not None:
         report['repositories']={key:row['release']['counts'] for key,row in repositories.items()}
     if scans is not None:

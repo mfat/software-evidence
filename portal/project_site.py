@@ -9,7 +9,7 @@ FORMAT='software-evidence/repositories/1'
 PREFIX='projects/'
 
 
-def directory(reports, nested):
+def directory(reports, nested,tests):
     back = '<a href="../index.html">← Software evidence</a>' if nested else 'Software evidence'
     cards=[]
     for key,report in sorted(reports.items()):
@@ -21,6 +21,10 @@ def directory(reports, nested):
             ' · Latest release unknown' if not latest else ' · Latest release '+escape(latest))
         changes=sum(map(len,report['changes'].values()))
         revision='local HEAD' if s['branch']=='HEAD' else escape(s['branch'])
+        runtime=''
+        if key in tests:
+            c=tests[key]['counts']
+            runtime=(f'<a href="{key}/behavior.html">Behavior tests · {c["pass"]} of {c["cases"]} passed</a>')
         cards.append(f"""<article>
 <h2><a href="{key}/index.html">{name} <small>{tag}</small></a></h2>
 <div class="by">{p['repo']}{notice}</div>
@@ -29,7 +33,7 @@ def directory(reports, nested):
 <div><dt>Source matches</dt><dd>{counts['matched']:,}</dd></div>
 <div><dt>Unresolved</dt><dd>{counts['unresolved']:,}</dd></div></dl>
 <p>{counts['skipped']:,} files skipped · {changes:,} file changes between this tag and {revision}</p>
-<nav><a href="{key}/index.html">Inspect source →</a>
+<nav><a href="{key}/index.html">Inspect source →</a>{runtime}
 <a href="{key}/report.json">Report JSON</a><a href="{key}/agent.json">Agent request</a></nav></article>""")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
@@ -48,14 +52,16 @@ nav{{border-top:1px solid #dce5e5;padding-top:1rem;display:flex;gap:.65rem 1.4re
 <p>Inspect a tagged version, compare it with a second revision and check the findings against your own Git clone.
 Each project uses the same Python and C scanner.</p>
 <p>Counts below describe the selected tag. An unresolved call lacks a specific source observation.
-These reports measure source patterns only. They give no safety rating or runtime test credit.</p>
+Source counts describe syntax only. Separate behavior reports show which release functions ran.</p>
 {''.join(cards)}
 <h2>Check another repository</h2><p>From a copy of the generator, use <code>python3 -m portal projects add OWNER/REPO --out preview-site</code>.
 Review the selected paths before sharing the resulting site. The generator reads public source without running the target application.</p>
 </main></body></html>""".encode()
 
 
-def render(reports, *, nested=False):
+def render(reports, *, nested=False, tests=None):
+    tests=tests or {}
+    require(tests.keys()<=reports.keys(),'Behavior report without corresponding source')
     require(type(reports) is dict and reports, 'Expected at least one repository report')
     files={}
     records={}
@@ -63,12 +69,17 @@ def render(reports, *, nested=False):
         projects.validate(report)
         p=report['project']
         require(key==p['id'],'Wrong project path')
-        data={'index.html':project_page.render(report),'report.json':encode(report),
+        data={'index.html':project_page.render(report,tests.get(key)),'report.json':encode(report),
               'agent.json':encode(project_agent.request(report))}
+        if key in tests:
+            from . import behavior,behavior_page
+            behavior.unpack(tests[key],report)
+            data['behavior.json']=encode(tests[key])
+            data['behavior.html']=behavior_page.render(tests[key])
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
-    files['index.html']=directory(reports,nested)
+    files['index.html']=directory(reports,nested,tests)
     files['catalog.json']=encode(dict(schema=FORMAT,projects=records))
     if not nested:
         files['.nojekyll']=b''
@@ -76,8 +87,8 @@ def render(reports, *, nested=False):
     return files
 
 
-def save(root,reports):
-    return core.write_tree(root,render(reports),FORMAT)
+def save(root,reports,tests=None):
+    return core.write_tree(root,render(reports,tests=tests),FORMAT)
 
 
 def restore(files, prefix=''):
@@ -93,21 +104,28 @@ def restore(files, prefix=''):
     return reports
 
 
-def read_site(root, registry=None):
+def restore_tests(files,prefix=''):
+    records=decode(files[prefix+'catalog.json'])['projects']
+    return {key:decode(files[prefix+key+'/behavior.json']) for key,row in records.items()
+            if 'behavior.json' in row['files']}
+
+
+def read_site(root, registry=None,*,with_tests=False):
     files=core._read_tree(Path(root),FORMAT)
     reports=restore(files)
-    require(render(reports)==files,'Repository pages differ from the reports')
+    tests=restore_tests(files)
+    require(render(reports,tests=tests)==files,'Repository pages differ from the reports')
     if registry is not None:
         require({k:r['project'] for k,r in reports.items()}==registry,
                 'Report identities differ from the registry')
-    return reports
+    return (reports,tests) if with_tests else reports
 
 
-def publish(files,reports,curated):
+def publish(files,reports,curated,tests=None):
     for k in curated.keys() & reports.keys():
         require(all(curated[k][field]==reports[k]['project'][field] for field in ('name','repo','tag','commit')),
                 'Conflicting source and curated project pins')
-    added=render(reports,nested=True)
+    added=render(reports,nested=True,tests=tests)
     files.update({PREFIX+path:raw for path,raw in added.items()})
     return dict(path=PREFIX+'catalog.json',sha256=sha(added['catalog.json']),
                 page=PREFIX+'index.html',page_sha256=sha(added['index.html']),order=sorted(reports))

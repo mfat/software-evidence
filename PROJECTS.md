@@ -4,6 +4,8 @@
 
 Use Python 3.12 and Git from the root of the evidence repository. The repository commands use only the Python standard library and Git. They work without a hosted model, any of the reference apps, Docker or the TRUST.md validator.
 
+To run selected Python release functions, follow [the optional behavior test guide](BEHAVIOR.md). It explains how to generate a plan, check the expectations, run it in Docker and verify the report.
+
 ## Try one public repository
 
 Replace OWNER/REPO with the GitHub name. Use an empty registry for an independent publication. The first command creates one configuration and a preview of that repository. The second checks the preview against the configuration.
@@ -71,5 +73,5 @@ Between the two commands, supply the original request and its printed SHA-256 to
 - The generic inventory reads exact Git blobs without checking out the target. It recognizes Python `.py` files and C `.c` and `.h` files. It skips directories named test, tests, scripts, .venv, venv, node_modules and __pycache__. Other extensions are outside the inventory. A report with no readable supported files provides no coverage.
 - The reader limits each file to 4 MiB and the selected input per revision to 12,000 files and 96 MiB. It records skipped entries and files with no calls. Network fetches can include other Git objects. Use a disposable machine with resource limits for unfamiliar large repositories.
 - Detected calls include file, configuration, logging, process, network and other recognized operations. Source matches are a subset with a specific portable syntax observation. All other detected calls are unresolved. These totals cover more categories than the curated apps’ four-topic review queues. A new observation can explain one argument without settling the rest of the call.
-- Names can refer to unrelated APIs. The scan can include inactive code and miss indirect calls and other languages. Changed files can contain unchanged calls. The report establishes no runtime behavior, safety, vulnerability, executable provenance or whole-application coverage.
-- The optional application-specific tests, automated model jobs and publisher declarations require separate explicit support. Registering a repository never runs code taken from it, makes claims on its owner's behalf or gives it credit for another project's tests.
+- Names can refer to unrelated APIs. The scan can include inactive code and miss indirect calls and other languages. Changed files can contain unchanged calls. The source inventory establishes no runtime behavior, safety, vulnerability, executable provenance or whole-application coverage.
+- Portable behavior tests require a separate adopted plan. Application-specific integration tests, automated model jobs and publisher declarations also remain separate. Registering a repository never runs code taken from it, makes claims on its owner's behalf or gives it credit for another project's tests.
