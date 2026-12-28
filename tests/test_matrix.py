@@ -13,7 +13,8 @@ from tests.test_agent import fixture
 class CasePlans(TestCase):
     def test_pinned_domains_and_driver_bytes(self):
         plans = case_plans.load_plans()
-        expected = dict(registry=12, bitwarden=10, website=9, rescan=4)
+        expected = dict(registry=12, bitwarden=10, website=9, rescan=4,
+                        master=16, password=12, framing=8, keyring=8, filelink=12, guard=16, startup=9)
         self.assertEqual({n:len(case_plans.inputs(s)) for n,s in plans.items()},expected)
         for spec in plans.values():
             self.assertEqual(sha((BASE/spec['driver']).read_bytes()),spec['driver_sha256'])
@@ -39,7 +40,7 @@ class CasePlans(TestCase):
     def test_daily_checks_preserve_old_drivers_and_require_exact_new_digests(self):
         plans = case_plans.PLANS
         daily = dict(case_plans.daily_drivers())
-        self.assertEqual(set(daily),{plans[n]['record'] for n in ('bitwarden','rescan')})
+        self.assertEqual(set(daily),{plans[n]['record'] for n in set(plans)-{'registry','website'}})
         for key in ('registry','website'):
             old = agent_behavior.ADAPTERS[plans[key]['record']]
             self.assertNotEqual(old['driver'],plans[key]['driver'])

@@ -90,9 +90,9 @@
   },
   "website": {
     "project": "flickterm",
-    "tag": "v0.1.13",
-    "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
-    "record": "65d9dd927736f7e1fdb66d9c58f61a23255d6f83ef9430d3237b89f63cb595c4",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "c02cc3dc61d9daedf45e03521b62956e553f72e7ae4456cf252f12084d53e8ea",
     "path": "src/flick-preferences-plugins.c",
     "blob": "30eff2ce21f15b608ba0a9c8cd2b1d364200ec04",
     "line": 153,
@@ -131,9 +131,9 @@
   },
   "rescan": {
     "project": "flickterm",
-    "tag": "v0.1.13",
-    "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
-    "record": "3915b854ec47d92f8ca5b297aa4cc02b8143d944db3866f9541f9283ec9022cc",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "799bbed932cfd75895aca924ccd8058a1f9fa7e2cf5599c9e1c32be8f0d54638",
     "path": "src/flick-plugins.c",
     "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
     "line": 797,
@@ -167,5 +167,315 @@
       "With no engine, both the single and repeated requests produced zero scan calls."
     ],
     "limit": "The recorder replaces the plugin engine. The test cannot tell which files a real scan reads or which plugins it discovers."
+  },
+  "master": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "362d8d9456b706f0b0062deb0208fda68c09681c51243de310d8b71a7e5b0a98",
+    "path": "src/sshpilot/daemon/control_masters.py",
+    "blob": "3494b2d1c0394bf0cbb640c381e3bc0ab47257dd",
+    "line": 228,
+    "filesha256": "336f37b27e735227d5a4c0540baebeba1eafe43e44d7d938e3f2b1148ead2ea1",
+    "driver_sha256": "d5c80dfeb64d72f8a4dec068d6e6c96256d226506417d9a5ccdff0f678f9995a",
+    "driver": "probes/matrix_master.py",
+    "lines": [
+      222,
+      287
+    ],
+    "axes": [
+      {
+        "name": "Timeout",
+        "values": [
+          "0.5 s",
+          "2 s"
+        ]
+      },
+      {
+        "name": "Simulated SSH result",
+        "values": [
+          "Live with PID",
+          "Live without PID",
+          "Refused",
+          "Handshake failed",
+          "Other failure",
+          "Timed out",
+          "SSH missing",
+          "OS error"
+        ]
+      }
+    ],
+    "question": "How does SSH Pilot distinguish a missing shared connection from an inconclusive check?",
+    "method": "Record each simulated SSH check and its timeout. Provide successful replies with and without a process ID, three unsuccessful replies and three launch or timeout errors. Compare the reported state, process ID, reason and retry flag.",
+    "facts": [
+      "Both successful replies counted as live. Only the simulated refusal counted as absent.",
+      "The other five outcomes were unknown. Only the failed handshake and unrecognized reply indicated that a retry might help. Each check used the supplied timeout."
+    ],
+    "limit": "The process, options and reply matchers are fixtures. The test covers one check. It cannot establish whether another check runs or whether a real socket is removed."
+  },
+  "password": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "31bdddcef111fe100347a2680958fa5f49b4fa1e0c68f4b84ba90fa73c51aa36",
+    "path": "src/sshpilot/gtk/daemon_connection_services.py",
+    "blob": "e6e2292f133fa863870b6ecec5c445ac182ab359",
+    "line": 206,
+    "filesha256": "62d176eb90e66189f3bcb56b5b79bf4fae792639d7d64e6b97653ab4b2139238",
+    "driver_sha256": "51fbc5f436852f55641efe62a4bf8cd52bde1fc411b2f010571e0281b3e5ebfa",
+    "driver": "probes/matrix_password.py",
+    "lines": [
+      178,
+      223
+    ],
+    "axes": [
+      {
+        "name": "Edit flag",
+        "values": [
+          "Changed",
+          "Unchanged",
+          "Omitted"
+        ]
+      },
+      {
+        "name": "Password",
+        "values": [
+          "Provided",
+          "Empty"
+        ]
+      },
+      {
+        "name": "Connection identity",
+        "values": [
+          "Same",
+          "Changed"
+        ]
+      }
+    ],
+    "question": "When does saving a connection request a password update or deletion?",
+    "method": "Vary the password edit flag, field contents and connection identity. Record requests to a simulated daemon, including which previous connection details accompanied a request.",
+    "facts": [
+      "Only a field marked changed and left empty requested deletion. An empty field with an omitted or unchanged flag sent no request.",
+      "A supplied password requested storage except when both the edit flag and identity indicated no change. Every request included the supplied previous host, user and port."
+    ],
+    "limit": "The test supplies the edit and identity flags directly. It checks requests to a fake client and cannot confirm what the editor sends or whether a credential store changes."
+  },
+  "framing": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "05d302f43f814fcae64c20c263413e19c8dd7a4c6562889ce6577c6fab0570c6",
+    "path": "src/sshpilot/api/transport/framing.py",
+    "blob": "589ed4df81de32fd4670448dd3f68ef3288156c4",
+    "line": 222,
+    "filesha256": "be6593973010a1847b3e93e9f55ee4a8dcf6d24c5339a43cdf3178f645b79d5e",
+    "driver_sha256": "7a91e5336902c97981bb4a2de31316cbd8fd431fe85262dcfce67b0e65b5940c",
+    "driver": "probes/matrix_framing.py",
+    "lines": [
+      219,
+      231
+    ],
+    "axes": [
+      {
+        "name": "Clean close",
+        "values": [
+          "Allowed",
+          "Disallowed"
+        ]
+      },
+      {
+        "name": "Input",
+        "values": [
+          "One chunk",
+          "Three chunks",
+          "Closed before data",
+          "Closed after two bytes"
+        ]
+      }
+    ],
+    "question": "What happens if a daemon message arrives in pieces or the stream closes early?",
+    "method": "Ask a simulated stream for four bytes. Check the size of every read, the returned data, any unread bytes and the error raised for an early close.",
+    "facts": [
+      "Complete reads returned four bytes and left the next chunk untouched. On the split input the reader requested four bytes, then three, then one.",
+      "A close after two bytes always produced an invalid frame. A close before any bytes counted as a normal end of stream only when a clean close was allowed."
+    ],
+    "limit": "This exercises the byte reader with an in-memory stream. It does not open a socket, parse a message or measure how long a read can block."
+  },
+  "keyring": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "5af3ef134f03316a0b31f70e12e4f01664f793b21fe0292fe5bebb5b94ac6680",
+    "path": "src/sshpilot/secret_storage.py",
+    "blob": "281f6ccc4277bd0732de8cc27f2e2ce50fc82685",
+    "line": 718,
+    "filesha256": "bf445e5d4eb6b15f9e2442bdf7754f5d30e2a4f77d9b80b94ef092ef30d63de0",
+    "driver_sha256": "9d401844a2b7871a39954387a974e7428873ecc1fa3a5ffc842ae2b88e77288d",
+    "driver": "probes/matrix_keyring.py",
+    "lines": [
+      713,
+      721
+    ],
+    "axes": [
+      {
+        "name": "Account",
+        "values": [
+          "First",
+          "Second"
+        ]
+      },
+      {
+        "name": "Keyring",
+        "values": [
+          "Entry found",
+          "Entry missing",
+          "Unavailable",
+          "Read error"
+        ]
+      }
+    ],
+    "question": "Which saved password does a keyring lookup return when a read succeeds or fails?",
+    "method": "Request each of two sample accounts under the same service name. Compare the requested service and account, returned value and call count for successful reads, missing entries, an unavailable keyring and a simulated read error.",
+    "facts": [
+      "Successful lookups returned the value associated with the requested account. Each available keyring received exactly one lookup with the supplied service and account.",
+      "Missing entries, an unavailable keyring and a read error all returned no value. The unavailable keyring received no lookup."
+    ],
+    "limit": "The keyring and account identifiers are simulated. This checks lookup in one backend. It does not test how SSH Pilot selects a backend or how the system protects stored credentials."
+  },
+  "filelink": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "1afb348aba491b0bfd0f231a6926b58d5485dab17f8b71b090926fa91dcc64f3",
+    "path": "src/flick-pane-menu.c",
+    "blob": "1106ac2d2458286175baa31ce4a809dfc3aac5d6",
+    "line": 328,
+    "filesha256": "0d178d07c17c5b60a6c0c9f13cbb9ecc50d96891ecdcbb84401b70164499a65e",
+    "driver_sha256": "2872823eb85d602dc3e83d8aed50797d944761278164c4c2c8954419cd21bb00",
+    "driver": "probes/matrix_filelink.c",
+    "lines": [
+      316,
+      330
+    ],
+    "axes": [
+      {
+        "name": "File classification",
+        "values": [
+          "Ordinary",
+          "Runnable"
+        ]
+      },
+      {
+        "name": "Pane root",
+        "values": [
+          "Window",
+          "Other widget",
+          "None"
+        ]
+      },
+      {
+        "name": "Path",
+        "values": [
+          "One word",
+          "With space"
+        ]
+      }
+    ],
+    "question": "What happens when a terminal file link points to a program?",
+    "method": "Give the file handler a path with or without spaces. Simulate a file classification and a pane with a window, another root or no root. Count requests to open the file or show its folder and check the path and parent window.",
+    "facts": [
+      "For a file classified as runnable, Flickterm asked to show its containing folder and never requested a file launch. An ordinary file produced one launch request.",
+      "The handler preserved both paths and passed a parent window only when the pane belonged to a window."
+    ],
+    "limit": "The test supplies the classification and records GTK requests. It cannot tell how a file is classified, whether the link was detected or what the desktop actually opens."
+  },
+  "guard": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "aa1ec85fd64177922f6fa774e36236127ec4806f2916139efe9d54e7a940537f",
+    "path": "src/flick-plugins-guard.c",
+    "blob": "0057e3394d16d5cd4214d96557e9114336d75437",
+    "line": 100,
+    "filesha256": "1d1c1435d44166b687b134dac56651b53251be730c4b349749534c13b77ce457",
+    "driver_sha256": "3d4e37eb0b1fed1795080f5fec622e2d91062cf2dc43d97ab2b40629cede25c6",
+    "driver": "probes/matrix_guard.c",
+    "lines": [
+      66,
+      104
+    ],
+    "axes": [
+      {
+        "name": "Startup marker",
+        "values": [
+          "Empty",
+          "Loading"
+        ]
+      },
+      {
+        "name": "Lock",
+        "values": [
+          "Available",
+          "Busy",
+          "Lost after read",
+          "Already held here"
+        ]
+      },
+      {
+        "name": "Reset requests",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "Can a plugin reset clear a startup marker while the lock is busy?",
+    "method": "Simulate an empty marker or an interrupted plugin load. Vary whether the lock is available, unavailable, lost after inspection or already held by this process. Check lock requests, reads, writes, clears, closes and final state after each reset.",
+    "facts": [
+      "With the lock available, one reset cleared a previous loading marker. A second reset left it empty. An initially empty marker needed no write.",
+      "When the lock was busy or lost after inspection, the loading marker remained. A reset while this process already held the lock left the marker and lock alone."
+    ],
+    "limit": "An in-memory recorder supplies lock and file operations. This checks the reset logic without testing actual file locking, concurrent processes or recovery after a crash."
+  },
+  "startup": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "5496d11b9ffad36da4e4aa4ae92e2d439ea2c9589b4d87715998a412b21ac09b",
+    "path": "src/flick-application.c",
+    "blob": "a115b46f5544f760895f13280be8ad52b565de8c",
+    "line": 948,
+    "filesha256": "a735e5a711675a8c23d477ba1803fc8ad705ff3f35fd487a58082101ea32f1bc",
+    "driver_sha256": "c7cb2d8e6106e3eae94c9cbdb18e707cee57f20d0df31c78ea4c1dc600c96efb",
+    "driver": "probes/matrix_startup.c",
+    "lines": [
+      909,
+      966
+    ],
+    "axes": [
+      {
+        "name": "Background setting",
+        "values": [
+          "No settings",
+          "Off",
+          "On"
+        ]
+      },
+      {
+        "name": "Instance mode",
+        "values": [
+          "Single",
+          "Socket",
+          "Separate process"
+        ]
+      }
+    ],
+    "question": "Does application startup force the plugin engine to start?",
+    "method": "Call the startup handler with three simulated instance modes and three background settings. Check that parent startup precedes host installation and that the plugin start request uses the same app with forcing off. Record action registration, shortcut updates and requests to keep the app running.",
+    "facts": [
+      "After parent startup, the handler installed the plugin host and requested plugin startup once with forcing off in every case.",
+      "With settings available, it registered the two settings actions and requested a shortcut update. Only the enabled background setting led to a request to keep the application running."
+    ],
+    "limit": "Simulated services record the startup requests. The test cannot show whether a plugin loads, the desktop registers a shortcut or the process stays alive."
   }
 }

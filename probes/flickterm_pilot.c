@@ -15,7 +15,7 @@
 #define g_autoptr(T) __attribute__((unused)) T *
 #define g_object_ref(x) (x)
 #define g_free(x) ((void)0)
-#define g_strdup(x) (x)
+#define g_strdup(x) ((char *)(x))
 #define g_steal_pointer(p) (*(p))
 #define GTK_WIDGET(x) (x)
 typedef void *gpointer;
@@ -203,7 +203,41 @@ static int launches;
 #define GTK_EVENT_CONTROLLER(c) (c)
 #define gtk_gesture_set_state(c, state) ((c)->claimed = 1)
 #define GTK_GESTURE(c) (c)
-#define link_at(t, x, y, start, end) ((void)(start), (void)(end), hit)
+/* Keep the real click handler, URI dispatch, confirmation and launch functions.
+ * Supply a known hit, an explicit decision, and a fake dialog. */
+typedef struct { unsigned first; } Place;
+typedef enum { FLICK_LINK_OPEN, FLICK_LINK_ASK, FLICK_LINK_REFUSE } FlickLinkVerdict;
+typedef int AdwDialog, GtkEventController;
+static FlickLinkVerdict mock_verdict;
+static int file_hit, file_requests, prompts, focused;
+static void *pending;
+static void (*respond)(GObject *, GAsyncResult *, gpointer);
+static const char *mock_response, *default_response, *close_response;
+#define link_at(t, x, y, place, file) ((void)(place), *(file) = file_hit, hit)
+#define open_file(menu, uri) (++file_requests)
+#define flick_link_judge(uri, path) ((void)(path), mock_verdict)
+#define g_str_equal(a, b) same(a, b)
+#define g_clear_weak_pointer(ptr) (*(ptr) = NULL)
+#define g_set_weak_pointer(ptr, value) (*(ptr) = (value))
+#define g_new0(T, n) ((T *)calloc((n), sizeof(T)))
+#define flick_text_shown(uri, size) ((char *)(uri))
+#define adw_alert_dialog_new(title, detail) (&prompts)
+#define adw_alert_dialog_choose_finish(source, result) (mock_response)
+#define gtk_label_new(text) ((void)(text), &first)
+#define gtk_label_set_wrap(...) ((void)0)
+#define gtk_label_set_wrap_mode(...) ((void)0)
+#define gtk_label_set_max_width_chars(...) ((void)0)
+#define adw_alert_dialog_set_extra_child(d, label) ((void)(label))
+#define adw_alert_dialog_add_responses(...) ((void)0)
+#define adw_alert_dialog_set_default_response(d, value) (default_response = (value))
+#define adw_alert_dialog_set_close_response(d, value) (close_response = (value))
+#define gtk_event_controller_focus_new() (&focused)
+#define g_signal_connect(controller, name, cb, arg) ((void)(controller))
+#define gtk_widget_add_controller(dialog, controller) ((void)(dialog))
+#define adw_alert_dialog_choose(d, pane, c, cb, q) do { \
+    CHECK((pane) == &first && !pending); \
+    pending = (q); respond = (cb); prompts++; \
+} while (0)
 #define gtk_widget_get_root(w) (&window)
 #define GTK_IS_WINDOW(w) ((w) == &window)
 #define GTK_WINDOW(w) (w)
@@ -339,6 +373,17 @@ static void terminate(void) {
     CHECK(!host_stop && !local_stop);
 }
 
+static void answer_link(const char *value, int pane_gone) {
+    Question *q = pending;
+    CHECK(q && q->pane == &first && same(q->uri, hit));
+    CHECK(same(default_response, "cancel") && same(close_response, "cancel"));
+    if (pane_gone) q->pane = NULL;
+    pending = NULL;
+    mock_response = value;
+    respond(NULL, NULL, q);
+    free(q);  /* g_free is a no-op in this fixture. */
+}
+
 static void link_click(void) {
     Menu menu = {&first, &second};
     GtkGestureClick click = {0};
@@ -353,6 +398,27 @@ static void link_click(void) {
     hit = NULL;
     on_click(&click, 1, 0, 0, &menu);
     CHECK(launches == 1 && !click.claimed);
+
+    hit = "sample:destination";
+    mock_verdict = FLICK_LINK_REFUSE;
+    on_click(&click, 1, 0, 0, &menu);
+    CHECK(click.claimed && launches == 1 && !prompts);
+    mock_verdict = FLICK_LINK_ASK;
+    on_click(&click, 1, 0, 0, &menu);
+    CHECK(launches == 1 && prompts == 1);
+    answer_link("cancel", FALSE);
+    CHECK(launches == 1);
+    on_click(&click, 1, 0, 0, &menu);
+    CHECK(launches == 1 && prompts == 2);
+    answer_link("open", TRUE);
+    CHECK(launches == 1);
+    on_click(&click, 1, 0, 0, &menu);
+    CHECK(launches == 1 && prompts == 3);
+    answer_link("open", FALSE);
+    CHECK(launches == 2 && same(opened, hit));
+    file_hit = 1;
+    on_click(&click, 1, 0, 0, &menu);
+    CHECK(file_requests == 1 && prompts == 3 && launches == 2);
 }
 
 static void report_link(void) {

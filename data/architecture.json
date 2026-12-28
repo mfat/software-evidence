@@ -337,12 +337,12 @@
     ]
   },
   "flickterm": {
-    "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
     "notes": {
       "threshold": {
         "path": "src/flick-window.c",
-        "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-        "line": 1128,
+        "blob": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+        "line": 1129,
         "column": 31,
         "symbol": "g_getenv",
         "label": "Look up the delay",
@@ -351,8 +351,8 @@
       },
       "preference": {
         "path": "src/flick-window.c",
-        "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-        "line": 1136,
+        "blob": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+        "line": 1137,
         "column": 56,
         "symbol": "g_settings_get_boolean",
         "label": "Check the preference",
@@ -361,8 +361,8 @@
       },
       "notify": {
         "path": "src/flick-window.c",
-        "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-        "line": 1147,
+        "blob": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+        "line": 1148,
         "column": 3,
         "symbol": "flick_application_notify",
         "label": "Pass the message",
@@ -372,17 +372,17 @@
       },
       "desktop": {
         "path": "src/flick-application.c",
-        "blob": "97738d9d11393e9ba9694a4bfaaaf703ef361888",
-        "line": 655,
+        "blob": "a115b46f5544f760895f13280be8ad52b565de8c",
+        "line": 661,
         "column": 3,
         "symbol": "g_application_send_notification",
         "label": "Send to the desktop",
-        "description": "The normal path hands the notification to GApplication. The test log path returns before this call."
+        "description": "After the per-terminal rate limit, GApplication receives a notification. The test log hook returns before the desktop call."
       },
       "debug": {
         "path": "src/flick-pane.c",
-        "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-        "line": 612,
+        "blob": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+        "line": 617,
         "column": 3,
         "symbol": "g_debug",
         "label": "Log a command start",
@@ -420,8 +420,8 @@
       },
       "spawn": {
         "path": "src/flick-pane.c",
-        "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-        "line": 1128,
+        "blob": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+        "line": 1134,
         "column": 19,
         "symbol": "flick_host_spawn",
         "label": "Request a host command",
@@ -447,8 +447,8 @@
       },
       "paste": {
         "path": "src/flick-window.c",
-        "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-        "line": 1577,
+        "blob": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+        "line": 1590,
         "column": 5,
         "symbol": "gtk_ghostty_terminal_paste_clipboard",
         "label": "Request clipboard paste",
@@ -456,8 +456,8 @@
       },
       "local": {
         "path": "src/flick-pane.c",
-        "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-        "line": 1158,
+        "blob": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+        "line": 1164,
         "column": 19,
         "symbol": "gtk_ghostty_pty_spawn",
         "label": "Spawn a local process",
@@ -494,8 +494,8 @@
       },
       "forward-launch": {
         "path": "src/flick-application.c",
-        "blob": "97738d9d11393e9ba9694a4bfaaaf703ef361888",
-        "line": 187,
+        "blob": "a115b46f5544f760895f13280be8ad52b565de8c",
+        "line": 188,
         "column": 10,
         "symbol": "flick_instance_forward",
         "label": "Prepare the launch",
@@ -530,8 +530,8 @@
       },
       "shell-hooks": {
         "path": "src/flick-pane.c",
-        "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-        "line": 1151,
+        "blob": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+        "line": 1157,
         "column": 28,
         "symbol": "flick_shell_integration_apply",
         "label": "Prepare shell integration",
@@ -565,7 +565,7 @@
           "notify",
           "desktop"
         ],
-        "limit": "The normal desktop path is shown. A visible pane, a short command or a disabled preference can stop it. The test hook bypasses desktop delivery."
+        "limit": "The test hook bypasses desktop delivery. A visible pane, a short command or a disabled preference can prevent a notification. During bursts, only the latest pending message is kept."
       },
       {
         "name": "Copy a diagnostic report",

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 
-from . import agent, agent_gate, agent_queue, automatic, automatic_archive
+from . import agent, agent_gate, agent_queue, automatic, automatic_archive, historical
 from .core import BASE, decode, encode, load, require, sha
 from .inventory_git import repositories, source_files
 
@@ -101,29 +101,24 @@ def archive(env):
 
 
 def replay_all(items, roots, data):
-    # Cache immutable Git objects and repeated checks, never model outputs.
-    # Moving release pins is an explicit migration. Prior receipts must be independently
-    # frozen by hash before a different release can appear in the public archive.
-    frozen = BASE/'data/automatic-frozen.txt'
-    allowed = set(frozen.read_text(encoding='ascii').splitlines()) if frozen.is_file() else set()
+    # Each release has its own Git sources and cache. Never extend the active
+    # driver list with an older adapter or rely on receipt hashes alone.
+    by_release = {}
     for row in items:
         automatic.validate(row)
-        pin = data['projects'][row['project']]
-        if row['record']['commit']!=pin['commit']:
-            require(sha(encode(row)) in allowed,'Unexpected historical record')
-    for key in agent.KEYS:
-        pin = data['projects'][key]
-        current = [r for r in items if r['project']==key and r['record']['commit']==pin['commit']]
-        if not current:
-            continue
-        sources = list(source_files(roots[key],pin['commit'],key))
+        key, commit = row['project'], row['record']['commit']
+        require(commit==data['projects'][key]['commit'] or historical.is_frozen(row),
+                'Unexpected historical record')
+        by_release.setdefault((key,commit),[]).append(row)
+    for (key,commit), rows in by_release.items():
+        sources = list(source_files(roots[key],commit,key))
         seen = set()
-        for row in current:
+        for row in rows:
             ident = encode({k:row[k] for k in ('record','checks','behavior','driver_sha256','filesha256','decision','tag')})
             if ident not in seen:
                 automatic.replay(row,roots[key],sources=sources)
                 seen.add(ident)
-        print(key,'replayed',len(seen),'distinct measurements or withheld source identities')
+        print(key,commit,'replayed',len(seen),'distinct measurements or withheld source identities')
 
 
 def verify_history(env):
@@ -131,9 +126,13 @@ def verify_history(env):
             and env['GITHUB_REF']=='refs/heads/main' and env['GITHUB_ACTIONS']=='true','Unexpected Pages job')
     tip, items = automatic_archive.read_archive(BASE)
     data,_ = load()
-    if items:
-        with repositories(data,_pins(data),fetch=True) as roots:
-            replay_all(items,roots,data)
+    require(historical.FROZEN <= {sha(encode(row)) for row in items},'Missing historical receipts')
+    pins = _pins(data)
+    for key, (_, commit) in historical.RELEASES.items():
+        # repositories fetches the current and one additional explicit commit per app.
+        pins[key]['main_sha'] = commit
+    with repositories(data,pins,fetch=True) as roots:
+        replay_all(items,roots,data)
     print('Validated data branch',tip,'records',len(items))
     with open(env['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
         print('history='+(tip or 'empty'),file=out)

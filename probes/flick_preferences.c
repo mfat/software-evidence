@@ -1,4 +1,4 @@
-/* Flickterm 0.1.13. Record requests made by three preferences callbacks.
+/* Flickterm 0.1.16. Record requests made by three preferences callbacks.
  * No GUI, real catalog, plugin engine, network or filesystem operations. */
 #include <stdlib.h>
 #include <string.h>

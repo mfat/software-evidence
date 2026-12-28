@@ -1,124 +1,61 @@
 {
   "project": "flickterm",
-  "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
   "inputs": {
     "src/flick-preferences-plugins.c": "47c970c1efff835b3afc9f4a06ee3d818a4207253bcb3cc96878ceb03d6106c8"
   },
   "cases": [
     {
       "id": "plugin-switch-rejected",
-      "record": "bb5af4621e581a936a5e96abdfbc1070950f20a9855959803b0769c70a1cf606",
+      "record": "9b4e86a4e7ab3690f32ab9cc5624b5795875ca83f5d735c5ed244ce19e2f6dd4",
       "question": "What happens when a plugin refuses to turn off?",
       "finding": "The switch handler asks to refresh the row and show a message that the plugin could not be turned off. A rejected request to turn it on also triggers a refresh, without that message.",
       "method": "Reject each switch direction in turn. Check which module is requested, the refresh and the exact message. Accept the request to turn it off and check that this handler skips both follow-up steps.",
       "limit": "The test records requests to refresh the row and show a message. It does not draw the switch or load a plugin.",
       "open": "How long does the message stay visible in an open preferences window?",
       "references": [
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            285,
-            298
-          ],
-          "why": "The plugin row stores the module name and connects the switch to the handler."
-        },
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            97,
-            109
-          ],
-          "why": "The handler checks the requested state and handles a rejected change."
-        },
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            79,
-            94
-          ],
-          "why": "The real refresh routine reads the loaded state when updating the switch."
-        }
+        {"path":"src/flick-preferences-plugins.c","lines":[285,298],"why":"The plugin row stores the module name and connects the switch to the handler."},
+        {"path":"src/flick-preferences-plugins.c","lines":[97,109],"why":"The handler checks the requested state and handles a rejected change."},
+        {"path":"src/flick-preferences-plugins.c","lines":[79,94],"why":"The real refresh routine reads the loaded state when updating the switch."}
       ]
     },
     {
       "id": "plugin-disable-before-removal",
-      "record": "d7106813f39d8bd0e118c026d18b45ddb1b5b5392d881e8e9fb9c44c5720bbdb",
+      "record": "5ddc213f4d4722345cb0affe07133e298b6e6f7ab25245090957f463ec251369",
       "question": "Does Flickterm wait for a plugin to turn off before removing it?",
       "finding": "For a loaded plugin, the dialog requests that it turn off first. The dialog still asks the catalog to remove it if that first request returns failure. For an unloaded plugin it goes straight to removal.",
       "method": "Record the sequence for a loaded plugin, first accepting and then rejecting the request to turn it off. Repeat with the plugin already unloaded. Check the module name and order each time.",
       "limit": "Both the plugin engine and removal routine are simulated. The result says nothing about which files disappear or when running code stops.",
       "open": "What does the user see if a running plugin cannot be disabled but its files are removed?",
       "references": [
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            199,
-            212
-          ],
-          "why": "The details dialog offers Remove for a plugin listed as installed from the catalog."
-        },
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            144,
-            161
-          ],
-          "why": "The callback checks the loaded state, requests a change and then calls the removal routine."
-        }
+        {"path":"src/flick-preferences-plugins.c","lines":[199,212],"why":"The details dialog offers Remove for a plugin listed as installed from the catalog."},
+        {"path":"src/flick-preferences-plugins.c","lines":[144,161],"why":"The callback checks the loaded state, requests a change and then calls the removal routine."}
       ]
     },
     {
       "id": "plugin-removal-refresh",
-      "record": "79aea62c332e8213e18cc90eca5bef4fc52f1186dc3a3f7f1542e2f7ac229272",
+      "record": "b534be9db41a9fd97d8d8a63402f71fed12e5dbafde7dfab2a50268285304894",
       "question": "If plugin removal fails, do the lists refresh?",
       "finding": "The dialog logs the failure, asks for a rescan, then refreshes the installed list and the list of available plugins. Successful removal triggers the same refresh sequence.",
       "method": "Return a simulated error and then success for the same removal. Check the order of the log and refresh requests. Choose Close as a control and check that none occur.",
       "limit": "The test observes the requests. It cannot show whether the lists reflect the files on disk.",
       "open": "After a partial removal, which list shows the plugin when preferences reopen?",
       "references": [
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            207,
-            213
-          ],
-          "why": "Close and Remove use the same response handler."
-        },
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            155,
-            166
-          ],
-          "why": "Only the log call depends on the removal error. Both refresh requests follow the rescan."
-        }
+        {"path":"src/flick-preferences-plugins.c","lines":[207,213],"why":"Close and Remove use the same response handler."},
+        {"path":"src/flick-preferences-plugins.c","lines":[155,166],"why":"Only the log call depends on the removal error. Both refresh requests follow the rescan."}
       ]
     },
     {
       "id": "plugin-install-cancel",
-      "record": "617d5508efda437026eb285bfefbfb7084aa9cb85979a6303a7d6a39fb5dd66f",
+      "record": "7b3c2e00063732d32f5c8525b6737d91450f177df19802ed470e4483fbf98809",
       "question": "Will a cancelled plugin update refresh the lists or tell me to restart?",
       "finding": "The completion handler skips the rescan, list updates and messages when the task is cancelled, even if the installer reports success. For an update to a running plugin, an uncancelled success requests a rescan and a restart message.",
       "method": "Compare success with the same result after cancellation, a cancellation error and an ordinary failure. Check that the ordinary failure requests an error message and refreshes only the available list.",
       "limit": "The test supplies the completion state directly. It cannot tell whether cancellation interrupted a download or file changes.",
       "open": "Which plugin version is available on the next launch after a late cancellation?",
       "references": [
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            347,
-            363
-          ],
-          "why": "The install request records whether the plugin was running and supplies the cancellation handle."
-        },
-        {
-          "path": "src/flick-preferences-plugins.c",
-          "lines": [
-            314,
-            342
-          ],
-          "why": "The completion handler checks both forms of cancellation before requesting a rescan or updating the lists."
-        }
+        {"path":"src/flick-preferences-plugins.c","lines":[347,363],"why":"The install request records whether the plugin was running and supplies the cancellation handle."},
+        {"path":"src/flick-preferences-plugins.c","lines":[314,342],"why":"The completion handler checks both forms of cancellation before requesting a rescan or updating the lists."}
       ]
     }
   ]

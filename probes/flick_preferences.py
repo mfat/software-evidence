@@ -1,4 +1,4 @@
-"""Run a fresh synthetic C fixture per question about Flickterm 0.1.13."""
+"""Run a fresh synthetic C fixture per question about Flickterm 0.1.16."""
 from hashlib import sha256
 from pathlib import Path
 import subprocess

@@ -16,7 +16,7 @@ class TestPortal(unittest.TestCase):
     def test_baseline(self):
         report = verify(self.root, expected=self.pin)
         self.assertEqual(report['questions'],6)
-        self.assertEqual(report['spans'],19)
+        self.assertEqual(report['spans'],20)
         self.assertEqual(report['summary_count'],4)
         self.assertEqual(report['pin'],'match')
 

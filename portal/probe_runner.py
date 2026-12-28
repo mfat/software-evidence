@@ -17,7 +17,7 @@ REPO = 'mfat/software-evidence'
 PINS = {
     'sshpilot': ('82532a45b280146a6ce8b776a6fdc1264e6a3da6', {
         'src/sshpilot/core/interaction/policy.py': '927435805b6366f7770417cdb39249fd11113eda82d40e8f36a480d3d5e44ac8'}),
-    'flickterm': ('0caea0ef1734c2a1b643c4f415d61abacfc8ec13', {
+    'flickterm': ('c929f518856c4e64c796c62dd1f15f86a2a18e50', {
         'src/flick-plugins-guard.c': '1d1c1435d44166b687b134dac56651b53251be730c4b349749534c13b77ce457',
         'src/flick-plugins-guard.h': 'a132600a71665385b8d4e6ac7f8d17ef48661764a6c71a682d4c83ed20b0b95f'}),
 }

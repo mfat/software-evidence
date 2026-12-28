@@ -41,6 +41,8 @@ The public catalog indexes automatic_evidence and pins both the report and page.
 
 Archive commits are retained in Git separately from the short-lived workflow artifacts. The repository owner still controls both branches. Keep independent copies. The checkpoint in data/evidence-history-pin.txt, once bootstrapped, requires that commit in the checked history. Advance it after verifying new data to protect a longer prefix. Before deliberately moving a release pin, preserve and independently check the prior release receipts and list their SHA-256 values one per line in data/automatic-frozen.txt. Historical records can then be displayed with their original scope. Replay them with the linked evidence revision. Never silently change a published driver or remove old observations.
 
+The v0.1.16 update preserves the four earlier Flickterm receipts with [their exact digests](data/automatic-frozen.txt) and the [original release binding](portal/historical.py). Pages replays those against v0.1.13. The current queue and new receipts use v0.1.16. During a release change, a push-triggered agent can wait up to six minutes for the new site to replace a valid earlier release queue. It never falls back to a mismatched release.
+
 ## First archived run
 
 [Run 52342309842](https://github.com/mfat/software-evidence/actions/runs/52342309842) produced two independently replayed observations. Both model drafts received an insufficient recommendation. The public findings describe only the fixed test results.

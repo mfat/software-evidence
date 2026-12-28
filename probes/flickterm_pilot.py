@@ -1,4 +1,4 @@
-"""Run a fresh synthetic C fixture per question about Flickterm 0.1.13."""
+"""Run a fresh synthetic C fixture per question about Flickterm 0.1.16."""
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -8,9 +8,9 @@ import tempfile
 # Keep this order so the selected callers can use their actual callees.
 UNITS = {
     "src/flick-pane.c": (
-        "722afbd274a7e2fb3af9d72a353e43cf5ecf2aa4b368ae0e4bacdc7ddb446840",
+        "a077694818d3b2dfbb83c7d0bf0007a41379af1f11e64e7a169e91832f76c1ff",
         # local_path_from_uri, flick_pane_get_terminal, get_directory, terminate
-        [(158, 193), (1177, 1181), (1195, 1205), (1315, 1324)],
+        [(163, 198), (1183, 1187), (1201, 1211), (1344, 1353)],
     ),
     "src/flick-plugins.c": (
         "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
@@ -19,17 +19,17 @@ UNITS = {
         [(97, 176), (200, 254), (355, 366)],
     ),
     "src/flick-window.c": (
-        "890eb7edb809cdced0e17e3dc4b2773c135d44724f2adfcbf84d9dcadcdc4b15",
+        "02478bf5843848d5772bc3d557f9d7f5a25261cc4e5d5aec1b27ebdd5385f982",
         # new_terminal_directory, close_guest_confirmed and new_tab_activated
-        [(107, 113), (264, 275), (1690, 1696)],
+        [(108, 114), (265, 276), (1703, 1709)],
     ),
     "src/flick-preferences-plugins.c": (
         "47c970c1efff835b3afc9f4a06ee3d818a4207253bcb3cc96878ceb03d6106c8",
         [(308, 345)],  # Install and on_installed
     ),
     "src/flick-pane-menu.c": (
-        "02e1d60ec3df7bea9dd86d8fe03a9ba48aa2d1ff14242f34be955632b24bcc00",
-        [(103, 111), (154, 168)],  # open_uri and on_click
+        "0d178d07c17c5b60a6c0c9f13cbb9ecc50d96891ecdcbb84401b70164499a65e",
+        [(245, 273), (283, 312), (386, 404)],  # launch, response, decision and click
     ),
     "src/flick-diagnostics-report.c": (
         "d40767178cb48e1a4504d3a7641f75758ddb81f5150ebaa675c7c12d7970e6c1",

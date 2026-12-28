@@ -2,7 +2,7 @@
 from datetime import date
 import re
 
-from . import agent, agent_behavior, agent_protocol, agent_queue, agent_tests, generated
+from . import agent, agent_behavior, agent_protocol, agent_queue, agent_tests, generated, historical
 from .core import DIGEST, OID, TAG, encode, load, require, sha
 
 SCHEMA = 'software-evidence/automatic-receipt/1'
@@ -26,8 +26,13 @@ def _test(item):
                 label=item['label'],control=item['control']['description'])
 
 
+def _adapter(item):
+    drivers = historical.ADAPTERS if historical.is_frozen(item) else agent_behavior.ADAPTERS
+    return drivers.get(item['record']['id'])
+
+
 def _facts(receipt):
-    adapter = agent_behavior.ADAPTERS.get(receipt['record']['id'])
+    adapter = _adapter(receipt)
     if not adapter or receipt['behavior']!='pass':
         return []
     result = dict(outcome='pass',drivers={adapter['driver']:receipt['driver_sha256']})
@@ -87,10 +92,12 @@ def validate(item, run=None):
     agent_queue._check_record(rec,key,rec['commit'])
     origin = dict(repo=agent.REPO,**{k:item[k] for k in ('run','attempt','revision')})
     agent.validate_run(origin)
+    pin = load()[0]['projects'][key]
+    current = (item['tag'],rec['commit'])==(pin['tag'],pin['commit'])
     if run is not None:
-        pin = load()[0]['projects'][key]
-        require(origin==run and (item['tag'],rec['commit'])==(pin['tag'],pin['commit']),
-                'Unexpected workflow or release')
+        require(origin==run and current,'Unexpected workflow or release')
+    else:
+        require(current or historical.is_frozen(item),'Unexpected historical record')
     require(date.fromisoformat(item['day']).isoformat()==item['day'] and item['decision'] in REASONS,
             'Invalid day or decision')
     checks = item['checks']
@@ -112,7 +119,7 @@ def validate(item, run=None):
                         for k in ('label','control')),'Bad source check')
     require(len({c['choice'] for c in checks})==len(checks)==len({c['sha256'] for c in checks}),
             'Duplicated source assertion')
-    adapter = agent_behavior.ADAPTERS.get(rec['id'])
+    adapter = _adapter(item)
     if adapter:
         require(all(rec[k]==v for k,v in adapter['record'].items())
                 and adapter['filesha256']==item['filesha256']
@@ -127,11 +134,12 @@ def replay(item, repo, *, sources=None):
     """Verify a saved measurement without a model, network or the expiring artifacts."""
     validate(item)
     key = item['project']
-    pin = load()[0]['projects'][key]
-    require((pin['tag'],pin['commit'])==(item['tag'],item['record']['commit']),
-            'Use the evidence revision named in the receipt')
+    frozen = historical.is_frozen(item)
     row = dict(item['record'],state='unresolved',note=None)
-    context = agent_queue.prepare(row,repo,sources=sources)
+    if frozen:
+        context = agent_queue._prepare_pinned(row,repo,historical.RELEASES[key][1],sources=sources)
+    else:
+        context = agent_queue.prepare(row,repo,sources=sources)
     require(context['record']==item['record'],'Different source record')
     if not item['checks']:
         return 'withheld'
@@ -141,7 +149,8 @@ def replay(item, repo, *, sources=None):
         require(encode(_test(actual))==encode(saved),'Source assertion or control did not replay')
     if item['decision'] in ('failed','unknown'):
         return 'withheld'
-    result = agent_behavior.run(context,repo)
+    result = (agent_behavior._run_adapter(context,repo,_adapter(item)) if frozen
+              else agent_behavior.run(context,repo))
     require(result['outcome']==item['behavior'] and next(iter(result['drivers'].values()),None)
             ==item['driver_sha256'],'Behavior outcome or driver did not replay')
     return status(item)
@@ -155,7 +164,7 @@ def entry(item, pin):
     validate(item)
     rec = item['record']
     state = status(item)
-    adapter = agent_behavior.ADAPTERS.get(rec['id'])
+    adapter = _adapter(item)
     checks = item['checks']
     if state=='behavior':
         facts = _facts(item)

@@ -174,7 +174,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     {''.join(snippets)}<p class="muted">Excerpts from {ext(repo+'/tree/'+commit,p["repo"])} · {ext(repo+'/blob/'+commit+'/'+license_name,'License')}</p></section>
     <section data-tab="tests">{result}<div class="note"><h3>What to check</h3><p>{e(r['check'])}</p></div>
     <h2>Test code</h2>{''.join(tests) or '<p>No test source in this record.</p>'}</section>
-    {fix}
+{fix}
     <section data-tab="verify"><h2>Check the source yourself</h2>
     <p>From the generator directory, use a local clone of {ext(repo,p['repo'])} containing {tag}. Adjust the path to your clone.</p>
     <pre class="command"><code>python3 -m portal verify --project {key} --git ../{e(p['repo'].split('/')[1])}</code></pre>

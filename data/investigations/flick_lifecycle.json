@@ -1,13 +1,13 @@
 {
   "project": "flickterm",
-  "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
   "inputs": {
     "src/flick-plugins.c": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2"
   },
   "cases": [
     {
       "id": "plugin-attach-window",
-      "record": "426598c2f3c3ff2ac399429ae6c9f68c7386d3ed8e24e6a4ff9eff201753c693",
+      "record": "7525f33ac3f98e2b2cbe9638483e9fe52b478406035cf756b05d735303d8ed66",
       "question": "Do plugins that are already running get access to a newly attached window?",
       "finding": "Both simulated window plugins received the window once. Asking Flickterm to attach the same window again left the original plugin set in place and sent no further load calls.",
       "method": "Try attaching a window with the plugin engine absent, then with two available window plugins. Check which plugins receive that window and repeat the request.",
@@ -21,7 +21,7 @@
     },
     {
       "id": "plugin-load-context",
-      "record": "7031cc91242ad72a2bfbbfa8b04a0a6471ebd5e17e766639247d81a884032bea",
+      "record": "55e2371ab8a87cb6fe90f927af7bb949eedc48a060ba8aaa1d3f9fb497198b6d",
       "question": "When a window plugin starts, which plugin does Flickterm treat as active?",
       "finding": "Flickterm selected the incoming plugin for its load call and restored the previous plugin afterward. It marked both test plugins as new and requested a pane update only for the window with plugin tracking in place.",
       "method": "Start with another plugin active. Call the load handler for two different plugins and windows, one with tracking and one without. Record the active plugin inside each call, the window passed in and any pane update requests.",
@@ -34,7 +34,7 @@
     },
     {
       "id": "plugin-close-window",
-      "record": "35dd7f9af6c9cb6f83889cbb082a16c262cf37efccf190a2073b37e6c0024ed8",
+      "record": "47727c5cbe8534d6512a1b16ba04d32552dbb3bf4412c6fdac505d331efa3cca",
       "question": "Can closing another window trigger cleanup for this window’s plugins?",
       "finding": "Closing a different window left the tracked window alone. Closing the tracked window requested a stop to updates, disconnected its listeners and called both window plugins to unload. Repeating the close event produced no second cleanup.",
       "method": "Send the removal handler a different window first, then the tracked one twice. Check the stored plugin set, the order of cleanup requests and the two unload calls.",
@@ -48,7 +48,7 @@
     },
     {
       "id": "plugin-detached",
-      "record": "4289634398dbdb4851b013459cc85d701471953c0faf8fe640cffef90ec2cf25",
+      "record": "2d9d2e4436f72b5d738d1bf93f27de4d289b8d74a593dd19a5e65015758acce9",
       "question": "Will an individual plugin be asked to clean up twice after losing its window?",
       "finding": "The first unload request reached the attached plugin and ended its connection to the window. When the host then reported no window, the same handler skipped the second unload request.",
       "method": "Call the individual plugin handler twice using the same window and plugin. The fake host forgets the window when the first call ends. Count plugin callbacks and host cleanup requests across both calls.",
@@ -62,7 +62,7 @@
     },
     {
       "id": "plugin-disable-order",
-      "record": "dcd64607e92d0d72b619cc7e2d89703dacc47653f5cb5df519c1bc3c20fe13bb",
+      "record": "2b537a73c13b14223c8802fdea5c194510a5948d0b41b08b26b49860a24398b1",
       "question": "When a plugin is removed across several windows, which parts shut down first?",
       "finding": "Flickterm called the selected plugin’s window components in both windows before its application component. A different plugin in the first window stayed attached.",
       "method": "Remove one application plugin with matching components in two windows, an unrelated plugin in one of them and an extra window with no plugin tracking. Record the recipients and order of unload calls.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "plugin-app-shutdown",
-      "record": "05bddea90e17bb02c1971709e20a6fc2dc2065b3c78a3f14fa5345ae008dc1f3",
+      "record": "14caa473d09fbb3eccdff5a6e79252690abe1ba6ba30e903e6ce6b81ed20fdb7",
       "question": "What if I quit Flickterm while it is still waiting for plugins to finish starting?",
       "finding": "The shutdown handler canceled the pending timer and asked to end startup monitoring before it disconnected the application plugin set and called both plugins to unload. With the set gone, a second shutdown call requested an end to monitoring again and sent no plugin calls.",
       "method": "Start a simulated loading period, then invoke shutdown with two application plugins and no windows. Compare the recorded order with a second call after the handler has removed the set.",
@@ -90,7 +90,7 @@
     },
     {
       "id": "plugin-settle-timer",
-      "record": "739267f451055681417f7045e86886144abf61a974ded5636f3790b328f0e1e5",
+      "record": "340a9fd3dd73207deccd8e31f3a84fb88477568f9d29f3e11b35c9767dd9c052",
       "question": "Does another plugin load restart the five-second startup check?",
       "finding": "The first load scheduled a five-second timer. A second load canceled that timer and scheduled a fresh one. Only when the test fired the replacement did Flickterm clear the timer ID and ask to end startup monitoring.",
       "method": "Compare a first load with a second one before the timer fires. Track the requested delay, cancellation and replacement, then call the registered timer handler and check that it asks to stop.",
@@ -105,7 +105,7 @@
     },
     {
       "id": "plugin-resume",
-      "record": "952eb52f6f28c3b18592c879a43091932981f73d58ed618dd781e9232aa4d08c",
+      "record": "c4699807bc6ba0a33eb533eb2e85dff67c1b2fc39533b8a14b02fb7f644070ef",
       "question": "What happens to my previous plugin choices when I resume paused plugins?",
       "finding": "Resuming kept the saved selection, hid the banners in both Flickterm windows, reset startup monitoring and asked the plugin engine to follow the saved list again. A second resume request while already running repeated none of those actions.",
       "method": "Call the resume function with one saved plugin, two Flickterm windows and an auxiliary window. Check banner visibility, the saved choice and the order of guard and settings requests. Repeat after the pause ends.",
@@ -119,7 +119,7 @@
     },
     {
       "id": "plugin-preferences",
-      "record": "9ba3c995b3b19b7bac2791ffcbdeaf3f2ba5236536e489cdd32bd83061060cad",
+      "record": "c95c273932fe6467a3bc44cc0b4551586df3b404c69cf68ab1a554709ba8eae0",
       "question": "Can a plugin known to Flickterm supply a settings panel without an active application component?",
       "finding": "Only the plugin with a matching application component received a request to create a panel. Flickterm returned no panel for a second known plugin without that component or after the whole application plugin set was removed.",
       "method": "Register two names in the fake engine and provide an application component for only one. Compare the returned panel and callback count for both names, then remove the set and retry the first name.",
@@ -132,7 +132,7 @@
     },
     {
       "id": "plugin-paused-choice",
-      "record": "a9c5788eeab1b003ee35ac5c569a3479e38b19df59aac1e5dd371d4fa1b46f1a",
+      "record": "a88c2acf25c9e0de9a2aadcdd2884ff49030d5b6a34994ad344163dc3afa5d30",
       "question": "If plugins are paused and I turn on just one, will Flickterm also request my previous selection?",
       "finding": "For a known plugin, Flickterm cleared the previous list before resuming and requested a load only for the chosen plugin. An unknown name returned failure after the startup request, leaving the pause and the saved list intact.",
       "method": "Start paused with a different plugin saved. Try an unknown name first, then enable a known plugin. Check both startup requests, the settings change, the resume sequence and which load request reached the simulated engine.",

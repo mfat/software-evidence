@@ -1,6 +1,6 @@
 {
   "project": "flickterm",
-  "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
   "inputs": {
     "src/flick-autostart.c": "bbb8031faea4ed8a38d32841b3f83225840a6cb4167b3572f62847d6550095b4",
     "src/flick-hotkey.c": "7a757d62aea2b85305d521c30878fceaa83e0ccabeed9b383b74c5b60d146821",
@@ -10,7 +10,7 @@
   "cases": [
     {
       "id": "desktop-autostart",
-      "record": "84d8858c8f1156540ea59ff0187cdbd40b18415d418c74d563befafeaabd66aa",
+      "record": "ae1a81ccc02375708707fbd2036f2b4d75701a184d673db0f94594a965e0bc75",
       "question": "What does the sandboxed app ask the desktop to do when I switch startup at login on or off?",
       "finding": "Both settings sent the desktop a background request with the same command to start Flickterm in the background. The autostart flag followed the switch. The helper returned failure when there was no reply or no connection.",
       "method": "Call the portal helper with the switch on and off. Check the destination, method, command and flag in a fake desktop service. Withhold the reply, then remove the session bus and check that the latter sends no request.",
@@ -24,7 +24,7 @@
     },
     {
       "id": "desktop-hotkey",
-      "record": "5b941c4f8bd3b401af66af51f3cdd273b6b03b4d8e6537e101db2f2d93fe0674",
+      "record": "dcc5b24a0695cd5f407dbec8e6c57cda330c00397a3459f9c034f2f05aebb338",
       "question": "Does setting up the dropdown shortcut ask the desktop to register Flickterm first?",
       "finding": "On the desktop portal path, the regular app requested registration with its app ID first. The sandboxed app went straight to starting a shortcut session. Without a session bus address, setup returned failure before either request.",
       "method": "Run portal startup with no address, then with a simulated desktop connection in regular and sandboxed modes. Check the registration destination, synthetic app ID and whether session creation is requested immediately.",
@@ -38,7 +38,7 @@
     },
     {
       "id": "desktop-instance",
-      "record": "4a24a63f87de9c5172bf299d62490ee9fafd693dd0a690ba3da990a25ed76fa5",
+      "record": "4640c3ccb127be4f8306786309ef615fb628161a6ad5a50f379d7b1111f86de6",
       "question": "What if the local address Flickterm wants to use for another launch is already taken?",
       "finding": "When the simulated address answered, Flickterm left it in place and started no new listener. When the connection attempt failed, Flickterm requested removal of the old path and retried once. It started the service only after a successful retry.",
       "method": "Simulate an occupied address with and without a working connection. Compare a successful retry with a failed retry and an unrelated initial error. Count connection attempts, removal requests and service starts.",
@@ -52,7 +52,7 @@
     },
     {
       "id": "desktop-foreground",
-      "record": "ce3c371eabb3606dd62a2d5fc07254345910f2fdef03dc61e56932abe001eb28",
+      "record": "ffc026f9f282b00466ed388702809784417327438ea6ea7a2043e7b0dfa96d38",
       "question": "Which terminal can Flickterm return when checking the foreground program for plugins?",
       "finding": "The helper returned the active pane’s terminal when GTK marked the window as displayed and the simulated process ID was positive. With the window unmapped or no active pane, it still called the process helper with no terminal device. A zero process ID also produced no terminal.",
       "method": "Track the device passed to a fake process lookup and the terminal returned. Compare a mapped window with an active pane against an unmapped window, a zero process ID and a window without a pane.",

@@ -23,10 +23,10 @@ class MatrixPage(TestCase):
 
     def test_combinations_controls_sources_and_replay(self):
         html = matrix_page.render(self.report).decode()
-        self.assertIn('35 of 35 input combinations passed', html)
-        self.assertIn('across 4 code locations', html)
-        self.assertEqual(html.count('<th scope="row">'), 35)
-        self.assertEqual(html.count('Only the first input changes.'), 4)
+        self.assertIn('116 of 116 input combinations passed', html)
+        self.assertIn('across 11 code locations', html)
+        self.assertEqual(html.count('<th scope="row">'), 116)
+        self.assertEqual(html.count('Only the first input changes.'), 11)
         self.assertIn('Compare rows 1 and 7.', html)
         self.assertIn('href="index.html"', html)
         self.assertIn('href="generated.json"', html)
@@ -55,14 +55,14 @@ class MatrixPage(TestCase):
         for name, outcome in [('registry', 'fail'), ('rescan', 'error')]:
             self.suites[name]['cases'][-1]['outcome'] = outcome
         html = matrix_page.render(self.report).decode()
-        self.assertIn('33 of 35 input combinations passed', html)
+        self.assertIn('114 of 116 input combinations passed', html)
         self.assertEqual(html.count('Finding withheld.'), 2)
         self.assertEqual(html.count('<details open>'), 2)
         self.assertIn('>Failed</span>', html)
         self.assertIn('>Run error</span>', html)
         for key, suite in self.suites.items():
             for fact in suite['facts']:
-                self.assertEqual(escape(fact) in html, key in ('website', 'bitwarden'))
+                self.assertEqual(escape(fact) in html, key not in ('registry', 'rescan'))
 
     def test_escape_input_labels_and_discard_extra_fields(self):
         suite = self.suites['registry']

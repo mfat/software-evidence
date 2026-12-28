@@ -1,4 +1,4 @@
-"""Run four isolated desktop decisions in Flickterm 0.1.13 with synthetic dependencies."""
+"""Run four isolated desktop decisions in Flickterm 0.1.16 with synthetic dependencies."""
 from hashlib import sha256
 from pathlib import Path
 import subprocess

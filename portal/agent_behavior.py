@@ -20,8 +20,8 @@ ADAPTERS = {
         method='Give the registry helper two simulated replies. Check that HEAD skips the body, '
                'GET reads it once and both requests specify a 15-second timeout.',
         limit='The simulated replies use no network. The check cannot measure elapsed time.'),
-    '65d9dd927736f7e1fdb66d9c58f61a23255d6f83ef9430d3237b89f63cb595c4': dict(
-        record=dict(project='flickterm', commit='0caea0ef1734c2a1b643c4f415d61abacfc8ec13',
+    'c02cc3dc61d9daedf45e03521b62956e553f72e7ae4456cf252f12084d53e8ea': dict(
+        record=dict(project='flickterm', commit='c929f518856c4e64c796c62dd1f15f86a2a18e50',
                     path='src/flick-preferences-plugins.c',
                     blob='30eff2ce21f15b608ba0a9c8cd2b1d364200ec04', line=153),
         filesha256='47c970c1efff835b3afc9f4a06ee3d818a4207253bcb3cc96878ceb03d6106c8',
@@ -50,8 +50,8 @@ ADAPTERS = {
                'occurs.',
         limit='The test supplies a simulated tool path and version response. No installed tool or '
               'startup screen runs.'),
-    '5e417139c7b6f6186f0afcb4592344a2c36b718848595b3b525df0d6e637b3fa': dict(
-        record=dict(project='flickterm', commit='0caea0ef1734c2a1b643c4f415d61abacfc8ec13',
+    '3ec372c61dd6b9821f50a2f59722eb84c204af410961d3b5933a6b3a7efa1f60': dict(
+        record=dict(project='flickterm', commit='c929f518856c4e64c796c62dd1f15f86a2a18e50',
                     path='src/flick-plugin-catalog.c',
                     blob='3133c675bbd55eb229e4c11711caac398f9a5e6c', line=123),
         filesha256='424e47bc78eb4a830b6290ae8a8564de6f432f24c5d369dc5a29536b4374ea9a',
@@ -61,8 +61,8 @@ ADAPTERS = {
                'the helper returns an error.',
         limit='A fake launcher records the arguments. No real transfer tests whether curl enforces '
               'the limits.'),
-    '217e202960b2ac481c980dbe08754c96cb1df42f44030d35919c87894c10e6a9': dict(
-        record=dict(project='flickterm', commit='0caea0ef1734c2a1b643c4f415d61abacfc8ec13',
+    '305503aa5345eb4f256b399255eb0a174f49ee454ef7f3a9f9eece68d7e29f83': dict(
+        record=dict(project='flickterm', commit='c929f518856c4e64c796c62dd1f15f86a2a18e50',
                     path='src/flick-hotkey.c',
                     blob='41e8ae9e09edcebba8e002e18271fbab6a556fab', line=387),
         filesha256='7a757d62aea2b85305d521c30878fceaa83e0ccabeed9b383b74c5b60d146821',
@@ -114,6 +114,12 @@ def run(context, repo: Path) -> dict:
     record = context.get('record')
     ident = record.get('id') if isinstance(record, dict) else None
     adapter = ADAPTERS.get(ident) if isinstance(ident, str) else None
+    return _run_adapter(context, repo, adapter)
+
+
+def _run_adapter(context, repo: Path, adapter) -> dict:
+    """Run a local reviewed binding, also used for digest-pinned historical replay."""
+    record = context.get('record')
     if not adapter:
         return dict(outcome='not_run', drivers={}, method='No reviewed check is available for this call.',
                     limit='The source record alone does not establish runtime behavior.')

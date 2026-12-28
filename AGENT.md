@@ -74,7 +74,7 @@ Read the measured observations separately from the model’s opinion. For exampl
 - The [queue reader](portal/agent_queue.py) checks the public evidence digest, both release commits and each source ID. It ignores branch records, existing walkthrough notes, automatic rule matches and previous release investigations. Each UTC day advances by one position in a reproducible ordering, starting on 2026-12-28. A stable list cycles once before repeating. A changed list can shift positions, and a missed day is not automatically backfilled.
 - The job fetches the two pinned public Git commits in temporary bare repositories. It checks the selected call, its Git blob and exact source span before inference. The worker sends a short, filtered, numbered excerpt to a model running on the same runner. Comments and most string literals are removed. Nearby conditions and references help the model, but a snippet can omit critical context.
 - The model chooses a property from a local menu. The [source test generator](portal/agent_tests.py) creates a specific assertion and changes a token in memory. It requires a match on the original and a different observation on the edited control. This checks the structure of the excerpt. It cannot establish that a branch executes or that the drafted answer is accurate.
-- The model also proposes **a behavioral experiment in words**. That proposed experiment stays unexecuted. Only prewritten [fixed checks](portal/agent_behavior.py) with matching release, record, file and digest can execute selected release functions. They use fake dependencies and temporary state. The [fixed checks](#fixed-behavior-checks) cover four specific calls per app. Every other call reports **not_run** for behavior. The model cannot supply executable code, commands, paths, dependencies or URLs to the runner.
+- The model also proposes **a behavioral experiment in words**. That proposed experiment stays unexecuted. Only prewritten [fixed checks](portal/agent_behavior.py) with matching release, record, file and digest can execute selected release functions. They use fake dependencies and temporary state. The [fixed checks](#fixed-behavior-checks) cover eight calls in SSH Pilot and seven in Flickterm. Every other call reports **not_run** for behavior. The model cannot supply executable code, commands, paths, dependencies or URLs to the runner.
 - Only the structured draft, source test and results enter the artifact. The raw model stream and source excerpt are excluded. Errors, failed checks and unsupported output never count as approvals. Empty queues skip inference.
 
 ## Control cost and access
@@ -92,7 +92,7 @@ Use [Actions variables](https://github.com/mfat/software-evidence/settings/varia
 | EVIDENCE_AGENT_REVIEWER | phi4-mini | Leave unset for Phi-4 mini or set off to skip the second job |
 | EVIDENCE_AGENT_TOKENS | 640 | Integer from 384 to 896 per app per job |
 
-The smaller model uses fewer resources and may give weaker answers. Lower token limits may truncate a draft. Unknown author models and invalid token limits stop generation. The reviewer model is fixed. Set the model to **off** to skip generation. Disable the workflow in GitHub Actions to stop scheduling it. The five original release checks and 56 release investigations and 35 [generated cases](AUTOMATION.md#generated-inputs) continue independently.
+The smaller model uses fewer resources and may give weaker answers. Lower token limits may truncate a draft. Unknown author models and invalid token limits stop generation. The reviewer model is fixed. Set the model to **off** to skip generation. Disable the workflow in GitHub Actions to stop scheduling it. The five original release checks and 56 release investigations and 116 [generated cases](AUTOMATION.md#generated-inputs) continue independently.
 
 [Model and runtime pins](portal/agent_model.py) · [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9) · [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) · [Phi-4 mini Instruct](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/tree/78eb92a46fc37e6b524df991ed9aca9bc6aa7b80) · [llama.cpp b13758](https://github.com/ggml-org/llama.cpp/releases/tag/b13758)
 
@@ -106,6 +106,13 @@ Each check uses a single release function with simulated dependencies. The daily
 | SSH Pilot | [Ghostty launch on macOS](probes/agent_terminal.py) | Accepted and rejected launches, environment merge and activation |
 | SSH Pilot | [Startup tool detection](probes/agent_tools.py) | Normal and verbose sshpass version requests, missing path |
 | SSH Pilot | [Bitwarden version check](probes/matrix_bitwarden.py) | Direct and host launch, return codes, missing program, timeout and OS error |
+| SSH Pilot | [Connection sharing](probes/matrix_master.py) | Process ID, status, missing connection and timeout |
+| SSH Pilot | [Saved password changes](probes/matrix_password.py) | Edit flags, empty fields and connection identity |
+| SSH Pilot | [Message framing](probes/matrix_framing.py) | Split reads and early close |
+| SSH Pilot | [Keyring lookup](probes/matrix_keyring.py) | Account and read result |
+| Flickterm | [File link](probes/matrix_filelink.c) | File or folder requests and parent window |
+| Flickterm | [Plugin recovery](probes/matrix_guard.c) | Reset requests, lock state and marker |
+| Flickterm | [Startup](probes/matrix_startup.c) | Instance mode, background preference and plugin initialization |
 | Flickterm | [Plugin rescan](probes/matrix_rescan.c) | One or two requests with and without a plugin engine |
 | Flickterm | [Plugin website](probes/agent_website.c) | Website with and without plugin details, Close |
 | Flickterm | [Catalog download](probes/agent_catalog.c) | Default and local catalog arguments, failed transfer |

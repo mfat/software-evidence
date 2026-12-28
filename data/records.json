@@ -11,8 +11,8 @@
     "flickterm": {
       "name": "Flickterm",
       "repo": "mfat/flickterm",
-      "tag": "v0.1.13",
-      "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+      "tag": "v0.1.16",
+      "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
       "release_date": "2026-12-28"
     }
   },
@@ -224,7 +224,7 @@
       "short": "What the desktop can display",
       "question": "Can my command appear in a desktop notification?",
       "summary": "Yes. When a background command finishes, Flickterm can include up to 80 characters of its text, the tab title and duration. With the default settings, the command must run for at least ten seconds and finish in a pane you are not watching.",
-      "limits": "A shared desktop may reveal command text. The notification test uses a zero-second threshold and a log in place of the desktop. It does not check a real lock screen, redaction or the default delay.",
+      "limits": "A shared desktop may reveal command text. The notification test uses a zero-second threshold and a log in place of the desktop. It does not check a real lock screen, redaction or the default delay. Flickterm also limits repeated notifications from the same terminal. The test uses a log hook and does not establish delivery by the desktop.",
       "sources": [
         {
           "kind": "settings",
@@ -246,10 +246,10 @@
           "kind": "code",
           "path": "src/flick-pane.c",
           "lines": [
-            605,
-            613
+            610,
+            618
           ],
-          "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
+          "blob": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
           "explain": "The pane copies the command and sends it to the debug logger. Local settings determine whether debug output is retained.",
           "excerpt": "/* Shell integration: time each command, report it when it ends. */\nstatic void\non_command_started (GtkGhosttyTerminal *terminal, const char *command, FlickPane *self)\n{\n  g_free (self->command);\n  self->command = g_strdup (command);\n  self->command_start = g_get_monotonic_time ();\n  g_debug (\"command started: \\\"%s\\\"\", command != NULL ? command : \"\");\n}",
           "step": {
@@ -262,16 +262,32 @@
           "kind": "code",
           "path": "src/flick-window.c",
           "lines": [
-            1122,
-            1148
+            1123,
+            1149
           ],
-          "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
+          "blob": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
           "explain": "The window checks visibility and duration, then builds the text sent to the desktop.",
           "excerpt": "static void\non_command_done (FlickTab *tab, FlickPane *pane, const char *command, gboolean known, int code,\n                 gint64 duration_ms, FlickWindow *self)\n{\n  FlickApplication *app = FLICK_APPLICATION (gtk_window_get_application (GTK_WINDOW (self)));\n  GSettings *settings = flick_application_get_settings (app);\n  const char *threshold_env = g_getenv (\"FLICKTERM_NOTIFY_AFTER_MS\");\n  gint64 threshold = threshold_env != NULL ? g_ascii_strtoll (threshold_env, NULL, 10) : 10000;\n  AdwTabPage *page = adw_tab_view_get_page (self->view, GTK_WIDGET (tab));\n\n  if (pane_is_seen (self, tab, pane))\n    return;\n  if (page != NULL && selected_tab (self) != tab)\n    adw_tab_page_set_needs_attention (page, TRUE);\n  if (duration_ms < threshold || (settings != NULL && !g_settings_get_boolean (settings, \"notify-command-finished\")))\n    return;\n\n  g_autofree char *title = known && code != 0 ? g_strdup_printf (_(\"Command failed (exit %d)\"), code)\n                                              : g_strdup (_(\"Command finished\"));\n  g_autofree char *took = format_duration (duration_ms);\n  g_autofree char *shown = command != NULL && *command != '\\0'\n                           ? g_utf8_substring (command, 0, MIN (g_utf8_strlen (command, -1), 80)) : NULL;\n  g_autofree char *body = shown != NULL\n                          ? g_strdup_printf (_(\"“%s” in %s, after %s\"), shown, flick_tab_get_title (tab), took)\n                          : g_strdup_printf (_(\"In %s, after %s\"), flick_tab_get_title (tab), took);\n  flick_application_notify (app, pane, title, body);\n}",
           "step": {
             "icon": "bell",
-            "title": "Notify the desktop",
+            "title": "Build the message",
             "detail": "The window builds the message."
+          }
+        },
+        {
+          "kind": "code",
+          "path": "src/flick-application.c",
+          "lines": [
+            678,
+            732
+          ],
+          "blob": "a115b46f5544f760895f13280be8ad52b565de8c",
+          "explain": "The application formats each message. It sends up to three right away, then retains the most recent pending message for a timer.",
+          "excerpt": "void\nflick_application_notify (FlickApplication *self,\n                          FlickPane        *pane,\n                          const char       *title,\n                          const char       *body)\n{\n  enum { AT_ONCE = 3 };\n  g_autofree char *id = g_strdup_printf (\"terminal-%p\", (void *) pane);\n  g_autofree char *shown_title = flick_text_shown (title, 200);\n  g_autofree char *shown_body = NULL;\n  g_autoptr (GString) plain = g_string_new (NULL);\n  Notified *notified;\n  gint64 now = g_get_monotonic_time ();\n\n  /* Some desktops read markup in it (links, pictures), others show what we\n   * would escape: so what looks like a tag starts with another character. */\n  for (const char *p = body; *p != '\\0'; p++)\n    if (*p == '<' && (g_ascii_isalpha (p[1]) || p[1] == '/' || p[1] == '!'))\n      g_string_append (plain, \"‹\");\n    else\n      g_string_append_c (plain, *p);\n  shown_body = flick_text_shown (plain->str, 1000);\n\n  if (self->notified == NULL)\n    self->notified = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, notified_free);\n  notified = g_hash_table_lookup (self->notified, id);\n  if (notified == NULL)\n    {\n      notified = g_new0 (Notified, 1);\n      notified->app = self;\n      notified->id = g_strdup (id);\n      g_weak_ref_init (&notified->pane, pane);\n      g_hash_table_insert (self->notified, g_strdup (id), notified);\n    }\n  /* A terminal has one notification, which a new one replaces. From a\n   * program that sends them without end only a few and then the latest of\n   * each second are shown. */\n  if (now - notified->since > G_USEC_PER_SEC && notified->timer == 0)\n    {\n      notified->since = now;\n      notified->sent = 0;\n    }\n  if (notified->sent < AT_ONCE && notified->timer == 0)\n    {\n      notified->sent++;\n      send_notification (self, id, shown_title, shown_body);\n      return;\n    }\n  g_free (notified->title);\n  g_free (notified->body);\n  notified->title = g_steal_pointer (&shown_title);\n  notified->body = g_steal_pointer (&shown_body);\n  if (notified->timer == 0)\n    notified->timer = g_timeout_add_seconds (1, send_latest, notified);\n}",
+          "step": {
+            "title": "Limit repeated messages",
+            "icon": "bell",
+            "detail": "After three quick messages, keep just the latest one for the timer."
           }
         },
         {
@@ -299,10 +315,10 @@
       ],
       "check": "Compare the message formatting in on_command_done with the shell integration test. The test only checks the notification prefix.",
       "run": {
-        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
         "platform": "Linux · x86-64",
-        "workflow": 52278429433,
-        "job": 161697715923,
+        "workflow": 52351155342,
+        "job": 161918867102,
         "result": "The job recorded completion notifications for Bash, Zsh and Fish through a test hook."
       },
       "history": []
@@ -337,10 +353,10 @@
           "kind": "guide",
           "path": "docs/GUIDE.md",
           "lines": [
-            303,
-            317
+            310,
+            324
           ],
-          "blob": "322d6aac2423c19e5d405589b6cacae2be767e67",
+          "blob": "92b1874d3eb80ba124e939fa36c9927df7ae9177",
           "explain": "The user guide describes what is stored locally and what happens when you share a report.",
           "excerpt": "## Reporting a problem\n\n**Help > Share Diagnostic Info** in the main menu shows what helps to find a\nproblem: versions, system, displays, the size of your terminals, settings you\nchanged, and recent crashes, freezes and warnings. Copy it, save it, or choose\n**Report a Problem**, which copies it and opens a new report on GitHub to paste\nit into. Nothing is sent until you do.\n\nIt has nothing of what your terminals show or run, and your home folder is left\nout. Your name and the computer's are left out of the crashes and warnings.\nReports on GitHub are public, so look through it first.\n\nAfter Flickterm crashed or had to be killed, start it again and share the info\nthen: what happened is kept in `~/.local/state/flickterm`\n(`%LOCALAPPDATA%\\flickterm` on Windows), on your computer only.",
           "step": {
@@ -368,10 +384,10 @@
       ],
       "check": "In the diagnostics section of the job, look for “no command” and “no home folder”. Confirm the earlier assertion that a report reached the clipboard.",
       "run": {
-        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
         "platform": "Linux · x86-64",
-        "workflow": 52278429433,
-        "job": 161697715923,
+        "workflow": 52351155342,
+        "job": 161918867102,
         "result": "The diagnostic report scenario passed, including the copy, command and home-directory checks."
       },
       "history": []
@@ -406,10 +422,10 @@
           "kind": "guide",
           "path": "docs/GUIDE.md",
           "lines": [
-            251,
-            266
+            258,
+            273
           ],
-          "blob": "322d6aac2423c19e5d405589b6cacae2be767e67",
+          "blob": "92b1874d3eb80ba124e939fa36c9927df7ae9177",
           "explain": "The guide explains how to turn plugins back on one by one.",
           "excerpt": "## Plugins\n\nPlugins go in `~/.local/share/flickterm/plugins`, or\n`%LOCALAPPDATA%\\flickterm\\plugins` on Windows, each in its own folder. Restart\nFlickterm, then turn them on in Preferences > Plugins. Python plugins need\nPython and PyGObject. Plugins\ncan do anything you can, so install only ones you trust.\n\nIf a plugin runs into a problem, Flickterm says so above the terminals, with\na button to turn that plugin off. Your terminals are not affected. It says it\nonce for a plugin, and again only after the plugin was off.\n\nIf Flickterm crashes or freezes while it starts its plugins, or in the first\nseconds after, the next start leaves them all off and says so. Your terminals\nwork as usual. **Turn On** starts them again. To find the one at fault, turn them on\none by one in Preferences > Plugins instead.",
           "step": {
@@ -437,10 +453,10 @@
       ],
       "check": "In the job, search for plugin-crash, “a window, without plugins” and “after a freeze they are off too”.",
       "run": {
-        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
         "platform": "Linux · x86-64",
-        "workflow": 52278429433,
-        "job": 161697715923,
+        "workflow": 52351155342,
+        "job": 161918867102,
         "result": "The Linux job recorded a working window without plugins after the test crash, followed by successful recovery."
       },
       "history": [

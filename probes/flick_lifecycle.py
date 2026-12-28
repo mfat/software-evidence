@@ -1,4 +1,4 @@
-"""Measure plugin lifecycle decisions in Flickterm 0.1.13 with synthetic objects."""
+"""Measure plugin lifecycle decisions in Flickterm 0.1.16 with synthetic objects."""
 from hashlib import sha256
 from pathlib import Path
 import subprocess

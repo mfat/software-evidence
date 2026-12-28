@@ -6,7 +6,7 @@ from .core import DATA, encode, read, require, sha
 
 # Pins the entire ordered mapping from numeric inputs to meanings and assertions,
 # including the selected functions, app commits, file hashes and driver hashes.
-PLAN_SHA256 = '58c1b01d7267bf9ef80f38325a0bf89159d52058737c276d9c5cb7553b9f97b3'
+PLAN_SHA256 = '9fb3daed9d04d0cd2cbb5c6f7d4c230e72601146039578cf59fea9324a9c61a1'
 
 
 def load_plans():
@@ -28,7 +28,8 @@ def inputs(spec):
 
 def daily_drivers():
     # Existing registry and website receipts must retain their original drivers.
-    for name in ('bitwarden', 'rescan'):
-        s = PLANS[name]
+    for name, s in PLANS.items():
+        if name in ('registry', 'website'):
+            continue
         yield s['record'], dict(record={k:s[k] for k in ('project','commit','path','line','blob')},
             **{k:s[k] for k in ('filesha256','lines','driver','driver_sha256','method','limit','facts')})

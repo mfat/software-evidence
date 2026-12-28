@@ -10,13 +10,15 @@ from datetime import date
 from http.client import HTTPException
 from io import StringIO
 from pathlib import Path
+import os
+import time
 import re
 import tokenize
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from . import c_inventory, generated, py_inventory
-from .core import DIGEST, FORMAT, decode, encode, load, require, sha
+from .core import DIGEST, FORMAT, OID, TAG, decode, encode, load, require, sha
 from .inventory_git import source_files
 from .refresh import _NoRedirect
 
@@ -28,9 +30,12 @@ _FIELDS = ('project', 'commit', 'path', 'blob', 'line', 'end', 'column', 'symbol
            'function', 'topic', 'span_sha256', 'rule', 'observation')
 
 
-def _get(route):
+def _get(route, poll=0):
     limit = _LIMITS[route]  # Both destinations are fixed locally.
-    request = Request(_BASE + route, headers={'Accept': 'application/json',
+    # A release migration can overlap a Pages deployment. Bypass an earlier
+    # cached publication only on a bounded retry, never follow a supplied URL.
+    suffix = f'?pin-check={poll}' if poll else ''
+    request = Request(_BASE + route + suffix, headers={'Accept': 'application/json',
                       'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache',
                       'User-Agent': 'software-evidence-queue/1'})
     try:
@@ -54,37 +59,67 @@ def _check_record(row, key, commit):
             'Invalid release record identity')
 
 
-def live_queue():
-    """Download the two fixed public JSON resources, checking both release pins."""
+def _publication(poll):
+    """Check a self-consistent publication. Never select from a stale one."""
+    def fetch(path):
+        return _get(path, poll) if poll else _get(path)
+
     try:
-        catalog = decode(_get('catalog.json'))
+        catalog = decode(fetch('catalog.json'))
         ref = catalog['architecture']['generated']
         require(catalog['schema'] == FORMAT and ref['path'] == _EVIDENCE
                 and re.fullmatch(DIGEST, ref['sha256']), 'Unexpected catalog')
-        raw = _get(_EVIDENCE)
+        raw = fetch(_EVIDENCE)
         require(sha(raw) == ref['sha256'], 'Published evidence digest mismatch')
         evidence = decode(raw)
         pins = load()[0]['projects']
         require(evidence['schema'] == 'software-evidence/generated/1'
                 and evidence['projects'].keys() == pins.keys(), 'Unexpected project list')
+        stale = False
         for key, pin in pins.items():
             project = evidence['projects'][key]
             release = project['release']
-            require(project['repo'] == pin['repo'] and project['tag'] == pin['tag']
-                    and release['commit'] == pin['commit'], 'Unexpected release')
+            require(project['repo'] == pin['repo'] and re.fullmatch(TAG, project['tag'])
+                    and re.fullmatch(OID, release['commit']), 'Unexpected release')
+            changed = release['commit'] != pin['commit']
+            require(changed == (project['tag'] != pin['tag']), 'Inconsistent release pin')
+            stale |= changed
             queue, rows = release['queue'], release['records']
             require(isinstance(queue, list) and isinstance(rows, list)
                     and len(queue) <= len(rows) <= 20000, 'Invalid release list')
             ids = set()
             for row in rows:
-                _check_record(row, key, pin['commit'])
+                _check_record(row, key, release['commit'])
                 ids.add(row['id'])
             require(len(ids) == len(rows) and len(set(queue)) == len(queue) and ids.issuperset(queue),
                     'Unbound queue entry')
-        return evidence
+        return None if stale else evidence
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         # Don't echo untrusted JSON keys, values or HTTP errors into job logs.
         raise ValueError('Cannot verify the published release queue') from None
+
+
+def live_queue():
+    """Only a main push may wait for a complete publication at new release pins."""
+    env = os.environ
+    push = (env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_EVENT_NAME') == 'push'
+            and env.get('GITHUB_REPOSITORY') == 'mfat/software-evidence'
+            and env.get('GITHUB_REF') == 'refs/heads/main'
+            and env.get('GITHUB_JOB') in ('investigate', 'verify', 'gate'))
+    deadline = time.monotonic() + 360
+    delays = (0, 8, 16, 32, 48, 60, 60, 60, 30) if push else (0,)
+    for poll, delay in enumerate(delays):
+        if delay:
+            # Leave time for both reads. Malformed data and digest failures
+            # always stop immediately, even when a deployment is in progress.
+            if time.monotonic() + delay + 30 > deadline:
+                break
+            print('Waiting for the published release pins', delay, 'seconds', flush=True)
+            time.sleep(delay)
+        result = _publication(poll)
+        if result is not None:
+            return result
+    raise ValueError('Published queue does not match the selected releases')
 
 
 def _priority(row):
@@ -250,8 +285,13 @@ def _excerpt(text, language, row):
 
 def prepare(record, repo: Path, *, sources=None):
     """Replay a single record using the same Git reader and predicates as the full scan."""
+    pin = load()[0]['projects'][record['project']]['commit']
+    return _prepare_pinned(record, repo, pin, sources=sources)
+
+
+def _prepare_pinned(record, repo, pin, *, sources=None):
+    # Use an explicit local pin when replaying an archived receipt.
     key = record['project']
-    pin = load()[0]['projects'][key]['commit']
     _check_record(record, key, pin)
     require(record['state'] == 'unresolved' and record['note'] is None
             and record.get('investigation') is None and record['rule'] is None,

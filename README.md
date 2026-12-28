@@ -22,15 +22,15 @@ Each of the 28 questions per app links to the release code, a behavioral test wi
 
 ## Generated behavior tests
 
-[See all 35 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
+[See all 116 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
 
-Two GitHub runners generate and exercise the same 22 SSH Pilot and 13 Flickterm cases in opposite orders. They vary the inputs to four release functions, including HTTP errors, command timeouts and missing plugin details. The build requires their results to match. A failure stays visible and removes the affected function’s summary. The tests use simulated services.
+Two GitHub runners generate and exercise the same 66 SSH Pilot and 50 Flickterm cases in opposite orders. They vary the inputs to 11 release functions. Examples include partial daemon messages, missing keyring entries, HTTP errors, file links and plugin locks. The build requires their results to match. A failure stays visible and removes the affected function’s summary. The tests use simulated services.
 
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the eight fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the 15 fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 
@@ -56,7 +56,7 @@ To preview over HTTP, run `python3 -m http.server 8000 --bind 127.0.0.1 --direct
 
 ## What is in the first build
 
-The snapshot is dated 28 December 2026. The source spans were collected from [SSH Pilot v6.6.10](https://github.com/mfat/sshpilot/tree/82532a45b280146a6ce8b776a6fdc1264e6a3da6) and [Flickterm v0.1.13](https://github.com/mfat/flickterm/tree/0caea0ef1734c2a1b643c4f415d61abacfc8ec13). All 19 spans across 15 files were checked against the pinned file bytes during preparation.
+The snapshot is dated 28 December 2026. The source spans were collected from [SSH Pilot v6.6.10](https://github.com/mfat/sshpilot/tree/82532a45b280146a6ce8b776a6fdc1264e6a3da6) and [Flickterm v0.1.16](https://github.com/mfat/flickterm/tree/c929f518856c4e64c796c62dd1f15f86a2a18e50). All 20 spans across 16 files were checked against the pinned file bytes during preparation.
 
 | Topic | What the record can show | Missing evidence or boundary |
 |---|---|---|

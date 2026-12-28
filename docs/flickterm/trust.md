@@ -5,7 +5,7 @@ description: "Unassessed evidence records for one software revision."
 canonical: "https://mfat.github.io/software-evidence/flickterm/trust.md"
 license: "NOASSERTION"
 companions:
-  claim_records: "/software-evidence/flickterm/indexes/c44fbc107385eded3c6114c32c91c90a031ac1d8fafc239b3ff95d458a745d1e.json"
+  claim_records: "/software-evidence/flickterm/indexes/ac7f900f6294b8b2c300fdfe695e4c5dfad261a4dcc0168d16336a9c118cb857.json"
 produced_by:
   agents:
     -
@@ -51,31 +51,31 @@ epistemic_model:
       meaning: "Direct, repeatable evidence covers the full stated scope."
 subjects:
   -
-    id: "s-d09b143b92dcae7c9a97e34a57b03b0c6f18338d7eba69447a7e2effc79b7171"
-    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/d09b143b92dcae7c9a97e34a57b03b0c6f18338d7eba69447a7e2effc79b7171/"
+    id: "s-b79430bd9afa7fcb917ea9b80e001a94e556258b33f14d45973134e2c1d7dfea"
+    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/b79430bd9afa7fcb917ea9b80e001a94e556258b33f14d45973134e2c1d7dfea/"
     snapshot:
       digest:
         algorithm: "sha-256"
-        value: "d09b143b92dcae7c9a97e34a57b03b0c6f18338d7eba69447a7e2effc79b7171"
-      identifier: "https://mfat.github.io/software-evidence/flickterm/records/d09b143b92dcae7c9a97e34a57b03b0c6f18338d7eba69447a7e2effc79b7171.json"
+        value: "b79430bd9afa7fcb917ea9b80e001a94e556258b33f14d45973134e2c1d7dfea"
+      identifier: "https://mfat.github.io/software-evidence/flickterm/records/b79430bd9afa7fcb917ea9b80e001a94e556258b33f14d45973134e2c1d7dfea.json"
     type: "claim-evidence"
   -
-    id: "s-437565af8acfe29b37d8bfc56ea5fec3033476373be9c406bbf0aaeaa05b8eaa"
-    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/437565af8acfe29b37d8bfc56ea5fec3033476373be9c406bbf0aaeaa05b8eaa/"
+    id: "s-f5690a2550aee63bbb4c4ae784601453760e2b811679eb40b2b2575e86196b52"
+    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/f5690a2550aee63bbb4c4ae784601453760e2b811679eb40b2b2575e86196b52/"
     snapshot:
       digest:
         algorithm: "sha-256"
-        value: "437565af8acfe29b37d8bfc56ea5fec3033476373be9c406bbf0aaeaa05b8eaa"
-      identifier: "https://mfat.github.io/software-evidence/flickterm/records/437565af8acfe29b37d8bfc56ea5fec3033476373be9c406bbf0aaeaa05b8eaa.json"
+        value: "f5690a2550aee63bbb4c4ae784601453760e2b811679eb40b2b2575e86196b52"
+      identifier: "https://mfat.github.io/software-evidence/flickterm/records/f5690a2550aee63bbb4c4ae784601453760e2b811679eb40b2b2575e86196b52.json"
     type: "claim-evidence"
   -
-    id: "s-76e4e7dbc8f8218bae4f1e9f1a681b0327079b175fa805f81fb188346fa3f269"
-    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/76e4e7dbc8f8218bae4f1e9f1a681b0327079b175fa805f81fb188346fa3f269/"
+    id: "s-7649ddbb9f8e994e36fa576f8e83b725726c5762555ff82f2d557ee9b4326763"
+    identifier: "https://mfat.github.io/software-evidence/flickterm/claims/7649ddbb9f8e994e36fa576f8e83b725726c5762555ff82f2d557ee9b4326763/"
     snapshot:
       digest:
         algorithm: "sha-256"
-        value: "76e4e7dbc8f8218bae4f1e9f1a681b0327079b175fa805f81fb188346fa3f269"
-      identifier: "https://mfat.github.io/software-evidence/flickterm/records/76e4e7dbc8f8218bae4f1e9f1a681b0327079b175fa805f81fb188346fa3f269.json"
+        value: "7649ddbb9f8e994e36fa576f8e83b725726c5762555ff82f2d557ee9b4326763"
+      identifier: "https://mfat.github.io/software-evidence/flickterm/records/7649ddbb9f8e994e36fa576f8e83b725726c5762555ff82f2d557ee9b4326763.json"
     type: "claim-evidence"
 assessments: []
 last_reviewed: "2026-12-28"
@@ -83,11 +83,11 @@ last_reviewed: "2026-12-28"
 
 # Evidence for flickterm
 
-Source revision [v0.1.13](https://github.com/mfat/flickterm/tree/0caea0ef1734c2a1b643c4f415d61abacfc8ec13).
+Source revision [v0.1.16](https://github.com/mfat/flickterm/tree/c929f518856c4e64c796c62dd1f15f86a2a18e50).
 
 See the [latest automated observations](https://mfat.github.io/software-evidence/snapshot.json) for changes to the cited files and release status.
 
-Open the [project index](/software-evidence/flickterm/indexes/c44fbc107385eded3c6114c32c91c90a031ac1d8fafc239b3ff95d458a745d1e.json) for this revision. Each subject points to a human-readable page and the JSON record behind it. Compare the SHA-256 of the downloaded JSON bytes with the digest in the subject.
+Open the [project index](/software-evidence/flickterm/indexes/ac7f900f6294b8b2c300fdfe695e4c5dfad261a4dcc0168d16336a9c118cb857.json) for this revision. Each subject points to a human-readable page and the JSON record behind it. Compare the SHA-256 of the downloaded JSON bytes with the digest in the subject.
 
 This declaration makes no assessments. A matching digest identifies the record. You still need to check what the evidence covers and what remains unknown.
 

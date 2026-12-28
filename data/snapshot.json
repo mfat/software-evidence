@@ -1,60 +1,64 @@
 {
-  "sshpilot": {
-    "checked_at": "2026-12-28",
-    "latest_tag": "v6.6.10",
-    "latest_sha": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
-    "main_sha": "e19e111fb675fc58b7dbb70badcb515eef7fa3a5",
-    "main_files": {
-      "src/sshpilot/core/interaction/policy.py": "3c7503c6aecd53f13dad939b1bc09cb69c123d83",
-      "tests/architecture/test_secret_repr_boundary.py": "744ef033908726720401d3a3e30e2cd9d09b224c",
-      "src/sshpilot/daemon/connection_secret_provider.py": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
-      "tests/gui/test_connection_dialog_saved_secrets.py": "4b79391018991d22f870e36aa19890e0bdf0f632",
-      "src/sshpilot/daemon/interaction_broker.py": "9387fd67ada541d6887e0962f5adc0940030da8d",
-      "tests/daemon/test_interaction_broker.py": "923b98af107d72ad7a33c8e4c765259760c0219b"
-    },
-    "release_files": {
-      "src/sshpilot/core/interaction/policy.py": "3c7503c6aecd53f13dad939b1bc09cb69c123d83",
-      "tests/architecture/test_secret_repr_boundary.py": "744ef033908726720401d3a3e30e2cd9d09b224c",
-      "src/sshpilot/daemon/connection_secret_provider.py": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
-      "tests/gui/test_connection_dialog_saved_secrets.py": "4b79391018991d22f870e36aa19890e0bdf0f632",
-      "src/sshpilot/daemon/interaction_broker.py": "9387fd67ada541d6887e0962f5adc0940030da8d",
-      "tests/daemon/test_interaction_broker.py": "923b98af107d72ad7a33c8e4c765259760c0219b"
-    },
-    "issues": {
-      "1362": "open"
-    },
-    "advisories": null
-  },
   "flickterm": {
-    "checked_at": "2026-12-28",
-    "latest_tag": "v0.1.13",
-    "latest_sha": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
-    "main_sha": "4c5e42e239b60d4d961451a397bc282005002b8d",
-    "main_files": {
-      "data/io.github.mfat.flickterm.gschema.xml": "9ff54a1f09939a4a9fc6d2ed1396e9e5fbbf4347",
-      "src/flick-pane.c": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-      "src/flick-window.c": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-      "tests/shell_integration.py": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6",
-      "src/flick-diagnostics-report.c": "a2f6b410558f9dfc4b0e48b98c8d9df7347698d0",
-      "docs/GUIDE.md": "322d6aac2423c19e5d405589b6cacae2be767e67",
-      "tests/diagnostics.py": "d389726888b129e17e2c780a27dca9da0b6f9766",
-      "src/flick-plugins-guard.c": "0057e3394d16d5cd4214d96557e9114336d75437",
-      "tests/plugin_crash.py": "da2327ccb6a7d25aef9a380958a1efd6200df6f2"
-    },
-    "release_files": {
-      "data/io.github.mfat.flickterm.gschema.xml": "9ff54a1f09939a4a9fc6d2ed1396e9e5fbbf4347",
-      "src/flick-pane.c": "0bfea93756e022014c1a843e995bbe1c64f3963c",
-      "src/flick-window.c": "41e2e66971b86803edb832e8d1fd0019202f98b0",
-      "tests/shell_integration.py": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6",
-      "src/flick-diagnostics-report.c": "a2f6b410558f9dfc4b0e48b98c8d9df7347698d0",
-      "docs/GUIDE.md": "322d6aac2423c19e5d405589b6cacae2be767e67",
-      "tests/diagnostics.py": "d389726888b129e17e2c780a27dca9da0b6f9766",
-      "src/flick-plugins-guard.c": "0057e3394d16d5cd4214d96557e9114336d75437",
-      "tests/plugin_crash.py": "da2327ccb6a7d25aef9a380958a1efd6200df6f2"
-    },
+    "advisories": [],
+    "checked_at": "2026-12-28T18:49:04+00:00",
+    "default_branch": "main",
     "issues": {
       "1": "open"
     },
-    "advisories": null
+    "latest_sha": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "latest_tag": "v0.1.16",
+    "main_files": {
+      "data/io.github.mfat.flickterm.gschema.xml": "9ff54a1f09939a4a9fc6d2ed1396e9e5fbbf4347",
+      "docs/GUIDE.md": "92b1874d3eb80ba124e939fa36c9927df7ae9177",
+      "src/flick-application.c": "a115b46f5544f760895f13280be8ad52b565de8c",
+      "src/flick-diagnostics-report.c": "a2f6b410558f9dfc4b0e48b98c8d9df7347698d0",
+      "src/flick-pane.c": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+      "src/flick-plugins-guard.c": "0057e3394d16d5cd4214d96557e9114336d75437",
+      "src/flick-window.c": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+      "tests/diagnostics.py": "d389726888b129e17e2c780a27dca9da0b6f9766",
+      "tests/plugin_crash.py": "da2327ccb6a7d25aef9a380958a1efd6200df6f2",
+      "tests/shell_integration.py": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6"
+    },
+    "main_sha": "0d6b6306d0712f4df56f35421260e6b47ab9ad04",
+    "release_files": {
+      "data/io.github.mfat.flickterm.gschema.xml": "9ff54a1f09939a4a9fc6d2ed1396e9e5fbbf4347",
+      "docs/GUIDE.md": "92b1874d3eb80ba124e939fa36c9927df7ae9177",
+      "src/flick-application.c": "a115b46f5544f760895f13280be8ad52b565de8c",
+      "src/flick-diagnostics-report.c": "a2f6b410558f9dfc4b0e48b98c8d9df7347698d0",
+      "src/flick-pane.c": "97f832369e98fb516a3dff18e9d7d0020e8c12be",
+      "src/flick-plugins-guard.c": "0057e3394d16d5cd4214d96557e9114336d75437",
+      "src/flick-window.c": "f48afd22adb1b7749c6c5702c1df74d68f694a83",
+      "tests/diagnostics.py": "d389726888b129e17e2c780a27dca9da0b6f9766",
+      "tests/plugin_crash.py": "da2327ccb6a7d25aef9a380958a1efd6200df6f2",
+      "tests/shell_integration.py": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6"
+    }
+  },
+  "sshpilot": {
+    "advisories": [],
+    "checked_at": "2026-12-28T18:48:59+00:00",
+    "default_branch": "main",
+    "issues": {
+      "1362": "open"
+    },
+    "latest_sha": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "latest_tag": "v6.6.10",
+    "main_files": {
+      "src/sshpilot/core/interaction/policy.py": "3c7503c6aecd53f13dad939b1bc09cb69c123d83",
+      "src/sshpilot/daemon/connection_secret_provider.py": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+      "src/sshpilot/daemon/interaction_broker.py": "5fee0a9c1f9916c7c97423fdb84c3b9beeae1526",
+      "tests/architecture/test_secret_repr_boundary.py": "744ef033908726720401d3a3e30e2cd9d09b224c",
+      "tests/daemon/test_interaction_broker.py": "923b98af107d72ad7a33c8e4c765259760c0219b",
+      "tests/gui/test_connection_dialog_saved_secrets.py": "4b79391018991d22f870e36aa19890e0bdf0f632"
+    },
+    "main_sha": "f1f62617aadab846ecfd08d63923f3063b65d5a0",
+    "release_files": {
+      "src/sshpilot/core/interaction/policy.py": "3c7503c6aecd53f13dad939b1bc09cb69c123d83",
+      "src/sshpilot/daemon/connection_secret_provider.py": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+      "src/sshpilot/daemon/interaction_broker.py": "9387fd67ada541d6887e0962f5adc0940030da8d",
+      "tests/architecture/test_secret_repr_boundary.py": "744ef033908726720401d3a3e30e2cd9d09b224c",
+      "tests/daemon/test_interaction_broker.py": "923b98af107d72ad7a33c8e4c765259760c0219b",
+      "tests/gui/test_connection_dialog_saved_secrets.py": "4b79391018991d22f870e36aa19890e0bdf0f632"
+    }
   }
 }
