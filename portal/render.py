@@ -206,6 +206,7 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
         if pilot:
             links += '<a class="item" href="investigations/index.html">' + icon('file')+'Release investigations</a>'
         if generated:
+            links += '<a class="item" href="investigations/generated.html#integration">'+icon('test')+'Local integration tests</a>'
             links += '<a class="item" href="investigations/generated.html">'+icon('test')+'Generated behavior tests</a>'
         if automatic:
             links += '<a class="item" href="automatic/index.html">'+icon('test')+'Daily findings</a>'

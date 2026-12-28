@@ -78,7 +78,8 @@ def published_behavior(context, daily):
             and sha((BASE/adapter['driver']).read_bytes())==report['driver_sha256'],
             'Unbound published measurement')
     return dict(outcome=report['outcome'],drivers={adapter['driver']:report['driver_sha256']},
-                method=adapter['method'],limit=adapter['limit'])
+                method=adapter['method'],limit=adapter['limit'],
+                **{k:adapter[k] for k in ('integration',) if k in adapter})
 
 
 def measure(context, repo, options, *, daily=None):
@@ -112,6 +113,10 @@ def bind(answer, evidence):
 
 # Fixed questions only. Model-written language never enters a public record.
 QUESTIONS = {
+    'probes/integration_guard.c': 'How does recovery work when a real plugin fails during startup?',
+    'probes/integration_bus.c': 'How would the installed desktop portal respond to a shortcut request?',
+    'probes/integration_openssh.py': 'What happens when the full application uses this configuration for a login?',
+    'probes/integration_ipc.py': 'Do separate installed client and daemon processes behave the same way?',
     'probes/agent_registry.py': 'How does the client handle a real server that stalls before sending a reply?',
     'probes/matrix_filelink.c': 'Which application, if any, does the desktop actually start after the request?',
     'probes/agent_website.c': 'What happens if there is no browser registered on the desktop?',

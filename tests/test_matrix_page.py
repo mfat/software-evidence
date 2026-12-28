@@ -23,12 +23,12 @@ class MatrixPage(TestCase):
 
     def test_combinations_controls_sources_and_replay(self):
         html = matrix_page.render(self.report).decode()
-        self.assertIn('236 of 236 input combinations passed', html)
-        self.assertIn('across 20 code locations', html)
-        self.assertIn('Browse 114 inputs at 9 code locations', html)
-        self.assertIn('Browse 122 inputs at 11 code locations', html)
-        self.assertEqual(html.count('<th scope="row">'), 236)
-        self.assertEqual(html.count('Only the first input changes.'), 20)
+        self.assertIn('338 of 338 input combinations passed', html)
+        self.assertIn('across 33 code locations', html)
+        self.assertIn('Browse 188 inputs at 19 code locations', html)
+        self.assertIn('Browse 150 inputs at 14 code locations', html)
+        self.assertEqual(html.count('<th scope="row">'), 338)
+        self.assertEqual(html.count('Only the first input changes.'), 33)
         self.assertIn('Compare rows 1 and 7.', html)
         self.assertIn('href="index.html"', html)
         self.assertIn('href="generated.json"', html)
@@ -53,11 +53,66 @@ class MatrixPage(TestCase):
                 for value in axis['values']:
                     self.assertIn(f'<td>{escape(value)}</td>', html)
 
+    def test_local_checks_and_simulations_have_separate_totals_and_links(self):
+        html = matrix_page.render(self.report).decode()
+        self.assertIn('<div id="integration"><h2>Local integration tests</h2>', html)
+        self.assertIn('102 of 102 passed</strong> at 13 code locations', html)
+        self.assertIn('236 of 236 passed</strong> at 20 code locations', html)
+        self.assertEqual(html.count('class="kind">Local integration · '), 13)
+        self.assertEqual(html.count('class="kind">Simulation<'), 20)
+        for app, local, simulated in [('sshpilot', 74, 114), ('flickterm', 28, 122)]:
+            for mode, count in [('integration',local), ('simulation',simulated)]:
+                self.assertIn(f'href="#{app}-{mode}"', html)
+                self.assertIn(f'id="{app}-{mode}"', html)
+                self.assertIn(f'<span>{count} of {count} passed</span>', html)
+            self.assertIn(f'--project {app} --git ../{app} --integration-only</code>', html)
+            self.assertIn(f'--project {app} --git ../{app}</code>', html)
+        for item in ('Linux', 'Python 3.12', 'cc', 'pkg-config', 'GLib/GIO development files',
+                     'dbus-run-session', 'OpenSSH client', 'Private D-Bus session', 'Local sockets'):
+            self.assertIn(item, html)
+
+    def test_failed_integration_has_no_finding_or_effect_on_simulation_count(self):
+        suite = self.suites['guardbegin']
+        suite['cases'][0]['outcome'] = 'error'
+        html = matrix_page.render(self.report).decode()
+        self.assertIn('337 of 338 input combinations passed', html)
+        self.assertIn('101 of 102 passed</strong> at 13 code locations', html)
+        self.assertIn('<span>27 of 28 passed</span>', html)
+        self.assertIn('236 of 236 passed</strong> at 20 code locations', html)
+        self.assertEqual(html.count('Finding withheld.'), 1)
+        self.assertIn('>Run error</span>', html)
+        for fact in suite['facts']:
+            self.assertNotIn(escape(fact), html)
+        for fact in self.suites['guardend']['facts']:
+            self.assertIn(escape(fact), html)
+
+    def test_simulation_only_data_makes_no_integration_claim(self):
+        self.report['suites'] = {n:s for n,s in self.suites.items() if 'integration' not in s}
+        html = matrix_page.render(self.report).decode()
+        self.assertIn('236 of 236 input combinations passed', html)
+        self.assertNotIn('id="integration"', html)
+        self.assertNotIn('--integration-only', html)
+        self.assertNotIn('Local integration', html)
+
+    def test_reject_unsupported_or_mislabeled_methods(self):
+        for key, field, value in [('registry', 'integration', 'openssh'),
+                                  ('shortcutbus', 'integration', 'guard'),
+                                  ('guardbegin', 'driver', 'probes/integration_other.c'),
+                                  ('guardend', 'integration', '<script>'),
+                                  ('tcpwrite', 'integration', None)]:
+            report = sample()
+            report['suites'][key][field] = value
+            with self.subTest(key=key, field=field), self.assertRaises(ValueError):
+                matrix_page.render(report)
+        del self.suites['shortcutbus']['integration']
+        with self.assertRaises(ValueError):
+            matrix_page.render(self.report)
+
     def test_faults_show_rows_and_withhold_only_that_finding(self):
         for name, outcome in [('registry', 'fail'), ('rescan', 'error')]:
             self.suites[name]['cases'][-1]['outcome'] = outcome
         html = matrix_page.render(self.report).decode()
-        self.assertIn('234 of 236 input combinations passed', html)
+        self.assertIn('336 of 338 input combinations passed', html)
         self.assertEqual(html.count('Finding withheld.'), 2)
         self.assertEqual(html.count('<details open>'), 2)
         self.assertIn('>Failed</span>', html)

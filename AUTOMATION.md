@@ -15,7 +15,7 @@ For example, inspect the [SSH Pilot session helper](https://mfat.github.io/softw
 The [Pages workflow](.github/workflows/pages.yml) runs daily, on pushes to the evidence repository’s main branch and on manual dispatch. It performs two kinds of checks.
 
 1. The [Python](portal/py_facts.py) and [C](portal/c_facts.py) rules inspect calls involving credentials, subprocesses, plugins, network sockets and local interprocess communication. The generator only emits fixed explanations for supported argument patterns. It reads both the release and the observed default branch at their exact commits. Other priority matches stay visible under **Awaiting explanation**. See [the inventory scope](ARCHITECTURE.md) for omissions.
-2. A separate Ubuntu 24.04 job exercises pinned release functions. Its first step runs the five checks listed below. Its next steps run 56 release investigations, exercise all 24 daily check locations and run the generated combinations. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
+2. A separate Ubuntu 24.04 job exercises pinned release functions. Its first step runs the five checks listed below. Its next steps run 56 release investigations, exercise all 37 daily check locations and run the generated combinations. The [runner](portal/probe_runner.py) verifies the Git objects and an explicit SHA-256 allowlist before exposing selected files to the test drivers. It uses a temporary home and state directory, synthetic input, fixed command arguments, time limits and a small environment. The tests have no deployment permissions. This is process isolation for known code, not a sandbox for arbitrary code. No GUI, real credential store, user SSH folder, remote server or installed plugin is used.
 
 | Test | What is measured | Limits |
 |---|---|---|
@@ -52,6 +52,10 @@ To check the report, read architecture.investigations in catalog.json and verify
 
 [Read the results](https://mfat.github.io/software-evidence/investigations/generated.html) or [inspect the JSON](https://mfat.github.io/software-evidence/investigations/generated.json). A [generator](portal/matrix.py) enumerates every combination in a [reviewed list of inputs](data/generated-tests.json). It binds the release commit, Git blob, full file digest, source record, line range and driver digest before executing a function. The driver receives only integers from the local plan. Each case gets a fresh process, temporary home, controlled environment and a timeout. Models cannot add executable code or select paths.
 
+### Simulations
+
+These 236 cases use controlled substitutes for external dependencies.
+
 | App and driver | Inputs | Cases |
 |---|---|---:|
 | SSH Pilot [registry](probes/matrix_registry.py) | HEAD or GET, three response codes, headers present or absent | 12 |
@@ -70,7 +74,24 @@ To check the report, read architecture.investigations in catalog.json and verify
 
 The two shared drivers cover nine calls. SSH Pilot runs the same checks on the three approved password command helpers. Flickterm records the order and arguments of simulated plugin actions. A local binding selects the target, never an agent reply or the saved report. [The loader](portal/case_plans.py) checks the full plan digest. Every new location needs a pinned source match, a bounded input list, an expected result and an explicit limit. A new kind of operation may need another driver.
 
-On each publication a second read-only GitHub runner fetches the same releases, regenerates every case and runs each group in reverse order. The build compares SHA-256 digests of the ordered results including the workflow identity and program digests. Missing or disagreeing reports block publication. When both jobs observe a failure or execution error, the page shows the result and withholds the group’s measured statements. Both runners use the same code, so they can share an incorrect expectation. The 236 combinations exercise 20 calls across 18 functions. SSH Pilot has 114 cases at nine locations. Flickterm has 122 cases at eleven locations. Three calls are inside the same plugin startup function. They do not increase the number of explained calls or remove entries from the daily queue.
+### Local integration tests
+
+[Open the live results](https://mfat.github.io/software-evidence/investigations/generated.html#integration). These 102 cases call selected release functions with synthetic inputs on Linux. The harness runs a real system component and verifies the result at the other end. None starts the full app.
+
+| Driver | Real component | What the test provides | Cases |
+|---|---|---|---:|
+| [SSH Pilot configuration](probes/integration_openssh.py) | Installed OpenSSH client in configuration mode | Temporary files, host block order, explicit port, invalid directives and cleanup checks | 28 |
+| [SSH Pilot transport](probes/integration_ipc.py) | IPv4 loopback and Unix sockets, kernel peer identity and filesystem entries | Local listeners, fixed sample bytes, private paths and refused or missing peers | 46 |
+| [Flickterm guard](probes/integration_guard.c) | GLib, processes, marker files and kernel locks | Completed and interrupted startup, competing locks and repeated resets | 16 |
+| [Flickterm shortcuts](probes/integration_bus.c) | Private session bus and two GIO connections | A local portal stand-in that sends replies and signals, including unrelated responses | 12 |
+
+To run only this group, append `--integration-only` to either matrix command below. SSH Pilot needs the OpenSSH client and permission for local sockets. Flickterm needs GLib and GIO development files, `pkg-config`, a C compiler and `dbus-run-session`. The [CI setup](tools/integration-deps.sh) installs distribution packages as needed on Ubuntu runners and prints versions. Each test has its own working directory, home and state. The runner discards inherited session, agent and proxy settings. It stops the process group on timeout. The tests use no actual keys or remote SSH servers and cannot establish desktop permission decisions, plugin compatibility or login behavior.
+
+A suite with the `integration` field in [generated.json](https://mfat.github.io/software-evidence/investigations/generated.json) identifies the real component. Its source record and driver digest also appear in the daily check data. A passing group must agree with its independent per-input runs. If the group and the cases disagree on whether everything passed, the build stops. Missing tools or execution errors cannot earn a passing result.
+
+### Replaying the generated tests
+
+On each publication a second read-only GitHub runner fetches the same releases, regenerates every case and runs each group in reverse order. The build compares SHA-256 digests of the ordered results including the workflow identity and program digests. Missing or disagreeing reports block publication. When both jobs observe a failure or execution error, the page shows the result and withholds the group’s measured statements. Both runners use the same code, so they can share an incorrect expectation. The 338 combinations exercise 33 calls across 28 functions. SSH Pilot has 188 cases at 19 locations. Flickterm has 150 cases at 14 locations. Multiple cases can cover the same call. These tests leave the authored explanation count and daily queue unchanged.
 
 Run each set locally with Linux, Git, Python 3.12, a C compiler and clones containing the pinned commits. Read the drivers first. The commands use Git objects and exit nonzero if any case fails or cannot run.
 
@@ -98,7 +119,7 @@ python3 -B -m portal.investigations --project sshpilot --git ../sshpilot
 python3 -B -m portal.investigations --project flickterm --git ../flickterm
 ~~~
 
-Add `--with-daily` to either investigation command to also run the full set of [fixed daily checks](AGENT.md#fixed-behavior-checks) for that app (11 SSH Pilot locations and 13 Flickterm locations). During each Pages refresh both jobs run them through the matrix command. The generated report stores each outcome and driver digest under `execution.daily`. The site uses the matching result to prepare each portable request without executing application code in the build job. These extra checks leave the investigation counts and rotating queue unchanged. They create no daily receipt. Only a paired daily run with independent replay can publish a measured daily finding.
+Add `--with-daily` to either investigation command to also run the full set of [fixed daily checks](AGENT.md#fixed-behavior-checks) for that app (21 SSH Pilot locations and 16 Flickterm locations). During each Pages refresh both jobs run them through the matrix command. The generated report stores each outcome and driver digest under `execution.daily`. The site uses the matching result to prepare each portable request without executing application code in the build job. These extra checks leave the investigation counts and rotating queue unchanged. They create no daily receipt. Only a paired daily run with independent replay can publish a measured daily finding.
 
 These four commands explicitly run the allowlisted release units. They never use a moving branch. The ordinary build and verify commands do not run them. A verification report can contain recorded_cases from the public run while application_tests remains not_run for the local verifier. Comparing a downloaded report with its own checksums alone cannot establish that tests ran. Inspect the linked Actions attempt or reproduce the check independently.
 

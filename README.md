@@ -12,9 +12,9 @@ A small Python generator serves two audiences. A person can read a question abou
 
 [Read daily findings](https://mfat.github.io/software-evidence/automatic/) · [Reproduce a result](AUTOMATIC.md) · [Use your own agent](https://mfat.github.io/software-evidence/agents/) · [View agent runs and review artifacts](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Control the model and replay tests](AGENT.md)
 
-The daily workflow takes one pending release call per eligible app. **Checks run before drafting.** The worker tests each available source assertion against the original code and an edited control. Where a reviewed test exists, it also exercises the release function with simulated dependencies. The agent selects an observation and suggests a follow-up experiment. The checker supplies the exact finding, source line and limits. The suggestion stays unexecuted.
+The daily workflow takes one pending release call per eligible app. **Checks run before drafting.** The worker tests each available source assertion against the original code and an edited control. Where a reviewed test exists, it also exercises the release function with a simulated dependency or a real local service. The agent selects an observation and suggests a follow-up experiment. The checker supplies the exact finding, source line and limits. The suggestion stays unexecuted.
 
-A second worker reproduces the observations before another model reviews the draft. A separate job checks the citation against the replayed results. Public entries distinguish simulated behavior, source checks and withheld findings. New findings link each observation to its release line and checked record. The reviewer’s opinion concerns the draft and cannot approve it.
+A second worker reproduces the observations before another model reviews the draft. A separate job checks the citation against the replayed results. Public entries distinguish behavior tests, source checks and withheld findings. Each behavior test explains what ran and what the test supplied. New findings link each observation to its release line and checked record. The reviewer’s opinion concerns the draft and cannot approve it.
 
 To [use your own agent](AGENT.md#use-your-own-agent), copy a v2 request, keep the matching JSON and replay the response against your local release clone. The agent returns numeric selections and a test idea. The bridge also accepts v1 requests for existing integrations. External replies stay local.
 
@@ -26,23 +26,39 @@ Each of the 28 questions per app links to the release code, a behavioral test wi
 
 ## Generated behavior tests
 
-[See all 236 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
+[See all 338 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Local integration tests](https://mfat.github.io/software-evidence/investigations/generated.html#integration) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
 
-| Release | Generated input combinations | Call locations in generated tests | Functions containing those calls | Call locations with a daily behavior check |
-|---|---:|---:|---:|---:|
-| SSH Pilot v6.6.10 | 114 | 9 | 9 | 11 |
-| Flickterm v0.1.16 | 122 | 11 | 9 | 13 |
-| **Total** | **236** | **20** | **18** | **24** |
+| Release | Simulated cases | Local integration cases | Total cases | Call locations | Functions |
+|---|---:|---:|---:|---:|---:|
+| SSH Pilot v6.6.10 | 114 | 74 | 188 | 19 | 18 |
+| Flickterm v0.1.16 | 122 | 28 | 150 | 14 | 10 |
+| **Total** | **236** | **102** | **338** | **33** | **28** |
 
-The [subprocess driver](probes/matrix_subprocess.py) compares three SSH Pilot password helpers using simulated command results. The [plugin driver](probes/matrix_plugins.c) checks six Flickterm call locations, including three inside the same startup function. Each driver uses a reviewed set of inputs. These counts describe selected operations. The daily checks overlap the generated tests, and neither count measures whole-app coverage.
+The 236 simulations replace an external dependency with a controlled response. For example, the [password helper tests](probes/matrix_subprocess.py) simulate command results and the [plugin tests](probes/matrix_plugins.c) record calls to a test plugin engine.
 
-Two GitHub runners exercise each group of generated cases in opposite orders. The build requires matching results. A failed case stays visible and removes the affected group’s summary. A simulation can show that an app requested a launch. Whether a real program started remains a separate question.
+The 102 integration cases exercise selected release functions with real Linux components and synthetic data.
+
+- **SSH Pilot** runs the [OpenSSH configuration parser](probes/integration_openssh.py) on temporary files and tests [TCP loopback and Unix sockets](probes/integration_ipc.py) with local peers. No remote login or running SSH Pilot daemon is required.
+- **Flickterm** checks [plugin startup markers and file locks](probes/integration_guard.c) across processes and exchanges [shortcut requests](probes/integration_bus.c) over a private D-Bus session. The test provides the portal response. It does not load a plugin or register a desktop shortcut.
+
+Two GitHub runners exercise each group of generated cases in opposite orders. The build requires matching results. A failed case stays visible and removes the affected group’s summary. Case counts describe selected inputs and can include several calls in one function. They do not measure whole-app coverage.
+
+### Run just the integration cases
+
+Use Linux, Python 3.12 and Git with both release clones beside this repository. SSH Pilot needs the OpenSSH client and permission to open local sockets. Flickterm needs a C compiler, GLib and GIO development files, `pkg-config` and `dbus-run-session`. Run either command from the evidence repository.
+
+```sh
+python3 -B -m portal.matrix --project sshpilot --git ../sshpilot --integration-only
+python3 -B -m portal.matrix --project flickterm --git ../flickterm --integration-only
+```
+
+Omit `--integration-only` to include the simulated cases for that release.
 
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. Release jobs run the five original behavioral tests, 56 release investigations and the full set of 24 daily behavior checks on pinned files. Both generated-test workers record the daily results in the [generated report](https://mfat.github.io/software-evidence/investigations/generated.json) under `execution.daily`. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. Release jobs run the five original behavioral tests, 56 release investigations and all 37 daily behavior checks on pinned files. These checks overlap the generated cases. They cover 21 of 134 eligible SSH Pilot calls and 16 of 25 eligible Flickterm calls in the pinned releases. Both generated-test workers record the daily results in the [generated report](https://mfat.github.io/software-evidence/investigations/generated.json) under `execution.daily`. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 

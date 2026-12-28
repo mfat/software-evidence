@@ -1,5 +1,8 @@
 """Optional release checks. Only explicitly reviewed release functions may run."""
+import os
 from pathlib import Path
+import shlex
+import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -78,11 +81,40 @@ ADAPTERS = {
 ADAPTERS.update(daily_drivers())
 
 
+def _integration_process(argv, root, env):
+    # A private session may include the bus daemon and test server. Bound the
+    # whole group, including a compiler or an OpenSSH client on a stuck run.
+    with subprocess.Popen(argv, cwd=root, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                          start_new_session=True) as child:
+        try:
+            return child.wait(timeout=25)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(child.pid,signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+            raise
+
+
+def _gio_flags(root, env):
+    # Only the system pkg-config search path is available. Never inherit flags
+    # or a .pc directory from the project, caller or workflow environment.
+    data = subprocess.run(['pkg-config','--cflags','--libs','gio-2.0'], check=True,
+                          cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, timeout=10, text=True)
+    return shlex.split(data.stdout)
+
+
 def _exercise(adapter, raw, driver, indices=()):
     # Indices are constructed by the local test generator. Never pass supplied text.
     require(type(indices) is tuple and len(indices)<=3 and
             all(type(i) is int and 0<=i<=8 for i in indices), 'Invalid generated input')
     flags = compile_flags(adapter)
+    integration = adapter.get('integration')
+    if integration and sys.platform!='linux':
+        return 'error'
     args = list(map(str,indices))
     start, end = adapter['lines']
     selected = b'\n'.join(raw.splitlines()[start-1:end]) + b'\n'
@@ -96,15 +128,20 @@ def _exercise(adapter, raw, driver, indices=()):
                    XDG_CACHE_HOME=str(root/'cache'), XDG_DATA_HOME=str(root/'data'))
 
         def invoke(args):
+            if integration:
+                return _integration_process(args,root,env)
             return subprocess.run(args, cwd=root, env=env, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                   timeout=15, check=False).returncode
 
         if script.suffix == '.c':
             helper = root/'check'
-            if invoke(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', *flags, str(script), '-o', str(helper)]):
+            libs = _gio_flags(root,env) if integration in ('bus','guard') else []
+            if invoke(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', *flags, str(script),
+                       '-o', str(helper), *libs]):
                 return 'error'
-            code = invoke([str(helper), *args])
+            prefix = ['dbus-run-session','--'] if integration=='bus' else []
+            code = invoke([*prefix, str(helper), *args])
         else:
             code = invoke([sys.executable, '-I', '-S', '-B', str(script), *args])
         return {0: 'pass', 1: 'fail'}.get(code, 'error')
@@ -125,6 +162,8 @@ def _run_adapter(context, repo: Path, adapter) -> dict:
         return dict(outcome='not_run', drivers={}, method='No reviewed check is available for this call.',
                     limit='The source record alone does not establish runtime behavior.')
     result = dict(outcome='error', drivers={}, method=adapter['method'], limit=adapter['limit'])
+    if 'integration' in adapter:
+        result['integration'] = adapter['integration']
     expected = adapter['record']
     try:
         driver = (BASE/adapter['driver']).read_bytes()

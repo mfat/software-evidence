@@ -6,7 +6,16 @@ from .core import DATA, encode, read, require, sha
 
 # Pins the entire ordered mapping from numeric inputs to meanings and assertions,
 # including the selected functions, app commits, file hashes and driver hashes.
-PLAN_SHA256 = '743590e6632f335784adb74bd1da474c13929c2fcb04779e4d66cc4bee259208'
+PLAN_SHA256 = 'ce523580f15d82ae739ac64c6c4cf9b83038c2ab2574d6eabf23f85bb02bcc2e'
+
+
+# Closed set of integrations. Reports cannot supply a tool, flag, service or address.
+INTEGRATIONS = {
+    'openssh': ('sshpilot', 'probes/integration_openssh.py'),
+    'sockets': ('sshpilot', 'probes/integration_ipc.py'),
+    'guard': ('flickterm', 'probes/integration_guard.c'),
+    'bus': ('flickterm', 'probes/integration_bus.c'),
+}
 
 
 def load_plans():
@@ -17,6 +26,14 @@ def load_plans():
         require(spec['record'] not in seen, 'Duplicate generated test record')
         seen.add(spec['record'])
         family = spec.get('family')
+        if 'integration' in spec:
+            kind = spec['integration']
+            require(INTEGRATIONS.get(kind)==(spec['project'],spec['driver']) and 'family' not in spec,
+                    'Invalid integration driver')
+            require((type(spec.get('target')) is int and spec['target'] in (1,2))
+                    if kind=='guard' else 'target' not in spec, 'Invalid integration target')
+            continue
+        require(not spec['driver'].startswith('probes/integration_'), 'Missing integration type')
         if family == 'plugins':
             require(spec['project']=='flickterm' and spec['driver']=='probes/matrix_plugins.c'
                     and type(spec['target']) is int and 1<=spec['target']<=6,
@@ -49,22 +66,28 @@ def daily_drivers():
             continue
         yield s['record'], dict(record={k:s[k] for k in ('project','commit','path','line','blob')},
             **{k:s[k] for k in ('filesha256','lines','driver','driver_sha256','method','limit','facts',
-                               'family','target') if k in s})
+                               'family','target','integration') if k in s})
 
 
 def compile_flags(adapter):
     # A proposal, artifact, source file or saved result cannot select a compiler flag.
-    if 'target' not in adapter and 'family' not in adapter:
+    integration = adapter.get('integration')
+    if (not integration and not adapter.get('driver','').startswith('probes/integration_')
+            and 'target' not in adapter and 'family' not in adapter):
         return []
     key = adapter['record']
     match = next((p for p in PLANS.values()
                   if (p['record']==key if isinstance(key,str) else
                       all(p[k]==key[k] for k in ('project','commit','path','blob','line')))),None)
-    require(match and match.get('family') in ('subprocess','plugins') and
+    require(match and (match.get('family') in ('subprocess','plugins') or
+                       match.get('integration') in INTEGRATIONS) and
             all(adapter.get(k)==match.get(k) for k in
-                ('driver','driver_sha256','filesha256','lines','family','target')),
+                ('driver','driver_sha256','filesha256','lines','family','target','integration')),
             'Unbound shared test target')
-    if match['family']=='subprocess':
+    if integration=='guard':
+        require(type(adapter['target']) is int and adapter['target'] in (1,2),'Unsupported guard test target')
+        return ['-DEVIDENCE_TARGET='+str(match['target'])]
+    if integration or match['family']=='subprocess':
         return []
     target = match['target']
     require(type(adapter['target']) is int and type(target) is int and 1<=target<=6,

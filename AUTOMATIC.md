@@ -6,7 +6,7 @@ Once a day, the workflow selects one source call per eligible project and runs t
 
 | Reader label | Evidence required | What remains open |
 |---|---|---|
-| Behavior tested | Two distinct source checks, each with a discriminating edit, plus a passing fixed driver at the exact allowed release, file, call and driver hashes | Real services, GUI interactions, unsupported platforms and inputs outside the simulated cases |
+| Behavior tested | Two distinct source checks, each with a discriminating edit, plus a passing fixed driver at the exact allowed release, file, call and driver hashes | Real services, GUI interactions, unsupported platforms and inputs outside the tested cases |
 | Source only | Two distinct source checks and successful edited controls, with no fixed driver | Whether the call ever executes and what happens when it does |
 | Withheld | The checks were incomplete, conflicting, failed, had no approved interpretation or lacked a second assertion | No conclusion for that attempt |
 
@@ -17,8 +17,8 @@ The proposal and review JSON stay pending. Their SHA-256 hashes and the reviewer
 ## Reproduce one result
 
 1. Select **Record JSON** on a card. Save that file as receipt.json. Under **Checks, controls and revisions**, copy the full receipt SHA-256, the evidence revision and the app revision. For an independent reference, compare the digest with the replay job's log and the filename on the data branch. Keep a copy or pin the data branch commit.
-2. Use a trusted clone of this repository at the evidence revision. Keep a full application clone containing the indicated commit beside it. Inspect the [source assertions](portal/agent_tests.py), [fixed drivers](portal/agent_behavior.py) and pinned code first. Use Linux, Python 3.12, Git and a C compiler. The fixed tests execute only allowlisted release functions with synthetic dependencies.
-3. Run the matching command from the evidence repository, replacing SHA256_FROM_THE_RUN with the full digest. No model, original draft, key or network access is needed for replay.
+2. Use a trusted clone of this repository at the evidence revision. Keep a full application clone containing the indicated commit beside it. Inspect the [source assertions](portal/agent_tests.py), [fixed drivers](portal/agent_behavior.py) and pinned code first. Use Linux, Python 3.12, Git and a C compiler. The fixed tests exercise allowlisted release functions with synthetic data. Check the [local integration requirements](AUTOMATION.md#local-integration-tests) for OpenSSH, sockets, GLib or the private session bus before replaying an integration result.
+3. Run the matching command from the evidence repository, replacing SHA256_FROM_THE_RUN with the full digest. No model, original draft, key or external network access is needed for replay.
 
 ~~~sh
 python3 -B -m portal.automatic_runner replay --receipt receipt.json --git ../sshpilot --sha256 SHA256_FROM_THE_RUN

@@ -211,9 +211,13 @@ def entry(item, pin):
     if item['schema']==CITED:
         extra['claims'] = [dict(c,cited=c['id']==item['citation']) for c in _claims(item)]
         extra['open_question'] = agent_claims.question(adapter['driver'] if adapter else None)
+    reason = REASONS[item['decision']]
+    if state=='behavior' and adapter.get('integration'):
+        extra['integration'] = adapter['integration']
+        reason = 'A local integration test exercised the release code. The checks reproduced.'
     return dict(**extra,**{k:item[k] for k in ('project','tag','day','run','attempt','revision','behavior','advisory')},
                 **{k:rec[k] for k in ('id','commit','path','line','symbol')},
-                status=state,reason=REASONS[item['decision']],findings=facts,limit=limit,
+                status=state,reason=reason,findings=facts,limit=limit,
                 checks=checks,receipt_sha256=sha(encode(item)),
                 current=pin['commit']==rec['commit'] and pin['tag']==item['tag'],
                 driver=adapter['driver'] if adapter and item['driver_sha256'] else None)

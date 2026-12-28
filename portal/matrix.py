@@ -13,9 +13,11 @@ PATH = 'investigations/generated.json'
 PAGE = 'investigations/generated.html'
 
 
-def cases(key, repo, *, reverse=False):
+def cases(key, repo, *, reverse=False, integration_only=False):
     """Never execute a path or input supplied by an agent or a saved report."""
-    plans = {n:s for n,s in case_plans.PLANS.items() if s['project']==key}
+    plans = {n:s for n,s in case_plans.PLANS.items()
+             if s['project']==key and (not integration_only or 'integration' in s)}
+    require(plans,'No matching test suites')
     paths = {s['path'] for s in plans.values()}
     commit = probe_runner.PINS[key][0]
     files = {p:(oid,raw) for p,oid,raw,skip in source_files(repo,commit,key) if p in paths and not skip}
@@ -86,6 +88,13 @@ def publish(files, execution, origin):
                                      for i,value in zip(choices,values,strict=True)])
         if set(values)!={'pass'}:
             suites[name]['facts'] = []
+    # A failed combination and a passing no-argument suite must not jointly
+    # advertise observations for the same location through different channels.
+    for spec in suites.values():
+        if 'integration' in spec:
+            group = {case['outcome'] for case in spec['cases']}
+            require((group=={'pass'})==(daily[spec['record']]=='pass'),
+                    'Integration suite disagrees with the individual runs')
     report = dict(schema=SCHEMA,origin=origin,execution=execution,
                   jobs=['probes','regenerate'],suites=suites)
     files[PATH] = encode(report)
@@ -98,14 +107,16 @@ def main():
     parser.add_argument('--actions',action='store_true')
     parser.add_argument('--project',choices=tuple(probe_runner.PINS))
     parser.add_argument('--git',type=Path)
+    parser.add_argument('--integration-only',action='store_true',
+                        help='Only run local integration tests in a release clone')
     args = parser.parse_args()
     if not args.actions:
         if not (args.git and args.project):
             parser.error('Supply --git and --project to run locally')
-        results = cases(args.project,args.git)
+        results = cases(args.project,args.git,integration_only=args.integration_only)
         return int(any(status!='pass' for group in results.values() for status in group))
     job = os.environ.get('GITHUB_JOB')
-    require(job in ('probes','regenerate') and not (args.git or args.project), 'Wrong job')
+    require(job in ('probes','regenerate') and not (args.git or args.project or args.integration_only), 'Wrong job')
     origin = probe_runner.actions_identity()
     data,_ = load()
     pins = {key:dict(main_sha=spec[0]) for key,spec in probe_runner.PINS.items()}

@@ -172,7 +172,7 @@ def investigate():
                 phase = 'source controls and fixed behavior measurement'
                 measured = agent_claims.measure(context,roots[key],options)
                 print(key, 'before drafting',len(measured['checks']),'source controls',
-                      measured['behavior']['outcome'],len(measured['claims']),'simulated findings',flush=True)
+                      measured['behavior']['outcome'],len(measured['claims']),'measured findings',flush=True)
                 phase = 'local inference and output checks'
                 draft = agent_model.infer(engine,context,options,tokens,measured)
                 phase = 'checking the proposed evidence'

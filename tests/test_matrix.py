@@ -16,7 +16,10 @@ class CasePlans(TestCase):
         expected = dict(registry=12, bitwarden=10, website=9, rescan=4,
                         master=16, password=12, framing=8, keyring=8, filelink=12, guard=16, startup=9,
                         passrun=16, bwrun=16, rbwrun=16, addin=8, shutdown=8, reset=16, pause=16,
-                        attach=12, pluginlist=12)
+                        attach=12, pluginlist=12,
+                        effective=8, diagnostics=8, editor=12, tcpconnect=4, tcpwrite=6, unixconnect=6,
+                        tcpread=8, unixprepare=8, unixowner=6, unixsweep=8,
+                        guardbegin=8, guardend=8, shortcutbus=12)
         self.assertEqual({n:len(case_plans.inputs(s)) for n,s in plans.items()},expected)
         for spec in plans.values():
             self.assertEqual(sha((BASE/spec['driver']).read_bytes()),spec['driver_sha256'])
@@ -144,6 +147,15 @@ class MatrixPublication(TestCase):
             with self.assertRaises(ValueError):
                 matrix.publish(self.files,receipt,self.origin)
         self.assertNotIn(matrix.PATH,self.files)
+
+    def test_aggregate_and_per_input_integration_checks_must_agree(self):
+        for daily, single in [('fail','pass'), ('pass','error')]:
+            first = deepcopy(self.first)
+            first['results']['shortcutbus'][0] = single
+            first['daily'][case_plans.PLANS['shortcutbus']['record']]['outcome'] = daily
+            with self.assertRaisesRegex(ValueError,'Integration suite disagrees'):
+                matrix.publish(self.files,first,self.origin)
+            self.assertNotIn(matrix.PATH,self.files)
 
     def test_mismatched_release_record_rejected(self):
         evidence = decode(self.files['architecture/evidence.json'])

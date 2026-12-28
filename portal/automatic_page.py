@@ -50,7 +50,8 @@ def _observations(row, source):
                 'Invalid checked observation')
         seen.add(ident)
         anchor = f'claim-{digest}-{ident}'
-        scope = ('<span class="badge behavior">Simulated test</span>' if kind == 'behavior'
+        label = 'Local integration test' if row.get('integration') else 'Simulated test'
+        scope = (f'<span class="badge behavior">{label}</span>' if kind == 'behavior'
                  else '<span class="badge source_only">Source check</span>')
         cited = '<span>Cited in the draft</span>' if claim['cited'] else ''
         location = _source(source, claim['line'], f"Line {claim['line']}")
@@ -213,7 +214,8 @@ def render(report) -> bytes:
 in a specific release. Agent-written explanations stay out of this report.</p>
 {_summary(entries)}
 <details class="guide"><summary>How to read the results</summary>
-<p><strong>Behavior tested</strong> means a fixed test passed with simulated inputs.
+<p><strong>Behavior tested</strong> means a fixed test passed with controlled inputs.
+Local integration tests use actual software or operating system services. Other tests use stand-ins.
 Only the behavior described in that test was checked.</p>
 <p><strong>Source only</strong> describes the code. A control changes part of the excerpt to see
 whether the check can tell the difference. This check does not run the app.</p>

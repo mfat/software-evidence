@@ -44,8 +44,9 @@ def _observations(packet, file_url):
         return ''.join(parts)
 
     if results:
-        title = 'Preview simulated results and source checks'
-        scope = f'<p>Simulation limits</p>{e(packet["behavior"]["limit"])}'
+        title = ('Preview local integration results and source checks'
+                 if packet['behavior'].get('integration') else 'Preview simulated results and source checks')
+        scope = f'<p>Test limits</p>{e(packet["behavior"]["limit"])}'
         selection = 'Select an integer observation from observations.'
     else:
         title = 'Preview source checks only'
@@ -143,7 +144,7 @@ def _steps(keys, measured):
     if replays:
         replay = f'''<details><summary>Replay the observations locally</summary>
 <p>For numbered observations, the reply must use integers for <code>choice</code> and
-<code>observation</code>. The importer reruns the source checks and any matching simulated test.
+<code>observation</code>. The importer reruns the source checks and any matching behavior test.
 Use the original request and saved proposal to repeat this check offline without an agent.</p>
 {''.join(replays)}</details>'''
     return f'''<section class="steps" aria-labelledby="next">

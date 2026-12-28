@@ -908,5 +908,570 @@
       "A second request reused the engine. An existing engine triggered no initialization."
     ],
     "limit": "The fixture supplies the engine and settings. It does not verify which plugins appear in the list or the preferences window."
+  },
+  "effective": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "c2ae61629c10fbca8be385280eadb5616e52abb38f469a1b34c0f98946f9bdce",
+    "path": "src/sshpilot/core/ssh_config_effective.py",
+    "blob": "a59cd8999da01f9ff5e9b47455bb7e80a0a92bab",
+    "line": 752,
+    "filesha256": "f9042f49b7257cf94a37e2b3a6768659e6b1a349b64f4a72ec7bea786241f181",
+    "driver_sha256": "4332e682ad9c33cfe2162612acd200c6b521eaced90420dfb111f4c4e992d4d2",
+    "driver": "probes/integration_openssh.py",
+    "lines": [
+      452,
+      777
+    ],
+    "integration": "openssh",
+    "axes": [
+      {
+        "name": "First block",
+        "values": [
+          "Exact host",
+          "Wildcard"
+        ]
+      },
+      {
+        "name": "Target",
+        "values": [
+          "alpha",
+          "beta"
+        ]
+      },
+      {
+        "name": "Port override",
+        "values": [
+          "Absent",
+          "2299"
+        ]
+      }
+    ],
+    "question": "Which port and username does the configuration helper return when two host blocks match?",
+    "method": "Give the release helper two host blocks in either order. Run the installed OpenSSH client in configuration mode with the exact alias or another host. Check the returned user and port with and without a port override.",
+    "facts": [
+      "For alpha, the first matching block set the user and port. For beta, only the wildcard matched.",
+      "The explicit port 2299 took precedence in both block orders. The resolved username stayed the same for each host and order."
+    ],
+    "limit": "This uses ssh -G on temporary files on Linux. It skips the GUI, login and remote forwarding. The test supplies empty Linux console options."
+  },
+  "diagnostics": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "5da6443eee82b696c91dad666291349a1d5710410c40912a2ac4dc7931afec8b",
+    "path": "src/sshpilot/core/ssh_config_effective.py",
+    "blob": "a59cd8999da01f9ff5e9b47455bb7e80a0a92bab",
+    "line": 833,
+    "filesha256": "f9042f49b7257cf94a37e2b3a6768659e6b1a349b64f4a72ec7bea786241f181",
+    "driver_sha256": "4332e682ad9c33cfe2162612acd200c6b521eaced90420dfb111f4c4e992d4d2",
+    "driver": "probes/integration_openssh.py",
+    "lines": [
+      780,
+      853
+    ],
+    "integration": "openssh",
+    "axes": [
+      {
+        "name": "Directive",
+        "values": [
+          "Valid port",
+          "Unknown keyword"
+        ]
+      },
+      {
+        "name": "Host block",
+        "values": [
+          "Wildcard",
+          "Unrelated host"
+        ]
+      },
+      {
+        "name": "Leading comment",
+        "values": [
+          "Absent",
+          "Present"
+        ]
+      }
+    ],
+    "question": "Can the helper identify a configuration error in a different host block?",
+    "method": "Run the installed OpenSSH parser on a temporary configuration whose path contains a space. Capture the real exit status and check the file, line and keyword returned by the release diagnostic parser.",
+    "facts": [
+      "An unknown keyword produced a diagnostic even in the unrelated host block. The valid port produced none.",
+      "The diagnostic named the temporary file and shifted from line 2 to line 3 when a comment was added."
+    ],
+    "limit": "This Linux check uses one invalid keyword and English diagnostics. It does not test every directive, locale or included file."
+  },
+  "editor": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "e2ea5cded8e1a2f085a2fa9375c6ef9c6cf2cf8c3ebb23c5a02e5514381e1f5f",
+    "path": "src/sshpilot/ssh_config_utils.py",
+    "blob": "b359890ae806a434a0c70628aadd30820a1be18c",
+    "line": 96,
+    "filesha256": "974d1df124d75f59ec2911adb821907c2132a967ce31d64e83271b8f49ed441b",
+    "driver_sha256": "4332e682ad9c33cfe2162612acd200c6b521eaced90420dfb111f4c4e992d4d2",
+    "driver": "probes/integration_openssh.py",
+    "lines": [
+      90,
+      119
+    ],
+    "integration": "openssh",
+    "axes": [
+      {
+        "name": "Host block",
+        "values": [
+          "Wildcard",
+          "Matching alias"
+        ]
+      },
+      {
+        "name": "Directive",
+        "values": [
+          "Valid port",
+          "Unknown keyword",
+          "Invalid port"
+        ]
+      },
+      {
+        "name": "Final newline",
+        "values": [
+          "Absent",
+          "Present"
+        ]
+      }
+    ],
+    "question": "Does editor validation return a diagnostic and remove the temporary file?",
+    "method": "Call the release validator with synthetic text. Confirm that the live OpenSSH parser reads that exact text through a private file, inspect its exit status and check for cleanup after each result.",
+    "facts": [
+      "OpenSSH accepted port 2222. Both the unknown keyword and the nonnumeric port returned a line 2 diagnostic, with or without a final newline.",
+      "The validator removed the temporary configuration after each accepted and rejected input."
+    ],
+    "limit": "This checks the Linux text validation helper with OpenSSH installed. It does not exercise the editor UI, missing executables or interrupted writes."
+  },
+  "tcpconnect": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "c41267c39fdf9a8e8d35d73bae336d4045252a96ebe49c24852856b956916ece",
+    "path": "src/sshpilot/api/transport/endpoint.py",
+    "blob": "cfae1a5f6f66b3e4daa6c00703cd44200448e372",
+    "line": 158,
+    "filesha256": "d06e7a7b09cea3863407ce1bca67340062af7dea0d6623e29942a9621d333b19",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      17,
+      164
+    ],
+    "axes": [
+      {
+        "name": "TCP port",
+        "values": [
+          "Bound only",
+          "Listening"
+        ]
+      },
+      {
+        "name": "Requested timeout",
+        "values": [
+          "One second",
+          "Three seconds"
+        ]
+      }
+    ],
+    "question": "Does the TCP helper connect to the local listener and report a refused connection?",
+    "method": "Bind a fresh IPv4 loopback port with the release helper. Start listening in one group only. Check the address at both ends, the timeout on the returned socket and its TCP setting.",
+    "facts": [
+      "Both listening cases connected to the selected loopback port with the requested timeout and TCP_NODELAY enabled.",
+      "A port held open without listening produced a connection refusal for either timeout setting."
+    ],
+    "limit": "These are Linux loopback sockets. This checks timeout settings without measuring an actual timeout. It does not run Windows or the daemon."
+  },
+  "tcpwrite": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "d8ebc080ef1808680a8957a30a8074d7381e6a1103019bd3d1afd342a77fc126",
+    "path": "src/sshpilot/api/transport/endpoint.py",
+    "blob": "cfae1a5f6f66b3e4daa6c00703cd44200448e372",
+    "line": 160,
+    "filesha256": "d06e7a7b09cea3863407ce1bca67340062af7dea0d6623e29942a9621d333b19",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      17,
+      190
+    ],
+    "axes": [
+      {
+        "name": "Published test token",
+        "values": [
+          "Fixture A",
+          "Fixture B",
+          "Too short"
+        ]
+      },
+      {
+        "name": "Data after connect",
+        "values": [
+          "None",
+          "Binary sample"
+        ]
+      }
+    ],
+    "question": "What arrives first when a client opens a published TCP endpoint?",
+    "method": "Use the release TCP path on Linux. Write an endpoint file in a private directory, connect to a loopback listener and compare the complete stream with independently constructed bytes. Check for a queued connection after rejection.",
+    "facts": [
+      "For both full-length fixtures the listener received the prescribed header, the selected test token and a newline before any sample data.",
+      "A short token in the endpoint file caused an endpoint error and left no connection waiting at the listener."
+    ],
+    "limit": "The driver selects TCP explicitly on Linux. It does not test Windows file permissions, a real daemon or how the receiver processes the header."
+  },
+  "unixconnect": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "ca5d1b16128ea7bc230f2cc32b5b9e948ebc6207632b3d29df2e747269ebc317",
+    "path": "src/sshpilot/api/transport/endpoint.py",
+    "blob": "cfae1a5f6f66b3e4daa6c00703cd44200448e372",
+    "line": 180,
+    "filesha256": "d06e7a7b09cea3863407ce1bca67340062af7dea0d6623e29942a9621d333b19",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      167,
+      190
+    ],
+    "axes": [
+      {
+        "name": "Unix socket",
+        "values": [
+          "Listening",
+          "Closed with file left behind",
+          "Absent"
+        ]
+      },
+      {
+        "name": "Requested timeout",
+        "values": [
+          "One second",
+          "Three seconds"
+        ]
+      }
+    ],
+    "question": "How does the Unix socket client handle a live, stale or absent endpoint?",
+    "method": "Use a private socket path with a listening peer, a closed socket file or no entry. Check the returned timeout and all bytes seen by the receiving end, or the exact exception type.",
+    "facts": [
+      "The live listener received only the sample bytes sent after connection. The client retained both requested timeout settings in their respective cases.",
+      "The closed socket file produced a connection refusal. A missing path produced a file-not-found error."
+    ],
+    "limit": "This exercises the local Linux client and a disposable peer. It does not identify the peer, start the daemon or test application messages."
+  },
+  "tcpread": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "7458c7780b82bc424969f19e0c67562bc1f2f1c3cb1f817e42c8b1b091c37adb",
+    "path": "src/sshpilot/api/transport/endpoint.py",
+    "blob": "cfae1a5f6f66b3e4daa6c00703cd44200448e372",
+    "line": 228,
+    "filesha256": "d06e7a7b09cea3863407ce1bca67340062af7dea0d6623e29942a9621d333b19",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      17,
+      236
+    ],
+    "axes": [
+      {
+        "name": "Incoming header",
+        "values": [
+          "Matching",
+          "Different token",
+          "Truncated",
+          "No bytes"
+        ]
+      },
+      {
+        "name": "Original timeout",
+        "values": [
+          "Blocking",
+          "Five seconds"
+        ]
+      }
+    ],
+    "question": "How does the blocking reader handle complete and incomplete TCP headers?",
+    "method": "Send a synthetic header over a real IPv4 loopback stream and close the write side. Include sample bytes after each full header. Check the return value, unread bytes and restored timeout.",
+    "facts": [
+      "Only the matching header returned true. A different token, a missing final byte and an empty stream all returned false.",
+      "Both complete headers left the following sample bytes unread. Every case restored the original socket timeout."
+    ],
+    "limit": "The peer sends fixed inputs on Linux and then closes its write side. This excludes network stalls, the nonblocking reader and the rest of the password prompt flow."
+  },
+  "unixprepare": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "82841d930ae691f6903b939abfeb52ee4644ccb72697fb88f8b13d6013590795",
+    "path": "src/sshpilot/daemon/lifecycle.py",
+    "blob": "b375effe286110deb58c2d07db28e97af2b53052",
+    "line": 220,
+    "filesha256": "74b5ebe3e7b27e76119cf98eaadea12b1cd273f1b35b5541dd6b4277e1ea0b89",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      24,
+      249
+    ],
+    "axes": [
+      {
+        "name": "Path entry",
+        "values": [
+          "Listening socket",
+          "Closed socket",
+          "Regular file",
+          "Symbolic link"
+        ]
+      },
+      {
+        "name": "Parent directory",
+        "values": [
+          "Private 0700",
+          "Group access 0750"
+        ]
+      }
+    ],
+    "question": "Which local paths does the daemon clear while preparing a socket?",
+    "method": "Prepare a real path in an isolated directory. Check for removal or a refusal, compare the retained entry identity and verify whether the listening peer received a probe.",
+    "facts": [
+      "With a private parent, the helper removed the stale socket. It probed and retained a live socket and refused the regular file and symbolic link.",
+      "With a group-accessible parent it refused all four entries, leaving them in place without contacting the listener."
+    ],
+    "limit": "The Linux fixtures belong to the same user and stay fixed during each check. Concurrent replacements, other owners and the daemon startup sequence are outside this test."
+  },
+  "unixowner": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "2da83ed2a7719ea3b87f319cba5762779ef0f262f1a40a3f23150da305eab43c",
+    "path": "src/sshpilot/daemon/lifecycle.py",
+    "blob": "b375effe286110deb58c2d07db28e97af2b53052",
+    "line": 408,
+    "filesha256": "74b5ebe3e7b27e76119cf98eaadea12b1cd273f1b35b5541dd6b4277e1ea0b89",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      301,
+      418
+    ],
+    "axes": [
+      {
+        "name": "Unix socket",
+        "values": [
+          "Listening",
+          "Closed with file left behind",
+          "Absent"
+        ]
+      },
+      {
+        "name": "Probe count",
+        "values": [
+          "Once",
+          "Twice"
+        ]
+      }
+    ],
+    "question": "What does the Unix endpoint probe report about a listening process?",
+    "method": "Open a Unix socket in the test process or leave a stale or missing path. Compare the reported process ID with the listener process, count accepted probes and check the retained path.",
+    "facts": [
+      "Each live probe connected and reported the test process ID. The listener received no application bytes from the probe.",
+      "Stale and missing paths both returned an inactive result with no process ID. A second probe gave the same result and the stale path stayed in place."
+    ],
+    "limit": "The Linux socket is owned by the test process itself. This does not test separate processes, other users, signaling or daemon recovery."
+  },
+  "unixsweep": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "0425fd626c8d3e1c2e036c04e98c6a551908561a384d302fc7a16f833ba4e232",
+    "path": "src/sshpilot/daemon/runtime_cleanup.py",
+    "blob": "3714da9a5c06123c535e007590db2e692e26682b",
+    "line": 50,
+    "filesha256": "4e4e974e23f21ad620e8ce420a2a688917b28a63367df381b16eae2382c5c5e3",
+    "driver_sha256": "d48fce40969066a37ed1098bb6ce2b5d9a1392f2408352936626d891055af561",
+    "driver": "probes/integration_ipc.py",
+    "integration": "sockets",
+    "lines": [
+      1,
+      126
+    ],
+    "axes": [
+      {
+        "name": "Askpass peer",
+        "values": [
+          "Listening",
+          "Closed"
+        ]
+      },
+      {
+        "name": "Socket condition",
+        "values": [
+          "Private",
+          "Explicitly protected",
+          "Group access",
+          "Daemon name"
+        ]
+      }
+    ],
+    "question": "Does prompt cleanup distinguish an abandoned socket from a live or protected one?",
+    "method": "Run the release cleanup sweep in a disposable Linux runtime directory. Check the deletion count, retained paths and whether the listening socket received a connection.",
+    "facts": [
+      "The sweep removed only the closed, unprotected, private askpass socket. The equivalent live socket received a probe and stayed in place.",
+      "Protected paths, group-accessible sockets and the daemon socket name stayed in place. Listening peers in these groups received no probe."
+    ],
+    "limit": "This checks a single synthetic socket per directory. It does not start a prompt or daemon, change owners or exercise concurrent replacement."
+  },
+  "guardbegin": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "df7d41e5ec2d80070d1e0aad0864b75f197f93bd1abad251f711e8142fbec620",
+    "path": "src/flick-plugins-guard.c",
+    "blob": "0057e3394d16d5cd4214d96557e9114336d75437",
+    "line": 102,
+    "filesha256": "1d1c1435d44166b687b134dac56651b53251be730c4b349749534c13b77ce457",
+    "driver_sha256": "902e289f7e20c6a4c2648028a8a9b1b4b8ffe8f87a3093abec74339e0e425cfa",
+    "driver": "probes/integration_guard.c",
+    "lines": [
+      10,
+      104
+    ],
+    "axes": [
+      {
+        "name": "Marker",
+        "values": [
+          "Empty",
+          "One byte",
+          "Loading",
+          "Longer text"
+        ]
+      },
+      {
+        "name": "Lock",
+        "values": [
+          "Available",
+          "Held by parent"
+        ]
+      }
+    ],
+    "question": "Can a reset rewrite the startup marker while another process holds its lock?",
+    "method": "Prepare a private marker file. With or without an exclusive lock held by the parent, let a child reset the guard. Observe the real write before cleanup and check the file contents and kernel lock using a separate descriptor.",
+    "facts": [
+      "Reset wrote the loading marker once for each unlocked nonempty file. A separate descriptor could not acquire the lock during the write. The file was empty after reset.",
+      "The child wrote nothing to an empty file or a file locked by its parent. The parent’s lock and the original contents survived the competing reset."
+    ],
+    "limit": "This Linux test observes the real write through a wrapper. It checks a lock already held at reset, without racing another process between the check and the write. No plugins run.",
+    "integration": "guard",
+    "target": 1
+  },
+  "guardend": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "1e168ab63a873047a14be4e3f399ff0fe567cfd1303b70139a88a8ba4718efc3",
+    "path": "src/flick-plugins-guard.c",
+    "blob": "0057e3394d16d5cd4214d96557e9114336d75437",
+    "line": 103,
+    "filesha256": "1d1c1435d44166b687b134dac56651b53251be730c4b349749534c13b77ce457",
+    "driver_sha256": "902e289f7e20c6a4c2648028a8a9b1b4b8ffe8f87a3093abec74339e0e425cfa",
+    "driver": "probes/integration_guard.c",
+    "lines": [
+      10,
+      104
+    ],
+    "axes": [
+      {
+        "name": "Previous load",
+        "values": [
+          "No file",
+          "Finished",
+          "Exited during load",
+          "Active here"
+        ]
+      },
+      {
+        "name": "Resets",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "Does reset release the startup lock after an interrupted plugin load?",
+    "method": "A child finishes normally or exits with the marker locked. Compare one or two resets with no previous file and a load still owned by the caller. Check the marker and lock after each reset. A later process must be able to begin and finish another load.",
+    "facts": [
+      "After the loading process exited without cleanup, the next process detected the marker. One reset left an empty, unlocked file. A second reset kept it that way.",
+      "Reset preserved a load still active in the calling process until it ended. With no previous file or a completed load, the file was empty and unlocked after reset. In all four cases a later process completed another guard cycle."
+    ],
+    "limit": "The release guard runs on Linux with GLib and local files. The interrupted child exits without cleanup. No plugin, desktop session, Windows lock or actual crash is exercised.",
+    "integration": "guard",
+    "target": 2
+  },
+  "shortcutbus": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "1049bc99e237730f02cf921f7c1bb332c540842cc753b54685218bf5b7b658a1",
+    "path": "src/flick-hotkey.c",
+    "blob": "41e8ae9e09edcebba8e002e18271fbab6a556fab",
+    "line": 120,
+    "filesha256": "7a757d62aea2b85305d521c30878fceaa83e0ccabeed9b383b74c5b60d146821",
+    "driver_sha256": "7a1916d91912b8ed0d882203249a4a6c8c5a191a90c010206e6cfc4dfd678325",
+    "driver": "probes/integration_bus.c",
+    "lines": [
+      69,
+      123
+    ],
+    "integration": "bus",
+    "axes": [
+      {
+        "name": "Portal response",
+        "values": [
+          "Accepted",
+          "Declined",
+          "Failed"
+        ]
+      },
+      {
+        "name": "Response signal",
+        "values": [
+          "After method reply",
+          "Before method reply"
+        ]
+      },
+      {
+        "name": "Other request",
+        "values": [
+          "None",
+          "Unrelated success first"
+        ]
+      }
+    ],
+    "question": "Which shortcut responses reach Flickterm’s success callback?",
+    "method": "Run the release helper and its response callbacks over a private D-Bus session using two real GIO connections. A test service receives the CreateSession request, checks its token and sends the response before or after returning the method reply. A final signal marks the end of each exchange.",
+    "facts": [
+      "Each request reached the test service once. Acceptance delivered the matching result once, even when the service sent its signal before the method reply.",
+      "A decline or failure produced a warning and no success callback. An earlier success for a different request path did not trigger the callback."
+    ],
+    "limit": "The private bus and GIO are real. The test replaces the desktop portal and the final callback. It does not register a shortcut, grant permission or open a window."
   }
 }
