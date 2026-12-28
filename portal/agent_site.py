@@ -18,7 +18,7 @@ def restore(files):
             if f'agents/{k}.json' in files}
 
 
-def add(files, data, snapshot, inputs):
+def add(files, data, snapshot, inputs, *, daily=False):
     evidence = decode(files['architecture/evidence.json'])
     day = max(date.fromisoformat(v['checked_at'][:10]) for v in snapshot.values())
     records = {key:agent_queue.select(evidence,key,day) for key in agent_page.APPS}
@@ -37,7 +37,7 @@ def add(files, data, snapshot, inputs):
         path = f'agents/{key}.json'
         raw = files[path] = encode(packet)
         refs[key] = dict(path=path,sha256=sha(raw),id=rec['id'])
-    html = files['agents/index.html'] = agent_page.render(packets)
+    html = files['agents/index.html'] = agent_page.render(packets,daily=daily)
     return dict(page='agents/index.html',sha256=sha(html),requests=refs,day=day.isoformat())
 
 

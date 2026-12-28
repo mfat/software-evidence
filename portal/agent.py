@@ -20,7 +20,7 @@ ERRORS = (ValueError,KeyError,OSError,TypeError,AttributeError,RecursionError,su
 
 def origin(env, *, job='investigate'):
     require(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_REPOSITORY')==REPO
-            and env.get('GITHUB_REF')=='refs/heads/main' and job in ('investigate','verify')
+            and env.get('GITHUB_REF')=='refs/heads/main' and job in ('investigate','verify','gate','archive')
             and env.get('GITHUB_JOB')==job
             and env.get('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch','push'),
             'Unexpected agent workflow')

@@ -62,7 +62,7 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            execution = pilot = agent_inputs = None
+            execution = pilot = agent_inputs = auto_history = None
             if args.with_probes:
                 from .core import decode
                 from .probe_runner import validate as validate_results
@@ -71,8 +71,10 @@ def main():
                 pilot=decode(os.environ['EVIDENCE_PILOT'].encode())
                 from .agent_site import collect as collect_requests
                 agent_inputs = collect_requests
+                from .automatic_site import load_history
+                auto_history = load_history()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
-                        scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs)
+                        scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -93,8 +95,14 @@ def main():
                 require(report.get('inventory'), 'Missing source inventory')
                 if os.environ.get('GITHUB_ACTIONS')=='true':
                     from .probe_runner import validate as validate_results
-                    _,catalog,data,_,_=unpack_site(args.site)
-                    require('agents' in catalog, 'Missing independent agent inputs')
+                    site_files,catalog,data,_,_=unpack_site(args.site)
+                    require('agents' in catalog and 'automatic_evidence' in catalog, 'Missing independent agent inputs')
+                    from .core import encode
+                    from .automatic_site import load_history, restore
+                    archived, saved = load_history()
+                    published, items = restore(site_files)
+                    require(archived==published and sorted(map(encode,items))==sorted(map(encode,saved)),
+                            'Published history differs from the checked data branch')
                     from .investigations import validate as validate_investigations
                     receipt=read(args.site/'architecture/probes.json')
                     validate_results(receipt,data['projects'],live=True)

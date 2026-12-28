@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -205,6 +205,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
             links += '<a class="item" href="architecture/index.html#sshpilot/release/evidence" id="auto-link">' + icon('test')+'Automated evidence</a>'
         if pilot:
             links += '<a class="item" href="investigations/index.html">' + icon('file')+'Release investigations</a>'
+        if automatic:
+            links += '<a class="item" href="automatic/index.html">'+icon('test')+'Daily findings</a>'
         if agents:
             links += '<a class="item" href="agents/index.html">' + icon('code')+'Use your own agent</a>'
         if mode == 'publisher':

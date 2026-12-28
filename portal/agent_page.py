@@ -121,10 +121,11 @@ def _digest(text):
     return b64encode(sha256(text.encode()).digest()).decode()
 
 
-def render(packets) -> bytes:
+def render(packets, *, daily=False) -> bytes:
     """Render the local JSON download links and a clipboard-only enhancement."""
     css = Path(__file__).with_suffix('.css').read_text(encoding='utf-8')
     js = Path(__file__).with_suffix('.js').read_text(encoding='utf-8')
+    daily_link = '<a href="../automatic/index.html">Daily findings</a>' if daily else ''
     cards = ''.join(_card(k, packets[k]) for k in APPS)
     keys = [k for k in APPS if packets[k] is not None]
     intro = ('Choose an app and paste its prompt into the agent you trust. Your agent gets a short '
@@ -145,6 +146,6 @@ def render(packets) -> bytes:
 <p class="privacy">{icon('lock')}This page sends nothing to an agent. No API key or server setup is needed.</p>
 <div class="requests">{cards}</div>
 {_steps(keys)}
-<footer><a href="../investigations/index.html">Release investigations</a>
+<footer>{daily_link}<a href="../investigations/index.html">Release investigations</a>
 <a href="{RUNS}">View automated proposals on GitHub {icon('ext')}</a></footer>
 </main><script>{js}</script></body></html>'''.encode()

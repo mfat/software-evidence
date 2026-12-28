@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Draft evidence for review']
+    types: [completed]
+    branches: [main]
 
 permissions: {}
 
@@ -16,7 +20,12 @@ concurrency:
 jobs:
   probes:
     name: Exercise the pinned release units
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'mfat/software-evidence' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
@@ -24,10 +33,12 @@ jobs:
     outputs:
       report: ${{ steps.cases.outputs.report }}
       pilot: ${{ steps.pilot.outputs.report }}
+      history: ${{ steps.history.outputs.history }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Ensure a GLib development environment for the isolated guard
         run: |
           if ! pkg-config --atleast-version=2.72 glib-2.0; then
@@ -41,8 +52,14 @@ jobs:
         id: pilot
         run: python3 -B -m portal.investigations --actions
 
+      - name: Replay archived release checks independently of the agent workflow
+        id: history
+        run: python3 -B -m portal.automatic_runner verify-history
+
   build:
     needs: probes
+    env:
+      CHECKED_HISTORY: ${{ needs.probes.outputs.history }}
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -93,7 +110,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -131,9 +148,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p agents sshpilot flickterm architecture investigations history/tests
+          mkdir -p automatic agents sshpilot flickterm architecture investigations history/tests
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -ge 16
+          test "$(wc -l < expected.txt)" -ge 18
           for attempt in {1..10}; do
             ok=yes
             while read -r digest path; do
@@ -145,6 +162,23 @@ jobs:
               fi
             done < expected.txt
             if [[ "$ok" == yes ]] && sha256sum --strict --check expected.txt; then
+              python3 -B - <<'PYTHON'
+          import json, re, subprocess, hashlib, os
+          from pathlib import Path
+          seen = set()
+          for row in json.loads(Path('automatic/report.json').read_bytes())['entries']:
+              if row['project'] in seen:
+                  continue
+              seen.add(row['project'])
+              digest = row['receipt_sha256']
+              if not re.fullmatch('[a-f0-9]{64}',digest):
+                  raise SystemExit('Invalid receipt reference')
+              url = 'https://mfat.github.io/software-evidence/automatic/records/'+digest+'.json'
+              raw = subprocess.check_output(['curl','-fsS','--retry','3','--max-time','15',url+'?run='+os.environ['GITHUB_RUN_ID']])
+              if hashlib.sha256(raw).hexdigest()!=digest:
+                  raise SystemExit('Public receipt mismatch')
+              print(row['project'],row['status'],'receipt matches',digest)
+          PYTHON
               echo 'The public declarations, catalog, snapshot, architecture and history match the validated build.'
               exit 0
             fi

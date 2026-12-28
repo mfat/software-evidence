@@ -248,7 +248,7 @@ def _excerpt(text, language, row):
                 lines=[[n, chosen[n]] for n in sorted(chosen)])
 
 
-def prepare(record, repo: Path):
+def prepare(record, repo: Path, *, sources=None):
     """Replay a single record using the same Git reader and predicates as the full scan."""
     key = record['project']
     pin = load()[0]['projects'][key]['commit']
@@ -257,7 +257,9 @@ def prepare(record, repo: Path):
             and record.get('investigation') is None and record['rule'] is None,
             'Expected a pending release call')
     language, scanner = ('python', py_inventory) if key == 'sshpilot' else ('c', c_inventory)
-    for path, blob, source, skip in source_files(repo, pin, key):
+    # A batch replay can share the same pinned Git read across all calls.
+    rows = source_files(repo, pin, key) if sources is None else sources
+    for path, blob, source, skip in rows:
         if path != record['path']:
             continue
         require(not skip and blob == record['blob'], 'Cannot reproduce source blob')

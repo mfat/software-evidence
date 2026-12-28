@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -175,10 +175,15 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
     if agent_inputs is not None:
         from . import agent_site
         require(pilot is not None,'Agent requests require the release investigation inventory')
-        catalog['agents'] = agent_site.add(files,data,snapshot,agent_inputs)
+        catalog['agents'] = agent_site.add(files,data,snapshot,agent_inputs,daily=auto_history is not None)
+    if auto_history is not None:
+        from . import automatic_site
+        require(agent_inputs is not None, 'Missing pinned release requests')
+        catalog['automatic_evidence'] = automatic_site.add(files,data,auto_history)
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
-                               pilot=pilot is not None, agents=agent_inputs is not None)
+                               pilot=pilot is not None, agents=agent_inputs is not None,
+                               automatic=auto_history is not None)
     for row, digest, raw in cards:
         key = row['project']
         files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
@@ -205,9 +210,9 @@ def _read_tree(root):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history)
     root = Path(root).absolute()
     require(not root.is_symlink() and root.name not in ('', '.', '..'), 'Unsafe output path')
     root.parent.mkdir(parents=True, exist_ok=True)
@@ -300,8 +305,12 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'agents' in catalog:
         from . import agent_site
         agent_inputs = agent_site.restore(files)
+    auto_history = None
+    if 'automatic_evidence' in catalog:
+        from . import automatic_site
+        auto_history = automatic_site.restore(files)
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
-                                execution=execution, pilot=pilot, agent_inputs=agent_inputs)
+                                execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),

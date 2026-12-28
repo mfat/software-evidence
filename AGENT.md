@@ -2,7 +2,7 @@
 
 [Open the agent runs](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Read the workflow](.github/workflows/evidence-agent.yml) · [See the published investigations](https://mfat.github.io/software-evidence/investigations/)
 
-At 06:17 UTC each day, GitHub Actions requests a new proposal for **one SSH Pilot call and one Flickterm call**. The owner of this evidence repository controls its schedule, model, tests and workflow. A maintainer can run it manually on main. Changes on main to the agent workflow, implementation, drivers or agent tests also trigger a run. The Pages publisher runs separately.
+At 06:17 UTC each day, GitHub Actions requests a new proposal for **one SSH Pilot call and one Flickterm call**. The owner of this evidence repository controls its schedule, model, tests and workflow. A maintainer can run it manually on main. Changes on main to the agent workflow, implementation, drivers or agent tests also trigger a run. After the two model jobs, a separate checker reproduces the measurements. [Daily findings](AUTOMATIC.md) explains the publication rules and replay procedure.
 
 ## Use your own agent
 
@@ -67,7 +67,7 @@ Read the measured observations separately from the model’s opinion. For exampl
 3. Download **evidence-reviews** from the same attempt. Its text files separate the second model’s assessment from the independently replayed checks. Its JSON files bind each review to a specific proposal. If the second job failed or was disabled, a proposal alone has no second opinion.
 4. Compare the SHA-256 of each JSON file with the corresponding hash logged by the generation or verification step. Verify the workflow revision and run number on GitHub. The workflow requests 14 days of artifact retention. Save any observations you want to keep before they expire.
 
-**These are unapproved drafts.** The repository is public. Treat its Actions artifacts as public too. The agent posts no issues, comments or pull requests. No draft changes the live site, the declarations, the review queue, the historical archive or the applications. Only the separate publication process can publish a reviewed finding.
+**These are unapproved drafts.** The repository is public. Treat its Actions artifacts as public too. The agent posts no issues, comments or pull requests. No draft changes the live site, the declarations, the review queue, the historical archive or the applications. The automatic publisher saves only independently reproduced observations and the status of each attempt.
 
 ## What runs
 
@@ -79,14 +79,15 @@ Read the measured observations separately from the model’s opinion. For exampl
 
 ## Control cost and access
 
-Each job uses a separate Ubuntu 24.04 GitHub-hosted runner with read-only repository permissions, no persisted checkout credential and no provider key. It downloads pinned public weights and a CPU build of llama.cpp, checks their sizes and SHA-256 digests, then runs offline inference with a reduced environment. The model has no tools. The process boundary is designed for these fixed dependencies and reviewed functions. It is not a sandbox for arbitrary code.
+Each model job uses a separate Ubuntu 24.04 GitHub-hosted runner with read-only repository permissions, no persisted checkout credential and no provider key. It downloads pinned public weights and a CPU build of llama.cpp, checks their sizes and SHA-256 digests, then runs offline inference with a reduced environment. The model has no tools. The process boundary is designed for these fixed dependencies and reviewed functions. It is not a sandbox for arbitrary code.
 
-The model API budget is **zero**. There is no paid inference path. Each job has a 26-minute limit and makes at most two model calls with an 8,192-token context per call. A complete run allows up to four calls and defaults to a total limit of 2,560 generated tokens. The caps apply to each run, including manual reruns. GitHub runner and artifact usage are governed by the repository plan. The workflow has no deployment, repository write or model-service permission.
+The model API budget is **zero**. There is no paid inference path. Each model job has a 26-minute limit and makes at most two model calls with an 8,192-token context per call. A complete run allows up to four calls and defaults to a total limit of 2,560 generated tokens. The caps apply to each run, including manual reruns. GitHub runner and artifact usage are governed by the repository plan. The two model jobs and the replay job have no write access. Only a separate archive job requests contents write permission to append receipts on the data branch.
 
 Use [Actions variables](https://github.com/mfat/software-evidence/settings/variables/actions) in the evidence repository. All variables are optional.
 
 | Variable | Default | Options |
 |---|---|---|
+| EVIDENCE_PUBLICATION | enabled | off to pause appending new results |
 | EVIDENCE_AGENT_MODEL | qwen3-4b | qwen3-4b, qwen2.5-1.5b, off |
 | EVIDENCE_AGENT_REVIEWER | phi4-mini | Leave unset for Phi-4 mini or set off to skip the second job |
 | EVIDENCE_AGENT_TOKENS | 640 | Integer from 384 to 896 per app per job |

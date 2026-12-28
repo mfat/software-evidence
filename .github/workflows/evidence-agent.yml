@@ -9,6 +9,8 @@ on:
     paths:
       - '.github/workflows/evidence-agent.yml'
       - 'portal/agent*.py'
+      - 'portal/automatic*.py'
+      - 'tests/test_automatic*.py'
       - 'probes/agent_*'
       - 'tests/test_agent*.py'
 
@@ -33,7 +35,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Check the read-only agent and test restrictions
-        run: python3 -B -m unittest discover -s tests -p 'test_agent*.py' -v
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_agent*.py' -v
+          python3 -B -m unittest discover -s tests -p 'test_automatic*.py' -v
       - name: Generate and verify one draft per pinned app
         env:
           EVIDENCE_AGENT_MODEL: ${{ vars.EVIDENCE_AGENT_MODEL }}
@@ -73,6 +77,9 @@ jobs:
     timeout-minutes: 26
     permissions:
       contents: read
+    outputs:
+      sshpilot: ${{ steps.reviewhash.outputs.sshpilot }}
+      flickterm: ${{ steps.reviewhash.outputs.flickterm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,6 +95,16 @@ jobs:
           AUTHOR_SSHPILOT: ${{ needs.investigate.outputs.sshpilot }}
           AUTHOR_FLICKTERM: ${{ needs.investigate.outputs.flickterm }}
           EVIDENCE_AGENT_TOKENS: ${{ vars.EVIDENCE_AGENT_TOKENS }}
+      - name: Bind publication to the exact review files
+        id: reviewhash
+        run: |
+          set -euo pipefail
+          for app in sshpilot flickterm; do
+            file="verification-output/$app.json"
+            if [[ -f "$file" ]]; then
+              echo "$app=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+            fi
+          done
       - name: Retain the second opinions separately
         if: ${{ !cancelled() && hashFiles('verification-output/*.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -100,3 +117,72 @@ jobs:
             verification-output/flickterm.txt
           retention-days: 14
           if-no-files-found: error
+
+  gate:
+    name: Replay the paired reports and separate measurements from opinions
+    needs: [investigate, verify]
+    if: >-
+      !cancelled() && github.repository == 'mfat/software-evidence' && github.ref == 'refs/heads/main' &&
+      vars.EVIDENCE_AGENT_MODEL != 'off' && vars.EVIDENCE_AGENT_REVIEWER != 'off' &&
+      vars.EVIDENCE_PUBLICATION != 'off' && needs.investigate.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      batch: ${{ steps.measure.outputs.batch }}
+      digest: ${{ steps.measure.outputs.digest }}
+      blocked: ${{ steps.measure.outputs.blocked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the original proposals
+        if: needs.investigate.result == 'success' && needs.verify.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence-proposals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: author-artifact
+      - name: Read the second opinions
+        if: needs.investigate.result == 'success' && needs.verify.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence-reviews-${{ github.run_id }}-${{ github.run_attempt }}
+          path: review-artifact
+      - name: Rebuild the measurements on a fresh runner
+        id: measure
+        env:
+          AUTHOR_RESULT: ${{ needs.investigate.result }}
+          REVIEW_RESULT: ${{ needs.verify.result }}
+          AUTHOR_SSHPILOT: ${{ needs.investigate.outputs.sshpilot }}
+          AUTHOR_FLICKTERM: ${{ needs.investigate.outputs.flickterm }}
+          REVIEW_SSHPILOT: ${{ needs.verify.outputs.sshpilot }}
+          REVIEW_FLICKTERM: ${{ needs.verify.outputs.flickterm }}
+        run: python3 -B -m portal.automatic_runner gate
+
+  archive:
+    name: Append only the checked records to evidence-history
+    needs: gate
+    if: >-
+      !cancelled() && needs.gate.result == 'success' && github.repository == 'mfat/software-evidence' &&
+      github.ref == 'refs/heads/main' && vars.EVIDENCE_PUBLICATION != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Append data using a non-forced push
+        env:
+          RECEIPTS: ${{ needs.gate.outputs.batch }}
+          BATCH_DIGEST: ${{ needs.gate.outputs.digest }}
+          HISTORY_TOKEN: ${{ github.token }}
+        run: python3 -B -m portal.automatic_runner archive
+      - name: Flag incomplete or conflicting evidence after recording it
+        if: needs.gate.outputs.blocked == 'true'
+        run: |
+          echo "::error::One or more calls were withheld. Inspect the matching author, review and replay jobs."
+          exit 1
