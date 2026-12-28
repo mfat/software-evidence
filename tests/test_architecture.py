@@ -63,10 +63,11 @@ class ArchitectureTests(unittest.TestCase):
         fixtures=[('src/sshpilot/bad.py','a'*40,b'if :',''),
                   ('src/sshpilot/raw.py','b'*40,b'\xff',''),
                   ('src/sshpilot/empty.py','c'*40,b'',''),
+                  ('src/sshpilot/legacy.py','e'*40,b'import socket\rsocket.socket()\r',''),
                   ('run.py','d'*40,None,'Not a regular file')]
         with patch('portal.architecture.source_files',return_value=fixtures):
             s=a.scan_revision(Path('.'),'1'*40,'sshpilot')
-        self.assertEqual(sum('skip' in f for f in s['files']),3)
+        self.assertEqual(sum('skip' in f for f in s['files']),4)
         with patch('portal.architecture.source_files',return_value=fixtures[:2]):
             with self.assertRaises(ValueError):a.scan_revision(Path('.'),'1'*40,'sshpilot')
 

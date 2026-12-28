@@ -115,3 +115,21 @@ class InventoryGit(unittest.TestCase):
         with patch("portal.inventory_git._git",return_value=(oid+" blob 2\nab\n").encode()):
             with self.assertRaisesRegex(ValueError,"identity mismatch"):
                 list(inv._read_batch(self.root,[("src/a.c",oid,2,"")]))
+
+    def test_automated_records_replay_from_git_even_with_local_edits(self):
+        from portal import architecture,generated
+        for key,path,source in [
+            ('sshpilot','run.py',b'import subprocess\nsubprocess.run(argv, shell=False)\n'),
+            ('flickterm','src/flick.c',b'void report(void) { kill(pid, 0); }\n')]:
+            (self.root/path).write_bytes(source)
+            self.git('add',path)
+            self.git('commit','-qm','fixture for '+key)
+            commit=self.git('rev-parse','HEAD')
+            f=next(f for f in architecture.scan_revision(self.root,commit,key)['files'] if f['path']==path)
+            call,=f['calls']
+            obj=generated.record(key,commit,f,call)
+            self.assertIsNotNone(obj['rule'])
+            (self.root/path).write_bytes(b'dirty tree')
+            self.assertEqual(generated.reproduce(key,self.root,commit,obj['id'])['source'],obj)
+            with self.assertRaisesRegex(ValueError,'did not reproduce'):
+                generated.reproduce(key,self.root,self.commit,obj['id'])

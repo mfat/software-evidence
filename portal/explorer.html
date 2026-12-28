@@ -15,10 +15,22 @@
 <details class="scope components"><summary id="componentLabel">Component map</summary>
 <p>File names determine the groups. Each file belongs to one group. Select a component to see its calls. A question here gives you a starting point for review.</p>
 <div id="components"></div></details>
+<section id="automated">
+<div class="row"><h2>Automated evidence</h2><a class="jsonlink" href="evidence.json" download>Evidence JSON ↓</a></div>
+<div class="auto-grid">
+<div><h3>Source checks</h3>
+<p id="checked-count" class="sub"></p>
+<table class="topic-table"><thead><tr><th>Area</th><th>Matched</th><th>Unresolved</th></tr></thead><tbody id="topics"></tbody></table>
+</div>
+<div><h3>Release tests</h3><div id="test-cases"></div></div>
+</div>
+<div class="row auto-bottom"><p class="sub">Source checks describe the code. Each release test exercises only the behavior named in its result.</p>
+<button type="button" class="link" id="queue">View agent queue →</button></div>
+</section>
 <section id="walkthrough"><div class="row"><h2>Follow a code path</h2><select id="chooseFlow" aria-label="Code path"></select></div>
 <div id="flow"></div><div id="inspect" aria-live="polite"></div><p id="limit" class="sub"></p></section>
 <section id="results"><div class="row"><h2>Operation inventory</h2><button id="reset" class="link">Clear filters</button></div>
-<div class="filters"><input type="search" id="search" aria-label="Search file, function or API" placeholder="Search a file, function or API">
+<p class="sub" id="focus-help" hidden></p><div class="filters"><input type="search" id="search" aria-label="Search file, function or API" placeholder="Search a file, function or API">
 <select id="area" aria-label="Component"></select><select id="category" aria-label="Operation"></select>
 <select id="status" aria-label="Coverage filter"></select></div>
 <p id="prompt" class="sub" hidden></p>

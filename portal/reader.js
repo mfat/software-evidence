@@ -22,6 +22,8 @@
     }
     const explore = document.getElementById("explore");
     if (explore) explore.hash = active.dataset.project;
+    const automatic = document.getElementById("auto-link");
+    if (automatic) automatic.hash = active.dataset.project + "/release/evidence";
     document.title = active.querySelector("h1").textContent + " · Software evidence";
     openMenu(false);
     if (tab === "source" && index && /^[1-9][0-9]*$/.test(index)) {

@@ -5,7 +5,7 @@ import base64
 import hashlib
 import re
 
-from . import c_inventory, py_inventory
+from . import c_inventory, py_inventory, generated
 from .core import DATA, OID, encode, read, require, sha
 from .inventory_git import repositories, source_files
 
@@ -113,6 +113,8 @@ def scan_revision(directory, commit, key, cache=None):
             files.append(cache[marker])
             continue
         row = dict(path=path, blob=blob, calls=[])
+        if not skip and b'\r' in source.replace(b'\r\n',b''):
+            skip = 'Unsupported carriage-return line endings'
         if not skip:
             try:
                 row['calls'] = scanner.scan(path, source.decode('utf-8-sig'))
@@ -123,6 +125,7 @@ def scan_revision(directory, commit, key, cache=None):
         if skip:
             row['skip'] = skip
         else:
+            generated.annotate(key,source,row['calls'])
             cache[marker] = row
         files.append(row)
     require(files and any('skip' not in f for f in files), f'No readable sources for {key}')
@@ -244,7 +247,7 @@ def summarize(data, snapshot, inputs, plans):
                              notes=notes, flows=plan['flows'], release=release, branch=branch)
     return dict(schema='software-evidence/inventory/1', projects=projects, categories=CATEGORIES,
                 rules=RULES, scanner=sha(b''.join((HERE/f).read_bytes() for f in
-                ['py_inventory.py','c_inventory.py','inventory_git.py','architecture.py'])))
+                ['py_inventory.py','c_inventory.py','inventory_git.py','architecture.py','py_facts.py','c_facts.py','generated.py'])))
 
 
 def extract(report):
@@ -256,16 +259,17 @@ def extract(report):
             rows = []
             for f in project[view]['files']:
                 base = {k:f[k] for k in ('path','blob','skip') if k in f}
-                base['calls'] = [{k:a[k] for k in ('line','column','end','category','symbol','function','rule')}
+                base['calls'] = [{k:a[k] for k in ('line','column','end','category','symbol','function','rule','fact','span') if k in a}
                                  for a in f['calls']]
                 rows.append(base)
             data[key][view] = dict(commit=project[view]['commit'],files=rows)
     return data
 
 
-def add_explorer(files, data, snapshot, inputs):
+def add_explorer(files, data, snapshot, inputs, execution=None):
     report = summarize(data, snapshot, inputs, read(DATA/'architecture.json'))
     report['history'] = 'history/catalog.json' in files
+    evidence = generated.add(files,report,execution)
     payload = encode(report)
     files['architecture/inventory.json'] = payload
     template = (HERE/'explorer.html').read_text(encoding='utf-8')
@@ -275,4 +279,4 @@ def add_explorer(files, data, snapshot, inputs):
     html = template.replace('@@CSS@@',(HERE/'explorer.css').read_text(encoding='utf-8'))
     html = html.replace('@@DIGEST@@',digest).replace('@@SCRIPT@@',script)
     files['architecture/index.html'] = html.replace('@@DATA@@',payload.decode().replace('<','\\u003c')).encode()
-    return {'page':'architecture/index.html','inventory':'architecture/inventory.json','sha256':sha(payload)}
+    return {'generated':evidence,'page':'architecture/index.html','inventory':'architecture/inventory.json','sha256':sha(payload)}

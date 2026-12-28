@@ -8,6 +8,12 @@ GitHub Actions refreshes both projects daily at 04:23 UTC, on pushes to main and
 
 A small Python generator serves two audiences. A person can read a question about an app and follow the answer to the exact lines that support it. An agent can read the same record as JSON and check it against Git. Everything runs locally. The project has no public brand, account, analytics or required AI service.
 
+## Automated evidence
+
+[SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
+
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs five isolated behavioral tests on pinned release files. Unresolved calls and proposed tests remain visible. [Agent instructions](AGENTS.md) explain how to work through the queue.
+
 ## Explore the architecture
 
 [SSH Pilot](https://mfat.github.io/software-evidence/architecture/#sshpilot) · [Flickterm](https://mfat.github.io/software-evidence/architecture/#flickterm) · [Release history](https://mfat.github.io/software-evidence/history/)
@@ -43,7 +49,7 @@ The snapshot is dated 28 December 2026. The source spans were collected from [SS
 | Diagnostic reports | Clipboard checks in a Linux job summary | Other reports, platforms and log files |
 | Plugin recovery | Code and a Linux test for a failed startup | Plugins have the app's permissions |
 
-Four entries contain historical GitHub Actions job summaries. Two include test source with no linked job. The portal never runs an application or its tests. The saved job summaries have no attached signed logs. Check the job links if logs are available. The initial public advisory observations are unknown.
+Four entries contain historical GitHub Actions job summaries. Two include test source with no linked job. The separate automated checks do not change these historical observations. The saved job summaries have no attached signed logs. Check the job links if logs are available. The initial public advisory observations are unknown.
 
 ## Independently check a release
 
@@ -105,6 +111,8 @@ The first command lists IDs. A requested ID returns one record. Use `verify` for
 |---|---|
 | `catalog.json` | Project IDs, index digests, declaration paths and mode |
 | `architecture/inventory.json` | Source calls, rules, file IDs, diagram steps and coverage by revision |
+| `architecture/evidence.json` | Generated source checks, case results and review queues |
+| `architecture/probes.json` | Per-case outcomes, source and test digests, environment and workflow attempt |
 | `history/catalog.json` | Release entries and correction links |
 | `snapshot.json` | Observation time, current branch, release and public issue metadata |
 | `<project>/evidence.json` | Alias of the project's current index |
@@ -120,7 +128,7 @@ Compute SHA-256 on the downloaded bytes without parsing and reserializing. The g
 
 This repository is separate from both app repositories. Read [DEPLOY.md](DEPLOY.md) for the live workflow and its failure behavior. Both declarations are generated from [publisher profiles](data/publishers.json) and checked with the [TRUST.md reference validator](TRUST-SUPPORT.md).
 
-New releases and corrections are kept in the [publication archive](data/archive). Retaining independently reproducible test artifacts is separate work. No human audit is assumed.
+New releases and corrections are kept in the [publication archive](data/archive). Live observations are regenerated on each run. No human audit is assumed.
 
 ## Source map and notices
 

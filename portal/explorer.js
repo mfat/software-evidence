@@ -35,22 +35,106 @@
   const label = (f,c) => f.path+':'+c.line;
   const qlink = id => '../index.html#'+id;
 
+  const automatic=report.automatic;
+  const extraStatus={fact:'Source check matched',pending:'No matching check',queue:'Agent queue'};
+  const outcomes={pass:'Passed',fail:'Failed',error:'Run error'};
+  function displayCases() {
+    const area=el('test-cases');
+    area.replaceChildren();
+    if (!release || !project.cases.length) {
+      area.append(node('p',release?'This build has no test observations.':'Tests run only on the pinned release. Switch to Release for those results.','sub'));
+      return;
+    }
+    const first=project.cases[0];
+    const summary=node('p','Linux · '+first.checked.replace('T',' ').replace('+00:00',' UTC')+' · ','sub');
+    summary.append(link('Workflow run ↗',first.run,true));
+    area.append(summary);
+    for (const test of project.cases) {
+      const detail=node('details',null,'result'), title=node('summary');
+      title.append(node('span',outcomes[test.outcome],'outcome '+test.outcome),node('span',test.title));
+      detail.append(title,node('p',test.method),node('p',test.limit,'sub'));
+      const links=node('div',null,'source');
+      for (const ref of test.source) {
+        links.append(link('Source L'+ref.lines[0]+'–'+ref.lines[1]+' ↗',ref.url,true));
+      }
+      for (const driver of test.drivers) links.append(link('Test · '+driver.split('/').pop()+' ↗',driver,true));
+      detail.append(links,node('p','Run this release test from the evidence repository with a local app clone.','sub'),
+                    node('code',test.command,'recipe'));
+      area.append(detail);
+    }
+  }
+
+  function displayChecks() {
+    const table=el('topics');
+    table.replaceChildren();
+    let total=0,checked=0;
+    for (const kind of ['credentials','process','network','plugin']) {
+      const topic=automatic.topics[kind],counts=view.automatic[kind];
+      total+=counts.total;
+      checked+=counts.checked;
+      const row=node('tr');
+      row.append(node('th',topic.title));
+      for (const [filter,field] of [['fact','checked'],['pending','pending']]) {
+        const cell=node('td'), b=node('button',fmt(counts[field]),'link');
+        b.type='button';
+        b.disabled=!counts[field];
+        b.setAttribute('aria-label',topic.title+' · '+counts[field]+' '+(field==='checked'?'source checks':'unresolved calls'));
+        b.onclick=()=>{
+          clear(filter,'',kind);
+          el('results').scrollIntoView();
+        };
+        cell.append(b);
+        row.append(cell);
+      }
+      table.append(row);
+    }
+    el('checked-count').textContent=fmt(checked)+' of '+fmt(total)+' calls matched an argument or syntax check. Select a count to inspect the code.';
+    displayCases();
+  }
+
+  function displayFact(target,f,c) {
+    const rule=automatic.rules[c.fact];
+    const topic=automatic.topics[c.category];
+    const box=node('div',null,'check-block');
+    box.append(node('h3',rule?'Automated source check':'No matching source check'));
+    if (rule) {
+      box.append(node('p',rule.claim),node('p',rule.method),node('p',rule.limit,'sub'));
+    } else {
+      box.append(node('p','The scanner located this call. No rule established a more specific claim.'));
+    }
+    if (!c.note) {
+      const plan=node('details',null,'next-check');
+      plan.append(node('summary','Suggested investigation'),node('p',topic.question),
+        node('p',topic.test_plan),node('p','Proposed work. No test result is inferred for this call.','sub'));
+      box.append(plan);
+    }
+    const reproduce=node('details',null,'next-check');
+    reproduce.append(node('summary','Reproduce this source record'),
+      node('p','Run in the evidence repository with the app clone alongside it. This reads the specified commit without running the application.'),
+      node('code','python3 -m portal reproduce --project '+key+' --git ../'+key+' --commit '+view.commit+' --id '+c.evidence,'recipe'),
+      node('p','Source lines SHA-256 · '+c.span,'hash'));
+    box.append(reproduce);
+    target.append(box);
+  }
+
   function contents(target, row) {
     const {f,c,n} = row;
     target.replaceChildren();
     if (n) {
       target.append(node('h3',n.label),node('p',n.description));
       if (n.test_scope) target.append(node('p','Related test · '+n.test_scope,'test'));
-    } else if (release) {
+    } else if (release && !c.evidence) {
       target.append(node('h3','No explanation for this exact call'),
         node('p','Inspect the enclosing function and add a location-specific explanation in data/architecture.json. A match alone does not indicate a defect.'));
     }
+    if (c.evidence && target.id !== 'inspect') displayFact(target,f,c);
     if (target.id !== 'inspect') {
       target.append(node('p',report.rules[c.rule]+' Rule '+c.rule+'.','muted'),
         node('p',c.function+' · column '+c.column+' · '+changeText[f.change]+' · Git blob '+f.blob,'muted'));
     }
     const actions = node('div',null,'source');
     actions.append(link(label(f,c)+' ↗',anchor(f,c),true));
+    if (c.evidence) actions.append(link('Link to record','#'+key+'/'+revision+'/'+c.evidence));
     if (n && n.question) {
       actions.append(link('Read the evidence',qlink(n.question)));
       if (n.test_scope) actions.append(link('Inspect the test',qlink(n.question)+'/tests'));
@@ -129,12 +213,14 @@
   function matchesStatus(c,kind) {
     if (kind==='documented') return Boolean(c.note);
     if (kind==='undocumented') return !c.note;
+    if (kind==='pending') return !!c.evidence && !c.fact;
+    if (kind==='queue') return !!c.evidence && !c.note;
     return kind==='total' || Boolean(c[kind]);
   }
-  function clear(status='total',area='') {
+  function clear(status='total',area='',category='') {
     el('search').value='';
     el('area').value=area;
-    el('category').value='';
+    el('category').value=category;
     el('status').value=status;
     page=0;
     list();
@@ -147,6 +233,12 @@
     el('metrics').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
     const filtered=rows.filter(({f,c,index})=>matchesStatus(c,kind) && (!area||f.area===area)
       && (!category||category===c.category) && words.every(w=>index.includes(w)));
+    if(kind==='queue') filtered.sort((a,b)=>Number(a.f.change==='same')-Number(b.f.change==='same')||Number(!!a.c.fact)-Number(!!b.c.fact));
+    const hint=el('focus-help');
+    hint.hidden=!Object.hasOwn(extraStatus,kind);
+    hint.textContent=kind==='queue'?(release?'Priority calls without an authored note. ':'All priority calls on this branch. ')+
+      'Changed files and unresolved calls come first. Open a row for the proposed investigation.':
+      'These checks cover credentials, processes, network communication and plugins. No runtime behavior is inferred.';
     const max=Math.max(1,Math.ceil(filtered.length/perPage));
     page=Math.max(0,Math.min(page,max-1));
     const out=el('list');
@@ -163,6 +255,7 @@
         tags.append(node('span',n?'Documented':'Undocumented',n?'':'un'));
         if (c.related_test) tags.append(node('span','Related test'));
       } else tags.append(node('span',changeText[f.change],f.change==='same'?'un':'review'));
+      if (c.fact) tags.append(node('span','Source check','found'));
       if (c.review && release) tags.append(node('span','Review','review'));
       title.append(left,right,tags);
       const more=node('div',null,'detail');
@@ -194,7 +287,7 @@
     const areas=new Map(),cats=new Map();
     for (const f of view.files) for (const c of f.calls) {
       const n=c.note?project.notes[c.note]:null;
-      const row={f,c,n,index:[f.path,c.symbol,c.function,c.line,c.rule,f.area,n?.label,n?.description].join(' ').toLowerCase()};
+      const row={f,c,n,index:[f.path,c.symbol,c.function,c.line,c.rule,f.area,c.evidence,c.fact,automatic.rules[c.fact]?.claim,n?.label,n?.description].join(' ').toLowerCase()};
       rows.push(row);
       if (n) byNote.set(c.note,row);
       areas.set(f.area,1+(areas.get(f.area)||0));
@@ -204,7 +297,7 @@
     const labels = (map,names) => Object.fromEntries([...map].sort(([a],[b])=>a.localeCompare(b)).map(([name,num])=>[name,(names?.[name]||name)+' ('+fmt(num)+')']));
     setOption('area',{'':'All components',...labels(areas)});
     setOption('category',{'':'All operations',...labels(cats,report.categories)});
-    setOption('status',filters);
+    setOption('status',{...filters,...extraStatus});
     el('metrics').replaceChildren(...Object.entries(filters).map(([id,title])=>{
       const b=button('',false,()=>{clear(id);el('results').scrollIntoView();});
       b.dataset.kind=id;
@@ -212,7 +305,7 @@
       return b;
     }));
     el('explain').textContent=(release?
-      'Each match is one call site. Undocumented means this site has no explanation for that call. Test links do not prove execution. Review and test counts overlap other categories. ':
+      'Each match is one call site. Undocumented means no authored note. Automatic checks are counted separately. Test links do not prove execution. Review and test counts overlap other categories. ':
       'This is a separate scan of the latest observed branch. Explanations and test links stay with the release. ')+
       'Review flags cover calls in differing files, computed Python open modes and C opens without an explicit write flag.';
     el('walkthrough').hidden=!release || !project.flows.length;
@@ -222,10 +315,22 @@
     }
     drawScope();
     drawComponents();
+    displayChecks();
     clear();
     window.scrollTo(0,0);
+    if (parts[2]==='evidence') el('automated').scrollIntoView();
+    if (parts[2]==='queue') { clear('queue'); el('results').scrollIntoView(); }
+    if (/^[a-f0-9]{64}$/.test(parts[2]||'')) {
+      el('search').value=parts[2];
+      list();
+      const record=el('list').querySelector('details');
+      if (record) record.open=true;
+      else el('list').replaceChildren(node('p','This record is absent from the selected revision. Check the exact commit and the saved evidence JSON.'));
+      el('results').scrollIntoView();
+    }
   }
   for (const id of ['area','category','status','search']) el(id).addEventListener('input',()=>{page=0;list();});
+  el('queue').onclick=()=>{clear('queue');el('results').scrollIntoView();};
   el('reset').onclick=()=>clear();
   el('prev').onclick=()=>{page--;list();el('results').scrollIntoView();};
   el('next').onclick=()=>{page++;list();el('results').scrollIntoView();};

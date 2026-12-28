@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -167,9 +167,10 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None):
         from .archive import add_archive
         add_archive(files, DATA/'archive')
         catalog['history'] = 'history/catalog.json'
+    require(execution is None or scans is not None,'Test results require the pinned source inventory')
     if scans is not None:
         from .architecture import add_explorer
-        catalog['architecture'] = add_explorer(files, data, snapshot, scans)
+        catalog['architecture'] = add_explorer(files, data, snapshot, scans, execution)
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None)
     for row, digest, raw in cards:
@@ -198,9 +199,9 @@ def _read_tree(root):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution)
     root = Path(root).absolute()
     require(not root.is_symlink() and root.name not in ('', '.', '..'), 'Unsafe output path')
     root.parent.mkdir(parents=True, exist_ok=True)
@@ -286,7 +287,8 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'architecture' in catalog:
         from .architecture import extract
         scans = extract(decode(files['architecture/inventory.json']))
-    regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans)
+    execution = decode(files['architecture/probes.json']) if 'architecture/probes.json' in files else None
+    regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans, execution=execution)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
@@ -298,6 +300,16 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
         overview = decode(files['architecture/inventory.json'])
         report['inventory'] = {key:{label:item[label]['counts'] for label in ('release','branch')}
                                for key,item in overview['projects'].items()}
+        report['automatic'] = {}
+        for key,item in overview['projects'].items():
+            counts = {}
+            for rev in ('release','branch'):
+                raw = item[rev]['automatic']
+                counts[rev] = {metric:sum(group[metric] for group in raw.values())
+                               for metric in ('total','checked','pending','without_note')}
+            report['automatic'][key] = counts
+        if execution is not None:
+            report['recorded_cases'] = {key:entry['results'] for key,entry in execution['projects'].items()}
     if git is not None:
         require(project in data['projects'], 'Specify one catalog project for Git verification')
         sources = [src for r in rows if r['project'] == project for src in r['sources']]

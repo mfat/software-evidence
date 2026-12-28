@@ -18,6 +18,12 @@ def main():
     make.add_argument('--fetch-sources', action='store_true', help='Fetch exact source revisions on GitHub Actions')
     make.add_argument('--sshpilot', type=Path, help='Local clone for the architecture inventory')
     make.add_argument('--flickterm', type=Path, help='Local clone for the architecture inventory')
+    make.add_argument('--with-probes', action='store_true', help='Bind isolated results from this Actions run')
+    replay = actions.add_parser('reproduce', help='Recheck one source record in a local clone')
+    replay.add_argument('--project', choices=('sshpilot','flickterm'),required=True)
+    replay.add_argument('--git', type=Path,required=True)
+    replay.add_argument('--commit',required=True)
+    replay.add_argument('--id',required=True)
     freeze = actions.add_parser('archive', help='Append release records and corrections')
     freeze.add_argument('--site', type=Path, required=True)
     freeze.add_argument('--date', required=True)
@@ -56,10 +62,19 @@ def main():
                     local = dict(sshpilot=args.sshpilot, flickterm=args.flickterm)
                 validate(values, snapshot)
                 scans = collect(values, snapshot, fetch=args.fetch_sources, local=local)
-            pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust, scans=scans)
+            execution = None
+            if args.with_probes:
+                from .core import decode
+                from .probe_runner import validate as validate_results
+                execution=decode(os.environ['EVIDENCE_PROBES'].encode())
+                validate_results(execution,values['projects'],live=True)
+            pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust, scans=scans, execution=execution)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
+        elif args.action == 'reproduce':
+            from .generated import reproduce
+            print(json.dumps(reproduce(args.project,args.git,args.commit,args.id),indent=2))
         elif args.action == 'archive':
             from .archive import capture
             verify(args.site, trust=True)
@@ -72,6 +87,10 @@ def main():
             if args.published:
                 from .archive import ensure_current
                 require(report.get('inventory'), 'Missing source inventory')
+                if os.environ.get('GITHUB_ACTIONS')=='true':
+                    from .probe_runner import validate as validate_results
+                    _,_,data,_,_=unpack_site(args.site)
+                    validate_results(read(args.site/'architecture/probes.json'),data['projects'],live=True)
                 ensure_current(args.site, DATA/'archive')
                 report['archive'] = 'current'
             print(json.dumps(report, indent=2))

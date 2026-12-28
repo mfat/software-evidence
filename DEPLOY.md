@@ -6,13 +6,15 @@ The [public catalog](https://mfat.github.io/software-evidence/catalog.json) list
 
 ## Run now
 
-Open **Actions → Publish software evidence → Run workflow**, select main and run it. Wait for the build, deploy and public verification jobs. Check each project's checked_at in the live snapshot and follow the two URLs in the catalog's declarations object. GitHub may serve cached files for several minutes.
+Open **Actions → Publish software evidence → Run workflow**, select main and run it. Wait for the release tests, build, deploy and public verification jobs. Check each project's checked_at in the live snapshot and follow the two URLs in the catalog's declarations object. GitHub may serve cached files for several minutes.
+
+A separate job runs the [isolated release tests](AUTOMATION.md). Its structured report goes to the build as data. When rerunning, select all jobs so that the release tests and the build have the same run attempt. A measured failure is published. Wrong source pins block execution.
 
 The build runs the generator tests, fetches release tags and Git trees, compares every cited range with the tagged source, checks the default branch and public issue states, and looks up published advisory IDs. Only the refresh step receives a short-lived read-only GitHub job token. No personal token is required. Local refresh is anonymous.
 
 A moved tag, missing source, changed excerpt, malformed profile, failed reference validation or failed consistency check stops publication. The previous site can remain visible. Unavailable advisory data is marked unknown. New releases and changed default-branch files trigger review notices. This automation does not move the release pins, rewrite an answer, change the declaration review dates, run either app or assess its security.
 
-The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads the home page, both declarations, the catalog, the snapshot and the HTML and JSON for the explorer and archive. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
+The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads the home page, both declarations, the catalog, the snapshot the generated evidence, case report and the HTML and JSON for the explorer and archive. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
 
 The build also inventories the exact app release and default-branch snapshots. Changes to existing archive entries stop a push deployment. A new or corrected record must be captured before publication. See [the architecture and archive guide](ARCHITECTURE.md) for local clone requirements and the full build.
 

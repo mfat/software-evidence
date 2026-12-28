@@ -14,7 +14,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  probes:
+    name: Exercise the pinned release units
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.cases.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ensure a GLib development environment for the isolated guard
+        run: |
+          if ! pkg-config --atleast-version=2.72 glib-2.0; then
+            sudo apt-get -q update && sudo apt-get -qy install --no-install-recommends libglib2.0-dev pkg-config ||
+              echo '::warning::The guard test will report an error if compilation is unavailable.'
+          fi
+      - name: Run isolated tests on allowlisted release files
+        id: cases
+        run: python3 -B -m portal.probe_runner --actions
+
   build:
+    needs: probes
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -52,7 +76,9 @@ jobs:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m portal refresh
       - name: Inventory pinned releases and current branches, then build both reports
-        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources
+        env:
+          EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
+        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust --published
       - name: Record the expected public file hashes
@@ -61,7 +87,7 @@ jobs:
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json
+            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -87,7 +113,7 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   verify-live:
-    name: Check the public declarations and snapshot
+    name: Check the published evidence, tests and declarations
     needs: [build, deploy]
     runs-on: ubuntu-24.04
     timeout-minutes: 7
@@ -101,10 +127,10 @@ jobs:
           set -euo pipefail
           mkdir -p sshpilot flickterm architecture history
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -eq 9
+          test "$(wc -l < expected.txt)" -eq 11
           for attempt in {1..10}; do
             ok=yes
-            for path in index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json; do
+            for path in index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json history/index.html history/catalog.json; do
               url="https://mfat.github.io/software-evidence/$path"
               if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
                 "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then

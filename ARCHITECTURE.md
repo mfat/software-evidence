@@ -6,6 +6,8 @@ Select a project and choose a code path. Each diagram step explains one specific
 
 Open **Component map** to see a review question for each group of files. Select a count to filter the operation inventory to that component. These prompts never add documentation credit. The same totals are in each revision’s components object in the inventory JSON. Open a row to see the rule that matched, the enclosing function, a file digest, the line range and any explanation. Search by function, API or path. Open the file list above the diagrams to see files without matches and explicit reasons for any skips.
 
+See [automated evidence](AUTOMATION.md) for separate source checks, release tests and review queues. Automatic matches do not increase the authored documentation counts.
+
 ## Counting rules
 
 - **All matches** counts distinct call sites in the files read. The same API on two source lines counts twice. A match does not imply unsafe behavior or runtime execution.
