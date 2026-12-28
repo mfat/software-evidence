@@ -248,5 +248,7 @@ def agreed(records,where,raw,digest):
 
 
 def hosted(pins,directory):
-    raw=os.environ['BEHAVIOR_TESTS'].encode()
+    # Actions consumes the line delimiter of a single-line GITHUB_OUTPUT value.
+    # Restore that one LF for the canonical receipt hash. Never trim the payload.
+    raw=os.environ['BEHAVIOR_TESTS'].encode()+b'\n'
     return agreed(plans(pins,directory),origin(),raw,os.environ['BEHAVIOR_REPLAY'])

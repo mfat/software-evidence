@@ -180,12 +180,36 @@ def diagnose(value):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 b.unpack(data,plan=self.plan)
 
+    def test_job_outputs_round_trip_through_single_line_actions_values(self):
+        from portal import behavior_cli
+        env=dict(GITHUB_ACTIONS='true',GITHUB_EVENT_NAME='push',GITHUB_REF='refs/heads/main',
+                 GITHUB_REPOSITORY=self.where['repo'],GITHUB_SHA=self.where['revision'],
+                 GITHUB_RUN_ID='91',GITHUB_RUN_ATTEMPT='1')
+        pins={'sample':self.p}
+        with TemporaryDirectory() as temp,patch.dict(os.environ,env,clear=True), \
+                patch.object(b,'execute',return_value=self.result),redirect_stdout(StringIO()):
+            (Path(temp)/'sample.json').write_bytes(encode(self.plan))
+            for job,key,variable in [('behavior','receipt','BEHAVIOR_TESTS'),
+                                     ('behavior-replay','digest','BEHAVIOR_REPLAY')]:
+                output=Path(temp)/job
+                os.environ.update(GITHUB_JOB=job,GITHUB_OUTPUT=str(output))
+                self.assertEqual(behavior_cli.actions(pins,temp),0)
+                line,=output.read_text().splitlines()
+                name,value=line.split('=',1)
+                self.assertEqual(name,key)
+                os.environ[variable]=value
+            self.assertEqual(b.hosted(pins,temp),{'sample':b.report(self.plan,self.result,self.where)})
+            for extra in (' ', '\n'):
+                with patch.dict(os.environ,BEHAVIOR_TESTS=os.environ['BEHAVIOR_TESTS']+extra):
+                    with self.assertRaisesRegex(ValueError,'disagreed'):
+                        b.hosted(pins,temp)
+
     def test_hosted_requires_configured_projects_and_this_exact_attempt(self):
         message=dict(schema=b.RECEIPT,origin=self.where,projects=dict(sample=self.result))
         raw=encode(message)
         hosted=dict(GITHUB_ACTIONS='true',GITHUB_EVENT_NAME='push',GITHUB_REF='refs/heads/main',
                     GITHUB_REPOSITORY=self.where['repo'],GITHUB_SHA=self.where['revision'],
-                    GITHUB_RUN_ID='91',GITHUB_RUN_ATTEMPT='1',BEHAVIOR_TESTS=raw.decode(),BEHAVIOR_REPLAY=sha(raw))
+                    GITHUB_RUN_ID='91',GITHUB_RUN_ATTEMPT='1',BEHAVIOR_TESTS=raw.decode().removesuffix('\n'),BEHAVIOR_REPLAY=sha(raw))
         with TemporaryDirectory() as temp,patch.dict(os.environ,hosted,clear=True):
             path=Path(temp)/'sample.json'
             path.write_bytes(encode(self.plan))
