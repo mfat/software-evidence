@@ -40,3 +40,22 @@ Set the evidence repository's Actions variable EVIDENCE_PUBLICATION to **off** t
 The public catalog indexes automatic_evidence and pins both the report and page. Each entry provides a receipt_sha256. Download automatic/records/ followed by that digest and .json relative to the site root. Check the digest on the original bytes. Join the record ID and commit to the release inventory. Never infer behavioral coverage from a source-only observation.
 
 Archive commits are retained in Git separately from the short-lived workflow artifacts. The repository owner still controls both branches. Keep independent copies. The checkpoint in data/evidence-history-pin.txt, once bootstrapped, requires that commit in the checked history. Advance it after verifying new data to protect a longer prefix. Before deliberately moving a release pin, preserve and independently check the prior release receipts and list their SHA-256 values one per line in data/automatic-frozen.txt. Historical records can then be displayed with their original scope. Replay them with the linked evidence revision. Never silently change a published driver or remove old observations.
+
+## First archived run
+
+[Run 52342309842](https://github.com/mfat/software-evidence/actions/runs/52342309842) produced two independently replayed observations. Both model drafts received an insufficient recommendation. The public findings describe only the fixed test results.
+
+| Pinned release | Observed with synthetic inputs | Original receipt |
+|---|---|---|
+| SSH Pilot v6.6.10 | HEAD skipped the simulated response body. GET read it once. Both calls supplied a timeout of 15 seconds. | [JSON](https://github.com/mfat/software-evidence/blob/378f17c71920789bedf6b68ed87edcf2ed0362e3/records/8f3db2052daa61d1988b2442e39cf96842feca32fb4e7b405250ebb7462dcbfc.json) |
+| Flickterm v0.1.13 | Website requested one launch with plugin details. Close and Website without details requested none. | [JSON](https://github.com/mfat/software-evidence/blob/378f17c71920789bedf6b68ed87edcf2ed0362e3/records/1f5c37b33c9c4a49a7aa59be1c323b272c7228d33e7dd45031892a4df3d977db.json) |
+
+To replay these two specific results, use the [evidence revision from the run](https://github.com/mfat/software-evidence/tree/6e401f5043e3f7fddf919a1a03485e0b8643d804). Run these commands at the root of a clean clone with both neighboring application clones in place and the two output filenames unused. Git reads the exact archived objects. The commands leave the working tree and branch selection unchanged, apart from saving the two new JSON files.
+
+~~~sh
+git fetch origin refs/heads/evidence-history
+git show 378f17c71920789bedf6b68ed87edcf2ed0362e3:records/8f3db2052daa61d1988b2442e39cf96842feca32fb4e7b405250ebb7462dcbfc.json > sshpilot-receipt.json
+git show 378f17c71920789bedf6b68ed87edcf2ed0362e3:records/1f5c37b33c9c4a49a7aa59be1c323b272c7228d33e7dd45031892a4df3d977db.json > flickterm-receipt.json
+python3 -B -m portal.automatic_runner replay --git ../sshpilot --receipt sshpilot-receipt.json --sha256 8f3db2052daa61d1988b2442e39cf96842feca32fb4e7b405250ebb7462dcbfc
+python3 -B -m portal.automatic_runner replay --git ../flickterm --receipt flickterm-receipt.json --sha256 1f5c37b33c9c4a49a7aa59be1c323b272c7228d33e7dd45031892a4df3d977db
+~~~
