@@ -1,0 +1,290 @@
+"""Compile immutable question records and a separate, dated status snapshot."""
+import hashlib
+import json
+from datetime import date, datetime
+from pathlib import Path
+import re
+import tempfile
+from .trust import make_declaration, check_declaration
+
+BASE = Path(__file__).resolve().parents[1]
+DATA = BASE / 'data'
+PROJECT = r'[a-z][a-z0-9-]{0,62}'
+OID = r'[a-f0-9]{40}'
+DIGEST = r'[a-f0-9]{64}'
+TAG = r'[a-zA-Z0-9][a-zA-Z0-9._+-]{0,127}'
+FORMAT = 'software-evidence/1'
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def encode(obj):
+    return (json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                       separators=(',', ':')) + '\n').encode('utf-8')
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def _unique(pairs):
+    result = {}
+    for k, v in pairs:
+        require(k not in result, f'Duplicate key {k!r}')
+        result[k] = v
+    return result
+
+
+def decode(raw):
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+                      parse_constant=lambda c: require(False, f'Bad number {c}'))
+
+
+def read(path):
+    return decode(Path(path).read_bytes())
+
+
+def load(folder=DATA):
+    return read(folder/'records.json'), read(folder/'snapshot.json')
+
+
+def _match(pattern, value):
+    return isinstance(value, str) and re.fullmatch(pattern, value)
+
+
+def _text(row, fields):
+    for key in fields.split():
+        require(isinstance(row.get(key), str) and row[key].strip() and '\0' not in row[key],
+                f'Missing or empty {key}')
+
+
+def _positive(n):
+    return type(n) is int and n > 0
+
+
+def validate(data, snapshot):
+    require(data.get('schema') == 1, 'Unexpected authoring schema')
+    projects = data['projects']
+    require(projects and projects.keys() == snapshot.keys(), 'Project snapshot mismatch')
+    for key, p in projects.items():
+        require(_match(PROJECT, key), 'Invalid project ID')
+        _text(p, 'name release_date')
+        date.fromisoformat(p['release_date'])
+        require(_match(r'[a-zA-Z0-9_-]+/(?!\.{1,2}$)[a-zA-Z0-9._-]+', p['repo'])
+                and _match(TAG, p['tag']) and _match(OID, p['commit']), 'Invalid project pin')
+        s = snapshot[key]
+        datetime.fromisoformat(s['checked_at'])
+        require(_match(OID, s['main_sha']) and _match(OID, s['latest_sha'])
+                and _match(TAG, s['latest_tag']), 'Invalid observed version')
+        require(p['tag'] != s['latest_tag'] or p['commit'] == s['latest_sha'], 'Tag conflict')
+        require(all(v in ('open', 'closed') for v in s['issues'].values()), 'Invalid issue status')
+        require(s['advisories'] is None or (isinstance(s['advisories'], list) and all(
+            _match(r'GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}', a) for a in s['advisories'])),
+            'Invalid advisory observation')
+    ids = set()
+    seen = set()
+    for row in data['entries']:
+        key = row['project']
+        require(key in projects and _match(PROJECT, row['id']) and row['id'] not in ids,
+                'Unknown project or invalid/duplicate question ID')
+        seen.add(key)
+        ids.add(row['id'])
+        _text(row, 'topic title short question summary limits check')
+        require(isinstance(row['sources'], list) and row['sources'], 'Missing evidence')
+        for src in row['sources']:
+            _text(src, 'path explain excerpt')
+            if 'step' in src:
+                _text(src['step'], 'title icon detail')
+            first, last = src['lines']
+            require(_positive(first) and _positive(last) and first <= last
+                    and last-first < 500 and len(src['excerpt'].split('\n')) == last-first+1,
+                    'Bad line range or excerpt length')
+            path = src['path']
+            require(path.isprintable() and ':' not in path and '\\' not in path and all(
+                part not in ('', '.', '..') for part in path.split('/')), 'Unsafe source path')
+            require(src['kind'] in ('code', 'test', 'guide', 'settings'), 'Bad evidence type')
+            require(_match(OID, src['blob']) and snapshot[key]['release_files'].get(path) == src['blob'],
+                    f'Missing or conflicting release blob for {path}')
+        if row['run'] is not None:
+            run = row['run']
+            _text(run, 'platform result')
+            require(run['commit'] == projects[key]['commit'] and
+                    all(_positive(run[f]) for f in ('job', 'workflow')), 'Wrong job pin')
+        for event in row['history']:
+            _text(event, 'label detail')
+            kind, value = event['kind'], event['id']
+            require((kind == 'issue' and _positive(value)) or
+                    (kind == 'commit' and _match(OID, value)) or
+                    (kind == 'release' and _match(TAG, value)), 'Invalid history reference')
+            if 'compare' in event:
+                require(_match(OID, event['compare']), 'Invalid comparison point')
+    require(seen == projects.keys(), 'No questions for a project')
+
+
+def compile_files(data, snapshot, profiles=None, no_trust=False):
+    from .render import page
+    validate(data, snapshot)
+    projects = data['projects']
+    if profiles is not None:
+        require(not no_trust and profiles.keys() == projects.keys()
+                and all(isinstance(p, dict) for p in profiles.values()), 'Supply one profile per app')
+    files = {'.nojekyll': b'', 'snapshot.json': encode(snapshot)}
+    cards, indexes, declarations = [], {}, {}
+    mode = 'off' if no_trust else 'demo' if profiles is None else 'publisher'
+    for key, p in projects.items():
+        index = dict(p, project=key, claims=[])
+        for row in data['entries']:
+            if row['project'] != key:
+                continue
+            record = dict(row, release=p, schema=FORMAT,
+                          run_evidence='historical_job_summary' if row['run'] else 'test_source_only')
+            raw = encode(record)
+            digest = sha(raw)
+            files[f'{key}/records/{digest}.json'] = raw
+            index['claims'].append(dict(question_id=row['id'], question=row['question'], digest=digest))
+            cards.append((record, digest, raw))
+        encoded = encode(index)
+        h = sha(encoded)
+        indexes[key] = h
+        files[f'{key}/evidence.json'] = files[f'{key}/indexes/{h}.json'] = encoded
+        if not no_trust:
+            profile = None if profiles is None else profiles[key]
+            declaration = make_declaration(key, index, h, profile)
+            if profile is not None:
+                check_declaration(declaration)
+            files[f'{key}/trust.md'] = declarations[key] = declaration
+        license_path = BASE/'licenses'/f'{key}.txt'
+        if license_path.is_file():
+            files[f'licenses/{key}.txt'] = license_path.read_bytes()
+    files['catalog.json'] = encode(dict(schema=FORMAT, indexes=indexes, trust=mode,
+                                        order=list(projects), snapshot='snapshot.json'))
+    files['index.html'] = page(cards, snapshot, declarations, mode)
+    for row, digest, raw in cards:
+        key = row['project']
+        files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
+                                                          declarations, mode, single=True)
+    files['SHA256SUMS'] = inventory(files)
+    return files
+
+
+def inventory(files):
+    return ''.join(f'{sha(raw)}  {name}\n' for name, raw in sorted(files.items())
+                   if name != 'SHA256SUMS').encode()
+
+
+def _read_tree(root):
+    require(not root.is_symlink() and root.is_dir(), 'Expected an ordinary site directory')
+    files = {}
+    for f in root.rglob('*'):
+        require(not f.is_symlink() and (f.is_dir() or f.is_file()), 'Unsafe generated tree')
+        if f.is_file():
+            files[f.relative_to(root).as_posix()] = f.read_bytes()
+    require('catalog.json' in files and 'SHA256SUMS' in files and
+            files['SHA256SUMS'] == inventory(files), 'Unexpected files or failed site checksums')
+    require(decode(files['catalog.json'])['schema'] == FORMAT, 'Unknown site format')
+    return files
+
+
+def build(root, data, snapshot, profiles=None, no_trust=False):
+    """Only replace a previous generated site with an intact manifest."""
+    files = compile_files(data, snapshot, profiles, no_trust)
+    root = Path(root).absolute()
+    require(not root.is_symlink() and root.name not in ('', '.', '..'), 'Unsafe output path')
+    root.parent.mkdir(parents=True, exist_ok=True)
+    if root.exists():
+        require(root.is_dir(), 'Output must be a directory')
+        if any(root.iterdir()):
+            old = _read_tree(root)
+            allowed_dirs = {str(p) for name in old for p in Path(name).parents}
+            require(all(str(f.relative_to(root)) in allowed_dirs for f in root.rglob('*') if f.is_dir()),
+                    'Unexpected directory in site')
+    with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
+        stage, backup = Path(tmp)/'new', Path(tmp)/'old'
+        for name, raw in files.items():
+            target = stage/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        _read_tree(stage)
+        if root.exists():
+            root.rename(backup)
+        try:
+            stage.rename(root)
+        except BaseException:
+            if backup.exists():
+                backup.rename(root)
+            raise
+    return sha(files['SHA256SUMS'])
+
+
+def unpack_site(root, expected=None):
+    files = _read_tree(root)
+    pin = sha(files['SHA256SUMS'])
+    if expected is not None:
+        require(pin == expected, 'Independent SHA256SUMS pin mismatch')
+    catalog = decode(files['catalog.json'])
+    snapshot = decode(files['snapshot.json'])
+    require(catalog['trust'] in ('off','demo','publisher'), 'Unknown declaration mode')
+    require(len(set(catalog['order'])) == len(catalog['order']) and
+            set(catalog['order']) == catalog['indexes'].keys(), 'Bad catalog order')
+    projects, rows = {}, []
+    for key in catalog['order']:
+        h = catalog['indexes'][key]
+        require(_match(PROJECT, key) and _match(DIGEST, h), 'Invalid catalog reference')
+        raw = files[f'{key}/evidence.json']
+        require(sha(raw) == h and files[f'{key}/indexes/{h}.json'] == raw, 'Index hash mismatch')
+        index = decode(raw)
+        require(index.pop('project') == key, 'Incorrect project')
+        claims = index.pop('claims')
+        projects[key] = index
+        for ref in claims:
+            digest = ref['digest']
+            require(_match(DIGEST, digest), 'Invalid claim digest')
+            raw = files[f'{key}/records/{digest}.json']
+            require(sha(raw) == digest, 'Claim hash mismatch')
+            row = decode(raw)
+            require(row['project'] == key and row['release'] == index and row['id'] == ref['question_id']
+                    and row['question'] == ref['question'], 'Claim index mismatch')
+            rows.append(row)
+    data = dict(schema=1, projects=projects, entries=rows)
+    validate(data, snapshot)
+    return files, catalog, data, snapshot, pin
+
+
+def verify(root, expected=None, *, trust=False, project=None, git=None):
+    from .git_objects import verify_git
+    files, catalog, data, snapshot, pin = unpack_site(root, expected)
+    # Derive public profile values from the generated declaration in publisher mode.
+    profiles = None
+    mode = catalog['trust']
+    if trust or mode == 'publisher':
+        require(mode != 'off', 'This build omits declarations')
+        if mode == 'publisher':
+            profiles = {}
+        for key in data['projects']:
+            raw = files[f'{key}/trust.md']
+            check_declaration(raw)
+            if profiles is not None:
+                import yaml
+                decl = yaml.safe_load(raw.decode().split('\n---\n')[0])
+                profile = {k: decl[k] for k in ('license','last_reviewed','produced_by','governance')}
+                profile['base_url'] = decl['canonical'].removesuffix(f'/{key}/trust.md')
+                profiles[key] = profile
+    regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off')
+    require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
+    rows = data['entries']
+    report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
+                  summary_count=sum(r['run'] is not None for r in rows), manifest_sha256=pin,
+                  pin='match' if expected else 'not_provided', site='match', declarations=mode,
+                  reference_validator='pass' if (trust or profiles is not None) else 'not_run',
+                  git='not_run', application_tests='not_run')
+    if git is not None:
+        require(project in data['projects'], 'Specify one catalog project for Git verification')
+        sources = [src for r in rows if r['project'] == project for src in r['sources']]
+        checks = verify_git(dict(data['projects'][project], sources=sources), git)
+        report.update(project=project, checks=checks)
+        states = {c['state'] for c in checks}
+        report['git'] = 'mismatch' if 'mismatch' in states else 'incomplete' if 'incomplete' in states else 'match'
+    return report

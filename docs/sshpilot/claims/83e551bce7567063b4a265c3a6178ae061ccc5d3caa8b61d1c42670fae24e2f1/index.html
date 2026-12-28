@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-QjRGCrEGpiQXOupIjsh//pzVTySLSmvpYR0UKzcLZC0='; base-uri 'none'; form-action 'none'">
+<title>What if I mistype a passphrase, then clear Remember?</title><style>:root{--green:#11664f;--deep:#125442;--line:#dee5e2;--light:#e6f3ed;--dim:#5e6b68;--ink:#182822;--wash:#f6f9f7;--left:278px;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:white}
+*{box-sizing:border-box}body,h1,h2,h3,p,pre{margin:0}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.18em}i,.brand,.item,.search,.base,header,.crumb,.actions,.repo,.button,.meta,.tabs,.stephead,.row,.line,.limits,.arrow{display:flex;align-items:center}i{justify-content:center}a:hover{color:var(--green)}:focus-visible{outline:3px solid #6aa893;outline-offset:3px}[hidden]{display:none!important}
+aside{position:fixed;inset:0 auto 0 0;width:var(--left);background:var(--wash);border-right:1px solid var(--line);padding:0 19px;display:flex;flex-direction:column;overflow:auto;z-index:4}
+.brand{font-weight:650;font-size:18px;letter-spacing:-.65px;min-height:81px;gap:11px;padding:0 6px}.brand i{background:var(--deep);border-radius:9px;width:32px;height:32px;color:white}.brand svg{width:21px;height:21px}
+.search{padding:10px 11px;background:white;border:1px solid #d8dfdb;border-radius:8px;gap:8px;color:#65726d;margin:12px 2px 0;font-size:14px}
+.search input{border:0;outline:0;min-width:0;width:100%;background:transparent}.search:focus-within{border-color:var(--green)}kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.group{margin-top:36px}.group h2{display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:.05px;margin:0 10px 10px}.group small,.tag,code,.meta .textlink{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}.group small{font-size:11.5px;color:var(--dim);font-weight:400}.item{gap:11px;line-height:1.35;padding:12px 10px;border-radius:7px;color:#485651;font-size:14px;margin-bottom:3px}.item:hover{background:#edf2ef}.item[aria-current]{background:#dfeee7;color:#0f5944;font-weight:600}.item svg{width:17px}.base{padding:30px 8px 26px;color:var(--dim);gap:8px;font-size:13px;margin-top:auto}.empty{margin:20px 10px}
+.all main{margin-left:var(--left)}header{min-height:76px;border-bottom:1px solid var(--line);justify-content:space-between;gap:12px;padding:0 clamp(24px,4vw,68px)}.crumb,.actions,.repo,.button,.meta{gap:10px}.crumb{font-size:15px;letter-spacing:-.2px}.topic{margin-left:5px;color:var(--dim);font-size:14px}.tag{color:var(--deep);background:#edf5f0;font-size:12px;border-radius:5px;padding:3px 7px}.actions{gap:22px;font-size:14px}.repo{gap:3px;color:#394b43}.repo svg,.textlink svg{width:14px;height:14px;vertical-align:-2px}.button{display:inline-flex;font-size:13px;gap:7px;font-weight:600;padding:8px 13px;border:1px solid #d4ddd9;box-shadow:0 1px 2px #13291b08;border-radius:7px}.button:hover{background:var(--wash)}.button svg{width:16px}
+.content{max-width:950px;margin:0 auto;padding:clamp(36px,4vw,64px) 44px 75px;overflow-wrap:anywhere}.meta{font-size:13px;color:var(--dim);gap:8px}.meta .textlink{color:var(--dim);font-size:12.5px;font-weight:500}.meta svg{width:17px}
+h1{margin:13px 0 17px;font-size:clamp(30px,3vw,40px);letter-spacing:-.044em;line-height:1.14;max-width:780px;text-wrap:balance}p{color:#465750;line-height:1.6;margin:9px 0 14px}.lead{font-size:17px;line-height:1.6;margin-bottom:24px;max-width:800px;color:#40524b}.tabs{border-bottom:1px solid var(--line);gap:30px;overflow:auto;scrollbar-width:thin}.tab{padding:12px 0 13px;margin-top:1px;font-size:14px;white-space:nowrap;color:var(--dim);font-weight:500;border-bottom:2px solid transparent}.tab[aria-current]{color:var(--green);border-color:var(--green);font-weight:650}.tab em{font:12px/1.4 sans-serif;padding:2px 6px;border-radius:5px;background:#edf1ef;color:#41514b;margin-left:3px}section{padding-top:30px}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.35}h3{font-size:16px;line-height:1.45;letter-spacing:-.25px}.row{justify-content:space-between;gap:10px;flex-wrap:wrap}.hint,.muted{font-size:13px;color:var(--dim)}.flow{display:flex;gap:7px;margin:17px 0 24px}.arrow{justify-content:center;color:#77948a}.arrow svg{width:19px}
+.step{flex:1;display:flex;flex-direction:column;border:1px solid #d5e4dc;background:linear-gradient(145deg,#f3f9f5,#fbfdfc);border-radius:11px;padding:18px;font-size:14px;color:#506059;line-height:1.45;transition:border-color .16s,background .16s}.stephead{justify-content:space-between;margin-bottom:15px;color:#758e84;gap:10px}.stephead i{width:35px;height:35px;border-radius:9px;color:var(--green);background:#e0efe7}.stephead i svg{width:20px;height:20px}.stephead small{font:12px monospace;margin-right:auto;letter-spacing:.8px}.stephead>svg{width:16px;height:16px}.step b{display:block;font-size:15.5px;color:#1a352a;letter-spacing:-.3px;margin-bottom:4px}.step:hover{border-color:#77a38f;background:#edf7f1}
+.limits,.note,.warning{background:#fff8eb;border:1px solid #f0dfbd;border-radius:10px;padding:17px 20px;color:#73480e;gap:12px;align-items:flex-start}.limits svg{margin-top:2px;color:#996715}.limits p,.note p{font-size:14.5px;margin:4px 0 0;color:#624f34}.warning{margin-bottom:20px}.evidenceheading{margin:30px 0 11px}.line{gap:10px;border-bottom:1px solid var(--line);padding:15px 0;font-size:14px}.line b{font-weight:550}.line span{margin-left:auto;color:var(--dim);font-size:13px;text-align:right}.line svg{color:var(--green)}.line:hover{background:var(--wash)}
+.textlink{font-size:14px;font-weight:550;color:var(--green)}.textlink:hover{text-decoration:underline;text-underline-offset:3px}.snippet{margin-top:15px;border:1px solid var(--line);border-radius:9px;overflow:hidden;scroll-margin-top:15px}.snippet summary{padding:14px 18px;cursor:pointer;background:var(--wash);font-size:14px}.snippet summary small{color:var(--dim);font-size:13px}.snippet summary b{display:block;margin:5px 0 0 15px;font:13px/1.5 monospace}.pad{padding:8px 18px 16px}.pad .row{font-size:12px;color:var(--dim)}
+pre{overflow:auto;tab-size:4;max-height:520px;font:13px/1.7 monospace;background:#152823;border-radius:8px;color:#f1faf6;padding:15px 17px;margin:12px 0 16px}pre span:before{display:inline-block;content:attr(data-line);width:4ch;text-align:right;color:#97b5ac;margin-right:2ch;user-select:none}pre.command{white-space:pre-wrap;overflow-wrap:anywhere}
+.note{margin:22px 0 26px;background:var(--wash);border-color:var(--line);color:var(--deep)}.note p{color:#465750}.testref{padding:7px 0 16px;border-bottom:1px solid var(--line)}.testref p{margin-bottom:4px}ol{padding-left:24px}li{padding:8px 8px 20px}section[data-tab=verify] h3{margin-top:23px}.menu,.close,.shade{display:none}.single .crumb{margin-right:auto}
+@media(max-width:1100px){:root{--left:248px}.content{padding:35px 30px 60px}.step{padding:14px}.flow{gap:4px}.brand{padding:0;font-size:17px}.group .item{font-size:13px}.arrow svg{width:15px}.actions{gap:12px}}
+@media(max-width:850px){.ready .menu,.ready .close{display:inline-flex;padding:5px}.close{margin-left:auto;font-size:22px}.ready aside{display:none}.ready.nav-open aside{display:flex}.nav-open .shade{display:block;position:fixed;inset:0;z-index:3;background:#122e2470}body:not(.ready) aside{position:static;width:100%}body:not(.ready) .search{display:none}.all main{margin:0}header{min-height:64px;padding:0 20px;gap:10px}.actions{margin-left:auto}.content{padding:32px 24px 55px}.single header{flex-wrap:wrap;padding-block:10px}}
+@media(max-width:630px){header{padding:0 13px;gap:6px}.topic,.repo,.hint{display:none}.button{font-size:12px;padding:7px 9px}.crumb{font-size:14px;gap:6px}.tag{font-size:11px}.flow{flex-direction:column;gap:4px}.arrow svg{transform:rotate(90deg);height:15px}.step{display:grid;grid-template-columns:42px 1fr;column-gap:10px;padding:13px}.stephead{grid-row:1/3;margin:0}.stephead small,.stephead>svg{display:none}.step b{margin-bottom:2px}.content{padding:27px 18px 44px}.lead{font-size:16px;margin-bottom:17px}h1{font-size:29px}.tabs{gap:19px}.tab{font-size:13px}.limits{padding:14px;gap:9px}section{padding-top:22px}.line{display:grid;grid-template-columns:22px 1fr 20px;gap:4px}.line span{grid-column:2;margin:0;text-align:left}.line svg:last-child{grid-column:3;grid-row:1/3}.single .crumb{order:3;width:100%}}
+@media print{aside,header,.tabs,.hint,.menu{display:none!important}.all main{margin:0}article:not([hidden]) section[hidden]{display:block!important}.content{padding:0}pre{white-space:pre-wrap;max-height:none;overflow-wrap:anywhere}.step,.limits{break-inside:avoid}}
+</style></head>
+<body class="single"><main><article data-id="passphrase-retry">
+    <header><a class="button" href="../../../index.html#passphrase-retry">All questions</a><div class="crumb"><strong>SSH Pilot</strong><span class="tag">v6.6.10</span><span class="topic">/ &nbsp; Credentials</span></div>
+    <div class="actions"><a class="repo" href="https://github.com/mfat/sshpilot/tree/82532a45b280146a6ce8b776a6fdc1264e6a3da6" rel="noreferrer" target="_blank">Repository <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a class="button export" href="data:application/octet-stream;base64,eyJjaGVjayI6IkluIHRoZSBtaWRkbGUgdGVzdCwgaW5zcGVjdCB0aGUgc3RvcmUgYWZ0ZXIgdGhlIHNpbXVsYXRlZCBhdXRoZW50aWNhdGlvbiBzaWduYWwuIEl0IHNob3VsZCBiZSBlbXB0eS4gSW4gdGhlIG5leHQgdGVzdCwgb25seSB0aGUgY29ycmVjdGVkIGFuc3dlciBzaG91bGQgYmUgcHJlc2VudC4iLCJoaXN0b3J5IjpbXSwiaWQiOiJwYXNzcGhyYXNlLXJldHJ5IiwibGltaXRzIjoiVGhlIGxpbmtlZCB0ZXN0cyBzaW11bGF0ZSBzdWNjZXNzZnVsIGF1dGhlbnRpY2F0aW9uIGFuZCB1c2UgYSB0ZXN0IHN0b3JlLiBUaGV5IGRvIG5vdCBkZW1vbnN0cmF0ZSBhIHJlYWwgdmF1bHQgd3JpdGUuIERpcmVjdGx5IHNhdmluZyBjcmVkZW50aWFscyBpbiB0aGUgY29ubmVjdGlvbiBlZGl0b3IgaXMgYSBzZXBhcmF0ZSBvcGVyYXRpb24uIiwicHJvamVjdCI6InNzaHBpbG90IiwicXVlc3Rpb24iOiJXaGF0IGlmIEkgbWlzdHlwZSBhIHBhc3NwaHJhc2UsIHRoZW4gY2xlYXIgUmVtZW1iZXI/IiwicmVsZWFzZSI6eyJjb21taXQiOiI4MjUzMmE0NWIyODAxNDZhNmNlOGI3NzZhNmZkYzEyNjRlNmEzZGE2IiwibmFtZSI6IlNTSCBQaWxvdCIsInJlbGVhc2VfZGF0ZSI6IjIwMjYtMTItMjgiLCJyZXBvIjoibWZhdC9zc2hwaWxvdCIsInRhZyI6InY2LjYuMTAifSwicnVuIjpudWxsLCJydW5fZXZpZGVuY2UiOiJ0ZXN0X3NvdXJjZV9vbmx5Iiwic2NoZW1hIjoic29mdHdhcmUtZXZpZGVuY2UvMSIsInNob3J0IjoiQ2hhbmdpbmcgdGhlIFJlbWVtYmVyIGNob2ljZSIsInNvdXJjZXMiOlt7ImJsb2IiOiI5Mzg3ZmQ2N2FkYTU0MWQ2ODg3ZTA5NjJmNWFkYzA5NDAwMzBkYThkIiwiZXhjZXJwdCI6IiAgICAgICAgICAgIGlmIGF0dGVtcHQgPiAxOlxuICAgICAgICAgICAgICAgICMgQSByZXBlYXRlZCBwcm9tcHQgcHJvdmVzIHRoZSBwcmV2aW91cyBhbnN3ZXIgZmFpbGVkLCB3aGV0aGVyXG4gICAgICAgICAgICAgICAgIyBvciBub3QgdGhlIG5leHQgb25lIGFza3MgdG8gYmUgcmVtZW1iZXJlZC5cbiAgICAgICAgICAgICAgICByZXRhaW5lZCA9IFtdXG4gICAgICAgICAgICAgICAgZm9yIHBlbmRpbmcgaW4gY29udGV4dC5wZW5kaW5nX3JlbWVtYmVyOlxuICAgICAgICAgICAgICAgICAgICBpZiAoXG4gICAgICAgICAgICAgICAgICAgICAgICBwZW5kaW5nLmludGVyYWN0aW9uX3R5cGUgaXMgaW50ZXJhY3Rpb25fdHlwZVxuICAgICAgICAgICAgICAgICAgICAgICAgYW5kIHBlbmRpbmcua2V5ID09IGtleV9wYXRoXG4gICAgICAgICAgICAgICAgICAgICk6XG4gICAgICAgICAgICAgICAgICAgICAgICBwZW5kaW5nLmNsZWFyKClcbiAgICAgICAgICAgICAgICAgICAgZWxzZTpcbiAgICAgICAgICAgICAgICAgICAgICAgIHJldGFpbmVkLmFwcGVuZChwZW5kaW5nKVxuICAgICAgICAgICAgICAgIGNvbnRleHQucGVuZGluZ19yZW1lbWJlcls6XSA9IHJldGFpbmVkIiwiZXhwbGFpbiI6IkEgcmVwZWF0ZWQgcHJvbXB0IGNsZWFycyB0aGUgcGVuZGluZyB2YWx1ZSBmb3IgdGhlIG1hdGNoaW5nIGtleSBhbmQgcHJvbXB0IHR5cGUuIiwia2luZCI6ImNvZGUiLCJsaW5lcyI6WzE5NzgsMTk5MF0sInBhdGgiOiJzcmMvc3NocGlsb3QvZGFlbW9uL2ludGVyYWN0aW9uX2Jyb2tlci5weSIsInN0ZXAiOnsiZGV0YWlsIjoiRGlzY2FyZCB0aGUgZmlyc3QgcGVuZGluZyBhbnN3ZXIuIiwiaWNvbiI6ImtleSIsInRpdGxlIjoiUmV0cnkgdGhlIGtleSJ9fSx7ImJsb2IiOiI5Mzg3ZmQ2N2FkYTU0MWQ2ODg3ZTA5NjJmNWFkYzA5NDAwMzBkYThkIiwiZXhjZXJwdCI6IiAgICBkZWYgX3N0b3JlX2F1dGhlbnRpY2F0ZWRfc2VjcmV0cyhzZWxmLCB0b2tlbjogc3RyKSAtPiBOb25lOlxuICAgICAgICB3aXRoIHNlbGYuX2NvbmRpdGlvbjpcbiAgICAgICAgICAgIGNvbnRleHQgPSBzZWxmLl9hc2twYXNzX2NvbnRleHRzLmdldCh0b2tlbilcbiAgICAgICAgICAgIGlmIGNvbnRleHQgaXMgTm9uZSBvciBjb250ZXh0LmNsb3NlZDpcbiAgICAgICAgICAgICAgICByZXR1cm5cbiAgICAgICAgICAgIHBlbmRpbmcgPSB0dXBsZShjb250ZXh0LnBlbmRpbmdfcmVtZW1iZXIpXG4gICAgICAgICAgICBjb250ZXh0LnBlbmRpbmdfcmVtZW1iZXIuY2xlYXIoKVxuICAgICAgICAgICAgIyBUaGlzIGlzIHRoaXMgY29udGV4dCdzIGNvbW1pdCBwb2ludC4gYGBtYXJrX2F1dGhlbnRpY2F0ZWRgYCBtYXlcbiAgICAgICAgICAgICMgc3RpbGwgcnVuIGFnYWluIGZvciB0aGUgc2FtZSBzZXNzaW9uIGlkIHdoZW4gYSBib3Jyb3dlciBvcGVuZWQgYVxuICAgICAgICAgICAgIyBzZWNvbmQgY29udGV4dCAocHJpdmlsZWdlZCBmaWxlIGFjY2Vzcyk7IHRoYXQgZHJhaW5zIHRoZSBvdGhlclxuICAgICAgICAgICAgIyBjb250ZXh0LCBub3QgdGhpcyBvbmUgYSBzZWNvbmQgdGltZS5cbiAgICAgICAgICAgIGNvbnRleHQuY29tbWl0X3BvaW50X3Bhc3NlZCA9IFRydWVcbiAgICAgICAgICAgIGNvbm5lY3Rpb25faWQgPSBjb250ZXh0LmNvbm5lY3Rpb25faWRcbiAgICAgICAgICAgIGhvc3RuYW1lID0gY29udGV4dC5ob3N0bmFtZVxuICAgICAgICAgICAgdXNlcm5hbWUgPSBjb250ZXh0LnVzZXJuYW1lXG4gICAgICAgIGZvciBpdGVtIGluIHBlbmRpbmc6XG4gICAgICAgICAgICBpZiBpdGVtLnNlc3Npb25fb25seTpcbiAgICAgICAgICAgICAgICBzZWxmLl9yZW1lbWJlcl9mb3Jfc2Vzc2lvbihpdGVtLCBjb25uZWN0aW9uX2lkKVxuICAgICAgICAgICAgICAgIGNvbnRpbnVlXG4gICAgICAgICAgICB0cnk6XG4gICAgICAgICAgICAgICAgdmFsdWUgPSBpdGVtLnNlY3JldC5kZWNvZGUoXCJ1dGYtOFwiKVxuICAgICAgICAgICAgICAgIHN0b3JlZCA9IEZhbHNlXG4gICAgICAgICAgICAgICAgaWYgaXRlbS5pbnRlcmFjdGlvbl90eXBlIGlzIEludGVyYWN0aW9uVHlwZS5QQVNTV09SRDpcbiAgICAgICAgICAgICAgICAgICAgaWYgc2VsZi5fcGFzc3dvcmRfc3RvcmUgaXMgTm9uZTpcbiAgICAgICAgICAgICAgICAgICAgICAgIHJhaXNlIFJ1bnRpbWVFcnJvcihcIm5vIHBhc3N3b3JkIHN0b3JlIGlzIGNvbmZpZ3VyZWRcIilcbiAgICAgICAgICAgICAgICAgICAgc3RvcmVkID0gYm9vbChzZWxmLl9wYXNzd29yZF9zdG9yZShjb25uZWN0aW9uX2lkLCB2YWx1ZSkpXG4gICAgICAgICAgICAgICAgZWxpZiBzZWxmLl9wYXNzcGhyYXNlX3N0b3JlIGlzIE5vbmU6XG4gICAgICAgICAgICAgICAgICAgIHJhaXNlIFJ1bnRpbWVFcnJvcihcIm5vIHBhc3NwaHJhc2Ugc3RvcmUgaXMgY29uZmlndXJlZFwiKVxuICAgICAgICAgICAgICAgIGVsaWYgbm90IGl0ZW0ua2V5OlxuICAgICAgICAgICAgICAgICAgICByYWlzZSBSdW50aW1lRXJyb3IoXCJ0aGUgcGFzc3BocmFzZSBoYXMgbm8ga2V5IHBhdGhcIilcbiAgICAgICAgICAgICAgICBlbHNlOlxuICAgICAgICAgICAgICAgICAgICBzdG9yZWQgPSBib29sKHNlbGYuX3Bhc3NwaHJhc2Vfc3RvcmUoaXRlbS5rZXksIHZhbHVlKSlcbiAgICAgICAgICAgICAgICBpZiBub3Qgc3RvcmVkOlxuICAgICAgICAgICAgICAgICAgICByYWlzZSBSdW50aW1lRXJyb3IoXCJjcmVkZW50aWFsIHN0b3JhZ2UgZGlkIG5vdCBjb21taXRcIikiLCJleHBsYWluIjoiV2hlbiBhdXRoZW50aWNhdGlvbiBpcyBjb25maXJtZWQsIHRoZSBicm9rZXIgcHJvY2Vzc2VzIHRoZSByZW1haW5pbmcgcmVxdWVzdHMgdG8gc3RvcmUgY3JlZGVudGlhbHMuIiwia2luZCI6ImNvZGUiLCJsaW5lcyI6WzIyMzksMjI3Ml0sInBhdGgiOiJzcmMvc3NocGlsb3QvZGFlbW9uL2ludGVyYWN0aW9uX2Jyb2tlci5weSIsInN0ZXAiOnsiZGV0YWlsIjoiUHJvY2VzcyB0aGUgcmVtYWluaW5nIHNhdmUgcmVxdWVzdHMuIiwiaWNvbiI6ImxvY2siLCJ0aXRsZSI6IkZpbmlzaCBsb2dpbiJ9fSx7ImJsb2IiOiI5MjNiOThhZjEwN2Q3MmFkN2EzM2M4ZTRjNzY1MjU5NzYwYzAyMTliIiwiZXhjZXJwdCI6ImRlZiB0ZXN0X3JlbWVtYmVyZWRfcGFzc3BocmFzZV9jb21taXRzX2FmdGVyX2F1dGhlbnRpY2F0aW9uKG1vbmtleXBhdGNoKSAtPiBOb25lOlxuICAgIGluc3RhbmNlLCBzdG9yZWQgPSBfcGFzc3BocmFzZV9icm9rZXIobW9ua2V5cGF0Y2gpXG4gICAgdHJ5OlxuICAgICAgICB0b2tlbiA9IF9sYXVuY2hfdG9rZW4oaW5zdGFuY2UpXG4gICAgICAgIGludGVyYWN0aW9uID0gX2Fuc3dlcl9wYXNzcGhyYXNlX3Byb21wdChcbiAgICAgICAgICAgIGluc3RhbmNlLCB0b2tlbiwgYlwicmlnaHRcIiwgUmVtZW1iZXJQb2xpY3kuU1RPUkVfQUZURVJfU1VDQ0VTU1xuICAgICAgICApXG5cbiAgICAgICAgYXNzZXJ0IGludGVyYWN0aW9uLnByb21wdC5jYW5fcmVtZW1iZXIgaXMgVHJ1ZVxuICAgICAgICBhc3NlcnQgc3RvcmVkID09IFtdXG4gICAgICAgIGluc3RhbmNlLm1hcmtfYXV0aGVudGljYXRlZChTRVNTSU9OX0lEKVxuICAgICAgICBhc3NlcnQgc3RvcmVkID09IFsoXCIvaG9tZS9hbGljZS8uc3NoL2lkX3Rlc3RcIiwgXCJyaWdodFwiKV1cbiAgICBmaW5hbGx5OlxuICAgICAgICBpbnN0YW5jZS5jbG9zZSgpXG5cblxuZGVmIHRlc3RfcmVqZWN0ZWRfcGFzc3BocmFzZV9pc19ub3Rfc3RvcmVkX3doZW5fcmV0cnlfaXNfbm90X3JlbWVtYmVyZWQoXG4gICAgbW9ua2V5cGF0Y2gsXG4pIC0+IE5vbmU6XG4gICAgXCJcIlwiVGlja2luZyBSZW1lbWJlciBvbiBhIHR5cG8gbXVzdCBub3Qgc3RvcmUgaXQgb25jZSBhIHJldHJ5IHN1Y2NlZWRzLlwiXCJcIlxuICAgIGluc3RhbmNlLCBzdG9yZWQgPSBfcGFzc3BocmFzZV9icm9rZXIobW9ua2V5cGF0Y2gpXG4gICAgdHJ5OlxuICAgICAgICB0b2tlbiA9IF9sYXVuY2hfdG9rZW4oaW5zdGFuY2UpXG4gICAgICAgIF9hbnN3ZXJfcGFzc3BocmFzZV9wcm9tcHQoXG4gICAgICAgICAgICBpbnN0YW5jZSwgdG9rZW4sIGJcInR5cG9cIiwgUmVtZW1iZXJQb2xpY3kuU1RPUkVfQUZURVJfU1VDQ0VTU1xuICAgICAgICApXG4gICAgICAgIF9hbnN3ZXJfcGFzc3BocmFzZV9wcm9tcHQoXG4gICAgICAgICAgICBpbnN0YW5jZSwgdG9rZW4sIGJcInJpZ2h0XCIsIFJlbWVtYmVyUG9saWN5LkRPX05PVF9TVE9SRVxuICAgICAgICApXG5cbiAgICAgICAgaW5zdGFuY2UubWFya19hdXRoZW50aWNhdGVkKFNFU1NJT05fSUQpXG4gICAgICAgIGFzc2VydCBzdG9yZWQgPT0gW11cbiAgICBmaW5hbGx5OlxuICAgICAgICBpbnN0YW5jZS5jbG9zZSgpXG5cblxuZGVmIHRlc3RfcmVqZWN0ZWRfcGFzc3BocmFzZV9pc19yZXBsYWNlZF9ieV9yZW1lbWJlcmVkX3JldHJ5KG1vbmtleXBhdGNoKSAtPiBOb25lOlxuICAgIGluc3RhbmNlLCBzdG9yZWQgPSBfcGFzc3BocmFzZV9icm9rZXIobW9ua2V5cGF0Y2gpXG4gICAgdHJ5OlxuICAgICAgICB0b2tlbiA9IF9sYXVuY2hfdG9rZW4oaW5zdGFuY2UpXG4gICAgICAgIF9hbnN3ZXJfcGFzc3BocmFzZV9wcm9tcHQoXG4gICAgICAgICAgICBpbnN0YW5jZSwgdG9rZW4sIGJcInR5cG9cIiwgUmVtZW1iZXJQb2xpY3kuU1RPUkVfQUZURVJfU1VDQ0VTU1xuICAgICAgICApXG4gICAgICAgIF9hbnN3ZXJfcGFzc3BocmFzZV9wcm9tcHQoXG4gICAgICAgICAgICBpbnN0YW5jZSwgdG9rZW4sIGJcInJpZ2h0XCIsIFJlbWVtYmVyUG9saWN5LlNUT1JFX0FGVEVSX1NVQ0NFU1NcbiAgICAgICAgKVxuXG4gICAgICAgIGluc3RhbmNlLm1hcmtfYXV0aGVudGljYXRlZChTRVNTSU9OX0lEKVxuICAgICAgICBhc3NlcnQgc3RvcmVkID09IFsoXCIvaG9tZS9hbGljZS8uc3NoL2lkX3Rlc3RcIiwgXCJyaWdodFwiKV1cbiAgICBmaW5hbGx5OlxuICAgICAgICBpbnN0YW5jZS5jbG9zZSgpIiwiZXhwbGFpbiI6IlRoZSB0ZXN0cyBjb21wYXJlIGEgc3VjY2Vzc2Z1bCBmaXJzdCBhdHRlbXB0IHdpdGggdHdvIHJldHJ5IHNjZW5hcmlvcy4iLCJraW5kIjoidGVzdCIsImxpbmVzIjpbMjMzNSwyMzg1XSwicGF0aCI6InRlc3RzL2RhZW1vbi90ZXN0X2ludGVyYWN0aW9uX2Jyb2tlci5weSIsInN0ZXAiOnsiZGV0YWlsIjoiQ2hlY2sgd2hhdCBzdXJ2aXZlZCBlYWNoIHJldHJ5LiIsImljb24iOiJ0ZXN0IiwidGl0bGUiOiJJbnNwZWN0IHRoZSBzdG9yZSJ9fV0sInN1bW1hcnkiOiJXaGVuIHRoZSBzYW1lIGtleSBwcm9tcHRzIGFnYWluIGR1cmluZyBsb2dpbiwgdGhlIGJyb2tlciBkcm9wcyB0aGUgZWFybGllciBwZW5kaW5nIGFuc3dlci4gSWYgeW91IGNsZWFyIFJlbWVtYmVyIGZvciB0aGUgY29ycmVjdGVkIGFuc3dlciwgbmVpdGhlciB2YWx1ZSBzaG91bGQgcmVhY2ggcGVyc2lzdGVudCBzdG9yYWdlLiIsInRpdGxlIjoiUGFzc3BocmFzZSByZXRyaWVzIiwidG9waWMiOiJDcmVkZW50aWFscyJ9Cg==" download="passphrase-retry.json"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Record JSON</a></div></header>
+    <div class="content">
+    <div class="meta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h4m10 0h4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg><a class="textlink" href="https://github.com/mfat/sshpilot/commit/82532a45b280146a6ce8b776a6fdc1264e6a3da6" rel="noreferrer" target="_blank">82532a45b2 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a> <span>·</span> 2026-12-28</div>
+    <h1>What if I mistype a passphrase, then clear Remember?</h1><p class="lead">When the same key prompts again during login, the broker drops the earlier pending answer. If you clear Remember for the corrected answer, neither value should reach persistent storage.</p>
+    <nav class="tabs" aria-label="Evidence views"><a class="tab" href="#passphrase-retry/overview">Overview</a><a class="tab" href="#passphrase-retry/source">Source <em>3</em></a><a class="tab" href="#passphrase-retry/tests">Test evidence</a><a class="tab" href="#passphrase-retry/verify">Verify</a></nav>
+    <section data-tab="overview"><div class="row flowheading"><h2>How it works</h2><span class="hint">Select a step to see the code</span></div><div class="flow"><a class="step" href="#passphrase-retry/source/1"><span class="stephead"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 8a6 6 0 0 1-8 5.7L9 18H6v3H2v-5l7-7A6 6 0 1 1 21 8ZM16 7h.1"/></svg></i><small>01</small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span><b>Retry the key</b><span>Discard the first pending answer.</span></a><span class="arrow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span><a class="step" href="#passphrase-retry/source/2"><span class="stephead"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></svg></i><small>02</small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span><b>Finish login</b><span>Process the remaining save requests.</span></a><span class="arrow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span><a class="step" href="#passphrase-retry/source/3"><span class="stephead"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg></i><small>03</small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span><b>Inspect the store</b><span>Check what survived each retry.</span></a></div>
+    <div class="limits"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.5"/></svg><div><h3>What this leaves open</h3><p>The linked tests simulate successful authentication and use a test store. They do not demonstrate a real vault write. Directly saving credentials in the connection editor is a separate operation.</p></div></div>
+    <div class="row evidenceheading"><h2>Evidence</h2></div>
+    <a class="line" href="#passphrase-retry/tests"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg><b>Test source only</b><span>No run linked</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    <a class="line" href="#passphrase-retry/verify"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 22a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM19 10a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM5 8v8m14-6q0 4-7 4-4 0-5 3"/></svg><b>Cited files unchanged</b><span>2026-12-28</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </section>
+    <section data-tab="source"><h2>Source at v6.6.10</h2><p>Each excerpt comes from the selected commit. Expand a file to see its lines.</p>
+    <details id="src-passphrase-retry-1" class="snippet" open>
+    <summary><small>Implementation · Lines 1978–1990</small><b>src/sshpilot/daemon/interaction_broker.py</b></summary>
+    <div class="pad"><p>A repeated prompt clears the pending value for the matching key and prompt type.</p><pre tabindex="0"><code><span data-line="1978">            if attempt &gt; 1:
+</span><span data-line="1979">                # A repeated prompt proves the previous answer failed, whether
+</span><span data-line="1980">                # or not the next one asks to be remembered.
+</span><span data-line="1981">                retained = []
+</span><span data-line="1982">                for pending in context.pending_remember:
+</span><span data-line="1983">                    if (
+</span><span data-line="1984">                        pending.interaction_type is interaction_type
+</span><span data-line="1985">                        and pending.key == key_path
+</span><span data-line="1986">                    ):
+</span><span data-line="1987">                        pending.clear()
+</span><span data-line="1988">                    else:
+</span><span data-line="1989">                        retained.append(pending)
+</span><span data-line="1990">                context.pending_remember[:] = retained
+</span></code></pre>
+    <div class="row"><code>Git blob 9387fd67ada5</code><a class="textlink" href="https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/daemon/interaction_broker.py#L1978-L1990" rel="noreferrer" target="_blank">View exact lines on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+    </details><details id="src-passphrase-retry-2" class="snippet" >
+    <summary><small>Implementation · Lines 2239–2272</small><b>src/sshpilot/daemon/interaction_broker.py</b></summary>
+    <div class="pad"><p>When authentication is confirmed, the broker processes the remaining requests to store credentials.</p><pre tabindex="0"><code><span data-line="2239">    def _store_authenticated_secrets(self, token: str) -&gt; None:
+</span><span data-line="2240">        with self._condition:
+</span><span data-line="2241">            context = self._askpass_contexts.get(token)
+</span><span data-line="2242">            if context is None or context.closed:
+</span><span data-line="2243">                return
+</span><span data-line="2244">            pending = tuple(context.pending_remember)
+</span><span data-line="2245">            context.pending_remember.clear()
+</span><span data-line="2246">            # This is this context&#x27;s commit point. ``mark_authenticated`` may
+</span><span data-line="2247">            # still run again for the same session id when a borrower opened a
+</span><span data-line="2248">            # second context (privileged file access); that drains the other
+</span><span data-line="2249">            # context, not this one a second time.
+</span><span data-line="2250">            context.commit_point_passed = True
+</span><span data-line="2251">            connection_id = context.connection_id
+</span><span data-line="2252">            hostname = context.hostname
+</span><span data-line="2253">            username = context.username
+</span><span data-line="2254">        for item in pending:
+</span><span data-line="2255">            if item.session_only:
+</span><span data-line="2256">                self._remember_for_session(item, connection_id)
+</span><span data-line="2257">                continue
+</span><span data-line="2258">            try:
+</span><span data-line="2259">                value = item.secret.decode(&quot;utf-8&quot;)
+</span><span data-line="2260">                stored = False
+</span><span data-line="2261">                if item.interaction_type is InteractionType.PASSWORD:
+</span><span data-line="2262">                    if self._password_store is None:
+</span><span data-line="2263">                        raise RuntimeError(&quot;no password store is configured&quot;)
+</span><span data-line="2264">                    stored = bool(self._password_store(connection_id, value))
+</span><span data-line="2265">                elif self._passphrase_store is None:
+</span><span data-line="2266">                    raise RuntimeError(&quot;no passphrase store is configured&quot;)
+</span><span data-line="2267">                elif not item.key:
+</span><span data-line="2268">                    raise RuntimeError(&quot;the passphrase has no key path&quot;)
+</span><span data-line="2269">                else:
+</span><span data-line="2270">                    stored = bool(self._passphrase_store(item.key, value))
+</span><span data-line="2271">                if not stored:
+</span><span data-line="2272">                    raise RuntimeError(&quot;credential storage did not commit&quot;)
+</span></code></pre>
+    <div class="row"><code>Git blob 9387fd67ada5</code><a class="textlink" href="https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/daemon/interaction_broker.py#L2239-L2272" rel="noreferrer" target="_blank">View exact lines on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+    </details><details id="src-passphrase-retry-3" class="snippet" >
+    <summary><small>Test · Lines 2335–2385</small><b>tests/daemon/test_interaction_broker.py</b></summary>
+    <div class="pad"><p>The tests compare a successful first attempt with two retry scenarios.</p><pre tabindex="0"><code><span data-line="2335">def test_remembered_passphrase_commits_after_authentication(monkeypatch) -&gt; None:
+</span><span data-line="2336">    instance, stored = _passphrase_broker(monkeypatch)
+</span><span data-line="2337">    try:
+</span><span data-line="2338">        token = _launch_token(instance)
+</span><span data-line="2339">        interaction = _answer_passphrase_prompt(
+</span><span data-line="2340">            instance, token, b&quot;right&quot;, RememberPolicy.STORE_AFTER_SUCCESS
+</span><span data-line="2341">        )
+</span><span data-line="2342">
+</span><span data-line="2343">        assert interaction.prompt.can_remember is True
+</span><span data-line="2344">        assert stored == []
+</span><span data-line="2345">        instance.mark_authenticated(SESSION_ID)
+</span><span data-line="2346">        assert stored == [(&quot;/home/alice/.ssh/id_test&quot;, &quot;right&quot;)]
+</span><span data-line="2347">    finally:
+</span><span data-line="2348">        instance.close()
+</span><span data-line="2349">
+</span><span data-line="2350">
+</span><span data-line="2351">def test_rejected_passphrase_is_not_stored_when_retry_is_not_remembered(
+</span><span data-line="2352">    monkeypatch,
+</span><span data-line="2353">) -&gt; None:
+</span><span data-line="2354">    &quot;&quot;&quot;Ticking Remember on a typo must not store it once a retry succeeds.&quot;&quot;&quot;
+</span><span data-line="2355">    instance, stored = _passphrase_broker(monkeypatch)
+</span><span data-line="2356">    try:
+</span><span data-line="2357">        token = _launch_token(instance)
+</span><span data-line="2358">        _answer_passphrase_prompt(
+</span><span data-line="2359">            instance, token, b&quot;typo&quot;, RememberPolicy.STORE_AFTER_SUCCESS
+</span><span data-line="2360">        )
+</span><span data-line="2361">        _answer_passphrase_prompt(
+</span><span data-line="2362">            instance, token, b&quot;right&quot;, RememberPolicy.DO_NOT_STORE
+</span><span data-line="2363">        )
+</span><span data-line="2364">
+</span><span data-line="2365">        instance.mark_authenticated(SESSION_ID)
+</span><span data-line="2366">        assert stored == []
+</span><span data-line="2367">    finally:
+</span><span data-line="2368">        instance.close()
+</span><span data-line="2369">
+</span><span data-line="2370">
+</span><span data-line="2371">def test_rejected_passphrase_is_replaced_by_remembered_retry(monkeypatch) -&gt; None:
+</span><span data-line="2372">    instance, stored = _passphrase_broker(monkeypatch)
+</span><span data-line="2373">    try:
+</span><span data-line="2374">        token = _launch_token(instance)
+</span><span data-line="2375">        _answer_passphrase_prompt(
+</span><span data-line="2376">            instance, token, b&quot;typo&quot;, RememberPolicy.STORE_AFTER_SUCCESS
+</span><span data-line="2377">        )
+</span><span data-line="2378">        _answer_passphrase_prompt(
+</span><span data-line="2379">            instance, token, b&quot;right&quot;, RememberPolicy.STORE_AFTER_SUCCESS
+</span><span data-line="2380">        )
+</span><span data-line="2381">
+</span><span data-line="2382">        instance.mark_authenticated(SESSION_ID)
+</span><span data-line="2383">        assert stored == [(&quot;/home/alice/.ssh/id_test&quot;, &quot;right&quot;)]
+</span><span data-line="2384">    finally:
+</span><span data-line="2385">        instance.close()
+</span></code></pre>
+    <div class="row"><code>Git blob 923b98af107d</code><a class="textlink" href="https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/tests/daemon/test_interaction_broker.py#L2335-L2385" rel="noreferrer" target="_blank">View exact lines on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+    </details><p class="muted">Excerpts from <a class="textlink" href="https://github.com/mfat/sshpilot/tree/82532a45b280146a6ce8b776a6fdc1264e6a3da6" rel="noreferrer" target="_blank">mfat/sshpilot <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a> · <a class="textlink" href="https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/LICENSE" rel="noreferrer" target="_blank">License <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p></section>
+    <section data-tab="tests"><h2>No run linked</h2><p>The repository includes test code for this behavior. This record has no job result for the selected release.</p><div class="note"><h3>What to check</h3><p>In the middle test, inspect the store after the simulated authentication signal. It should be empty. In the next test, only the corrected answer should be present.</p></div>
+    <h2>Test code</h2><div class="testref"><p>The tests compare a successful first attempt with two retry scenarios.</p><a class="textlink" href="#passphrase-retry/source/3">tests/daemon/test_interaction_broker.py · L2335–2385</a></div></section>
+    
+    <section data-tab="verify"><h2>Check the source yourself</h2>
+    <p>From the generator directory, use a local clone of <a class="textlink" href="https://github.com/mfat/sshpilot" rel="noreferrer" target="_blank">mfat/sshpilot <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a> containing v6.6.10. Adjust the path to your clone.</p>
+    <pre class="command"><code>python3 -m portal verify --project sshpilot --git ../sshpilot</code></pre>
+    <p>This checks the release tag, commit, file IDs and exact excerpt bytes for the project. A match cannot establish that the explanation is complete or that a test passed.</p>
+    <h3>Record SHA-256</h3><p>Download the JSON and compare its digest with a copy you obtained independently.</p>
+    <pre class="command"><code>83e551bce7567063b4a265c3a6178ae061ccc5d3caa8b61d1c42670fae24e2f1</code></pre>
+    <h3>Repository snapshot · 2026-12-28</h3><p>All cited files matched the release at the observed branch commit. <a class="textlink" href="https://github.com/mfat/sshpilot/tree/e19e111fb675fc58b7dbb70badcb515eef7fa3a5" rel="noreferrer" target="_blank">Branch snapshot <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a></p>
+    <p>Public advisory status was unavailable. This check does not assess the presence of vulnerabilities.</p></section>
+    </div></article></main><script>(() => {
+  const all = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const articles = all("article");
+  const links = all(".item");
+  const search = document.querySelector("input");
+  const openMenu = open => {
+    document.body.classList.toggle("nav-open", open);
+    all(".menu").forEach(el => el.setAttribute("aria-expanded", String(open)));
+  };
+  function select() {
+    const [id, tab, index] = location.hash.slice(1).split("/");
+    const active = articles.find(el => el.dataset.id === id) || articles[0];
+    for (const el of articles) el.hidden = el !== active;
+    const sections = all("section", active);
+    const view = sections.find(s => s.dataset.tab === tab) || sections[0];
+    for (const s of sections) s.hidden = s !== view;
+    for (const a of [...links, ...all(".tab", active)]) {
+      if (a.hash === "#" + active.dataset.id ||
+          a.hash === "#" + active.dataset.id + "/" + view.dataset.tab) {
+        a.setAttribute("aria-current", "page");
+      } else a.removeAttribute("aria-current");
+    }
+    document.title = active.querySelector("h1").textContent + " · Software evidence";
+    openMenu(false);
+    if (tab === "source" && index && /^[1-9][0-9]*$/.test(index)) {
+      const selected = document.getElementById("src-" + active.dataset.id + "-" + index);
+      if (selected) {
+        for (const detail of all("details", view)) detail.open = detail === selected;
+        selected.scrollIntoView({block: "start"});
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", select);
+  for (const a of [...links,...all(".tab")]) {
+    a.addEventListener("click", () => { if (a.hash === location.hash) select(); });
+  }
+  for (const b of all(".menu")) b.addEventListener("click", () => {
+    openMenu(true);
+    search.focus();
+  });
+  for (const b of all(".close, .shade")) b.addEventListener("click", () => openMenu(false));
+  if (search) {
+    const filter = () => {
+      const words = search.value.toLowerCase().trim().split(/\s+/);
+      for (const a of links) a.hidden = !words.every(w => a.dataset.filter.toLowerCase().includes(w));
+      for (const g of all(".group")) g.hidden = all(".item", g).every(a => a.hidden);
+      document.querySelector(".empty").hidden = links.some(a => !a.hidden);
+    };
+    search.addEventListener("input", filter);
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "/" && ev.target !== search && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        ev.preventDefault();
+        if (matchMedia("(max-width: 850px)").matches) openMenu(true);
+        search.focus();
+      } else if (ev.key === "Escape") {
+        search.value = "";
+        filter();
+        openMenu(false);
+        search.blur();
+      } else if (ev.key === "Enter" && ev.target === search) {
+        const target = links.find(a => !a.hidden);
+        if (target) { target.click(); search.blur(); }
+      }
+    });
+  }
+  document.body.classList.add("ready");
+  select();
+})();
+</script></body></html>

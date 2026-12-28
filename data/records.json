@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "projects": {
+    "sshpilot": {
+      "name": "SSH Pilot",
+      "repo": "mfat/sshpilot",
+      "tag": "v6.6.10",
+      "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+      "release_date": "2026-12-28"
+    },
+    "flickterm": {
+      "name": "Flickterm",
+      "repo": "mfat/flickterm",
+      "tag": "v0.1.13",
+      "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+      "release_date": "2026-12-28"
+    }
+  },
+  "entries": [
+    {
+      "id": "saved-logins",
+      "project": "sshpilot",
+      "topic": "Credentials",
+      "title": "Saved logins",
+      "short": "Where saved passwords go",
+      "question": "Does a saved login appear in my SSH config?",
+      "summary": "In the Flatpak test, SSH Pilot saved a password and a key passphrase in separate scenarios. The test found neither value in the test SSH folder and opened a working shell without prompting again.",
+      "limits": "This result covers two test connections and their temporary SSH directory. It does not describe every credential backend, every platform or every other file.",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/sshpilot/daemon/connection_secret_provider.py",
+          "lines": [
+            432,
+            450
+          ],
+          "blob": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+          "explain": "The connection password provider passes a host and username to the secret manager for storage.",
+          "excerpt": "        conn = self._record_dict(record)\n        canonical = canonical_password_host(conn)\n        if not canonical:\n            logger.warning(\n                \"Connection password not stored connection=%s user=%s: the \"\n                \"connection has no resolvable host to key the secret on\",\n                connection_id,\n                user,\n            )\n            return False\n        manager = self._secret_manager_factory()\n        stored = manager.store(password_spec(canonical, user), password)\n        if not stored:\n            # The manager names the backends it tried; name the connection.\n            logger.warning(\n                \"Connection password not stored connection=%s target=%s@%s: \"\n                \"secure storage rejected the write\",\n                connection_id,\n                user,",
+          "step": {
+            "icon": "key",
+            "title": "Save a login",
+            "detail": "The secret manager receives the password."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/gui/test_connection_dialog_saved_secrets.py",
+          "lines": [
+            108,
+            137
+          ],
+          "blob": "4b79391018991d22f870e36aa19890e0bdf0f632",
+          "explain": "The test searches each file, then opens the saved connection and checks for an unexpected prompt.",
+          "excerpt": "def _assert_not_in_config(secret: str) -> None:\n    \"\"\"The secret went to the secret store, not into the SSH config file.\"\"\"\n    for path in Path(os.environ[\"SSHPILOT_SSH_DIR\"]).rglob(\"*\"):\n        if path.is_file():\n            assert secret not in path.read_text(errors=\"replace\"), f\"secret written to {path}\"\n\n\ndef _connect_without_prompt(h, connection, label: str) -> None:\n    # Answer any prompt wrongly: only the saved secret may let ssh in.\n    prompt = h.answer_password_dialog(\"not-the-saved-secret\")\n    term = open_tab(h, connection)\n    prove_session_shell(h, term, label=label)\n    assert not prompt[\"answered\"], (\n        f\"{prompt['title']!r} asked although the dialog saved the secret\"\n    )\n\n\ndef test_saved_password_logs_in_without_asking(phase14_harness):\n    h = phase14_harness\n    h.stop_auth_helper()\n    nickname = \"DialogPassword\"\n    _trust_host_key(h)\n    dialog = _new_connection_dialog(h)\n    _fill_host(h, dialog, nickname)\n    dialog.password_row.set_text(h.openssh.password)\n\n    connection = _save(h, dialog, nickname)\n\n    _assert_not_in_config(h.openssh.password)\n    _connect_without_prompt(h, connection, \"SSH with saved password\")",
+          "step": {
+            "icon": "folder",
+            "title": "Check the SSH folder",
+            "detail": "The test searches each file for the password."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/gui/test_connection_dialog_saved_secrets.py",
+          "lines": [
+            140,
+            164
+          ],
+          "blob": "4b79391018991d22f870e36aa19890e0bdf0f632",
+          "explain": "The encrypted-key case repeats the check with a test passphrase.",
+          "excerpt": "def test_saved_key_passphrase_logs_in_without_asking(phase14_harness):\n    h = phase14_harness\n    h.stop_auth_helper()\n    nickname = \"DialogPassphrase\"\n    # A short path: OpenSSH cuts the key path in its passphrase question at\n    # 100 characters, and the saved passphrase is found by that path\n    # (pytest's own directory is longer).\n    key = Path(os.environ[\"HOME\"]) / \"id_dialog\"\n    shutil.copyfile(h.openssh.encrypted_key_path, key)\n    key.chmod(0o600)\n    shutil.copyfile(f\"{h.openssh.encrypted_key_path}.pub\", f\"{key}.pub\")\n    assert len(str(key)) < 100, key\n    _trust_host_key(h)\n    dialog = _new_connection_dialog(h)\n    _fill_host(h, dialog, nickname)\n    dialog.key_editor.add_path(str(key))\n    rows = dialog.key_editor._passphrase_rows()\n    assert len(rows) == 1, f\"one key row with a passphrase field, got {rows}\"\n    entry, _path, _norm = rows[0]\n    entry.set_text(h.openssh.encrypted_key_passphrase)\n\n    connection = _save(h, dialog, nickname)\n\n    _assert_not_in_config(h.openssh.encrypted_key_passphrase)\n    _connect_without_prompt(h, connection, \"SSH with saved key passphrase\")",
+          "step": {
+            "icon": "terminal",
+            "title": "Reconnect",
+            "detail": "A second case checks the key passphrase."
+          }
+        }
+      ],
+      "check": "In the linked job, search for test_connection_dialog_saved_secrets.py. The four dots indicate all four cases in that file passed.",
+      "run": {
+        "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+        "platform": "Linux · Flatpak test bundle",
+        "workflow": 52278864299,
+        "job": 161675606222,
+        "result": "The four saved-connection tests passed in the release-commit Flatpak job. They were part of a run with 48 passing tests."
+      },
+      "history": []
+    },
+    {
+      "id": "credential-display",
+      "project": "sshpilot",
+      "topic": "Fix history",
+      "title": "Credential display",
+      "short": "Sensitive fields in debug text",
+      "question": "Can printing a credential record reveal a secret?",
+      "summary": "SSH Pilot excludes secret fields from the default text of the covered Python records. A program can still read the original value when it needs it.",
+      "limits": "This fix covers default object formatting. It cannot establish that every log message, exported file or third-party plugin omits secrets.",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/sshpilot/core/interaction/policy.py",
+          "lines": [
+            172,
+            179
+          ],
+          "blob": "3c7503c6aecd53f13dad939b1bc09cb69c123d83",
+          "explain": "The response record excludes its secret from the text Python generates for it.",
+          "excerpt": "@dataclass(frozen=True)\nclass InteractionResponse:\n    outcome: InteractionOutcome\n    response_type: Optional[ResponseType] = None\n    secret: Optional[str] = field(default=None, repr=False)  # never logged by core\n    remember: bool = False\n    username: Optional[str] = None\n    message: str = \"\"",
+          "step": {
+            "icon": "lock",
+            "title": "Hide the field",
+            "detail": "Exclude the secret from generated text."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/architecture/test_secret_repr_boundary.py",
+          "lines": [
+            35,
+            68
+          ],
+          "blob": "744ef033908726720401d3a3e30e2cd9d09b224c",
+          "explain": "The test puts a distinctive string in several records and checks that both text representations omit it.",
+          "excerpt": "def _instances():\n    secret_bytes = bytearray(SENTINEL.encode())\n    policy = RememberPolicy.DO_NOT_STORE\n    return [\n        InteractionResponse(outcome=InteractionOutcome.ACCEPTED, secret=SENTINEL),\n        SecretResponseResult(secret=bytearray(secret_bytes)),\n        InteractionResult(\n            decision=None, remember_policy=policy, secret=bytearray(secret_bytes)\n        ),\n        _PendingRemember(\n            interaction_type=None, key=\"k\", secret=bytearray(secret_bytes)\n        ),\n        _PromptResult(password=SENTINEL, remember_policy=policy),\n        Credential(id=\"c\", type=\"password\", secret=SENTINEL),\n        SSHConnectionCommand(command=[\"ssh\"], env={}, password=SENTINEL),\n        NativeAuth(env={}, extra_opts=[], password=SENTINEL),\n        TcpEndpoint(port=1, token=SENTINEL),\n    ]\n\n\ndef test_secret_bearing_objects_do_not_render_the_secret():\n    for obj in _instances():\n        assert SENTINEL not in repr(obj), type(obj).__name__\n        assert SENTINEL not in str(obj), type(obj).__name__\n\n\ndef test_secret_remains_readable_by_attribute():\n    response = InteractionResponse(\n        outcome=InteractionOutcome.ACCEPTED, secret=SENTINEL\n    )\n    assert response.secret == SENTINEL\n    assert _PromptResult(\n        password=SENTINEL, remember_policy=RememberPolicy.DO_NOT_STORE\n    ).password == SENTINEL",
+          "step": {
+            "icon": "test",
+            "title": "Check both forms",
+            "detail": "Compare str() and repr() with the test value."
+          }
+        }
+      ],
+      "check": "Look for the two assertions in test_secret_bearing_objects_do_not_render_the_secret. Check the separate assertion that direct field access still works.",
+      "run": null,
+      "history": [
+        {
+          "kind": "issue",
+          "id": 1362,
+          "label": "Public report",
+          "detail": "A contributor reported that formatting certain credential records could include secret values."
+        },
+        {
+          "kind": "commit",
+          "id": "8034f0b3cc2f092f8f6fa2045d8224e067291606",
+          "label": "Fix committed",
+          "detail": "The change excludes credential fields from generated text and adds regression checks."
+        },
+        {
+          "kind": "release",
+          "id": "v6.3.7",
+          "label": "Fix included in v6.3.7",
+          "detail": "Git history includes the change in v6.3.7. The previous release, v6.3.6, predates it.",
+          "compare": "8034f0b3cc2f092f8f6fa2045d8224e067291606"
+        }
+      ]
+    },
+    {
+      "id": "passphrase-retry",
+      "project": "sshpilot",
+      "topic": "Credentials",
+      "title": "Passphrase retries",
+      "short": "Changing the Remember choice",
+      "question": "What if I mistype a passphrase, then clear Remember?",
+      "summary": "When the same key prompts again during login, the broker drops the earlier pending answer. If you clear Remember for the corrected answer, neither value should reach persistent storage.",
+      "limits": "The linked tests simulate successful authentication and use a test store. They do not demonstrate a real vault write. Directly saving credentials in the connection editor is a separate operation.",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/sshpilot/daemon/interaction_broker.py",
+          "lines": [
+            1978,
+            1990
+          ],
+          "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+          "explain": "A repeated prompt clears the pending value for the matching key and prompt type.",
+          "excerpt": "            if attempt > 1:\n                # A repeated prompt proves the previous answer failed, whether\n                # or not the next one asks to be remembered.\n                retained = []\n                for pending in context.pending_remember:\n                    if (\n                        pending.interaction_type is interaction_type\n                        and pending.key == key_path\n                    ):\n                        pending.clear()\n                    else:\n                        retained.append(pending)\n                context.pending_remember[:] = retained",
+          "step": {
+            "icon": "key",
+            "title": "Retry the key",
+            "detail": "Discard the first pending answer."
+          }
+        },
+        {
+          "kind": "code",
+          "path": "src/sshpilot/daemon/interaction_broker.py",
+          "lines": [
+            2239,
+            2272
+          ],
+          "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+          "explain": "When authentication is confirmed, the broker processes the remaining requests to store credentials.",
+          "excerpt": "    def _store_authenticated_secrets(self, token: str) -> None:\n        with self._condition:\n            context = self._askpass_contexts.get(token)\n            if context is None or context.closed:\n                return\n            pending = tuple(context.pending_remember)\n            context.pending_remember.clear()\n            # This is this context's commit point. ``mark_authenticated`` may\n            # still run again for the same session id when a borrower opened a\n            # second context (privileged file access); that drains the other\n            # context, not this one a second time.\n            context.commit_point_passed = True\n            connection_id = context.connection_id\n            hostname = context.hostname\n            username = context.username\n        for item in pending:\n            if item.session_only:\n                self._remember_for_session(item, connection_id)\n                continue\n            try:\n                value = item.secret.decode(\"utf-8\")\n                stored = False\n                if item.interaction_type is InteractionType.PASSWORD:\n                    if self._password_store is None:\n                        raise RuntimeError(\"no password store is configured\")\n                    stored = bool(self._password_store(connection_id, value))\n                elif self._passphrase_store is None:\n                    raise RuntimeError(\"no passphrase store is configured\")\n                elif not item.key:\n                    raise RuntimeError(\"the passphrase has no key path\")\n                else:\n                    stored = bool(self._passphrase_store(item.key, value))\n                if not stored:\n                    raise RuntimeError(\"credential storage did not commit\")",
+          "step": {
+            "icon": "lock",
+            "title": "Finish login",
+            "detail": "Process the remaining save requests."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/daemon/test_interaction_broker.py",
+          "lines": [
+            2335,
+            2385
+          ],
+          "blob": "923b98af107d72ad7a33c8e4c765259760c0219b",
+          "explain": "The tests compare a successful first attempt with two retry scenarios.",
+          "excerpt": "def test_remembered_passphrase_commits_after_authentication(monkeypatch) -> None:\n    instance, stored = _passphrase_broker(monkeypatch)\n    try:\n        token = _launch_token(instance)\n        interaction = _answer_passphrase_prompt(\n            instance, token, b\"right\", RememberPolicy.STORE_AFTER_SUCCESS\n        )\n\n        assert interaction.prompt.can_remember is True\n        assert stored == []\n        instance.mark_authenticated(SESSION_ID)\n        assert stored == [(\"/home/alice/.ssh/id_test\", \"right\")]\n    finally:\n        instance.close()\n\n\ndef test_rejected_passphrase_is_not_stored_when_retry_is_not_remembered(\n    monkeypatch,\n) -> None:\n    \"\"\"Ticking Remember on a typo must not store it once a retry succeeds.\"\"\"\n    instance, stored = _passphrase_broker(monkeypatch)\n    try:\n        token = _launch_token(instance)\n        _answer_passphrase_prompt(\n            instance, token, b\"typo\", RememberPolicy.STORE_AFTER_SUCCESS\n        )\n        _answer_passphrase_prompt(\n            instance, token, b\"right\", RememberPolicy.DO_NOT_STORE\n        )\n\n        instance.mark_authenticated(SESSION_ID)\n        assert stored == []\n    finally:\n        instance.close()\n\n\ndef test_rejected_passphrase_is_replaced_by_remembered_retry(monkeypatch) -> None:\n    instance, stored = _passphrase_broker(monkeypatch)\n    try:\n        token = _launch_token(instance)\n        _answer_passphrase_prompt(\n            instance, token, b\"typo\", RememberPolicy.STORE_AFTER_SUCCESS\n        )\n        _answer_passphrase_prompt(\n            instance, token, b\"right\", RememberPolicy.STORE_AFTER_SUCCESS\n        )\n\n        instance.mark_authenticated(SESSION_ID)\n        assert stored == [(\"/home/alice/.ssh/id_test\", \"right\")]\n    finally:\n        instance.close()",
+          "step": {
+            "icon": "test",
+            "title": "Inspect the store",
+            "detail": "Check what survived each retry."
+          }
+        }
+      ],
+      "check": "In the middle test, inspect the store after the simulated authentication signal. It should be empty. In the next test, only the corrected answer should be present.",
+      "run": null,
+      "history": []
+    },
+    {
+      "id": "command-notifications",
+      "project": "flickterm",
+      "topic": "Privacy",
+      "title": "Command notifications",
+      "short": "What the desktop can display",
+      "question": "Can my command appear in a desktop notification?",
+      "summary": "Yes. When a background command finishes, Flickterm can include up to 80 characters of its text, the tab title and duration. With the default settings, the command must run for at least ten seconds and finish in a pane you are not watching.",
+      "limits": "A shared desktop may reveal command text. The notification test uses a zero-second threshold and a log in place of the desktop. It does not check a real lock screen, redaction or the default delay.",
+      "sources": [
+        {
+          "kind": "settings",
+          "path": "data/io.github.mfat.flickterm.gschema.xml",
+          "lines": [
+            149,
+            158
+          ],
+          "blob": "9ff54a1f09939a4a9fc6d2ed1396e9e5fbbf4347",
+          "explain": "Shell integration and long-command notifications default to on.",
+          "excerpt": "    <key name=\"shell-integration\" type=\"b\">\n      <default>true</default>\n      <summary>Shell integration</summary>\n      <description>bash, zsh and fish started by flickterm mark their prompts and report commands, their status and the working directory: for notifications, jumping between prompts, and new terminals in the same directory. Your own startup files are still read.</description>\n    </key>\n    <key name=\"notify-command-finished\" type=\"b\">\n      <default>true</default>\n      <summary>Notify when a long command finishes</summary>\n      <description>A desktop notification when a command that ran for 10 seconds or more finishes in a terminal you are not looking at (needs shell integration).</description>\n    </key>",
+          "step": {
+            "icon": "settings",
+            "title": "Check defaults",
+            "detail": "Notifications start enabled."
+          }
+        },
+        {
+          "kind": "code",
+          "path": "src/flick-pane.c",
+          "lines": [
+            605,
+            613
+          ],
+          "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
+          "explain": "The pane copies the command and sends it to the debug logger. Local settings determine whether debug output is retained.",
+          "excerpt": "/* Shell integration: time each command, report it when it ends. */\nstatic void\non_command_started (GtkGhosttyTerminal *terminal, const char *command, FlickPane *self)\n{\n  g_free (self->command);\n  self->command = g_strdup (command);\n  self->command_start = g_get_monotonic_time ();\n  g_debug (\"command started: \\\"%s\\\"\", command != NULL ? command : \"\");\n}",
+          "step": {
+            "icon": "terminal",
+            "title": "Capture text",
+            "detail": "The pane copies the command."
+          }
+        },
+        {
+          "kind": "code",
+          "path": "src/flick-window.c",
+          "lines": [
+            1122,
+            1148
+          ],
+          "blob": "41e2e66971b86803edb832e8d1fd0019202f98b0",
+          "explain": "The window checks visibility and duration, then builds the text sent to the desktop.",
+          "excerpt": "static void\non_command_done (FlickTab *tab, FlickPane *pane, const char *command, gboolean known, int code,\n                 gint64 duration_ms, FlickWindow *self)\n{\n  FlickApplication *app = FLICK_APPLICATION (gtk_window_get_application (GTK_WINDOW (self)));\n  GSettings *settings = flick_application_get_settings (app);\n  const char *threshold_env = g_getenv (\"FLICKTERM_NOTIFY_AFTER_MS\");\n  gint64 threshold = threshold_env != NULL ? g_ascii_strtoll (threshold_env, NULL, 10) : 10000;\n  AdwTabPage *page = adw_tab_view_get_page (self->view, GTK_WIDGET (tab));\n\n  if (pane_is_seen (self, tab, pane))\n    return;\n  if (page != NULL && selected_tab (self) != tab)\n    adw_tab_page_set_needs_attention (page, TRUE);\n  if (duration_ms < threshold || (settings != NULL && !g_settings_get_boolean (settings, \"notify-command-finished\")))\n    return;\n\n  g_autofree char *title = known && code != 0 ? g_strdup_printf (_(\"Command failed (exit %d)\"), code)\n                                              : g_strdup (_(\"Command finished\"));\n  g_autofree char *took = format_duration (duration_ms);\n  g_autofree char *shown = command != NULL && *command != '\\0'\n                           ? g_utf8_substring (command, 0, MIN (g_utf8_strlen (command, -1), 80)) : NULL;\n  g_autofree char *body = shown != NULL\n                          ? g_strdup_printf (_(\"“%s” in %s, after %s\"), shown, flick_tab_get_title (tab), took)\n                          : g_strdup_printf (_(\"In %s, after %s\"), flick_tab_get_title (tab), took);\n  flick_application_notify (app, pane, title, body);\n}",
+          "step": {
+            "icon": "bell",
+            "title": "Notify the desktop",
+            "detail": "The window builds the message."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/shell_integration.py",
+          "lines": [
+            62,
+            65
+          ],
+          "blob": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6",
+          "explain": "The test replaces desktop delivery and overrides the threshold.",
+          "excerpt": "    log = os.path.join(home, \"flickterm.log\")\n    env = dict(os.environ, HOME=home, SHELL=shell, XDG_CACHE_HOME=os.path.join(home, \"cache\"),\n               XDG_CONFIG_HOME=os.path.join(home, \".config\"), G_MESSAGES_DEBUG=\"flickterm\",\n               FLICKTERM_NOTIFY_LOG=\"1\", FLICKTERM_NOTIFY_AFTER_MS=\"0\", GSETTINGS_BACKEND=\"memory\")"
+        },
+        {
+          "kind": "test",
+          "path": "tests/shell_integration.py",
+          "lines": [
+            105,
+            119
+          ],
+          "blob": "4a023c2fe3ec1f869f9e568d52da4b9a696553c6",
+          "explain": "The test checks command capture and a notification after changing tabs.",
+          "excerpt": "        type_line(\"sleep 0.3; false\")\n        ok = wait_for(lambda: 'command started: \"sleep 0.3; false\"' in logged())\n        if not ok:\n            print(f\"     {name}: logged: {[l for l in logged().splitlines() if 'command' in l][-4:]}\")\n        check(f\"{name}: the command line comes back\", ok)\n        check(f\"{name}: and its exit status\", wait_for(lambda: \"command finished: exit 1\" in logged()))\n\n        go, before = os.path.join(home, \"go\"), len(children(flick.pid))\n        type_line(f\"cd {tempfile.gettempdir()}; sh -c 'while [ ! -e {go} ]; do sleep 0.1; done'; true\")\n        wait_for(lambda: 'command started: \"cd ' in logged())\n        action(\"new-tab\")   # look away: the command finishes in a tab not selected\n        wait_for(lambda: len(children(flick.pid)) > before)\n        open(go, \"w\").close()\n        check(f\"{name}: a command that ends in a tab you are not looking at notifies\",\n              wait_for(lambda: \"notification: Command finished\" in logged()))"
+        }
+      ],
+      "check": "Compare the message formatting in on_command_done with the shell integration test. The test only checks the notification prefix.",
+      "run": {
+        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "platform": "Linux · x86-64",
+        "workflow": 52278429433,
+        "job": 161697715923,
+        "result": "The job recorded completion notifications for Bash, Zsh and Fish through a test hook."
+      },
+      "history": []
+    },
+    {
+      "id": "diagnostic-report",
+      "project": "flickterm",
+      "topic": "Privacy",
+      "title": "Diagnostic reports",
+      "short": "What gets copied for support",
+      "question": "Does the support report include what I typed?",
+      "summary": "The Linux test typed a command containing a made-up secret. Opening the dialog did not copy the report. After Copy, the test found neither the marker nor the home path in the report.",
+      "limits": "This checks one generated report. Debug output, terminal history, desktop notifications and other operating systems are separate. Read your report before sharing it.",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/flick-diagnostics-report.c",
+          "lines": [
+            319,
+            338
+          ],
+          "blob": "a2f6b410558f9dfc4b0e48b98c8d9df7347698d0",
+          "explain": "The report combines system, display, terminal and settings information with filtered events and applies a final redaction step.",
+          "excerpt": "char *\nflick_diagnostics_report (GtkApplication *app)\n{\n  GString *text = g_string_new (NULL);\n  g_autofree char *events = flick_diagnostics_events (EVENTS_MAX);\n  g_autofree char *shown = redact (events);\n\n  add_versions (text);\n  add_system (text);\n  add_display (text, gtk_application_get_active_window (app));\n  add_terminals (text, app);\n  add_shell (text);\n  add_settings (text, flick_application_get_settings (FLICK_APPLICATION (app)));\n  section (text, \"Events\");\n  g_string_append (text, *shown != '\\0' ? shown : \"(none)\\n\");\n  add_mac_crash (text);\n  /* The rest by the folder alone: a computer called \"ubuntu\" is common. */\n  g_autofree char *all = g_string_free (text, FALSE);\n  return flick_diagnostics_redact (all, g_get_home_dir (), NULL, NULL);\n}",
+          "step": {
+            "icon": "file",
+            "title": "Build the report",
+            "detail": "Filter events and redact sensitive text."
+          }
+        },
+        {
+          "kind": "guide",
+          "path": "docs/GUIDE.md",
+          "lines": [
+            303,
+            317
+          ],
+          "blob": "322d6aac2423c19e5d405589b6cacae2be767e67",
+          "explain": "The user guide describes what is stored locally and what happens when you share a report.",
+          "excerpt": "## Reporting a problem\n\n**Help > Share Diagnostic Info** in the main menu shows what helps to find a\nproblem: versions, system, displays, the size of your terminals, settings you\nchanged, and recent crashes, freezes and warnings. Copy it, save it, or choose\n**Report a Problem**, which copies it and opens a new report on GitHub to paste\nit into. Nothing is sent until you do.\n\nIt has nothing of what your terminals show or run, and your home folder is left\nout. Your name and the computer's are left out of the crashes and warnings.\nReports on GitHub are public, so look through it first.\n\nAfter Flickterm crashed or had to be killed, start it again and share the info\nthen: what happened is kept in `~/.local/state/flickterm`\n(`%LOCALAPPDATA%\\flickterm` on Windows), on your computer only.",
+          "step": {
+            "icon": "copy",
+            "title": "Choose Copy",
+            "detail": "Sharing is a separate action."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/diagnostics.py",
+          "lines": [
+            63,
+            87
+          ],
+          "blob": "d389726888b129e17e2c780a27dca9da0b6f9766",
+          "explain": "The test checks that a real report was copied, then checks that the sample command, marker and home path are absent.",
+          "excerpt": "    driver = run(\"diagnostics-report\")\n    with driver as d:\n        d.focus()\n        typed = os.path.join(d.home, \"typed\")\n        d.xdo(\"type\", \"--delay\", \"15\", f\"echo {SECRET} > {typed}\")\n        d.xdo(\"key\", \"Return\")\n        d.check(\"a command ran\", d.wait_for(lambda: os.path.exists(typed)))\n        d.gsettings(\"set\", \"scrollback-lines\", \"4321\")\n        d.palette(\"share diagnostic\")\n        d.check(\"the dialog opens\", d.wait_for(\"diagnostics ready\"))\n        # Copy has the keyboard. The clipboard is empty until it is pressed.\n        d.check(\"nothing is copied by itself\", \"Version:\" not in clipboard())\n        d.xdo(\"key\", \"space\")\n        d.check(\"Copy copies it\", d.wait_for(lambda: \"## Events\" in clipboard()))\n        report = clipboard()\n        if \"FLICKTERM_SHOW_REPORT\" in os.environ:\n            print(report)\n        for text in (\"Version: \", \"GTK: \", \"scrollback-lines: 4321\", \"Monitor: \", \"## Terminals\", \"Shell: sh\"):\n            d.check(f\"it has “{text}”\", text in report)\n        if not sanitized:\n            d.check(\"the crash, and where\", \"crashed: signal 11\\n\" in report and \"flickterm(+0x\" in report)\n        d.check(\"the run that was killed\", report.count(\"ended without closing\") == 1)\n        d.check(\"no command\", SECRET not in report and \"echo\" not in report)\n        d.check(\"no home folder\", d.env[\"HOME\"] not in report)\n        d.check(\"it fits in a GitHub issue\", len(report) < 60000)",
+          "step": {
+            "icon": "test",
+            "title": "Inspect the copy",
+            "detail": "Search for the test marker and home path."
+          }
+        }
+      ],
+      "check": "In the diagnostics section of the job, look for “no command” and “no home folder”. Confirm the earlier assertion that a report reached the clipboard.",
+      "run": {
+        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "platform": "Linux · x86-64",
+        "workflow": 52278429433,
+        "job": 161697715923,
+        "result": "The diagnostic report scenario passed, including the copy, command and home-directory checks."
+      },
+      "history": []
+    },
+    {
+      "id": "plugin-recovery",
+      "project": "flickterm",
+      "topic": "Recovery",
+      "title": "Plugin recovery",
+      "short": "Restarting after a plugin fails",
+      "question": "Can I reopen Flickterm if a plugin crashes at startup?",
+      "summary": "If startup stops while the plugin marker is set, Flickterm starts again with plugins disabled. The saved selection remains available so you can re-enable plugins individually.",
+      "limits": "This is a startup recovery mechanism. Loaded plugins run inside the app with its permissions. Recovery does not confine a plugin or undo changes it made.",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/flick-plugins-guard.c",
+          "lines": [
+            66,
+            95
+          ],
+          "blob": "0057e3394d16d5cd4214d96557e9114336d75437",
+          "explain": "Flickterm writes a marker as loading begins, checks for an unfinished start and clears the marker when loading settles.",
+          "excerpt": "gboolean\nflick_plugins_guard_tripped (void)\n{\n  int file = held < 0 ? take () : -1;\n  gboolean tripped = file >= 0 && lseek (file, 0, SEEK_END) > 0;\n\n  if (file >= 0)\n    close (file);\n  return tripped;\n}\n\nvoid\nflick_plugins_guard_begin (void)\n{\n  if (held >= 0 || (held = take ()) < 0)\n    return;\n  empty (held);\n  if (write (held, \"loading\\n\", 8) != 8)\n    g_message (\"plugins: cannot note that they are being loaded\");\n}\n\nvoid\nflick_plugins_guard_end (void)\n{\n  if (held < 0)\n    return;\n  empty (held);\n  close (held);\n  held = -1;\n}",
+          "step": {
+            "icon": "plug",
+            "title": "Mark startup",
+            "detail": "Record when loading starts."
+          }
+        },
+        {
+          "kind": "guide",
+          "path": "docs/GUIDE.md",
+          "lines": [
+            251,
+            266
+          ],
+          "blob": "322d6aac2423c19e5d405589b6cacae2be767e67",
+          "explain": "The guide explains how to turn plugins back on one by one.",
+          "excerpt": "## Plugins\n\nPlugins go in `~/.local/share/flickterm/plugins`, or\n`%LOCALAPPDATA%\\flickterm\\plugins` on Windows, each in its own folder. Restart\nFlickterm, then turn them on in Preferences > Plugins. Python plugins need\nPython and PyGObject. Plugins\ncan do anything you can, so install only ones you trust.\n\nIf a plugin runs into a problem, Flickterm says so above the terminals, with\na button to turn that plugin off. Your terminals are not affected. It says it\nonce for a plugin, and again only after the plugin was off.\n\nIf Flickterm crashes or freezes while it starts its plugins, or in the first\nseconds after, the next start leaves them all off and says so. Your terminals\nwork as usual. **Turn On** starts them again. To find the one at fault, turn them on\none by one in Preferences > Plugins instead.",
+          "step": {
+            "icon": "settings",
+            "title": "Restart safely",
+            "detail": "Turn plugins back on individually."
+          }
+        },
+        {
+          "kind": "test",
+          "path": "tests/plugin_crash.py",
+          "lines": [
+            57,
+            95
+          ],
+          "blob": "da2327ccb6a7d25aef9a380958a1efd6200df6f2",
+          "explain": "The test restarts after a crash and a simulated freeze, then checks recovery and re-enabling.",
+          "excerpt": "    how(\"crash\")\n    with d:\n        d.check(\"the plugin crashes flickterm\", d.wait_for(\"crashing: crash\") or \"crashing: crash\" in d.log())\n        d.check(\"which ends\", ended())\n    d.enabled = None   # as they are from here on\n    for start in (\"the next start\", \"and the one after\"):\n        with d:\n            d.focus()\n            d.check(f\"{start} has a window, without plugins\", OFF in d.log() and LOADED not in d.log()\n                    and d.proc.poll() is None)\n            d.check(\"the setting is as it was\", enabled() == [\"crashing\"])\n    with d:\n        d.focus()\n        d.check(\"turned on in the window, they are loaded\", click_turn_on())\n        d.check(\"and it crashes again\", ended() and \"crashing: crash\" in d.log())\n\n    how(\"fine\")\n    with d:\n        d.focus()\n        d.check(\"off again at the next start\", OFF in d.log() and LOADED not in d.log())\n        d.check(\"once it is repaired, they can be turned on\", click_turn_on()\n                and d.wait_for(\"plugin crashing: loaded in a window\"))\n        d.check(\"and flickterm goes on\", d.wait_for(\"plugins: settled\", 20) and d.proc.poll() is None)\n\n    how(\"freeze\")\n    with d:\n        d.check(\"the next start loads them\", d.wait_for(\"crashing: freeze\") and OFF not in d.log())\n        d.proc.kill()   # as the user would, with a window that does not answer\n        d.check(\"(it is killed)\", ended())\n    with d:\n        d.focus()\n        d.check(\"after a freeze they are off too\", OFF in d.log() and LOADED not in d.log())\n        how(\"fine\")\n        d.preferences()\n        d.check(\"Preferences has the plugin\", d.setting(\"Crashing\", \"Crashing\"))\n        d.xdo(\"key\", \"space\")\n        d.check(\"one turned on there is loaded\", d.wait_for(\"plugin crashing: loaded in a window\"))\n        d.check(\"and saved\", d.wait_for(lambda: enabled() == [\"crashing\"]))\n        d.check(\"which is not held against it\", d.wait_for(\"plugins: settled\", 20))",
+          "step": {
+            "icon": "test",
+            "title": "Test recovery",
+            "detail": "Simulate both a crash and a freeze."
+          }
+        }
+      ],
+      "check": "In the job, search for plugin-crash, “a window, without plugins” and “after a freeze they are off too”.",
+      "run": {
+        "commit": "0caea0ef1734c2a1b643c4f415d61abacfc8ec13",
+        "platform": "Linux · x86-64",
+        "workflow": 52278429433,
+        "job": 161697715923,
+        "result": "The Linux job recorded a working window without plugins after the test crash, followed by successful recovery."
+      },
+      "history": [
+        {
+          "kind": "issue",
+          "id": 1,
+          "label": "Related discussion",
+          "detail": "A broader proposal asks for visible plugin errors and controls. The recovery feature addresses one aspect of the discussion."
+        },
+        {
+          "kind": "release",
+          "id": "v0.1.12",
+          "label": "Recovery introduced",
+          "detail": "The release notes describe restarting with plugins off after startup trouble."
+        }
+      ]
+    }
+  ]
+}

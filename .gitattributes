@@ -1,0 +1,5 @@
+* text=auto eol=lf
+vendor/** -text
+licenses/** -text
+dist/** -text
+docs/** -text
