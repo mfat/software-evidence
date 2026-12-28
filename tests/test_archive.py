@@ -145,3 +145,31 @@ class PublicationTests(unittest.TestCase):
         self.site(regenerated=True)
         with self.assertRaisesRegex(ValueError,'Release tag moved'):
             capture(self.root,self.folder,date='2026-12-29',note='Test tag')
+
+    def test_map_corrections_retain_prior_source_links(self):
+        self.site(archive=True)
+        plans=read(DATA/'architecture.json')
+        # Anchor the fixture to its own archived release, even after new releases.
+        plans['sshpilot']=dict(commit=self.index['commit'],notes={},flows=[])
+        plan=plans['sshpilot']
+        for ident in ('read','write'):
+            plan['notes'][ident]=dict(path='src/file.py',blob='a'*40,line=len(ident),column=1,
+                                     symbol=ident,label=ident,description='First <draft>')
+        plan['flows'].append(dict(steps=['read','write'],name='File update',limit='One branch only.'))
+        def freeze():
+            return capture(self.root,self.folder,date='2026-12-28',note='Update map.',plans=plans)
+        initial,=freeze()
+        files=self.site(archive=True)
+        old_page=files['history/architecture/'+initial+'.html']
+        self.assertIn(b'First &lt;draft&gt;',old_page)
+        self.assertIn(b'src/file.py#L4',old_page)
+        self.assertEqual(freeze(),[])
+        plan['notes']['read']['description']='Read from disk.'
+        revised,=freeze()
+        files=self.site(archive=True)
+        self.assertEqual(files['history/architecture/'+initial+'.html'],old_page)
+        self.assertIn(b'Read from disk.',files['history/architecture/'+revised+'.html'])
+        self.assertEqual(decode(files['history/catalog.json'])['entries'][0]['kind'],'Architecture update')
+        plan['commit']='a'*40
+        with self.assertRaisesRegex(ValueError,'different release'):
+            freeze()

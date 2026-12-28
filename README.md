@@ -8,6 +8,12 @@ GitHub Actions refreshes both projects daily at 04:23 UTC, on pushes to main and
 
 A small Python generator serves two audiences. A person can read a question about an app and follow the answer to the exact lines that support it. An agent can read the same record as JSON and check it against Git. Everything runs locally. The project has no public brand, account, analytics or required AI service.
 
+## Explore the architecture
+
+[SSH Pilot](https://mfat.github.io/software-evidence/architecture/#sshpilot) · [Flickterm](https://mfat.github.io/software-evidence/architecture/#flickterm) · [Release history](https://mfat.github.io/software-evidence/history/)
+
+Follow a diagram step to its implementation, filter calls without an explanation, or compare the release with the current branch. These counts describe matched source calls. They do not measure runtime test coverage. See [ARCHITECTURE.md](ARCHITECTURE.md) for scope, limitations, local builds, annotations and corrections. The checked-in baseline includes the release archive. The full interactive inventory requires both source repositories and is generated during deployment.
+
 ## Try it
 
 Open [docs/index.html](docs/index.html) in a local checkout. Select **Saved logins → Check the SSH folder** to inspect the assertion. In **Credential display → History**, compare the original public issue, the fix and the release that included it. Under **Flickterm → Command notifications**, compare the desktop behavior with what the test actually observes. The HTML includes the excerpts and downloads. Outbound links require GitHub access.
@@ -56,7 +62,7 @@ Look for `git` equal to `match`. Each command checks the tag target, commit type
 - `pin: match` requires an independently obtained SHA-256 digest of the exact `SHA256SUMS` bytes. Supply it with `--expected HEX`. An attacker who controls a site can change both files and checksums. Keep a trusted copy of the verifier and obtain the expected digest separately.
 - `git: match` establishes identity of the quoted material relative to that clone. Read surrounding code and check for paths the question omits. A quote can be exact and still support an incomplete conclusion.
 - `reference_validator: pass` concerns declaration format. It cannot establish publisher identity or the accuracy of an assessment.
-- A published record says nothing about the installer or running binary. No component inventories, code coverage percentages or project security scores are implied.
+- A published record says nothing about the installer or running binary. No runtime coverage percentage or project security score is implied.
 
 ## Add a question
 
@@ -83,7 +89,7 @@ python3 -m portal verify --project sshpilot --git ../sshpilot
 
 A local refresh reads the public GitHub API anonymously. The scheduled workflow explicitly supplies a short-lived GitHub job token for that step. It checks tag targets, current default branch and release trees, unique pinned blobs, public issue states and published advisory IDs. It rejects redirects, truncated trees, unexpected blob identities, mismatched excerpts and moved tags. A failed core lookup leaves the prior snapshot intact. Unknown advisory data is stored as null. The pilot limits a refresh to 48 requests and 8 MiB per API response. GitHub may rate-limit anonymous requests.
 
-When a new release appears or a cited file differs on the default branch, readers see **Review needed**. Unchanged files can still behave differently because of other code. A new release never inherits an old result automatically. For this pilot one version per app is active at a time. Keep the previous output and Git revision before replacing pins. A rebuild does not host old releases automatically.
+When a new release appears or a cited file differs on the default branch, readers see **Review needed**. Unchanged files can still behave differently because of other code. A new release never inherits an old result automatically. For this pilot one version per app is active at a time. Use the [publication procedure](ARCHITECTURE.md#preserve-releases-and-corrections) before changing the active release or correcting a record. Publication requires the current index and declaration to have an archive entry.
 
 ## For agents
 
@@ -98,6 +104,8 @@ The first command lists IDs. A requested ID returns one record. Use `verify` for
 | Path relative to the site root | Contents |
 |---|---|
 | `catalog.json` | Project IDs, index digests, declaration paths and mode |
+| `architecture/inventory.json` | Source calls, rules, file IDs, diagram steps and coverage by revision |
+| `history/catalog.json` | Release entries and correction links |
 | `snapshot.json` | Observation time, current branch, release and public issue metadata |
 | `<project>/evidence.json` | Alias of the project's current index |
 | `<project>/indexes/<sha256>.json` | Frozen project index and question digests |
@@ -112,7 +120,7 @@ Compute SHA-256 on the downloaded bytes without parsing and reserializing. The g
 
 This repository is separate from both app repositories. Read [DEPLOY.md](DEPLOY.md) for the live workflow and its failure behavior. Both declarations are generated from [publisher profiles](data/publishers.json) and checked with the [TRUST.md reference validator](TRUST-SUPPORT.md).
 
-Recommended next milestones are a permanent per-release archive with explicit corrections, retention of narrowly scoped test artifacts for repeatable checks, then a component map showing sensitive entry points and missing coverage. Use a concrete question to test each new capability. No human audit is assumed.
+New releases and corrections are kept in the [publication archive](data/archive). Retaining independently reproducible test artifacts is separate work. No human audit is assumed.
 
 ## Source map and notices
 

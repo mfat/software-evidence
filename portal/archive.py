@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from .core import DIGEST, FORMAT, PROJECT, decode, encode, require, sha, unpack_site, validate
 from .trust import check_declaration
@@ -41,6 +41,11 @@ def _validate(entry, *, capturing=False):
         require(row['schema'] == FORMAT and row['release'] == release and
                 ref == dict(question_id=row['id'], question=row['question'], digest=sha(encode(row))),
                 'Archived record disagrees with its index')
+    if 'architecture' in entry:
+        from .architecture import _bind
+        plan = entry['architecture']
+        require(plan['commit'] == release['commit'], 'Archived architecture is from a different release')
+        _bind(key, plan, dict(entries=records))
     raw = entry['declaration'].encode('utf-8')
     if capturing:
         check_declaration(raw)
@@ -101,7 +106,7 @@ def _chains(folder):
     return chains
 
 
-def capture(site: Path, folder: Path, *, date: str, note: str) -> list[str]:
+def capture(site: Path, folder: Path, *, date: str, note: str, plans=None) -> list[str]:
     """Freeze each changed project after validating its complete publication."""
     _metadata(date, note)
     folder = Path(folder)
@@ -115,9 +120,11 @@ def capture(site: Path, folder: Path, *, date: str, note: str) -> list[str]:
         index = decode(index_raw)
         declaration = files[f'{key}/trust.md'].decode('utf-8')
         require(encode(index) == index_raw, 'Index is not canonical')
+        plan = plans[key] if plans is not None else None
         if chain:
             last = chain[-1][1]
-            if last['index'] == index and last['declaration'] == declaration:
+            require(plan is not None or 'architecture' not in last, 'Include the architecture for this release')
+            if last['index'] == index and last['declaration'] == declaration and last.get('architecture') == plan:
                 continue
             require(date >= last['date'], 'Cannot backdate a correction')
             for _, item in chain:
@@ -127,6 +134,8 @@ def capture(site: Path, folder: Path, *, date: str, note: str) -> list[str]:
         records = [r for r in data['entries'] if r['project'] == key]
         item = dict(schema=SCHEMA, date=date, note=note, previous=chain[-1][0] if chain else None,
                     index=index, records=records, declaration=declaration, observation=snapshot[key])
+        if plan is not None:
+            item['architecture'] = plan
         _validate(item, capturing=True)
         raw = encode(item)
         pending[sha(raw)] = raw
@@ -147,6 +156,7 @@ def ensure_current(site: Path, folder: Path) -> None:
     files, catalog, _, _, _ = unpack_site(Path(site))
     require(catalog['trust'] == 'publisher', 'Expected a publisher build')
     chains = _chains(folder)
+    report = decode(files['architecture/inventory.json']) if catalog.get('architecture') else None
     expected = {}
     add_archive(expected, folder)
     for name, raw in expected.items():
@@ -157,6 +167,11 @@ def ensure_current(site: Path, folder: Path) -> None:
     for key in catalog['order']:
         require(key in chains, f'Missing history for {key}')
         item = chains[key][-1][1]
+        if report:
+            project = report['projects'][key]
+            plan = dict(commit=project['release']['commit'], notes=project['notes'], flows=project['flows'])
+            require(item.get('architecture') == plan,
+                    f'Capture the new {key} architecture and rebuild before deploying')
         require(encode(item['index']) == files[f'{key}/evidence.json'] and
                 item['declaration'].encode() == files[f'{key}/trust.md'],
                 f'Capture the new {key} publication and rebuild before deploying')
@@ -173,7 +188,7 @@ main{{max-width:910px;margin:auto;padding:36px clamp(16px,4vw,44px) 90px;overflo
 a{{color:#10614b;text-underline-offset:3px}}nav,footer,small{{font-size:14px;color:#526660}}
 h1,h2{{letter-spacing:-.035em;line-height:1.2}}h1{{margin:32px 0 14px;font-size:clamp(29px,5vw,39px)}}
 h2{{margin:12px 0;font-size:23px}}p{{color:#42564d}}article{{border:1px solid #d6e3da;padding:clamp(16px,4vw,28px);background:white;margin:24px 0;border-radius:14px}}
-li{{padding:9px 0;display:flex;gap:12px;justify-content:space-between;border-top:1px solid #e4ebe7}}ul{{padding:0;list-style:none}}li>a:last-child{{font:13px/1.75 monospace;white-space:nowrap}}
+ol li{{display:list-item}}li{{padding:9px 0;display:flex;gap:12px;justify-content:space-between;border-top:1px solid #e4ebe7}}ul{{padding:0;list-style:none}}li>a:last-child{{font:13px/1.75 monospace;white-space:nowrap}}
 span{{font-weight:600;color:#165a45;background:#e5f4ec;border-radius:5px;padding:4px 8px;margin-right:8px;font-size:13px}}
 summary{{cursor:pointer;margin-top:12px;color:#12634b}}code{{font-size:13px}}pre{{overflow:auto;color:white;background:#152823;padding:12px;border-radius:8px}}
 svg{{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}}summary b{{display:block}}
@@ -212,8 +227,47 @@ def _corrections(previous, index):
     return changes
 
 
+def _architecture_page(item, digest):
+    index, plan = item['index'], item['architecture']
+    links = {r['question_id']:r['digest'] for r in index['claims']}
+    base = f'https://github.com/{index["repo"]}/blob/{index["commit"]}/'
+    def step(ident):
+        note = plan['notes'][ident]
+        path, line = note['path'], note['line']
+        href = base + quote(path) + '#L' + str(line)
+        text = f'<p><b>{escape(note["label"])}</b><br>{escape(note["description"])}</p>'
+        text += f'<a href="{href}"><code>{escape(path)}:{line}</code></a>'
+        if note.get('question'):
+            record = links[note['question']]
+            text += f' · <a href="../../{index["project"]}/claims/{record}/index.html">Related evidence</a>'
+        if note.get('test_scope'):
+            text += f'<p>Related test · {escape(note["test_scope"])}</p>'
+        return '<div>' + text + '</div>'
+    name = index['name'] + ' ' + index['tag']
+    parts = [f'<nav><a href="../index.html#{digest}">← Release history</a> · '
+             f'<a href="../entries/{digest}.json">Original publication JSON</a></nav>',
+             f'<h1>{escape(name)} · Code paths</h1>',
+             f'<p>Published {item["date"]} · <code>{index["commit"]}</code></p>',
+             '<p>These steps describe selected paths in the release source. Each link opens a specific call. '
+             'Other branches can behave differently.</p>']
+    seen = set()
+    for flow in plan['flows']:
+        seen.update(flow['steps'])
+        parts.append('<article><h2>'+escape(flow['name'])+'</h2><ol>')
+        parts.extend('<li>'+step(ident)+'</li>' for ident in flow['steps'])
+        parts.append('</ol><p>'+escape(flow['limit'])+'</p></article>')
+    other = sorted(set(plan['notes']) - seen)
+    if other:
+        parts.append('<article><h2>Other documented calls</h2>')
+        parts.extend(step(ident) for ident in other)
+        parts.append('</article>')
+    return _page(name+' · Code paths',''.join(parts))
+
+
 def _card(row, index):
     key, digest, note = index['project'], row['digest'], escape(row['note'])
+    diagram = (f'<p><a href="architecture/{digest}.html">View {row["flows"]} archived code paths</a></p>'
+               if 'flows' in row else '')
     earlier = (f' · <a href="#{row["previous"]}">Previous version</a>' if row['previous'] else '')
     corrections = ''
     if row['changes']:
@@ -230,7 +284,7 @@ def _card(row, index):
     return f'''<article id="{digest}"><span>{row['kind']}</span><small>{row['date']}</small>
 <h2>{escape(index['name'])} · {index['tag']}</h2>
 <small><a href="https://github.com/{index['repo']}/tree/{index['commit']}">Commit {index['commit'][:12]}</a>{earlier}</small>
-<p>{note}</p>{corrections}<ul>{items}</ul>
+<p>{note}</p>{diagram}{corrections}<ul>{items}</ul>
 <nav><a href="../{key}/indexes/{row['index_sha256']}.json">Project index</a> ·
 <a href="declarations/{row['declaration_sha256']}.md">Archived TRUST.md</a> ·
 <a href="entries/{digest}.json">Publication JSON</a></nav>
@@ -253,11 +307,17 @@ def add_archive(files: dict[str, bytes], folder: Path) -> None:
             kind = 'Release'
             if previous and previous['tag'] == index['tag']:
                 kind = 'Declaration update' if index == previous else 'Correction'
+                if index == previous and series[n-1][1]['declaration'] == item['declaration']:
+                    kind = 'Architecture update'
             changes = _corrections(previous, index) if kind == 'Correction' else []
             previous = index
             row = dict(project=key, date=item['date'], tag=index['tag'], commit=index['commit'], changes=changes,
                        digest=digest, previous=item['previous'], kind=kind, note=item['note'],
                        index_sha256=h, declaration_sha256=d)
+            if 'architecture' in item:
+                row['flows'] = len(item['architecture']['flows'])
+                row['architecture'] = f'history/architecture/{digest}.html'
+                put(row['architecture'], _architecture_page(item, digest))
             entries.append((item['date'], n, key, row, index))
             put(f'history/entries/{digest}.json', encode(item))
             put(f'history/declarations/{d}.md', decl)

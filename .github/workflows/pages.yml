@@ -61,7 +61,7 @@ jobs:
         run: |
           {
             echo 'publication<<END_HASHES'
-            sha256sum catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json
+            sha256sum index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -101,10 +101,10 @@ jobs:
           set -euo pipefail
           mkdir -p sshpilot flickterm architecture history
           printf '%s\n' "$EXPECTED" > expected.txt
-          test "$(wc -l < expected.txt)" -eq 8
+          test "$(wc -l < expected.txt)" -eq 9
           for attempt in {1..10}; do
             ok=yes
-            for path in catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json; do
+            for path in index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json history/index.html history/catalog.json; do
               url="https://mfat.github.io/software-evidence/$path"
               if ! curl --silent --show-error --fail --max-time 8 --proto '=https' \
                 "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$path"; then

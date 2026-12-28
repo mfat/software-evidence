@@ -63,7 +63,8 @@ def main():
         elif args.action == 'archive':
             from .archive import capture
             verify(args.site, trust=True)
-            digests = capture(args.site, DATA/'archive', date=args.date, note=args.note)
+            digests = capture(args.site, DATA/'archive', date=args.date, note=args.note,
+                              plans=read(DATA/'architecture.json'))
             print(json.dumps({'new_entries': digests}))
         elif args.action == 'verify':
             require(bool(args.project) == bool(args.git), 'Use --project and --git together')

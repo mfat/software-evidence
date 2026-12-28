@@ -12,12 +12,16 @@
 <div id="metrics"></div>
 <p id="explain" class="sub"></p>
 <details class="scope"><summary id="scopeLabel"></summary><div id="scope"></div></details>
+<details class="scope components"><summary id="componentLabel">Component map</summary>
+<p>File names determine the groups. Each file belongs to one group. Select a component to see its calls. A question here gives you a starting point for review.</p>
+<div id="components"></div></details>
 <section id="walkthrough"><div class="row"><h2>Follow a code path</h2><select id="chooseFlow" aria-label="Code path"></select></div>
 <div id="flow"></div><div id="inspect" aria-live="polite"></div><p id="limit" class="sub"></p></section>
 <section id="results"><div class="row"><h2>Operation inventory</h2><button id="reset" class="link">Clear filters</button></div>
 <div class="filters"><input type="search" id="search" aria-label="Search file, function or API" placeholder="Search a file, function or API">
 <select id="area" aria-label="Component"></select><select id="category" aria-label="Operation"></select>
 <select id="status" aria-label="Coverage filter"></select></div>
+<p id="prompt" class="sub" hidden></p>
 <div class="row caption"><span id="count" aria-live="polite"></span><span>Expand a row for its evidence</span></div>
 <div id="list"></div><div class="row pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></section>
 <footer>Static matches are starting points for inspection. They do not establish runtime behavior, test coverage or security.</footer>

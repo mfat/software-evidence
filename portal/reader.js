@@ -1,7 +1,7 @@
 (() => {
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
   const articles = all("article");
-  const links = all(".item");
+  const links = all(".item[data-filter]");
   const search = document.querySelector("input");
   const openMenu = open => {
     document.body.classList.toggle("nav-open", open);

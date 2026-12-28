@@ -44,7 +44,8 @@ _register('file.write', 'file-write', 'Writes a stream or changes files, directo
     g_file_make_directory_with_parents g_output_stream_write g_output_stream_write_async
     g_output_stream_write_all g_output_stream_write_all_async g_output_stream_write_bytes
 ''')
-_register('open.read', 'file-read', 'Opens a file for reading or with unresolved access flags.', '')
+_register('open.read', 'file-read', 'Opens a file with an explicit read mode.', '')
+_register('open.dynamic', 'file-open', 'Opens a file with unresolved access flags. Verify the access direction.', '')
 _register('open.write', 'file-write', 'Opens a file with an explicit write, create or truncate mode.', '')
 _register('socket', 'network', 'Uses a socket or network client, including local IPC and loopback.', '''
     socket connect listen bind accept accept4 send sendto sendmsg recv recvfrom recvmsg
@@ -182,7 +183,7 @@ def _classify(words, start, stop):
         return _CALLS[symbol]
     # Only inspect top-level mode arguments. The path might be an expression.
     level = arg = 0
-    writable = False
+    writable = readable = False
     for i in range(start + 2, stop):
         token = words[i]
         if token in ('(', '[', '{'):
@@ -195,7 +196,11 @@ def _classify(words, start, stop):
                 symbol.startswith('CreateFile') and arg == 4):
             if token in _WRITE_FLAGS or (token.startswith('"') and any(c in token for c in 'wa+')):
                 writable = True
-    return ('file-write', 'c.open.write') if writable else ('file-read', 'c.open.read')
+            elif token in {'O_RDONLY', '_O_RDONLY', 'GENERIC_READ', '"r"', '"rb"', '"rt"'}:
+                readable = True
+    if writable:
+        return 'file-write', 'c.open.write'
+    return ('file-read', 'c.open.read') if readable else ('file-open', 'c.open.dynamic')
 
 
 def _scope(words, i, parens):

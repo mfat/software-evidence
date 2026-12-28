@@ -94,15 +94,46 @@
     }
     scope.append(listing);
   }
+  function drawComponents() {
+    const groups = Object.entries(view.components).sort(([a],[b])=>a.localeCompare(b));
+    el('componentLabel').textContent = 'Component map · '+groups.length+' groups';
+    const wrap=el('components');
+    wrap.replaceChildren();
+    for (const [name,g] of groups) {
+      const box=node('div',null,'component');
+      const select=node('button',name,'link');
+      select.type='button';
+      select.disabled=!g.total;
+      select.addEventListener('click',()=>{
+        clear('total',name);
+        el('results').scrollIntoView();
+      });
+      box.append(select,node('span',fmt(g.files)+' files read · '+fmt(g.skipped)+' skipped'));
+      box.append(node('p',g.question));
+      const metrics=node('div',null,'group-counts');
+      for (const [id,value] of Object.entries(filters)) {
+        const b=node('button',fmt(g[id])+' '+value.toLowerCase());
+        b.type='button';
+        b.disabled=!g[id];
+        b.setAttribute('aria-label',name+' · '+b.textContent);
+        b.addEventListener('click',()=>{
+          clear(id,name);
+          el('results').scrollIntoView();
+        });
+        metrics.append(b);
+      }
+      box.append(metrics);
+      wrap.append(box);
+    }
+  }
   function matchesStatus(c,kind) {
     if (kind==='documented') return Boolean(c.note);
     if (kind==='undocumented') return !c.note;
-    if (kind==='changed') return c.review;
     return kind==='total' || Boolean(c[kind]);
   }
-  function clear(status='total') {
+  function clear(status='total',area='') {
     el('search').value='';
-    el('area').value='';
+    el('area').value=area;
     el('category').value='';
     el('status').value=status;
     page=0;
@@ -110,6 +141,8 @@
   }
   function list() {
     const kind=el('status').value, area=el('area').value, category=el('category').value;
+    el('prompt').hidden=!area;
+    el('prompt').textContent=area?view.components[area].question:'';
     const words=el('search').value.trim().toLowerCase().split(/\s+/);
     el('metrics').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
     const filtered=rows.filter(({f,c,index})=>matchesStatus(c,kind) && (!area||f.area===area)
@@ -179,7 +212,7 @@
       return b;
     }));
     el('explain').textContent=(release?
-      'Each match is one call site. A related test is linked evidence, not a measure of execution. Counts overlap. ':
+      'Each match is one call site. Undocumented means this site has no explanation for that call. Test links do not prove execution. Review and test counts overlap other categories. ':
       'This is a separate scan of the latest observed branch. Explanations and test links stay with the release. ')+
       'Review flags cover calls in differing files, computed Python open modes and C opens without an explicit write flag.';
     el('walkthrough').hidden=!release || !project.flows.length;
@@ -188,6 +221,7 @@
       drawFlow();
     }
     drawScope();
+    drawComponents();
     clear();
     window.scrollTo(0,0);
   }

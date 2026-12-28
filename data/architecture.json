@@ -205,6 +205,69 @@
         "symbol": "spec.loader.exec_module",
         "label": "Execute a plugin module",
         "description": "The user plugin loader executes the module in the application process before instantiating it."
+      },
+      "login-find": {
+        "path": "src/sshpilot/daemon/connection_secret_provider.py",
+        "blob": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+        "line": 345,
+        "column": 21,
+        "symbol": "manager.lookup",
+        "label": "Find an older entry",
+        "description": "If session and profile checks yield no password and saved login is allowed, the provider looks for saved entries under possible host names for the username. It skips ambiguous older entries."
+      },
+      "login-move": {
+        "path": "src/sshpilot/daemon/connection_secret_provider.py",
+        "blob": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+        "line": 349,
+        "column": 28,
+        "symbol": "manager.store",
+        "label": "Save under the current key",
+        "description": "When a matching password uses an older or alternate storage key, the provider tries to save it under the current storage key for that user."
+      },
+      "login-clean": {
+        "path": "src/sshpilot/daemon/connection_secret_provider.py",
+        "blob": "0cf23d344900c7a58ace7dfedd224b9e31b3191b",
+        "line": 213,
+        "column": 9,
+        "symbol": "manager.delete",
+        "label": "Remove an unshared entry",
+        "description": "After the new write succeeds, the cleanup helper asks the manager to delete the old entry only if no other connection still uses it."
+      },
+      "ask-accept": {
+        "path": "src/sshpilot/daemon/interaction_broker.py",
+        "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+        "line": 1753,
+        "column": 39,
+        "symbol": "self._askpass_listener.accept",
+        "label": "Accept a helper connection",
+        "description": "The broker accepts a connection from the local prompt helper. On Unix sockets it compares user IDs when the platform supports this. Other transports rely on the request token."
+      },
+      "ask-read": {
+        "path": "src/sshpilot/daemon/interaction_broker.py",
+        "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+        "line": 1872,
+        "column": 21,
+        "symbol": "transport.recv",
+        "label": "Read the prompt",
+        "description": "The worker uses this loop to read the request length and then the request itself. It checks the size and fields before passing the prompt and token to the broker."
+      },
+      "ask-lookup": {
+        "path": "src/sshpilot/daemon/interaction_broker.py",
+        "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+        "line": 2001,
+        "column": 34,
+        "symbol": "self._password_lookup",
+        "label": "Look up a password",
+        "description": "For an eligible password prompt, the broker asks the configured lookup function for the password associated with the connection ID."
+      },
+      "ask-answer": {
+        "path": "src/sshpilot/daemon/interaction_broker.py",
+        "blob": "9387fd67ada541d6887e0962f5adc0940030da8d",
+        "line": 1845,
+        "column": 17,
+        "symbol": "transport.sendall",
+        "label": "Reply to the helper",
+        "description": "The worker sends the length and bytes of the returned answer over the local connection to the prompt helper."
       }
     },
     "flows": [
@@ -251,6 +314,25 @@
           "plugin"
         ],
         "limit": "These steps show the metadata and code boundaries of plugin loading. A manifest cannot establish what plugin code will do."
+      },
+      {
+        "name": "Migrate a saved password",
+        "steps": [
+          "login-find",
+          "login-move",
+          "login-clean"
+        ],
+        "limit": "This follows a successful migration when the old entry is unshared. A lookup can still return a password if migration fails. It does not guarantee that an older copy was removed."
+      },
+      {
+        "name": "Answer a saved-password prompt",
+        "steps": [
+          "ask-accept",
+          "ask-read",
+          "ask-lookup",
+          "ask-answer"
+        ],
+        "limit": "This follows a valid request with a usable saved password. A missing answer can lead to a prompt or cancellation. Returning the answer to the helper does not confirm that the SSH server accepted it."
       }
     ]
   },
@@ -409,6 +491,69 @@
         "symbol": "peas_engine_load_plugin",
         "label": "Load the plugin",
         "description": "The enabled branch asks the libpeas engine to load the selected module. The other branch unloads it."
+      },
+      "forward-launch": {
+        "path": "src/flick-application.c",
+        "blob": "97738d9d11393e9ba9694a4bfaaaf703ef361888",
+        "line": 187,
+        "column": 10,
+        "symbol": "flick_instance_forward",
+        "label": "Prepare the launch",
+        "description": "Flickterm passes the arguments, selected options, current folder and environment to the helper that contacts a running instance."
+      },
+      "instance-socket": {
+        "path": "src/flick-instance.c",
+        "blob": "ca13abff2a5ee7ab1050af0aa90f1c83e6eae408",
+        "line": 57,
+        "column": 16,
+        "symbol": "g_socket_client_connect",
+        "label": "Connect locally",
+        "description": "The helper connects to a Unix socket named for the app in the user’s runtime directory."
+      },
+      "send-launch": {
+        "path": "src/flick-instance.c",
+        "blob": "ca13abff2a5ee7ab1050af0aa90f1c83e6eae408",
+        "line": 67,
+        "column": 11,
+        "symbol": "g_output_stream_write_all",
+        "label": "Send launch details",
+        "description": "After sending the message length, the launcher writes the serialized launch details to the socket."
+      },
+      "read-status": {
+        "path": "src/flick-instance.c",
+        "blob": "ca13abff2a5ee7ab1050af0aa90f1c83e6eae408",
+        "line": 73,
+        "column": 7,
+        "symbol": "g_input_stream_read_all",
+        "label": "Wait for a reply",
+        "description": "The launcher waits for a four-byte exit status. If the reply is incomplete, it reports status 1."
+      },
+      "shell-hooks": {
+        "path": "src/flick-pane.c",
+        "blob": "0bfea93756e022014c1a843e995bbe1c64f3963c",
+        "line": 1151,
+        "column": 28,
+        "symbol": "flick_shell_integration_apply",
+        "label": "Prepare shell integration",
+        "description": "When the pane starts a local shell with integration enabled, it passes the launch arguments and child environment to a shell-specific helper."
+      },
+      "zsh-save": {
+        "path": "src/flick-shell-integration.c",
+        "blob": "ed18aa85191bf5221a36bdf1920028105e32ac90",
+        "line": 87,
+        "column": 14,
+        "symbol": "g_environ_setenv",
+        "label": "Remember the old folder",
+        "description": "For zsh, the helper saves the previous ZDOTDIR in FLICKTERM_ZDOTDIR in the child environment. An unset value becomes an empty string."
+      },
+      "zsh-start": {
+        "path": "src/flick-shell-integration.c",
+        "blob": "ed18aa85191bf5221a36bdf1920028105e32ac90",
+        "line": 88,
+        "column": 14,
+        "symbol": "g_environ_setenv",
+        "label": "Select startup files",
+        "description": "The helper sets ZDOTDIR to Flickterm’s zsh integration folder for the new shell."
       }
     },
     "flows": [
@@ -447,6 +592,26 @@
           "load"
         ],
         "limit": "The marker supports recovery after a failed load. It does not restrict what a running plugin can access."
+      },
+      {
+        "name": "Forward a launch to a running instance",
+        "steps": [
+          "forward-launch",
+          "instance-socket",
+          "send-launch",
+          "read-status"
+        ],
+        "limit": "This follows a successful local socket connection. Starting a separate process, using D-Bus and handling the request in the receiving instance are separate paths."
+      },
+      {
+        "name": "Start zsh with shell integration",
+        "steps": [
+          "shell-hooks",
+          "zsh-save",
+          "zsh-start",
+          "local"
+        ],
+        "limit": "This covers local zsh startup when the integration files are available. It does not trace what the startup scripts run or how they restore user settings. Flatpak starts the host shell separately."
       }
     ]
   }

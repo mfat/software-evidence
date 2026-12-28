@@ -101,7 +101,7 @@ def _open_mode(call, symbol, aliases):
         if "r" in mode.value:
             return "file-read", "py.open.read"
     # Keep unknown modes visible instead of inferring read-only behavior.
-    return "file-read", "py.open.dynamic"
+    return "file-open", "py.open.dynamic"
 
 
 def _identify(call, symbol, aliases, field):

@@ -69,3 +69,21 @@ class ArchitectureTests(unittest.TestCase):
         self.assertEqual(sum('skip' in f for f in s['files']),3)
         with patch('portal.architecture.source_files',return_value=fixtures[:2]):
             with self.assertRaises(ValueError):a.scan_revision(Path('.'),'1'*40,'sshpilot')
+
+    def test_component_map_includes_empty_files_without_granting_credit(self):
+        files=self.raw['sshpilot']['release']['files']
+        files.extend([dict(path='src/sshpilot/spare.py',blob='d'*40,calls=[]),
+                      dict(path='src/sshpilot/missing.py',blob='c'*40,calls=[],skip='Cannot read')])
+        report=self.report()
+        project=report['projects']['sshpilot']
+        for label in ('release','branch'):
+            view=project[label]
+            for name,count in view['counts'].items():
+                self.assertEqual(count,sum(g[name] for g in view['components'].values()))
+        group=project['release']['components']['Other files']
+        self.assertTrue(group['question'])
+        self.assertGreaterEqual(group['files'],1)
+        self.assertEqual(group['skipped'],1)
+        self.assertTrue(all('documented' not in g for g in project['branch']['components'].values()))
+        for areas in a.AREAS.values():
+            self.assertTrue(all(name in a.GUIDE for name,_ in areas))

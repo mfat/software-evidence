@@ -43,6 +43,9 @@ class PythonInventory(unittest.TestCase):
         self.assertEqual(result, rows(sample))
         self.assertEqual(result[0]["function"], "<module>")
 
+    def test_unknown_modes_are_not_reads(self):
+        self.assertEqual(rows('open(name, get_mode())')[0]['category'], 'file-open')
+
     def test_file_modes(self):
         self.assertEqual([r["rule"] for r in rows("""
             import os as system

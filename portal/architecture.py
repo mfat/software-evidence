@@ -12,6 +12,7 @@ from .inventory_git import repositories, source_files
 HERE = Path(__file__).parent
 RULES = {**py_inventory.RULES, **c_inventory.RULES}
 CATEGORIES = {
+    'file-open': 'Files · unresolved access mode',
     'file-read': 'Files and streams · reads', 'file-write': 'Files and streams · writes',
     'network': 'Network and local sockets', 'process': 'Processes and commands',
     'credentials': 'Credentials', 'plugin': 'Plugins and dynamic code',
@@ -48,6 +49,54 @@ AREAS = {
         ('Preferences',r'preference|profile|font|theme|appearance|shortcut')
     ]
 }
+
+
+
+# Review prompts explain what a reader can inspect. They make no assertions
+# about the result and never count as call-level documentation.
+GUIDE = {
+    'Plugins': 'Which code does the app load, who selects it and what can it access once loaded?',
+    'Host identity': 'Where is a server key read or changed? Which decisions does the app leave to OpenSSH?',
+    'Port forwarding': 'Which address accepts connections and which machine connects to the destination?',
+    'File transfers': 'Which paths are local and which are remote? Check overwrites, permissions and helper processes.',
+    'Keys': 'Which steps read a public key, open a private key or change the list of authorized keys?',
+    'Login and secrets': 'Follow a password or passphrase from the prompt to storage, retrieval and deletion. Check what gets logged.',
+    'Backups and imports': 'Which fields leave the app in a backup? What can an imported file replace?',
+    'SSH and sessions': 'Which executable, arguments and environment reach the child process? Trace the selected host and SSH options.',
+    'Configuration': 'Which settings come from the user, SSH files or defaults? Check which file each save can replace.',
+    'Terminal and clipboard': 'Which data moves between a terminal and the clipboard? Check what needs user confirmation.',
+    'Logging and diagnostics': 'Which details reach logs and reports, and which are removed before sharing?',
+    'API and automation': 'Which clients can request an action? Follow their inputs to the operation the service performs.',
+    'Platform integration': 'Which files, environment values and host services can the app use on this platform?',
+    'Background service': 'Which requests reach the service and what state or child processes remain when a window closes?',
+    'Diagnostic reports': 'Which events reach a report? Check redaction before text reaches a file or the clipboard.',
+    'Instance communication': 'Which process receives the request? Check how its sender, arguments and working directory are handled.',
+    'Host commands': 'Which commands reach the host? Follow the working directory, arguments, environment and terminal descriptors.',
+    'Authentication': 'How is a prompt associated with its requester, and where does the response go?',
+    'Shell integration': 'Which shell events reveal a command or working directory? Check who can read or receive them.',
+    'Terminal panes': 'How are shells started? Follow text between a process, terminal pane, log and clipboard.',
+    'Desktop integration': 'Which text crosses into desktop notifications, the clipboard or another app? Check the conditions for each action.',
+    'Preferences': 'Which settings persist across launches, and how do they affect later terminal or plugin behavior?',
+    'Other files': 'These paths have no specific component label. Inspect the enclosing function and the callers that supply its inputs.',
+}
+
+
+def component_map(files, release):
+    """Group all files once. Retain areas with zero matches or skipped files."""
+    groups = {}
+    for f in files:
+        name = f['area']
+        group = groups.setdefault(name, dict(question=GUIDE[name], files=0, skipped=0, total=0, review=0))
+        group['skipped' if f.get('skip') else 'files'] += 1
+        calls = f['calls']
+        group['total'] += len(calls)
+        group['review'] += sum(c['review'] for c in calls)
+        if release:
+            for k, count in [('documented', sum(bool(c['note']) for c in calls)),
+                             ('undocumented', sum(not c['note'] for c in calls)),
+                             ('related_test', sum(c['related_test'] for c in calls))]:
+                group[k] = group.get(k, 0) + count
+    return groups
 
 
 def area(project, path):
@@ -99,6 +148,10 @@ def _bind(key, plan, data):
     refs = {q['id']: q for q in data['entries'] if q['project'] == key}
     notes, bindings = {}, {}
     for ident, note in plan['notes'].items():
+        require(note['path'] and all(x not in ('', '.', '..') for x in note['path'].split('/'))
+                and re.fullmatch(OID, note['blob']) and isinstance(note['line'], int) and note['line'] > 0
+                and isinstance(note['column'], int) and note['column'] > 0 and note['symbol'].strip(),
+                f'Invalid source anchor for {ident}')
         stamp = tuple(note[k] for k in ('path','blob','line','column','symbol'))
         require(stamp not in bindings and note['description'].strip() and note['label'].strip(),
                 f'Duplicate or empty annotation {ident}')
@@ -115,6 +168,7 @@ def _bind(key, plan, data):
             require(not note.get('test_scope'), 'Missing test record')
         notes[ident] = obj
     for flow in plan['flows']:
+        require(flow['name'].strip() and flow['limit'].strip(), 'Missing diagram description')
         require(len(flow['steps']) >= 2 and set(flow['steps']) <= set(notes), 'Bad diagram references')
     return notes, bindings
 
@@ -152,7 +206,7 @@ def _view(key, src, other, bindings, notes, release, repo):
             ident = bindings.get((path,blob,*pos)) if release else None
             if ident:
                 matched.add(ident)
-            review = diff!='same' or call['rule'] in ('py.open.dynamic','c.open.read')
+            review = diff!='same' or call['rule'] in ('py.open.dynamic','c.open.read','c.open.dynamic')
             related = bool(ident and notes[ident].get('test_scope'))
             obj['calls'].append(dict(call, note=ident, review=review, related_test=related))
             counts['total'] += 1
@@ -164,7 +218,10 @@ def _view(key, src, other, bindings, notes, release, repo):
     if not release:
         for k in ('documented','undocumented','related_test'):
             counts.pop(k)
-    return dict(commit=src['commit'], files=files, counts=counts), matched
+    groups = component_map(files, release)
+    require(all(sum(g[k] for g in groups.values()) == count for k,count in counts.items()),
+            'Component totals disagree with inventory')
+    return dict(commit=src['commit'], files=files, counts=counts, components=groups), matched
 
 
 def summarize(data, snapshot, inputs, plans):

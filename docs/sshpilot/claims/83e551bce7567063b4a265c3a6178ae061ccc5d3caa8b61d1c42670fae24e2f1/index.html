@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-czMP4T7vJD3jJsHtuCBTmbt5vvwWc19BO7W35v+Fl1c='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-EpdY2QGLi1MtTt1lrsYBjDZu5faQDZ+CSvkLBvCQ/qU='; base-uri 'none'; form-action 'none'">
 <title>What if I mistype a passphrase, then clear Remember?</title><style>:root{--green:#11664f;--deep:#125442;--line:#dee5e2;--light:#e6f3ed;--dim:#5e6b68;--ink:#182822;--wash:#f6f9f7;--left:278px;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:white}
 *{box-sizing:border-box}body,h1,h2,h3,p,pre{margin:0}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.18em}i,.brand,.item,.search,.base,header,.crumb,.actions,.repo,.button,.meta,.tabs,.stephead,.row,.line,.limits,.arrow{display:flex;align-items:center}i{justify-content:center}a:hover{color:var(--green)}:focus-visible{outline:3px solid #6aa893;outline-offset:3px}[hidden]{display:none!important}
 aside{position:fixed;inset:0 auto 0 0;width:var(--left);background:var(--wash);border-right:1px solid var(--line);padding:0 19px;display:flex;flex-direction:column;overflow:auto;z-index:4}
@@ -164,7 +164,7 @@ pre{overflow:auto;tab-size:4;max-height:520px;font:13px/1.7 monospace;background
     </div></article></main><script>(() => {
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
   const articles = all("article");
-  const links = all(".item");
+  const links = all(".item[data-filter]");
   const search = document.querySelector("input");
   const openMenu = open => {
     document.body.classList.toggle("nav-open", open);

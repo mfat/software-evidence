@@ -12,9 +12,11 @@ The build runs the generator tests, fetches release tags and Git trees, compares
 
 A moved tag, missing source, changed excerpt, malformed profile, failed reference validation or failed consistency check stops publication. The previous site can remain visible. Unavailable advisory data is marked unknown. New releases and changed default-branch files trigger review notices. This automation does not move the release pins, rewrite an answer, change the declaration review dates, run either app or assess its security.
 
-The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads both declarations, the catalog and the snapshot. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
+The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads the home page, both declarations, the catalog, the snapshot and the HTML and JSON for the explorer and archive. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
 
-## Reproduce locally
+The build also inventories the exact app release and default-branch snapshots. Changes to existing archive entries stop a push deployment. A new or corrected record must be captured before publication. See [the architecture and archive guide](ARCHITECTURE.md) for local clone requirements and the full build.
+
+## Reproduce the offline baseline
 
 Use Python 3.11 or later. From the repository root run the following on Linux or macOS. Skip refresh to reproduce the committed baseline.
 

@@ -64,7 +64,7 @@ int read(int fd, void *buf, int len) {
             return open(path, flags);
         }'''
         self.assertEqual([r['category'] for r in self.collect(code)],
-                         ['file-read','file-write','file-write','file-read','file-write','file-read'])
+                         ['file-read','file-write','file-write','file-read','file-write','file-open'])
 
     def test_direct_network_process_plugin_and_terminal_calls(self):
         code = '''static void connect_guest(void) {
