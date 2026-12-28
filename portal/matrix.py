@@ -8,7 +8,7 @@ from . import agent_behavior, case_plans, investigations, probe_runner
 from .core import BASE, encode, load, require, sha
 from .inventory_git import repositories, source_files
 
-SCHEMA = 'software-evidence/generated-tests/1'
+SCHEMA = 'software-evidence/generated-tests/2'
 PATH = 'investigations/generated.json'
 PAGE = 'investigations/generated.html'
 
@@ -46,11 +46,16 @@ def cases(key, repo, *, reverse=False):
     return results
 
 
-def receipt(origin, results):
+def receipt(origin, results, daily):
+    require(daily.keys()==agent_behavior.ADAPTERS.keys()
+            and all(v in ('pass','fail','error') for v in daily.values()),'Incomplete daily results')
+    bound = {ident:dict(outcome=daily[ident],driver_sha256=sha((BASE/a['driver']).read_bytes()))
+             for ident,a in agent_behavior.ADAPTERS.items()}
     return dict(schema=SCHEMA,origin=origin,plan_sha256=case_plans.PLAN_SHA256,
                 programs={p:sha((BASE/p).read_bytes()) for p in
                           ('portal/matrix.py','portal/case_plans.py','portal/agent_behavior.py',
-                           'portal/investigations.py')},results=results)
+                           'portal/investigations.py','portal/agent_claims.py')},
+                daily=bound,results=results)
 
 
 def agree(first, second):
@@ -62,7 +67,8 @@ def agree(first, second):
 def publish(files, execution, origin):
     from . import matrix_page
     from .core import decode
-    require(execution == receipt(origin, execution['results'])
+    daily = {ident:v['outcome'] for ident,v in execution['daily'].items()}
+    require(execution == receipt(origin, execution['results'],daily)
             and execution['results'].keys()==case_plans.PLANS.keys(), 'Unexpected generated test report')
     apps = decode(files['architecture/evidence.json'])['projects']
     suites = {}
@@ -104,11 +110,14 @@ def main():
     data,_ = load()
     pins = {key:dict(main_sha=spec[0]) for key,spec in probe_runner.PINS.items()}
     require(all(pins[k]['main_sha']==p['commit'] for k,p in data['projects'].items()),'Pin changed')
-    results = {}
+    results, daily = {}, {}
     with repositories(data,pins,fetch=True) as roots:
         for key,root in roots.items():
+            daily.update(investigations.check_daily(key,root))
             results.update(cases(key,root,reverse=job=='regenerate'))
-    raw = encode(receipt(origin,results))
+    if set(daily.values())!={'pass'}:
+        print('::warning::One or more fixed daily checks failed. See the generated results.')
+    raw = encode(receipt(origin,results,daily))
     digest = sha(raw)
     print('Generated tests SHA-256',digest)
     with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:

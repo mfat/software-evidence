@@ -52,6 +52,42 @@ class AgentBridge(TestCase):
         self.response.write_bytes(encode(dict(request_sha256=digest, draft=DRAFT)))
         self.fetch.side_effect = AssertionError('A saved request must work offline')
 
+    def test_measured_export_import_review_and_replay_offline(self):
+        self.call('export', '--measured', '--id', self.row['id'], '--out', self.request)
+        self.fetch.side_effect = AssertionError('Saved packets must work offline')
+        packet = read(self.request)
+        self.assertTrue(packet['schema'].endswith('/2'))
+        self.assertEqual(packet['observations'], [])
+        self.assertEqual(packet['behavior']['outcome'], 'not_run')
+        draft = dict(choice=1, observation=1, **{k:DRAFT[k] for k in agent_model.IDEAS})
+        answer = dict(request_sha256=sha(encode(packet)), draft=draft)
+        for edit in [dict(choice=True), dict(observation=True), dict(observation=2),
+                     dict(finding='Invented statement'), dict(support=1)]:
+            self.response.write_bytes(encode(dict(answer, draft=dict(draft, **edit))))
+            self.call(*self.ingest, code=1)
+            self.assertFalse(self.proposal.exists())
+        self.response.write_bytes(encode(answer))
+        self.call(*self.ingest)
+        result = read(self.proposal)
+        self.assertEqual(result['claim']['id'],packet['source_observations'][0]['id'])
+        self.assertEqual(result['draft']['finding'],result['claim']['text'])
+        self.assertEqual(result['claim']['kind'],'source')
+        self.call(*self.replay)
+        self.call('export','--role','verifier','--proposal',self.proposal,
+                  '--out',self.root/'review.json')
+        result['claim']['text'] = 'Another assertion'
+        self.proposal.write_bytes(encode(result))
+        self.call(*self.replay, code=1)
+
+    def test_digest_of_modified_measurement_cannot_replace_replay(self):
+        self.call('export','--measured','--out',self.request)
+        packet = read(self.request)
+        packet['source_observations'][0]['text'] = 'A different property'
+        self.request.write_bytes(encode(packet))
+        draft = dict(choice=1, observation=1, **{k:DRAFT[k] for k in agent_model.IDEAS})
+        self.response.write_bytes(encode(dict(request_sha256=sha(encode(packet)),draft=draft)))
+        self.call(*self.ingest,code=1)
+
     def test_author_offline_round_trip(self):
         self.row['reproduce'] = 'PRIVATE-MARKER'
         self.export()

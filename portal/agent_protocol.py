@@ -2,11 +2,14 @@
 from datetime import date
 import re
 
-from . import agent, agent_model, agent_behavior, agent_tests
+from . import agent, agent_claims, agent_model, agent_behavior, agent_tests
+from .agent_claims import observations
 from .core import encode, load, require, sha
 
 REQUEST = 'software-evidence/agent-request/1'
 AUTHOR = 'software-evidence/external-proposal/1'
+BOUND_REQUEST = 'software-evidence/agent-request/2'
+BOUND_AUTHOR = 'software-evidence/external-proposal/2'
 VERIFIER = 'software-evidence/verification/1'
 REVIEW_FIELDS = ('reason','limitation','follow_up')
 JUDGMENTS = ('consistent','revise','insufficient')
@@ -32,6 +35,30 @@ def _same(left,right):
     require(encode(left)==encode(right),'The report does not match the reconstructed evidence')
 
 
+def measured_request(context, measured):
+    """Use the same selectable observations for a user-supplied agent."""
+    packet = request(context)
+    shape = dict(choice='integer checked source ID',observation='integer observation number',
+                 **{k:'plain text' for k in agent_model.IDEAS})
+    packet.update(schema=BOUND_REQUEST, instructions=agent_model.MEASURED_SYSTEM+'\n'+FORMAT,
+        response_shape=dict(request_sha256='digest',draft=shape),
+        source_observations=[dict(c,choice=i) for i,c in measured['sources'].items()],
+        observations=[dict(c,observation=i) for i,c in enumerate(measured['claims'],1)],
+        behavior=measured['behavior'])
+    return packet
+
+
+def _measured_author(context, packet, answer, measured):
+    agent_model.validate_selection(answer,measured['checks'],
+                                   range(1,max(len(measured['claims']),1)+1))
+    draft, claim = agent_claims.bind(answer,measured)
+    return dict(schema=BOUND_AUTHOR,project=packet['project'],tag=packet['tag'],state='pending_review',
+                origin='external_unverified',record=context['record'],filesha256=context['filesha256'],
+                request_sha256=sha(encode(packet)),answer=answer,draft=draft,claim=claim,
+                proposed_behavior_test='not_run',source_test=measured['checks'][answer['choice']],
+                reviewed_behavior=measured['behavior'])
+
+
 def _external(context, packet, draft, repo):
     rec = context['record']
     choices = [c['id'] for c in packet['checks']]
@@ -51,51 +78,14 @@ def reproduce(context, proposal, repo):
         m = proposal['model']
         check = agent.build(context,repo,proposal['draft'],m['name'],m['token_limit'],proposal['workflow'],
                             date.fromisoformat(proposal['day']),proposal['evidence_sha256'])
+    elif proposal['schema']==BOUND_AUTHOR:
+        measured = agent_claims.measure(context,repo,agent_tests.options(context))
+        check = _measured_author(context,measured_request(context,measured),proposal['answer'],measured)
     else:
         require(proposal['schema']==AUTHOR,'Only author proposals can be reviewed')
         check = _external(context,request(context),proposal['draft'],repo)
     _same(check,proposal)
     return check
-
-
-def observations(proposal):
-    """Translate only the assertions of these exact, freshly replayed test drivers."""
-    checked = proposal['reviewed_behavior']
-    facts, overlaps = [], []
-    if checked['outcome']=='pass':
-        if checked['drivers']=={'probes/agent_website.c':
-                                '2f607c885343ff2bbb2be75c10027048bfdd68d484a7fe6d5b08d8424fd8301f'}:
-            facts = ['Website with plugin details requested one launch of the plugin address.',
-                     'Website without plugin details requested zero launches.',
-                     'Close with plugin details was tested. It requested zero launches.']
-            if re.search(r'\bclose\b',proposal['draft']['open'],re.I):
-                overlaps.append('The open question mentions Close. The test already measured launch requests for Close.')
-        elif checked['drivers']=={'probes/agent_registry.py':
-                                  '746b1e4255c95775245f52568868576d0a842a9a9a2bc9abdbeb4463d243daae'}:
-            facts = ['HEAD read the simulated body zero times. GET read it once.',
-                     'Each call supplied 15 as the timeout. No delay or timeout failure was simulated.']
-        elif checked['drivers']=={'probes/agent_terminal.py':
-                                  '0c04950f30412a2916908e3bae1d2e2911d9782aafebc9ed9a279ffd10544f32'}:
-            facts = ['The macOS path requested a new Ghostty session with the command and merged environment, then requested activation.',
-                     'A launch error returned failure and skipped activation.']
-        elif checked['drivers']=={'probes/agent_tools.py':
-                                  '0b1c191d1aac3d9e74da34e38f1695704a0deb110ba4d64e3370a32cc2716373'}:
-            facts = ['With a tool path, only verbose mode requested the sshpass version. The request specified a two-second timeout.',
-                     'With no tool path, even verbose mode skipped the request.']
-        elif checked['drivers']=={'probes/agent_catalog.c':
-                                  '1eaf56f849d969c9e95eb043071e0f5d2acfca3869992d7d29635db13f59f6bc'}:
-            facts = ['The default request allowed HTTPS. The local override allowed HTTPS and local files.',
-                     'Both specified 60 seconds and 10 MiB. A simulated failed transfer returned an error and no data.']
-        elif checked['drivers']=={'probes/agent_hotkey.c':
-                                  'd9ace3659bb71f137065a21171ea334adf8beb20e601a8c1f6c1173acf334c86'}:
-            facts = ['The shortcut helper requested Close once for an active session and skipped Close without one.',
-                     'It dropped the connection. Stopping again sent no further requests.']
-        else:
-            for adapter in agent_behavior.ADAPTERS.values():
-                if 'driver_sha256' in adapter and checked['drivers']=={adapter['driver']:adapter['driver_sha256']}:
-                    facts = list(adapter['facts'])
-                    break
-    return dict(observed=facts,possible_overlap=overlaps)
 
 
 def request(context, proposal=None, repo=None):
@@ -165,11 +155,17 @@ def review_report(context, packet, review):
 
 
 def consume(context, packet, response, repo):
-    expected = request(context, packet.get('proposal'), repo)
+    if packet.get('schema')==BOUND_REQUEST:
+        measured = agent_claims.measure(context,repo,agent_tests.options(context))
+        expected = measured_request(context,measured)
+    else:
+        expected = request(context,packet.get('proposal'),repo)
     _same(packet,expected)
     field = 'draft' if expected['role']=='author' else 'review'
     require(isinstance(response,dict) and set(response)=={'request_sha256',field}
             and response['request_sha256']==sha(encode(expected)), 'Response is for a different request')
+    if expected['schema']==BOUND_REQUEST:
+        return _measured_author(context,expected,response[field],measured)
     if field=='draft':
         return _external(context,expected,response[field],repo)
     return review_report(context,expected,response[field])
@@ -177,6 +173,7 @@ def consume(context, packet, response, repo):
 
 def replay(context,packet,report,repo):
     field = 'draft' if packet['role']=='author' else 'review'
-    result = consume(context,packet,{field:report[field],'request_sha256':report['request_sha256']},repo)
+    value = report['answer'] if packet.get('schema')==BOUND_REQUEST else report[field]
+    result = consume(context,packet,{field:value,'request_sha256':report['request_sha256']},repo)
     _same(report,result)
     return result

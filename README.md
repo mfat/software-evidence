@@ -12,7 +12,11 @@ A small Python generator serves two audiences. A person can read a question abou
 
 [Read daily findings](https://mfat.github.io/software-evidence/automatic/) · [Reproduce a result](AUTOMATIC.md) · [Use your own agent](https://mfat.github.io/software-evidence/agents/) · [View agent runs and review artifacts](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml) · [Control the model and replay tests](AGENT.md)
 
-The read-only agent takes one pending release call per app each day, drafts an explanation and a behavioral test, and runs a source check with a modified control. It runs a separate behavior check only where a matching reviewed driver exists. A different model reviews the draft on a fresh runner after the checks are repeated. Anyone can also copy a request, use any agent that returns JSON and verify the reply against a local release clone. Actions artifacts contain unapproved proposals and separate opinions. A separate checker replays the results and appends reproducible observations to a public archive. Source-only checks, simulated behavior and withheld findings are labeled separately.
+The daily workflow takes one pending release call per eligible app. **Checks run before drafting.** The worker tests each available source assertion against the original code and an edited control. Where a reviewed test exists, it also exercises the release function with simulated dependencies. The agent selects an observation and suggests a follow-up experiment. The checker supplies the exact finding, source line and limits. The suggestion stays unexecuted.
+
+A second worker reproduces the observations before another model reviews the draft. A separate job checks the citation against the replayed results. Public entries distinguish simulated behavior, source checks and withheld findings. New findings link each observation to its release line and checked record. The reviewer’s opinion concerns the draft and cannot approve it.
+
+To [use your own agent](AGENT.md#use-your-own-agent), copy a v2 request, keep the matching JSON and replay the response against your local release clone. The agent returns numeric selections and a test idea. The bridge also accepts v1 requests for existing integrations. External replies stay local.
 
 ## Release investigations
 
@@ -22,15 +26,23 @@ Each of the 28 questions per app links to the release code, a behavioral test wi
 
 ## Generated behavior tests
 
-[See all 116 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
+[See all 236 inputs and results](https://mfat.github.io/software-evidence/investigations/generated.html) · [Download JSON](https://mfat.github.io/software-evidence/investigations/generated.json) · [Run locally](AUTOMATION.md#generated-inputs)
 
-Two GitHub runners generate and exercise the same 66 SSH Pilot and 50 Flickterm cases in opposite orders. They vary the inputs to 11 release functions. Examples include partial daemon messages, missing keyring entries, HTTP errors, file links and plugin locks. The build requires their results to match. A failure stays visible and removes the affected function’s summary. The tests use simulated services.
+| Release | Generated input combinations | Call locations in generated tests | Functions containing those calls | Call locations with a daily behavior check |
+|---|---:|---:|---:|---:|
+| SSH Pilot v6.6.10 | 114 | 9 | 9 | 11 |
+| Flickterm v0.1.16 | 122 | 11 | 9 | 13 |
+| **Total** | **236** | **20** | **18** | **24** |
+
+The [subprocess driver](probes/matrix_subprocess.py) compares three SSH Pilot password helpers using simulated command results. The [plugin driver](probes/matrix_plugins.c) checks six Flickterm call locations, including three inside the same startup function. Each driver uses a reviewed set of inputs. These counts describe selected operations. The daily checks overlap the generated tests, and neither count measures whole-app coverage.
+
+Two GitHub runners exercise each group of generated cases in opposite orders. The build requires matching results. A failed case stays visible and removes the affected group’s summary. A simulation can show that an app requested a launch. Whether a real program started remains a separate question.
 
 ## Automated evidence
 
 [SSH Pilot checks](https://mfat.github.io/software-evidence/architecture/#sshpilot/release/evidence) · [Flickterm checks](https://mfat.github.io/software-evidence/architecture/#flickterm/release/evidence) · [Reproduction instructions](AUTOMATION.md)
 
-Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. A separate job runs the five original behavioral tests and 56 release investigations on pinned files. It also exercises the 15 fixed checks available to the daily agent. Their results appear in the job log. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
+Every refresh checks argument patterns for credentials, subprocesses, network communication and plugins. Release jobs run the five original behavioral tests, 56 release investigations and the full set of 24 daily behavior checks on pinned files. Both generated-test workers record the daily results in the [generated report](https://mfat.github.io/software-evidence/investigations/generated.json) under `execution.daily`. The daily findings page counts only archived attempts from the separate agent workflow. Calls that the scanner cannot explain appear under **Awaiting explanation**. The label describes a gap in the automatic checks. It does not imply a security problem. [Agent instructions](AGENTS.md) explain how to work through the queue.
 
 ## Explore the architecture
 
@@ -130,7 +142,10 @@ The first command lists IDs. A requested ID returns one record. Use `verify` for
 | `catalog.json` | Project IDs, index digests, declaration paths and mode |
 | `architecture/inventory.json` | Source calls, rules, file IDs, diagram steps and coverage by revision |
 | `architecture/evidence.json` | Generated source checks, case results and review queues |
-| `investigations/generated.json` | Input domains, individual outcomes, release links, driver hashes and reproduction limits |
+| `investigations/generated.json` | Input domains, individual outcomes, daily check results, release links, driver hashes and reproduction limits |
+| `agents/<project>.json` | Current author request with numbered source checks and any measured behavior, when a call is eligible |
+| `automatic/report.json` | Daily attempts with findings and reviewer recommendations. New findings include individual observation IDs and citation markers. |
+| `automatic/records/<sha256>.json` | Reproducible receipt for a single app and workflow attempt |
 | `architecture/probes.json` | Per-case outcomes, source and test digests, environment and workflow attempt |
 | `history/catalog.json` | Release entries and correction links |
 | `snapshot.json` | Observation time, current branch, release and public issue metadata |

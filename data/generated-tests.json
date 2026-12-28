@@ -477,5 +477,436 @@
       "With settings available, it registered the two settings actions and requested a shortcut update. Only the enabled background setting led to a request to keep the application running."
     ],
     "limit": "Simulated services record the startup requests. The test cannot show whether a plugin loads, the desktop registers a shortcut or the process stays alive."
+  },
+  "passrun": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "8de79452ac079cbd017d351e38c1a46c871dcf9d8ef3246c1aa2e02194d637f9",
+    "path": "src/sshpilot/secret_storage.py",
+    "blob": "281f6ccc4277bd0732de8cc27f2e2ce50fc82685",
+    "line": 767,
+    "filesha256": "bf445e5d4eb6b15f9e2442bdf7754f5d30e2a4f77d9b80b94ef092ef30d63de0",
+    "driver_sha256": "753025d1b8c6b273f042ce6301223e67ff376181040dc82e7175df143fc9beb6",
+    "driver": "probes/matrix_subprocess.py",
+    "lines": [
+      766,
+      775
+    ],
+    "family": "subprocess",
+    "axes": [
+      {
+        "name": "Input",
+        "values": [
+          "Missing",
+          "Empty",
+          "Single line",
+          "Multiline Unicode"
+        ]
+      },
+      {
+        "name": "Simulated command",
+        "values": [
+          "Exit 0",
+          "Exit 1",
+          "OS error",
+          "Timeout"
+        ]
+      }
+    ],
+    "question": "How does the pass helper hand input to the command?",
+    "method": "Vary the supplied text and process outcome. Compare the recorded arguments, input bytes, environment, timeout, returned result and propagated errors.",
+    "facts": [
+      "The pass helper kept the supplied arguments separate from the input. It sent text as UTF-8 bytes and distinguished empty input from missing input.",
+      "It requested the supplied 120-second timeout and returned both exit results unchanged. The simulated timeout and OS error reached the caller."
+    ],
+    "limit": "The pass command, timeout setting and environment are fixtures. This does not run pass, use GPG or test how callers handle errors."
+  },
+  "bwrun": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "45c10e3ce3b7ce342d370c3fd4be4cd34ca9de819d14bb2b6e6a5b08aba3a388",
+    "path": "src/sshpilot/secret_storage.py",
+    "blob": "281f6ccc4277bd0732de8cc27f2e2ce50fc82685",
+    "line": 1001,
+    "filesha256": "bf445e5d4eb6b15f9e2442bdf7754f5d30e2a4f77d9b80b94ef092ef30d63de0",
+    "driver_sha256": "753025d1b8c6b273f042ce6301223e67ff376181040dc82e7175df143fc9beb6",
+    "driver": "probes/matrix_subprocess.py",
+    "lines": [
+      976,
+      1011
+    ],
+    "family": "subprocess",
+    "axes": [
+      {
+        "name": "Input",
+        "values": [
+          "Missing",
+          "Multiline Unicode"
+        ]
+      },
+      {
+        "name": "Descriptors",
+        "values": [
+          "None",
+          "Two"
+        ]
+      },
+      {
+        "name": "Simulated command",
+        "values": [
+          "Exit 0",
+          "Exit 1",
+          "OS error",
+          "Timeout"
+        ]
+      }
+    ],
+    "question": "Does the Bitwarden helper close forwarded file descriptors when a command fails?",
+    "method": "Supply either zero or two simulated descriptors. Vary the input and process outcome. Check all arguments, standard input, the environment, timeout and the sequence of launch and close requests.",
+    "facts": [
+      "The Bitwarden helper forwarded both supplied descriptors and requested one close for each after the call, including on timeout and OS error. With no descriptors it omitted the forwarding option.",
+      "The test session token went into the copied environment. The supplied bytes went to standard input."
+    ],
+    "limit": "The Bitwarden command, environment forwarding helper, descriptors and close operations are simulated. This does not test access to a vault or real descriptor cleanup."
+  },
+  "rbwrun": {
+    "project": "sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "record": "6dc48ec06c09c8a3556a38d17f209dd5ebd8978c9a58e28a34f9f14ba3f0b0f1",
+    "path": "src/sshpilot/secret_storage.py",
+    "blob": "281f6ccc4277bd0732de8cc27f2e2ce50fc82685",
+    "line": 1980,
+    "filesha256": "bf445e5d4eb6b15f9e2442bdf7754f5d30e2a4f77d9b80b94ef092ef30d63de0",
+    "driver_sha256": "753025d1b8c6b273f042ce6301223e67ff376181040dc82e7175df143fc9beb6",
+    "driver": "probes/matrix_subprocess.py",
+    "lines": [
+      1956,
+      1991
+    ],
+    "family": "subprocess",
+    "axes": [
+      {
+        "name": "Input",
+        "values": [
+          "Missing",
+          "Multiline Unicode"
+        ]
+      },
+      {
+        "name": "Descriptors",
+        "values": [
+          "None",
+          "Two"
+        ]
+      },
+      {
+        "name": "Simulated command",
+        "values": [
+          "Exit 0",
+          "Exit 1",
+          "OS error",
+          "Timeout"
+        ]
+      }
+    ],
+    "question": "Does the rbw helper close forwarded file descriptors when a command fails?",
+    "method": "Supply either zero or two simulated descriptors. Vary the input and process outcome. Check all arguments, standard input, the environment, timeout and the sequence of launch and close requests.",
+    "facts": [
+      "The rbw helper forwarded both supplied descriptors and requested one close for each after the call, including on timeout and OS error. With no descriptors it omitted the forwarding option.",
+      "The helper selected PINENTRY_USER_DATA for forwarding and passed the supplied text as UTF-8 bytes on standard input."
+    ],
+    "limit": "The rbw command, environment forwarding helper, descriptors and close operations are simulated. This does not test access to a vault or real descriptor cleanup."
+  },
+  "addin": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "038206f6199d6586f4eefb9961a6dfebf22f04cb9c57d2e684625219cec6f8ec",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 374,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      370,
+      375
+    ],
+    "family": "plugins",
+    "target": 1,
+    "axes": [
+      {
+        "name": "Application",
+        "values": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "name": "Extension",
+        "values": [
+          "First",
+          "Second"
+        ]
+      },
+      {
+        "name": "Callbacks",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "Which application and extension receive an addin load request?",
+    "method": "Call the extension-added handler once or twice. Track the exact extension and application passed to the simulated addin loader.",
+    "facts": [
+      "Each callback forwarded its supplied extension and application exactly once.",
+      "Two callbacks produced two requests for the same pair."
+    ],
+    "limit": "The test calls the handler directly. It does not register a real extension or execute its code."
+  },
+  "shutdown": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "f7ecdb3744fe540534aa49a75935a3cc6d68918edff6ae2eba55cc7c2e5fd537",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 397,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      391,
+      402
+    ],
+    "family": "plugins",
+    "target": 2,
+    "axes": [
+      {
+        "name": "Addin set",
+        "values": [
+          "Missing",
+          "Present"
+        ]
+      },
+      {
+        "name": "Settle timer",
+        "values": [
+          "Idle",
+          "Active"
+        ]
+      },
+      {
+        "name": "Shutdown calls",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "What happens to the plugin guard on a repeated shutdown?",
+    "method": "Record timer cancellation, guard cleanup, disconnection and the request to visit the addins. Repeat shutdown with the state left by the first call.",
+    "facts": [
+      "Every shutdown requested an end to the plugin guard. An active settle timer was cleared first.",
+      "Only the first shutdown with an addin set requested disconnection and enumeration, in that order."
+    ],
+    "limit": "The recorder replaces timers, the guard and extension enumeration. It does not unload plugins or verify cleanup on disk."
+  },
+  "reset": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "e24763846dcbfc89bf3fba325e2fb637578e172a6683cebfb29126d89dc1c6ae",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 689,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      625,
+      704
+    ],
+    "family": "plugins",
+    "target": 3,
+    "axes": [
+      {
+        "name": "Settings",
+        "values": [
+          "Absent",
+          "Explicitly empty",
+          "Plugin enabled",
+          "Bundled defaults"
+        ]
+      },
+      {
+        "name": "Startup",
+        "values": [
+          "Normal",
+          "Forced"
+        ]
+      },
+      {
+        "name": "Guard",
+        "values": [
+          "Clear",
+          "Tripped"
+        ]
+      }
+    ],
+    "question": "When does plugin startup request a reset of the recovery marker?",
+    "method": "Vary the settings and simulated recovery marker. Check which startup requests create an engine, request a reset or inspect the guard.",
+    "facts": [
+      "Only forced startup with an explicitly empty selection requested a reset. Normal startup with empty or absent settings skipped engine creation.",
+      "With an enabled plugin or bundled defaults, startup inspected the guard and skipped the reset."
+    ],
+    "limit": "This tests engine startup decisions. Settings, installed files, recovery and plugin loading are simulated."
+  },
+  "pause": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "9ccd0cb71d3cb6ead01fefb8128e7813c086aac7b64a74099e2a2bffb2172a82",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 690,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      625,
+      704
+    ],
+    "family": "plugins",
+    "target": 4,
+    "axes": [
+      {
+        "name": "Default choice",
+        "values": [
+          "Bundled plugin",
+          "Same name in user folder",
+          "Explicitly empty",
+          "Read-only empty"
+        ]
+      },
+      {
+        "name": "Startup",
+        "values": [
+          "Normal",
+          "Forced"
+        ]
+      },
+      {
+        "name": "Guard",
+        "values": [
+          "Clear",
+          "Tripped"
+        ]
+      }
+    ],
+    "question": "Can the simulated recovery guard pause startup with bundled defaults?",
+    "method": "Offer one bundled plugin or a user plugin of the same name. Compare the requested defaults and the response to the guard with explicit and read-only empty selections.",
+    "facts": [
+      "The default write included the bundled plugin and excluded the same-name user plugin. Both default paths checked the guard.",
+      "A tripped guard on either default path requested a settings-change listener and skipped applying the selection. Explicit and read-only empty selections skipped the guard check."
+    ],
+    "limit": "The fixture supplies plugin locations and marker state. It records settings requests without installing plugins, writing settings or firing callbacks."
+  },
+  "attach": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "744bc8a0967e920d47020508cf627672e2aebd4921cbb55d1d8edd2ebefc2c7d",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 702,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      625,
+      704
+    ],
+    "family": "plugins",
+    "target": 5,
+    "axes": [
+      {
+        "name": "Windows",
+        "values": [
+          "None",
+          "One terminal",
+          "Other then terminal",
+          "Two terminals"
+        ]
+      },
+      {
+        "name": "Engine",
+        "values": [
+          "Already started",
+          "Start normally",
+          "Start paused"
+        ]
+      }
+    ],
+    "question": "Does paused startup still request plugin attachment to existing windows?",
+    "method": "Start with one enabled plugin and vary the initial engine state, recovery guard and window list. Record the recipient and order of every attachment request.",
+    "facts": [
+      "Both normal and paused startup requested attachment once per terminal window in list order. The other window received no request.",
+      "An already started engine produced no additional attachment requests."
+    ],
+    "limit": "The recorder replaces window identification and attachment. It cannot establish that any extension becomes active."
+  },
+  "pluginlist": {
+    "project": "flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "record": "dd41d37a85a82d8eee25506f4f5ffce58004d1e2e6bbefa3b296b3d6beb8ede4",
+    "path": "src/flick-plugins.c",
+    "blob": "161853a391b39bf3c74e1e3a05d6ad2e55ddeb1d",
+    "line": 709,
+    "filesha256": "b9687684b37efd0fe9bd2635134631d4d27e8401bbb03a60e3a3cb55691ad5d2",
+    "driver_sha256": "0053a586064f5b950fbee08c6a31b0f60a9a7ef43553339dfb61a2225bef6fdf",
+    "driver": "probes/matrix_plugins.c",
+    "lines": [
+      625,
+      711
+    ],
+    "family": "plugins",
+    "target": 6,
+    "axes": [
+      {
+        "name": "Settings",
+        "values": [
+          "Absent",
+          "Explicitly empty",
+          "Plugin enabled"
+        ]
+      },
+      {
+        "name": "Engine",
+        "values": [
+          "Missing",
+          "Already started"
+        ]
+      },
+      {
+        "name": "List requests",
+        "values": [
+          "One",
+          "Two"
+        ]
+      }
+    ],
+    "question": "Does asking for the plugin list start the engine with no plugins selected?",
+    "method": "Run the list helper and the release startup routine together. Compare a missing engine with an existing one and request the list again.",
+    "facts": [
+      "The first request for a missing engine requested startup even with absent or explicitly empty settings. The helper returned the simulated engine as the list.",
+      "A second request reused the engine. An existing engine triggered no initialization."
+    ],
+    "limit": "The fixture supplies the engine and settings. It does not verify which plugins appear in the list or the preferences window."
   }
 }

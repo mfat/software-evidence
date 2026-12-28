@@ -85,9 +85,13 @@ def _section(key, suites, revision):
     app = selected[0][1]
     commit = app['commit']
     require(re.fullmatch(OID, commit), 'Invalid application revision')
+    count = sum(len(s['cases']) for _,s in selected)
+    links = ''.join(f'<li><a href="#{e(n)}">{e(s["question"])}</a></li>' for n,s in selected)
     return f'''<section id="{key}"><div class="heading">
 <h2>{APPS[key]} <small>{e(app['tag'])}</small></h2>
 <a href="https://github.com/mfat/{key}/commit/{commit}">Release {commit[:12]}</a></div>
+<details class="replay"><summary>Browse {count} inputs at {len(selected)} code locations</summary>
+<ul>{links}</ul></details>
 <details class="replay"><summary>Reproduce these tests offline</summary>
 <p>Use the linked evidence revision on Linux with Git, Python 3.12 and GCC.
 Place a clone of {APPS[key]} containing this release beside the evidence repository.

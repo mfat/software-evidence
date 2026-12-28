@@ -7,7 +7,7 @@ import re
 import stat
 import sys
 
-from . import agent_protocol, agent_queue
+from . import agent_claims, agent_protocol, agent_queue, agent_tests
 from .agent import ERRORS, KEYS
 from .core import DIGEST, decode, encode, require, sha
 
@@ -58,7 +58,7 @@ def _restore(project, item, repo):
     return agent_queue.prepare(dict(record, state='unresolved', note=None), repo)
 
 
-def export_request(project, repo, role='author', ident=None, proposal=None):
+def export_request(project, repo, role='author', ident=None, proposal=None, *, measured=False):
     """Only author export reads the live queue. A verifier starts from a saved proposal."""
     if role == 'author':
         require(proposal is None, 'Author requests take no proposal')
@@ -69,6 +69,10 @@ def export_request(project, repo, role='author', ident=None, proposal=None):
                 'A verifier needs one saved proposal')
         original = _read(proposal)
         context = _restore(project, original, repo)
+    if measured:
+        require(role=='author', 'Only author exports can pre-run tests')
+        result = agent_claims.measure(context,repo,agent_tests.options(context))
+        return agent_protocol.measured_request(context,result)
     return agent_protocol.request(context, proposal=original, repo=repo)
 
 
@@ -94,6 +98,7 @@ def main(argv=None):
     for cmd in (ingest, replay):
         cmd.add_argument('--request', type=Path, required=True, help='Original request JSON')
     export.add_argument('--role', choices=('author', 'verifier'), default='author')
+    export.add_argument('--measured',action='store_true',help='Run the approved tests before author export')
     export.add_argument('--id', help='Full eligible release record ID for an author request')
     export.add_argument('--proposal', type=Path, help='Existing author proposal for verifier requests')
     ingest.add_argument('--response', type=Path, required=True, help='Response from your agent')
@@ -108,7 +113,7 @@ def main(argv=None):
         if args.action != 'replay':
             require(not args.out.exists() and not args.out.is_symlink(), 'Choose a new output file')
         if args.action == 'export':
-            packet = export_request(args.project, args.git, args.role, args.id, args.proposal)
+            packet = export_request(args.project, args.git, args.role, args.id, args.proposal,measured=args.measured)
             digest = _save(args.out, packet, REQUEST_LIMIT)
             print(args.project, args.role, 'request_sha256', digest)
         else:

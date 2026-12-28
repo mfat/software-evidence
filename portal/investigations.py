@@ -166,9 +166,9 @@ def validate(receipt, origin):
 def check_daily(key, repo):
     """Smoke-test every fixed daily driver, independently of the rotating model jobs.
 
-    These observations stay in the run log. Only the separate receipt workflow can
-    publish a daily finding. Use the same runner as a real proposal and verify each
-    driver still has a matching interpretation before treating it as available.
+    The generated report binds the outcomes of both read-only jobs. They inform
+    portable requests. Only the separate receipt workflow can publish a daily
+    finding. Check the interpretation before treating a driver as available.
     """
     from . import agent_behavior, agent_protocol
     commit = probe_runner.PINS[key][0]
@@ -183,7 +183,7 @@ def check_daily(key, repo):
         context = dict(record=record,filesha256=sha(sources[record['path']][1]))
         result = agent_behavior.run(context,repo)
         if result['outcome']=='pass':
-            facts = agent_protocol.observations(dict(reviewed_behavior=result,draft={'open':''}))
+            facts = agent_protocol.observations(dict(record=record,reviewed_behavior=result,draft={'open':''}))
             require(facts['observed'], 'No matching interpretation for this daily driver')
         results[ident] = result['outcome']
         print('Daily driver',key,commit,adapter['driver'],ident,result['outcome'])

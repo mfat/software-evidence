@@ -31,6 +31,42 @@ def _source(base, line, title):
     return f'<a href="{base}#L{line}">{e(title)}{icon("ext")}</a>'
 
 
+def _observations(row, source):
+    """Keep repeated observations addressable within the exact checked record."""
+    if row['status'] == 'withheld':
+        return ''
+    if 'claims' not in row:
+        # Older records predate claim IDs. Preserve their original observations.
+        items = ''.join(f'<li>{e(fact)}</li>' for fact in row['findings'])
+        return f'<ul class="facts">{items}</ul>' if items else ''
+    digest = row['receipt_sha256']
+    seen, items = set(), []
+    for claim in row['claims']:
+        ident, kind, text = claim['id'], claim['kind'], claim['text']
+        require(isinstance(ident, str) and re.fullmatch(DIGEST, ident) and ident not in seen
+                and type(claim['cited']) is bool and isinstance(text, str) and text.strip()
+                and (kind == 'source' or (kind == 'behavior' and row['status'] == 'behavior'
+                                          and row['behavior'] == 'pass')),
+                'Invalid checked observation')
+        seen.add(ident)
+        anchor = f'claim-{digest}-{ident}'
+        scope = ('<span class="badge behavior">Simulated test</span>' if kind == 'behavior'
+                 else '<span class="badge source_only">Source check</span>')
+        cited = '<span>Cited in the draft</span>' if claim['cited'] else ''
+        location = _source(source, claim['line'], f"Line {claim['line']}")
+        items.append(f'''<li id="{anchor}">
+<div class="meta">{scope}{cited}</div>
+<p>{e(text)}</p>
+<div class="claim-links"><a href="#{anchor}" title="Observation ID {ident}"
+aria-label="Permalink for observation {ident}">ID <code>{ident[:12]}</code></a>
+{location}<a href="./records/{digest}.json">Checked record</a></div></li>''')
+    if not items:
+        return ''
+    question = row.get('open_question')
+    follow_up = f'<p class="follow-up"><strong>Open question</strong> {e(question)}</p>' if question else ''
+    return f'<ul class="observations" aria-label="Checked observations">{"".join(items)}</ul>{follow_up}'
+
+
 def _details(row, source):
     checks = []
     for check in row['checks']:
@@ -80,10 +116,6 @@ def _entry(row):
     if row['current']:
         release = 'Selected release'
         inventory = f'''<a href="../architecture/index.html#{key}/release/{row['id']}">Inspect call</a>'''
-    facts = ''
-    if row['findings'] and status != 'withheld':
-        items = ''.join(f'<li>{e(fact)}</li>' for fact in row['findings'])
-        facts = f'<ul class="facts">{items}</ul>'
     prefix = ''
     if status == 'source_only':
         prefix = '<strong>Behavior not tested.</strong> '
@@ -96,7 +128,7 @@ def _entry(row):
 <h3 id="title-{digest}"><a href="#{digest}"><code>{e(row['symbol'])}</code></a></h3>
 <div class="file">{location}</div>
 <p class="reason">{prefix}{e(row['reason'])}</p>
-{facts}
+{_observations(row, base)}
 <div class="limit"><strong>Limits</strong> {e(row['limit'])}</div>
 {_details(row, base)}
 <div class="links">{inventory}
@@ -186,6 +218,8 @@ Only the behavior described in that test was checked.</p>
 <p><strong>Source only</strong> describes the code. A control changes part of the excerpt to see
 whether the check can tell the difference. This check does not run the app.</p>
 <p><strong>Withheld</strong> means no finding was published for that call. The record explains why.</p>
+<p>When an observation has an ID, select it to link to that result. <strong>Cited in the draft</strong>
+identifies the evidence the author used. The second agent reviews the draft separately.</p>
 <p>Machine checks and agent recommendations grant no approval.
 <a href="{GUIDE}">Learn how to replay a result offline {icon('ext')}</a></p></details>
 <div class="layout">{_navigation(groups, report['archive_commit'])}<div>{sections}</div></div>

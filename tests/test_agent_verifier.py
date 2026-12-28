@@ -195,8 +195,13 @@ class HostedVerifier(TestCase):
         self.assertEqual(report['review']['judgment'],'insufficient')
 
     def test_failed_behavior_is_recorded_without_retry(self):
-        self.proposal['reviewed_behavior']['outcome']='fail'
-        behavior=self.stub(protocol.agent_behavior,'run',return_value=self.proposal['reviewed_behavior'])
+        # A failed check must be present before drafting. A post-hoc edit
+        # would also invalidate the author prompt digest.
+        failed=dict(self.proposal['reviewed_behavior'],outcome='fail')
+        behavior=self.stub(protocol.agent_behavior,'run',return_value=failed)
+        self.proposal=agent.build(self.context,self.root,DRAFT,model.DEFAULT,640,
+                                  self.run,date(2026,12,28),sha(encode(self.evidence)))
+        behavior.reset_mock()
         self.job()
         with redirect_stdout(StringIO()):
             self.assertEqual(verifier.main(),1)

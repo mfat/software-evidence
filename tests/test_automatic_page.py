@@ -48,6 +48,61 @@ class Markup(HTMLParser):
 
 
 class AutomaticPage(TestCase):
+    def test_claims_link_their_release_lines_and_attempts(self):
+        source = dict(id='1'*64, kind='source', text='The source calls a launcher.', line=31, cited=False)
+        measured = dict(id='2'*64, kind='behavior', text='One launch was requested.', line=36, cited=True)
+        rows = [entry(n, 'flickterm', claims=[source, measured], advisory='insufficient',
+                      open_question='How does the desktop respond?', findings=['EXCLUDED'])
+                for n in (2, 1)]
+        html = render(*rows)
+        doc = Markup(html)
+        self.assertEqual(len(doc.ids), len(set(doc.ids)))
+        for row in rows:
+            receipt = row['receipt_sha256']
+            self.assertEqual(doc.links.count(f'./records/{receipt}.json'), 3)
+            for claim in row['claims']:
+                anchor = f"claim-{receipt}-{claim['id']}"
+                self.assertIn(anchor, doc.ids)
+                self.assertIn('#' + anchor, doc.links)
+                href = f"https://github.com/mfat/flickterm/blob/{row['commit']}/src/one%20file.py"
+                self.assertIn(f"{href}#L{claim['line']}", doc.links)
+                self.assertEqual(html.count(claim['text']), 2)
+        self.assertEqual(html.count('<span>Cited in the draft</span>'), 2)
+        self.assertEqual(html.count('>Simulated test</span>'), 2)
+        self.assertEqual(html.count('>Source check</span>'), 2)
+        self.assertIn(rows[0]['open_question'], html)
+        self.assertIn('Insufficient evidence', html)
+        self.assertNotIn('EXCLUDED', html)
+
+    def test_claims_are_inert_and_withheld_checks_publish_no_claim_or_question(self):
+        text = '<b onclick="action()">Look</b>'
+        claim = dict(id='a'*64, kind='source', text=text, line=12, cited=True, draft='EXCLUDED')
+        row = entry(1, claims=[claim], status='source_only', behavior='not_run', driver=None,
+                    open_question=text, findings=['EXCLUDED'])
+        html = render(row)
+        self.assertEqual(html.count('&lt;b onclick=&quot;action()&quot;&gt;Look&lt;/b&gt;'), 2)
+        self.assertNotIn(text, html)
+        self.assertNotIn('EXCLUDED', html)
+        self.assertNotIn('Simulated test', html)
+        self.assertIn('Behavior not tested.', html)
+        for changes in (dict(status='withheld'), dict(claims=[])):
+            html = render(dict(row, **changes))
+            self.assertNotIn('claim-', ' '.join(Markup(html).ids))
+            self.assertNotIn('Look', html)
+            self.assertNotIn('EXCLUDED', html)
+
+    def test_invalid_claims_cannot_imply_unsupported_runtime_results(self):
+        claim = dict(id='a'*64, kind='source', text='The source calls a launcher.', line=12, cited=False)
+        row = entry(1, status='source_only', behavior='not_run')
+        for change in (dict(kind='behavior'), dict(kind='review'), dict(cited=1), dict(text=''),
+                       dict(id='bad-target'), dict(line=False), dict(line=0)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                render(dict(row, claims=[dict(claim, **change)]))
+        with self.assertRaises(ValueError):
+            render(dict(row, claims=[claim, claim]))
+        with self.assertRaises(ValueError):
+            render(entry(2, behavior='error', claims=[dict(claim, kind='behavior')]))
+
     def test_empty_archive(self):
         html = render(archive=None)
         doc = Markup(html)

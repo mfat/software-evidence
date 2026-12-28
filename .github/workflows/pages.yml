@@ -49,11 +49,11 @@ jobs:
       - name: Run isolated tests on allowlisted release files
         id: cases
         run: python3 -B -m portal.probe_runner --actions
-      - name: Exercise release investigations and all fixed daily drivers
+      - name: Exercise release investigations
         id: pilot
-        run: python3 -B -m portal.investigations --actions --with-daily
+        run: python3 -B -m portal.investigations --actions
 
-      - name: Generate and exercise isolated input combinations
+      - name: Exercise fixed daily checks and generated combinations
         id: combinations
         run: python3 -B -m portal.matrix --actions
       - name: Replay archived release checks independently of the agent workflow

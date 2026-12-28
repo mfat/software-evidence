@@ -23,10 +23,12 @@ class MatrixPage(TestCase):
 
     def test_combinations_controls_sources_and_replay(self):
         html = matrix_page.render(self.report).decode()
-        self.assertIn('116 of 116 input combinations passed', html)
-        self.assertIn('across 11 code locations', html)
-        self.assertEqual(html.count('<th scope="row">'), 116)
-        self.assertEqual(html.count('Only the first input changes.'), 11)
+        self.assertIn('236 of 236 input combinations passed', html)
+        self.assertIn('across 20 code locations', html)
+        self.assertIn('Browse 114 inputs at 9 code locations', html)
+        self.assertIn('Browse 122 inputs at 11 code locations', html)
+        self.assertEqual(html.count('<th scope="row">'), 236)
+        self.assertEqual(html.count('Only the first input changes.'), 20)
         self.assertIn('Compare rows 1 and 7.', html)
         self.assertIn('href="index.html"', html)
         self.assertIn('href="generated.json"', html)
@@ -55,7 +57,7 @@ class MatrixPage(TestCase):
         for name, outcome in [('registry', 'fail'), ('rescan', 'error')]:
             self.suites[name]['cases'][-1]['outcome'] = outcome
         html = matrix_page.render(self.report).decode()
-        self.assertIn('114 of 116 input combinations passed', html)
+        self.assertIn('234 of 236 input combinations passed', html)
         self.assertEqual(html.count('Finding withheld.'), 2)
         self.assertEqual(html.count('<details open>'), 2)
         self.assertIn('>Failed</span>', html)

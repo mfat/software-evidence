@@ -14,7 +14,9 @@ class CasePlans(TestCase):
     def test_pinned_domains_and_driver_bytes(self):
         plans = case_plans.load_plans()
         expected = dict(registry=12, bitwarden=10, website=9, rescan=4,
-                        master=16, password=12, framing=8, keyring=8, filelink=12, guard=16, startup=9)
+                        master=16, password=12, framing=8, keyring=8, filelink=12, guard=16, startup=9,
+                        passrun=16, bwrun=16, rbwrun=16, addin=8, shutdown=8, reset=16, pause=16,
+                        attach=12, pluginlist=12)
         self.assertEqual({n:len(case_plans.inputs(s)) for n,s in plans.items()},expected)
         for spec in plans.values():
             self.assertEqual(sha((BASE/spec['driver']).read_bytes()),spec['driver_sha256'])
@@ -37,6 +39,30 @@ class CasePlans(TestCase):
                     agent_behavior._exercise({},b'',b'',indices)
             directory.assert_not_called()
 
+    def test_shared_driver_cannot_mix_plugin_targets_or_claims(self):
+        first, second = [case_plans.PLANS[k] for k in ('reset','pause')]
+        self.assertEqual(first['driver_sha256'],second['driver_sha256'])
+        self.assertEqual(case_plans.compile_flags(first),['-DEVIDENCE_TARGET=3'])
+        for edit in [dict(target=4), dict(target=True), dict(target='3'), dict(family='other'),
+                     dict(record='c'*64), dict(lines=[1,2]), dict(driver_sha256='0'*64)]:
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                case_plans.compile_flags(dict(first, **edit))
+        result = dict(outcome='pass',drivers={first['driver']:first['driver_sha256']})
+        wrong = dict(agent_behavior.ADAPTERS[first['record']]['record'],id=second['record'])
+        self.assertEqual(agent_protocol.observations(dict(record=wrong,reviewed_behavior=result))['observed'],[])
+
+    def test_missing_or_disagreeing_daily_result_blocks_the_build(self):
+        outcomes = dict.fromkeys(agent_behavior.ADAPTERS,'pass')
+        one = next(iter(outcomes))
+        first = matrix.receipt({}, {}, outcomes)
+        outcomes[one] = 'fail'
+        second = matrix.receipt({}, {}, outcomes)
+        with self.assertRaises(ValueError):
+            matrix.agree(first,sha(encode(second)))
+        del outcomes[one]
+        with self.assertRaises(ValueError):
+            matrix.receipt({}, {}, outcomes)
+
     def test_daily_checks_preserve_old_drivers_and_require_exact_new_digests(self):
         plans = case_plans.PLANS
         daily = dict(case_plans.daily_drivers())
@@ -44,11 +70,11 @@ class CasePlans(TestCase):
         for key in ('registry','website'):
             old = agent_behavior.ADAPTERS[plans[key]['record']]
             self.assertNotEqual(old['driver'],plans[key]['driver'])
-        for adapter in daily.values():
+        for ident,adapter in daily.items():
             for outcome, digest, expected in [('pass',adapter['driver_sha256'],adapter['facts']),
                                              ('fail',adapter['driver_sha256'],[]), ('pass','0'*64,[])]:
                 result = dict(outcome=outcome,drivers={adapter['driver']:digest})
-                self.assertEqual(agent_protocol.observations(dict(reviewed_behavior=result))['observed'],expected)
+                self.assertEqual(agent_protocol.observations(dict(record=dict(adapter['record'],id=ident),reviewed_behavior=result))['observed'],expected)
 
 
 class MatrixExecution(TestCase):
@@ -96,7 +122,7 @@ class MatrixPublication(TestCase):
             app['release']['records'].append(dict(row,id=spec['record']))
             results[name] = ['pass'] * len(case_plans.inputs(spec))
         self.files = {'architecture/evidence.json':encode(dict(projects=projects))}
-        self.first = matrix.receipt(self.origin,results)
+        self.first = matrix.receipt(self.origin,results,dict.fromkeys(agent_behavior.ADAPTERS,'pass'))
 
     def test_replay_disagreement_blocks_publication(self):
         digest = sha(encode(self.first))

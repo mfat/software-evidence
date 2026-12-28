@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .core import BASE, sha, require
-from .case_plans import daily_drivers
+from .case_plans import compile_flags, daily_drivers
 from .inventory_git import source_files
 
 
@@ -82,6 +82,7 @@ def _exercise(adapter, raw, driver, indices=()):
     # Indices are constructed by the local test generator. Never pass supplied text.
     require(type(indices) is tuple and len(indices)<=3 and
             all(type(i) is int and 0<=i<=8 for i in indices), 'Invalid generated input')
+    flags = compile_flags(adapter)
     args = list(map(str,indices))
     start, end = adapter['lines']
     selected = b'\n'.join(raw.splitlines()[start-1:end]) + b'\n'
@@ -101,7 +102,7 @@ def _exercise(adapter, raw, driver, indices=()):
 
         if script.suffix == '.c':
             helper = root/'check'
-            if invoke(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', str(script), '-o', str(helper)]):
+            if invoke(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', *flags, str(script), '-o', str(helper)]):
                 return 'error'
             code = invoke([str(helper), *args])
         else:

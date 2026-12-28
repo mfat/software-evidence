@@ -2,10 +2,11 @@
 from datetime import date
 import re
 
-from . import agent, agent_behavior, agent_protocol, agent_queue, agent_tests, generated, historical
+from . import agent, agent_behavior, agent_claims, agent_protocol, agent_queue, agent_tests, generated, historical
 from .core import DIGEST, OID, TAG, encode, load, require, sha
 
 SCHEMA = 'software-evidence/automatic-receipt/1'
+CITED = 'software-evidence/automatic-receipt/2'
 FIELDS = set('schema project tag record run revision attempt day author_sha256 review_sha256 '
              'filesha256 checks behavior driver_sha256 advisory decision'.split())
 REASONS = {
@@ -37,7 +38,7 @@ def _facts(receipt):
         return []
     result = dict(outcome='pass',drivers={adapter['driver']:receipt['driver_sha256']})
     # Same pinned interpretation as the reviewer. No draft text is read.
-    return agent_protocol.observations(dict(reviewed_behavior=result,draft={'open':''}))['observed']
+    return agent_protocol.observations(dict(record=receipt['record'], reviewed_behavior=result,draft={'open':''}))['observed']
 
 
 def _decision(item):
@@ -48,6 +49,16 @@ def _decision(item):
     if item['behavior']=='not_run':
         return 'structure'
     return 'measured' if _facts(item) else 'unknown'
+
+
+def _claims(item):
+    """Construct only those statements supported by the exact approved measurements."""
+    record, file = item['record'], item['filesha256']
+    if item['decision']=='measured':
+        return agent_claims.behavior_claims(record,file,item['driver_sha256'],_facts(item))
+    if item['decision']=='structure':
+        return [agent_claims.source_claim(record,file,test) for test in item['checks']]
+    return []
 
 
 def base(key,record,run,day,reason):
@@ -71,13 +82,23 @@ def issue(context, author, report):
                 behavior=observed['outcome'],driver_sha256=next(iter(observed['drivers'].values()),None),
                 advisory=report['review']['judgment'])
     item['decision'] = _decision(item)
+    claims = _claims(item)
+    if claims:
+        cited = author['claim']
+        require(cited in claims and cited['id']==report['citation'] and
+                author['draft']['finding']==cited['text'] and
+                author['draft']['support']==cited['line'],'Unverified statement or citation')
+        item.update(schema=CITED,citation=cited['id'],selection=author['draft']['observation'],
+                    claims=[c['id'] for c in claims])
     validate(item)
     return item
 
 
 def validate(item, run=None):
     """Reject arbitrary extra fields, paths, promotions and self-asserted behavior."""
-    require(type(item) is dict and set(item)==FIELDS and item['schema']==SCHEMA,'Bad receipt shape')
+    require(type(item) is dict and item.get('schema') in (SCHEMA,CITED),'Bad receipt shape')
+    cited = item['schema']==CITED
+    require(set(item)==(FIELDS | {'citation','claims','selection'} if cited else FIELDS),'Bad receipt shape')
     key = item['project']
     rec = item['record']
     require(key in agent.KEYS and set(rec)=={'id',*agent_queue._FIELDS}
@@ -102,6 +123,8 @@ def validate(item, run=None):
             'Invalid day or decision')
     checks = item['checks']
     require(type(checks) is list and len(checks)<=2 and type(item['advisory']) is str,'Bad check array')
+    if cited:
+        require(item['decision'] in ('structure','measured'),'Withheld evidence cannot carry a citation')
     if item['decision'] in ('incomplete','mismatch'):
         require(not checks and item['behavior']=='not_run' and item['advisory']=='unavailable'
                 and all(item[k] is None for k in ('author_sha256','review_sha256','filesha256','driver_sha256')),
@@ -128,6 +151,15 @@ def validate(item, run=None):
     else:
         require(item['behavior']=='not_run' and item['driver_sha256'] is None,'No approved driver')
     require(item['decision']==_decision(item),'Publication exceeds the measurements')
+    if cited:
+        expected = [c['id'] for c in _claims(item)]
+        require(expected and len(expected)==len(set(expected)) and item['claims']==expected
+                and type(item['selection']) is int and 1<=item['selection']<=len(expected)
+                and item['citation']==expected[item['selection']-1],'Unverified observation IDs')
+        if item['decision']=='structure':
+            require(item['citation']==expected[0],'Source draft selected a different check')
+    elif run is not None:
+        require(item['decision'] not in ('structure','measured'),'New findings require observation IDs')
 
 
 def replay(item, repo, *, sources=None):
@@ -175,7 +207,11 @@ def entry(item, pin):
     else:
         facts = []
         limit = 'This attempt establishes no behavior. Inspect the run before drawing a conclusion.'
-    return dict(**{k:item[k] for k in ('project','tag','day','run','attempt','revision','behavior','advisory')},
+    extra = {}
+    if item['schema']==CITED:
+        extra['claims'] = [dict(c,cited=c['id']==item['citation']) for c in _claims(item)]
+        extra['open_question'] = agent_claims.question(adapter['driver'] if adapter else None)
+    return dict(**extra,**{k:item[k] for k in ('project','tag','day','run','attempt','revision','behavior','advisory')},
                 **{k:rec[k] for k in ('id','commit','path','line','symbol')},
                 status=state,reason=REASONS[item['decision']],findings=facts,limit=limit,
                 checks=checks,receipt_sha256=sha(encode(item)),

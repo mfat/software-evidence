@@ -2,13 +2,15 @@
 
 [Public results](https://mfat.github.io/software-evidence/automatic/) · [Report JSON](https://mfat.github.io/software-evidence/automatic/report.json) · [Receipt archive](https://github.com/mfat/software-evidence/tree/evidence-history/records) · [Runs](https://github.com/mfat/software-evidence/actions/workflows/evidence-agent.yml)
 
-Once a day, a proposal and a second opinion point the checker at one source call per eligible project. A separate job reproduces the checks from the release. Only the measured facts can appear as findings. No model can approve a claim. These reports make no security assessment, change no TRUST.md declaration and confer no credit for unrelated code paths.
+Once a day, the workflow selects one source call per eligible project and runs the available tests before either model sees the evidence. A separate job reproduces the checks from the release. Only the measured facts can appear as findings. No model can approve a claim. These reports make no security assessment, change no TRUST.md declaration and confer no credit for unrelated code paths.
 
 | Reader label | Evidence required | What remains open |
 |---|---|---|
 | Behavior tested | Two distinct source checks, each with a discriminating edit, plus a passing fixed driver at the exact allowed release, file, call and driver hashes | Real services, GUI interactions, unsupported platforms and inputs outside the simulated cases |
 | Source only | Two distinct source checks and successful edited controls, with no fixed driver | Whether the call ever executes and what happens when it does |
 | Withheld | The checks were incomplete, conflicting, failed, had no approved interpretation or lacked a second assertion | No conclusion for that attempt |
+
+New [version 2 receipts](portal/automatic.py) list the observation IDs and the position and ID selected by the author. Each ID binds a statement and its line to a release record, a file digest and the matching test. For a source check, that test includes the edited control. The [claim builder](portal/agent_claims.py) derives the wording and scope locally. A fresh job must reproduce the selected result and a second, distinct source check. The site links the statements to the release and receipt. Its open question describes a remaining limit. Existing version 1 receipts keep their original format.
 
 The proposal and review JSON stay pending. Their SHA-256 hashes and the reviewer's recommendation are recorded separately. A reviewer may say the draft is insufficient while a fixed test still measures a specific result. For example, a fake launcher can count how many times a dialog requested a launch. It cannot tell us whether a browser opened. The draft and reviewer explanations are never copied to the site. A suggested experiment written in words never runs.
 
