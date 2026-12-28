@@ -10,7 +10,7 @@ APPS = {'sshpilot': 'SSH Pilot', 'flickterm': 'Flickterm'}
 REPO = 'https://github.com/mfat/software-evidence'
 LABELS = {'pass': 'Passed', 'fail': 'Failed', 'error': 'Run error', 'not_run': 'Not run'}
 UNCONFIRMED = {
-    'fail': 'The expected result did not occur.',
+    'fail': 'The test did not observe the expected result before it stopped.',
     'error': 'The test could not establish a result.',
     'not_run': 'The runner did not exercise this step.',
 }
