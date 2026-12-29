@@ -4,13 +4,13 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 1B.** Carry generator and scanner identity into portable source reports. Keep the verification outcomes distinct across HTML, JSON and CLI. Release pins remain unchanged.
+**Next work item · 1C.** Reproduce a known record from an independent clone, test each substitution separately and demonstrate negative outcomes across HTML, JSON and CLI. Release pins remain unchanged.
 
 ## Release decision
 
 | Order | Required outcome | Status | Evidence needed to close |
 | --- | --- | --- | --- |
-| 1 | A reader can verify a specific answer | 1A implemented · 1B next | One portable record reproduced from a clean clone, with negative tests |
+| 1 | A reader can verify a specific answer | 1A and 1B implemented · 1C next | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Pending | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
@@ -47,7 +47,7 @@ The product must work without a hosted AI account or a human security audit. Rea
 ## 1. Make individual answers reproducible
 
 - [x] **1A · First deliverable.** Use the [stream path example](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html#fn-db740e9efe2c383879c4) to answer “Does this function keep the query string when it returns a stream path?” Link the exact release, source span, a query-bearing case, its control, measured results and what callers might do elsewhere. Use one stable record ID in HTML, JSON and CLI output. Generate the same kind of record for an unrelated fixture without adding project names to the implementation.
-- [ ] **1B · Record identity and verdicts.** Include the generator revision or immutable local build identity, scanner and schema versions, project, tag, commit, source scope, test plan when present, environment and observation time. Report internal consistency, independently supplied digest, source replay, behavioral replay and expectation outcome separately. An unavailable check is explicit. Never silently substitute another release, platform or attempt.
+- [x] **1B · Record identity and verdicts.** Include the generator revision or immutable local build identity, scanner and schema versions, project, tag, commit, source scope, test plan when present, environment and observation time. Report internal consistency, independently supplied digest, source replay, behavioral replay and expectation outcome separately. An unavailable check is explicit. Never silently substitute another release, platform or attempt.
 - [ ] **1C · Prove rejection.** Reproduce one good record from an independent clone. Change the file, tag, control, project, platform and generator identity one at a time. Check that each substitution is rejected or marked unavailable. Recompute internal hashes after an edit and confirm a separately retained digest still detects it. Show a matching replay of a failed expectation, a missing case and a run error in HTML, JSON and CLI output.
 
 ### 1A evidence · 29 December 2026
@@ -57,6 +57,21 @@ The product must work without a hosted AI account or a human security audit. Rea
 The acceptance test initially found zero portable answers. The implemented check reproduced a standalone JSON answer using a separate bare clone after the original site and behavior report were removed from the expected paths. All 380 tests passed on a clean export of the implementation. The local fixture uses a synthetic runner. The [publication workflow](.github/workflows/pages.yml) runs that fixture with Docker and requires a separate clean-clone replay of every published answer. Use the GitHub run linked on the answer page and check its final replay job. A failed or missing replay reopens 1A.
 
 Run `python3 -B -m unittest -v tests.test_project_answer` in the generator checkout. Set `PORTAL_DOCKER_TEST=1` on a disposable Docker runner for the container test. The answer ID remains the same across runs. The JSON digest can change. No cases or release versions were added. Full source-report identity and wider rejection checks remain under 1B and 1C.
+
+### 1B evidence · 29 December 2026
+
+[Implementation cf1e1e3](https://github.com/mfat/software-evidence/commit/cf1e1e39f1b1216e8cc42e928650a07fdea6ca6d) · [Source identity tests](tests/test_project_identity.py) · [Reader checks](tests/test_verification_page.py) · [CLI replay](tests/test_behavior_cli.py) · [Five verification fields](PROJECTS.md#read-the-five-checks) · [Publication runs](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
+
+The initial fixture produced a version 1 source report and could not attach the publishing attempt. A clean export of the implementation passed all 388 tests. The offline publisher build and reference validator passed with the same manifest hash as the baseline. The focused suite below passed 19 tests without third-party packages.
+
+```sh
+python3 -B -S -m unittest tests.test_project_identity tests.test_behavior_plan tests.test_behavior_cli tests.test_project_answer tests.test_verification_page
+python3 -B -m unittest discover
+```
+
+The three portable records now carry the generator and scanner digests, record versions, environment, observation time, release, scope and applicable plan. The source-only fixture checked a matching digest, a missing digest, a wrong attempt and an unavailable platform. A synthetic project reproduced four failed controls with a matching replay. Simulating a missing container runner retained the successful source check and marked behavioral replay unavailable. The public answer IDs retain their original namespace. Two program hashes changed in the TVHplayer plan. Its targets, cases and release did not change.
+
+The offline tests use synthetic workers. The [publication workflow](.github/workflows/pages.yml) requires a real container run, agreement between workers, fresh source scans and a separate replay of deployed answers for the same attempt. Check its result for the publishing revision linked from each page. A mismatch reopens 1B. The publisher controls these jobs. The broader substitution tests and demonstrations of negative outcomes remain open under 1C.
 
 ## 2. Follow data across files, with explicit boundaries
 
