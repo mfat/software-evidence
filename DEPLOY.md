@@ -4,6 +4,8 @@ The [production workflow](.github/workflows/pages.yml) runs on every push to mai
 
 The [public catalog](https://mfat.github.io/software-evidence/catalog.json) lists the project indexes and declaration locations. Check the [live snapshot](https://mfat.github.io/software-evidence/snapshot.json) for each project's last successful observation. The repository's data/snapshot.json and docs/ are a dated, reproducible baseline. Scheduled runs publish new observations from an ephemeral checkout without writing to any repository.
 
+The [release rehearsal](evidence/5b/README.md) compares offline builds on two separate runners before the refresh. Each uses a digest-pinned Python image and a [hashed Linux wheel lock](requirements-rehearsal.txt). The build retains the frozen and live manifests outside Pages. After deployment, the source verification job also checks the combined site against the full live manifest.
+
 ## Run now
 
 Open **Actions → Publish software evidence → Run workflow**, select main and run it. Wait for the release tests, build, deploy and public verification jobs. Check each project's checked_at in the live snapshot and follow the two URLs in the catalog's declarations object. GitHub may serve cached files for several minutes.

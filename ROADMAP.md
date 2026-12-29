@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 5B.** Freeze a release candidate and its dependencies, then rehearse publication and replay in two clean environments.
+**Next work item · 5B.** [Rehearse this candidate](evidence/5b/README.md) and collect verified push, manual and scheduled publications at the same commit.
 
 ## Release decision
 
@@ -14,7 +14,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Passed · [4A](evidence/milestone-4a.json), [4B](evidence/milestone-4b.json), [4C](evidence/milestone-4c.json) | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
-| 5 | A release candidate is ready to distribute | [5A](evidence/milestone-5a.json) passed · 5B next | A versioned release report with replay results, distribution terms and a recovery record |
+| 5 | A release candidate is ready to distribute | [5A](evidence/milestone-5a.json) passed · [5B rehearsal](evidence/5b/README.md) in progress | A versioned release report with replay results, distribution terms and a recovery record |
 
 Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
 
@@ -329,6 +329,12 @@ python3 -B -m evidence.replay_5a
 ```
 
 The first trial takes a fresh observation. The [dated replay](evidence/replay_5a.py) rebuilds a separate positive example from both Git commits using the saved observation time and environment metadata. All eight file hashes matched, including the manifest digest `c3a178ad9b6a1f8c03ef8658c710105869329587a07c208289fb7a2007e39447`. These checks establish consistency with supplied inputs. They cannot authenticate a publisher, prove that a policy was followed or assess application safety. Stages 5B and 5C remain open.
+
+### 5B rehearsal · 29 December 2026
+
+[Procedure](evidence/5b/README.md) · [Frozen manifest](evidence/5b/frozen.sha256) · [Validator dependencies](requirements-rehearsal.txt) · [Publication runs](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
+
+The candidate is the commit introducing this rehearsal. Keep it fixed until the three publication types and their post-deployment checks have run. The two offline builds must reproduce the same 80 entries, including release history. Each refreshed publication has its own pre-deployment digest. A rerun of a push cannot fill either of the other two slots. Leave 5B open until the results are recorded.
 
 ## How to keep this plan stable
 
