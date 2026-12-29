@@ -144,9 +144,6 @@ class Verification:
     def bind(self,record,*,registry=None):
         """Record structural agreement before consulting any local Git repository."""
         self.states.update(internal_consistency='match',expectation=record['verification']['expectation'])
-        self.summary.update(pin=record['project'],**{k:record[k] for k in (
-            'schema','origin','observed_at','generator','scanner','environment','scope',
-            'plan_schema','plan_sha256') if k in record})
         if registry is not None:
             self.error='Report does not match the selected project registration'
             self.summary['registry']='mismatch'
@@ -158,6 +155,10 @@ class Verification:
             self.summary['publication_check']='mismatch'
             require(where and self.publication==f"{where['repo']}@{where['run']}.{where['attempt']}",self.error)
             self.summary['publication_check']='match'
+        # Only include record metadata after the requested identity checks agree.
+        self.summary.update(pin=record['project'],**{k:record[k] for k in (
+            'schema','origin','observed_at','generator','scanner','environment','scope',
+            'plan_schema','plan_sha256') if k in record})
         self.states['source_replay']='unavailable'
         self.reason,self.error='generator_mismatch','Use the exact generator commit named in the record'
         check_revision(where)

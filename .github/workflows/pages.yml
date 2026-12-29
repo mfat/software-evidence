@@ -278,6 +278,7 @@ jobs:
           set -euo pipefail
           python3 -B -S -m portal projects check --registry data/onboarding/projects --plans data/onboarding/behavior \
             --site "$RUNNER_TEMP/onboarding" --replay --with-behavior
+          python3 -B -S -m tools.check_reader_privacy --site "$RUNNER_TEMP/onboarding"
           digest=$(sha256sum "$RUNNER_TEMP/onboarding/SHA256SUMS" | cut -d ' ' -f1)
           echo "manifest=$digest" | tee -a "$GITHUB_OUTPUT"
       - name: Inventory pinned releases and current branches, then build the combined site

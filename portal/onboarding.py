@@ -2,7 +2,7 @@
 import re
 
 from . import behavior, project_site, projects
-from .core import BASE, DATA, DIGEST, read, require, sha
+from .core import BASE, DATA, DIGEST, decode, read, require, sha
 
 NAME = 'onboarding'
 PREFIX = NAME + '/'
@@ -47,3 +47,20 @@ def verify_publication(files, catalog, where, expected):
             'Missing or changed trial publication')
     reports = project_site.restore(files, PREFIX)
     require(all(row['origin'] == where for row in reports.values()), 'Wrong trial workflow attempt')
+
+
+def checkpoint(collection, project, call, answers):
+    """Link a matching trial to its immutable, independently replayable publication."""
+    if collection != NAME:
+        return None
+    raw = (BASE / 'evidence/milestone-4b.json').read_bytes()
+    require(sha(raw) == '0a53cde7821d8143581a0216e98a58836d1c888d895eb6c21fcb6013531eb99f',
+            'Changed onboarding checkpoint')
+    proof = decode(raw)
+    saved = proof['projects'].get(project['id'])
+    if not saved or saved['registration'] != project or saved['observation'] != call:
+        return None
+    if any(a['id'] != saved['replay'].get('answer_id') for a in answers):
+        return None
+    root = 'https://github.com/mfat/software-evidence/blob/57b4750d07d63a5c849c53f2743db5a0af2f35c6/evidence/'
+    return proof['date'], root + 'milestone-4b.json', root + '4b/README.md'

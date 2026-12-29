@@ -42,7 +42,7 @@ def _git(directory, *args, stdin=b"", fetch=False):
             cwd=directory, env=env, input=stdin, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, check=True, timeout=120 if fetch else 30).stdout
     except (OSError, subprocess.SubprocessError):
-        raise ValueError(f"Inventory Git {args[0]} failed for {directory.name}") from None
+        raise ValueError(f"Inventory Git {args[0]} failed") from None
 
 
 def _commit(directory, commit):

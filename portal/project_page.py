@@ -111,7 +111,7 @@ def _link(repo, commit, path):
     return f'{repo}/blob/{commit}/{quote(path)}'
 
 
-def _call(row, root, commit, verify, change):
+def _call(row, root, commit, verify, change, selected=None):
     ident = row['id']
     start, end, col = row['line'], row['end'], row['column']
     require(re.fullmatch(DIGEST, ident) and re.fullmatch(DIGEST, row['span_sha256'])
@@ -132,20 +132,22 @@ def _call(row, root, commit, verify, change):
     if change:
         badge += f'<span class="un">{CHANGES[change]}</span>'
     source = _link(root, commit, path)
-    return f"""<details class="op" id="{ident}" data-category="{e(cat)}" data-state="{state}" data-change="{change}">
+    expand = ' open' if ident == selected else ''
+    question = f'<a href="question-{ident}.html">Read the answer</a>' if expand else ''
+    return f"""<details class="op" id="{ident}" data-category="{e(cat)}" data-state="{state}" data-change="{change}"{expand}>
 <summary><span><code>{e(row['symbol'])}</code><small>{e(row['function'])}</small></span>
 <span><b>{e(CATEGORIES.get(cat,cat))}</b><small>{e(path)} · {lines}</small></span>
 <span class="tags">{badge}</span></summary>
 <div class="detail">{content}
 <p class="muted">Detection rule <b>{e(rule)}</b> · {e(RULES.get(rule,''))}</p>
 <div class="source"><a href="{source}#{lines}">{e(path)} · {lines} · column {col}</a>
-<a href="#{ident}">Link to this call</a></div>
+<a href="#{ident}">Link to this call</a>{question}</div>
 <details class="next-check"><summary>Verify this call</summary>
 <p class="hash">Source lines SHA-256 · {row['span_sha256']}</p>
 <code class="recipe">{verify} --id {ident}</code></details></div></details>"""
 
 
-def _revision(key, title, revision, changes, root, verify):
+def _revision(key, title, revision, changes, root, verify, selected=None):
     counts = revision['counts']
     files, calls, commit = revision['files'], revision['calls'], revision['commit']
     actions = Counter(c['category'] for c in calls)
@@ -163,7 +165,7 @@ def _revision(key, title, revision, changes, root, verify):
         ('read','Files read'), ('calls','Calls detected'), ('matched','Source matches'), ('unresolved','Unresolved')))
     options = ''.join(f'<option value="{e(k)}">{e(CATEGORIES.get(k,k))} ({n:,})</option>'
                       for k,n in sorted(actions.items()))
-    rows = ''.join(_call(c,root,commit,verify,changes.get(c['path'],'')) for c in calls)
+    rows = ''.join(_call(c,root,commit,verify,changes.get(c['path'],''),selected) for c in calls)
     if not rows:
         rows = '<p>No supported calls were detected in the files read.</p>'
     return f"""<section id="{key}" aria-labelledby="{key}-heading">
@@ -185,7 +187,7 @@ def _revision(key, title, revision, changes, root, verify):
 <a class="top" href="#top">Back to overview ↑</a></section>"""
 
 
-def render(report,tests=None,answers=(),*,collection=None):
+def render(report,tests=None,answers=(),*,collection=None,selected=None):
     project, snap = report['project'], report['snapshot']
     key, repo, name = project['id'], project['repo'], e(project['name'])
     release, branch = project['commit'], snap['commit']
@@ -225,7 +227,10 @@ def render(report,tests=None,answers=(),*,collection=None):
         review = ' · Branch needs review' if record['review']['state']=='review_required' else ''
         runtime += (f'<h2>Follow a value across files</h2><p><a href="path.html">{e(record["question"])}</a>'
                     f' · <a href="path.json">Path JSON</a>{review}</p>')
-    packet = request(report)
+    packet = request(report, selected)
+    if selected:
+        runtime = (f'<p class="sub"><a href="question-{selected}.html">Selected source question</a> · '
+                   '<a href="history.html">Release history</a></p>') + runtime
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'
              'this release call</a>. This request is for a written suggestion only. The page sends nothing to an agent. The suggestion stays local and untested.</p>'
@@ -245,7 +250,7 @@ The following command lists candidates without executing them. Use the matching 
     if release == branch:
         titles = {'release':f'Selected tag · {tag} and {label}'}
     links = ''.join(f'<a href="#{k}">{v}</a>' for k,v in titles.items())
-    views = ''.join(_revision(k,v,report[k],changes,root,verify) for k,v in titles.items())
+    views = ''.join(_revision(k,v,report[k],changes,root,verify,selected) for k,v in titles.items())
     css = (HERE/'explorer.css').read_text(encoding='utf-8') + CSS + verification_page.CSS
     js = (HERE/'project_page.js').read_text(encoding='utf-8')
     digest = b64encode(hashlib.sha256(js.encode()).digest()).decode()

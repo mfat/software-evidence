@@ -33,7 +33,7 @@ def require(value, message):
 def _unique(pairs):
     result = {}
     for k, v in pairs:
-        require(k not in result, f'Duplicate key {k!r}')
+        require(k not in result, 'Duplicate key in JSON object')
         result[k] = v
     return result
 

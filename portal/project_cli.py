@@ -210,7 +210,8 @@ def main(args):
             packet=decode(raw)
             require(raw==encode(packet),'Use the original request file')
             draft=project_agent.check(report,packet,read(args.response))
-            result=dict(_write(args.out,encode(draft)),state=draft['state'],publication=draft['publication'])
+            saved=_write(args.out,encode(draft))
+            result=dict(sha256=saved['sha256'],state=draft['state'],publication=draft['publication'])
         else:
             raise ValueError('Unknown project command')
     print(json.dumps(result,indent=2))

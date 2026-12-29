@@ -15,7 +15,7 @@ body{overflow-wrap:anywhere}nav,main{max-width:946px}nav{flex-wrap:wrap;padding-
 main a{text-decoration:underline;text-underline-offset:3px}
 main a:hover{text-decoration-thickness:2px}
 a:focus-visible,summary:focus-visible{outline-color:var(--green)}
-.revision{margin:32px 0 12px}.revision strong{color:var(--green)}
+.revision{margin:32px 0 12px;flex-wrap:wrap}.revision a{min-width:0}.revision strong{color:var(--green)}
 h1{max-width:38ch;letter-spacing:-.035em;text-wrap:balance}
 .verdict{margin:20px 0;padding:14px 18px;border-left:4px solid var(--green);background:var(--pale)}
 .verdict strong{color:var(--green);font-size:.9rem}.verdict p{font-size:1.18rem;margin-top:4px}
@@ -46,7 +46,7 @@ def _case(case, anchor):
 <a href="behavior.html#{anchor}-{suffix}">View {label.lower()} in the test report →</a></article>"""
 
 
-def render(record, *, collection=None):
+def render(record, *, collection=None, history=False):
     """Render a validated portable record. Derive all links from pinned identities."""
     ident = _digest(record['id'])
     project = pin(record['project'])
@@ -75,6 +75,7 @@ def render(record, *, collection=None):
     question = e(record['question'])
     locations = ('Keep the registry and plan paths shown here to reproduce this collection.'
                  if collection else 'For custom locations, append <code>--registry DIR --plans DIR</code>.')
+    history_link = '<a href="history.html">Release history</a>' if history else ''
     download = f'answer-{ident}.json'
     css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS+verification_page.CSS
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -82,7 +83,7 @@ def render(record, *, collection=None):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>{question} · {name} {tag}</title><style>{css}</style></head>
 <body><header><nav><a class="home" href="index.html">← {name} source report</a>
-<a href="#verify">Verify this answer</a><a class="download" href="{download}" download>Download answer JSON ↓</a></nav></header>
+<a href="#verify">Verify this answer</a>{history_link}<a class="download" href="{download}" download>Download answer JSON ↓</a></nav></header>
 <main><div class="revision"><strong>{name} {tag}</strong> · <a href="{root}/tree/{commit}">{commit}</a></div>
 <h1>{question}</h1>
 <div class="verdict{warning}"><strong>{title}</strong><p>{e(record['answer'])}</p></div>
@@ -94,7 +95,7 @@ def render(record, *, collection=None):
 <p>The control changes the input and predicts a different result. A pass means the return value and type
 matched the prediction. A failure means they differed. A run error leaves the result unknown.</p>
 <p class="sub"><a href="behavior.html#{anchor}">All cases for this function</a></p></section>
-<section id="verify"><h2>Verify this answer</h2>{checks}
+<section id="verify" tabindex="-1"><h2>Verify this answer</h2>{checks}
 <ol><li>{checkout} Inspect the test plan and runner before executing them.</li>
 <li>Use Git, Python 3.12 and Docker on a disposable x86-64 Linux machine. Put a trusted clone of
 <a href="{root}/tree/{commit}">{project['repo']}</a> containing tag <code>{tag}</code> and its commit

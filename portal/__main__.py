@@ -201,7 +201,13 @@ def main():
                 os.replace(stage, args.data/'snapshot.json')
             print('Snapshot refreshed. Rebuild to display the new observation.')
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError) as exc:
-        message = f'{type(exc).__name__} {exc}'
+        # Local paths, agent replies and malformed field names can be private.
+        if args.action in ('projects', 'behavior') and isinstance(exc, OSError):
+            message = f'{type(exc).__name__} while accessing a file. Check paths and permissions.'
+        elif args.action in ('projects', 'behavior') and args.operation in ('proposal', 'propose'):
+            message = 'Proposal rejected. Check the original request, reply format and source selection.'
+        else:
+            message = f'{type(exc).__name__} {exc}'
         if getattr(args, 'json', False):
             print(json.dumps({'error': message}))
         else:
