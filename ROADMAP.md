@@ -4,13 +4,13 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 1A.** Give TVHplayer’s stream path example a reproducible record in the portable report. Start with the acceptance test described below. Keep the existing release pins. No feature work is included in this planning update.
+**Next work item · 1B.** Carry generator and scanner identity into portable source reports. Keep the verification outcomes distinct across HTML, JSON and CLI. Release pins remain unchanged.
 
 ## Release decision
 
 | Order | Required outcome | Status | Evidence needed to close |
 | --- | --- | --- | --- |
-| 1 | A reader can verify a specific answer | Next | One portable record reproduced from a clean clone, with negative tests |
+| 1 | A reader can verify a specific answer | 1A implemented · 1B next | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Pending | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
@@ -20,7 +20,7 @@ Announce **v1 complete for the scope below** only after all five rows pass on th
 
 A deliberately failing application example can be a successful test of the portal. A perfectly reproduced application failure must still be displayed as a failure. A count of passing examples, a green deployment or the fraction of explained calls cannot decide the release.
 
-## Where we stand
+## Baseline before 1A
 
 Baseline [4550784](https://github.com/mfat/software-evidence/tree/45507843226111bcadb1d081ad29e0eb0f4ba4a3) · [Publication 52455049397](https://github.com/mfat/software-evidence/actions/runs/52455049397) · [Repository reports](https://mfat.github.io/software-evidence/projects/)
 
@@ -46,11 +46,17 @@ The product must work without a hosted AI account or a human security audit. Rea
 
 ## 1. Make individual answers reproducible
 
-- [ ] **1A · First deliverable.** Use the [stream path example](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html#fn-db740e9efe2c383879c4) to answer “Does this function keep the query string when it returns a stream path?” Link the exact release, source span, a query-bearing case, its control, measured results and what callers might do elsewhere. Use one stable record ID in HTML, JSON and CLI output. Generate the same kind of record for an unrelated fixture without adding project names to the implementation.
+- [x] **1A · First deliverable.** Use the [stream path example](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html#fn-db740e9efe2c383879c4) to answer “Does this function keep the query string when it returns a stream path?” Link the exact release, source span, a query-bearing case, its control, measured results and what callers might do elsewhere. Use one stable record ID in HTML, JSON and CLI output. Generate the same kind of record for an unrelated fixture without adding project names to the implementation.
 - [ ] **1B · Record identity and verdicts.** Include the generator revision or immutable local build identity, scanner and schema versions, project, tag, commit, source scope, test plan when present, environment and observation time. Report internal consistency, independently supplied digest, source replay, behavioral replay and expectation outcome separately. An unavailable check is explicit. Never silently substitute another release, platform or attempt.
 - [ ] **1C · Prove rejection.** Reproduce one good record from an independent clone. Change the file, tag, control, project, platform and generator identity one at a time. Check that each substitution is rejected or marked unavailable. Recompute internal hashes after an edit and confirm a separately retained digest still detects it. Show a matching replay of a failed expectation, a missing case and a run error in HTML, JSON and CLI output.
 
-**Start with a failing test** in the portable project tests. A clean checkout with only the report and the named application clone must identify which generator to obtain and which check to run. A stored result alone cannot satisfy the replay check. Reuse [the existing verifier](portal/project_cli.py) and [behavior runner](portal/behavior_cli.py). Do not increase the example count to close this row.
+### 1A evidence · 29 December 2026
+
+[Implementation b415a2c](https://github.com/mfat/software-evidence/commit/b415a2c91f3bea71b9498261640a14df9d57f82c) · [Stream path answer](https://mfat.github.io/software-evidence/projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html) · [Download and replay](PROJECTS.md#reproduce-one-answer) · [Unrelated tagged fixture](tests/test_project_answer.py)
+
+The acceptance test initially found zero portable answers. The implemented check reproduced a standalone JSON answer using a separate bare clone after the original site and behavior report were removed from the expected paths. All 380 tests passed on a clean export of the implementation. The local fixture uses a synthetic runner. The [publication workflow](.github/workflows/pages.yml) runs that fixture with Docker and requires a separate clean-clone replay of every published answer. Use the GitHub run linked on the answer page and check its final replay job. A failed or missing replay reopens 1A.
+
+Run `python3 -B -m unittest -v tests.test_project_answer` in the generator checkout. Set `PORTAL_DOCKER_TEST=1` on a disposable Docker runner for the container test. The answer ID remains the same across runs. The JSON digest can change. No cases or release versions were added. Full source-report identity and wider rejection checks remain under 1B and 1C.
 
 ## 2. Follow data across files, with explicit boundaries
 
