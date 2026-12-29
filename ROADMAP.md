@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 4B.** Keep the 4A pins. Resolve the missing specific Redis observation with a reusable check, then test the staged publication and independent replay.
+**Next work item · 4C.** Test the pip and Redis reader journeys with a keyboard, a 360-pixel viewport and JavaScript disabled. Compare both results with a separate agent using JSON and the CLI.
 
 ## Release decision
 
@@ -13,7 +13,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
-| 4 | Another project can use the product unaided | [4A](evidence/milestone-4a.json) passed · 4B next | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
+| 4 | Another project can use the product unaided | [4A](evidence/milestone-4a.json) and [4B](evidence/milestone-4b.json) passed · 4C next | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
 
 Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
@@ -247,7 +247,7 @@ The combined publisher hosted both formats under separate paths and used the sta
 ## 4. Prove another project can adopt it
 
 - [x] **4A · Fresh onboarding.** Use two established public projects outside the reference owner’s repositories, one Python and one C. Record the selection and pinned tags before the trial. Start with an empty registry and a clean checkout. Use documented commands and configuration only, without modifying either application, the generator or the scanner. Keep the trial on controlled staging and avoid implying upstream endorsement. Any required workaround becomes a product or documentation fix followed by a fresh trial.
-- [ ] **4B · Test the published result.** Publish both reports with no sample records or borrowed publisher details. From an independent checkout reproduce each complete report and at least one observation per project. Demonstrate an opt-in Python test with a contrasting control on an eligible project or a separate unrelated fixture. The C report must show the actual runtime scope. A default source scan must execute no target code.
+- [x] **4B · Test the published result.** Publish both reports with no sample records or borrowed publisher details. From an independent checkout reproduce each complete report and at least one observation per project. Demonstrate an opt-in Python test with a contrasting control on an eligible project or a separate unrelated fixture. The C report must show the actual runtime scope. A default source scan must execute no target code.
 - [ ] **4C · Test the reader experience.** From a question page, reach its answer, exact source, test or explicit gap, release history and replay instructions within two links each. Check keyboard navigation, a 360-pixel viewport and JavaScript disabled. A separate agent using JSON and the CLI must identify the same revision, outcome and limitation for both trials. Record failures and retries. No private inputs or provider credentials may appear in public output or diagnostics.
 
 ### 4A evidence · 29 December 2026
@@ -261,11 +261,28 @@ Starting from two clean checkouts of `4e6c4fe` and empty registries, the public 
 | [pip 26.3.1](https://github.com/pypa/pip/tree/b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_internal) · `src/pip/_internal` | 161 | 0 | 488 | 3 | 485 |
 | [Redis 8.12.2](https://github.com/redis/redis/tree/048c952b2e2625af56ed152431a18556804a322d/src) · `src` | 227 | 0 | 606 | 0 | 606 |
 
-Run `python3 -B -S -m unittest tests.test_onboarding_record -v` in the checkout with these receipts to recheck the recorded digests. Both routes used explicit tags. The online lookup returned no latest GitHub release for pip. Both sites stayed in disposable staging, with no application execution or declarations. The current scanner could not explain a specific Redis call. This leaves 4B’s per-project observation requirement open. Retain that result and these pins when testing the next revision.
+Run `python3 -B -S -m unittest tests.test_onboarding_record -v` in the checkout with these receipts to recheck the recorded digests. Both routes used explicit tags. The online lookup returned no latest GitHub release for pip. Both sites stayed in disposable staging, with no application execution or declarations. The 4A scanner could not explain a specific Redis call. This left the per-project observation requirement open for 4B. The original results and pins are retained.
 
 #### Production check after 4A
 
 The [first routine publication](https://github.com/mfat/software-evidence/actions/runs/52533960785/job/162534297352) after the trial stopped while fetching the pinned Flickterm commit for the existing release investigations. The Git error did not establish a cause. No candidate was deployed. The live recovery record still named [the previous successful publication](https://github.com/mfat/software-evidence/actions/runs/52528282090). A separate shallow fetch confirmed that [the unchanged release commit](https://github.com/mfat/flickterm/commit/c929f518856c4e64c796c62dd1f15f86a2a18e50) was available. A [full publication retry](RELEASES.md#repeat-a-publication) keeps each worker's results tied to one attempt. This interruption was outside both 4A onboarding runs.
+
+### 4B evidence · 29 December 2026
+
+[Publication at d1160a0](https://github.com/mfat/software-evidence/tree/d1160a03bfa367b34fa5913c32ad401030d1a96a) · [All 14 jobs](https://github.com/mfat/software-evidence/actions/runs/52541188623) · [Fresh reader job](https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162561830855) · [Retained checks and digests](evidence/milestone-4b.json) · [Reproduce the dated site](evidence/4b/README.md) · [Live trial reports](https://mfat.github.io/software-evidence/onboarding/)
+
+The first run published a separate two-project site with the unchanged 4A inputs. No sample records, borrowed declarations or upstream participation. The build passed 542 tests and retained the SHA-256 of the trial manifest before deployment. A fresh read-only runner downloaded the published files, checked the manifest, cloned both tags and fetched the recorded branch commits. Both full reports and the two selected release observations matched. A separate checkout also rebuilt all 15 public files byte for byte from Git, the saved snapshot metadata and the original Python measurement.
+
+| Release | Files read | Calls | Specific observations | Unresolved | Individual replay |
+| --- | ---: | ---: | ---: | ---: | --- |
+| pip 26.3.1 | 161 | 488 | 3 | 485 | [Editor invocation explicitly sets `shell=True`](https://github.com/pypa/pip/blob/b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_internal/commands/configuration.py#L269) |
+| Redis 8.12.2 | 227 | 606 | 34 | 572 | [Configuration loader requests read access](https://github.com/redis/redis/blob/048c952b2e2625af56ed152431a18556804a322d/src/config.c#L867) |
+
+The default scan reads Git objects without running application code. A [tagged fixture](tests/test_portable_fopen.py) checks for unintended execution. The new portable rule explains literal `fopen` modes. Redis was never compiled or run. Neither source observation establishes what happened at runtime.
+
+For a separate question, [two isolated workers](https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134189) ran the [approved pip plan](data/onboarding/behavior/pip.json) in [opposite orders](https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134252) with identical receipts. The deployed behavior report and individual answer both reproduced. The helper returned true for `https://example.invalid` and false for `example.invalid`. This covers only those two inputs to one isolated function. It does not exercise the editor or install a package.
+
+Run `python3 -B -S -m unittest tests.test_onboarding_publication -v` for offline receipt checks. The dated site includes a generic custom-path hint on the answer page. The displayed command works with the supplied paths. The follow-up clarifies that the collection requires those paths. The live site refreshes, so use the dated reconstruction for historical hashes. The reader and independent agent checks remain open under 4C.
 
 ## 5. Decide whether to ship
 

@@ -111,7 +111,7 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
                 for record in answers:
                     stem='answer-'+record['id']
                     data[stem+'.json']=encode(record)
-                    data[stem+'.html']=answer_page.render(record)
+                    data[stem+'.html']=answer_page.render(record, collection=collection)
             data['behavior.html']=behavior_page.render(tests[key],answers,collection=collection)
             data.update(behavior_agent.public_files(tests[key]))
         data['index.html']=project_page.render(report,tests.get(key),answers,collection=collection)

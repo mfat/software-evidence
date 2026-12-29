@@ -8,11 +8,13 @@
 
 [Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)
 
+[Inspect the pip and Redis trials](https://mfat.github.io/software-evidence/onboarding/) · [Rebuild both reports and verify the Python control](evidence/4b/README.md)
+
 [Inspect the recovery drill](https://mfat.github.io/software-evidence/recovery/) · [Verify and restore a publication](RECOVERY.md)
 
 [Reproduce one answer](PROJECTS.md#reproduce-one-answer) · [Generate reusable behavior tests](BEHAVIOR.md) · [Ask any agent for new cases](BEHAVIOR.md#ask-any-agent-for-new-cases) · [Inspect TVHplayer’s test results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) · [Download JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.json)
 
-One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across all three projects. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below. Each report names the tools and environment that produced it. [Read the five checks](PROJECTS.md#read-the-five-checks) to distinguish a reproduced measurement from a passing test.
+One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across the reference projects and the separate onboarding trials. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below. Each report names the tools and environment that produced it. [Read the five checks](PROJECTS.md#read-the-five-checks) to distinguish a reproduced measurement from a passing test.
 
 ```sh
 python3 -m portal projects add OWNER/REPO --registry my-projects --out preview-site

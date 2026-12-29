@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-29",
+  "jobs": {
+    "build": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559952192",
+    "deploy": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162561561715",
+    "forward": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134189",
+    "replay": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162561830855",
+    "reverse": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134252",
+    "verify": "https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162561705419"
+  },
+  "origin": {
+    "attempt": 1,
+    "repo": "mfat/software-evidence",
+    "revision": "d1160a03bfa367b34fa5913c32ad401030d1a96a",
+    "run": 52541188623
+  },
+  "projects": {
+    "pip": {
+      "branch_counts": {
+        "calls": 488,
+        "files": 161,
+        "matched": 3,
+        "read": 161,
+        "skipped": 0,
+        "unresolved": 485
+      },
+      "declaration": "not_issued",
+      "environment": {
+        "platform": "linux/x86_64",
+        "python": "3.12"
+      },
+      "observation": {
+        "blob": "36689ec8d072927d698107da882c5f211e2796ec",
+        "category": "process",
+        "column": 13,
+        "end": 269,
+        "function": "ConfigurationCommand.open_in_editor",
+        "id": "3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83",
+        "language": "python",
+        "line": 269,
+        "observation": {
+          "claim": "The subprocess call explicitly passes shell=True.",
+          "id": "py.process.shell-on",
+          "limit": "The call alone cannot show the command contents, what the child runs or whether the process started.",
+          "method": "Inspect the shell keyword and confirm it is the literal True."
+        },
+        "path": "src/pip/_internal/commands/configuration.py",
+        "rule": "py.process",
+        "span_sha256": "17cf08429ebbc014fe296fe04447a6e17ff8e1957e7487e26c34d873ba758698",
+        "symbol": "subprocess.check_call"
+      },
+      "registration": {
+        "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+        "id": "pip",
+        "name": "pip",
+        "repo": "pypa/pip",
+        "roots": [
+          "src/pip/_internal"
+        ],
+        "tag": "26.3.1"
+      },
+      "release_counts": {
+        "calls": 488,
+        "files": 161,
+        "matched": 3,
+        "read": 161,
+        "skipped": 0,
+        "unresolved": 485
+      },
+      "release_matches": {
+        "py.process.argv": 2,
+        "py.process.shell-on": 1
+      },
+      "replay": {
+        "answer_checks": {
+          "behavioral_replay": "match",
+          "expectation": "supported",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "answer_id": "e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c",
+        "answer_sha256": "8d9ba4b4dc8b70770f0338203807a8ab195214afbb9d9c17ed83ac478bb4fb02",
+        "behavior_checks": {
+          "behavioral_replay": "match",
+          "expectation": "supported",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "behavior_sha256": "caf112bf1bc4ecfd00f68754544f9f3e175c5d1c22918f9251ed3042126c3b9d",
+        "branch": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+        "call_id": "3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83",
+        "call_sha256": "7e855548bff3053e0689502d086fa79cfef2b4626ce50649479b810843648bab",
+        "checked_at": "2026-12-29T14:31:33+00:00",
+        "counts": {
+          "cases": 2,
+          "controls": 1,
+          "error": 0,
+          "fail": 0,
+          "functions": 1,
+          "pass": 2
+        },
+        "manifest_sha256": "20bed98c4f7da7605d940b2d3c6c3e1c0bf393cab647516bb218b68d66241fd0",
+        "observation_checks": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "origin": {
+          "attempt": 1,
+          "repo": "mfat/software-evidence",
+          "revision": "d1160a03bfa367b34fa5913c32ad401030d1a96a",
+          "run": 52541188623
+        },
+        "plan_sha256": "9e2917483357de1c290c320cad1aac9a415c97c0c9bdf4f93352288538662c9e",
+        "project": "pip",
+        "release": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+        "report_checks": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "report_sha256": "7b6e4c2883dc8b18792781ea455ab2a74d02bdbee2ab046a506454780a161ea9",
+        "rule": "py.process.shell-on",
+        "source_runtime": "not_run"
+      },
+      "runtime_scope": {
+        "c_compiled": false,
+        "c_executed": false,
+        "python_functions_selected": 1,
+        "release_languages": [
+          "python"
+        ],
+        "source_scan_executed_target": false
+      },
+      "snapshot": {
+        "branch": "main",
+        "checked_at": "2026-12-29T14:30:15+00:00",
+        "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+        "latest_commit": null,
+        "latest_tag": null
+      }
+    },
+    "redis": {
+      "branch_counts": {
+        "calls": 606,
+        "files": 227,
+        "matched": 34,
+        "read": 227,
+        "skipped": 0,
+        "unresolved": 572
+      },
+      "declaration": "not_issued",
+      "environment": {
+        "platform": "linux/x86_64",
+        "python": "3.12"
+      },
+      "observation": {
+        "blob": "f89cee154d1dd69c06b50051db3c03833d3fa0c8",
+        "category": "file-read",
+        "column": 23,
+        "end": 867,
+        "function": "loadServerConfig",
+        "id": "8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723",
+        "language": "c",
+        "line": 867,
+        "observation": {
+          "claim": "The literal mode passed to fopen requests read access to an existing file.",
+          "id": "c.fopen.read",
+          "limit": "This describes the standard C mode. The scanner does not resolve macros or shadowed names, identify the actual file or establish that the call ran or succeeded.",
+          "method": "Check that fopen has exactly two arguments and the second is \"r\" or \"rb\"."
+        },
+        "path": "src/config.c",
+        "rule": "c.open.read",
+        "span_sha256": "73d2c5b3ea78326d6b2a79d467d7e0cbcb38fde03c329a616d8fea635f55e25f",
+        "symbol": "fopen"
+      },
+      "registration": {
+        "commit": "048c952b2e2625af56ed152431a18556804a322d",
+        "id": "redis",
+        "name": "Redis",
+        "repo": "redis/redis",
+        "roots": [
+          "src"
+        ],
+        "tag": "8.12.2"
+      },
+      "release_counts": {
+        "calls": 606,
+        "files": 227,
+        "matched": 34,
+        "read": 227,
+        "skipped": 0,
+        "unresolved": 572
+      },
+      "release_matches": {
+        "c.fopen.append": 3,
+        "c.fopen.read": 28,
+        "c.fopen.write": 3
+      },
+      "replay": {
+        "branch": "3e14ddad960a2a723c627213a90282323c12d03a",
+        "call_id": "8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723",
+        "call_sha256": "4e6e79bbd8570ec8a1b218532f38e3e451fb69e33fa8b237914ce74168133a42",
+        "checked_at": "2026-12-29T14:31:39+00:00",
+        "manifest_sha256": "20bed98c4f7da7605d940b2d3c6c3e1c0bf393cab647516bb218b68d66241fd0",
+        "observation_checks": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "origin": {
+          "attempt": 1,
+          "repo": "mfat/software-evidence",
+          "revision": "d1160a03bfa367b34fa5913c32ad401030d1a96a",
+          "run": 52541188623
+        },
+        "project": "redis",
+        "release": "048c952b2e2625af56ed152431a18556804a322d",
+        "report_checks": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        },
+        "report_sha256": "edec99e51dfa7698a37a683cc5e048e62b439a636e7344daac200641b115f52f",
+        "rule": "c.fopen.read",
+        "source_runtime": "not_run"
+      },
+      "runtime_scope": {
+        "c_compiled": false,
+        "c_executed": false,
+        "python_functions_selected": 0,
+        "release_languages": [
+          "c"
+        ],
+        "source_scan_executed_target": false
+      },
+      "snapshot": {
+        "branch": "unstable",
+        "checked_at": "2026-12-29T14:30:17+00:00",
+        "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+        "latest_commit": "048c952b2e2625af56ed152431a18556804a322d",
+        "latest_tag": "8.12.2"
+      }
+    }
+  },
+  "publication": {
+    "base": "https://mfat.github.io/software-evidence/onboarding/",
+    "checked_at": "2026-12-29T14:31:26+00:00",
+    "files": {
+      "SHA256SUMS": "20bed98c4f7da7605d940b2d3c6c3e1c0bf393cab647516bb218b68d66241fd0",
+      "catalog.json": "8da22139af42461956b2963b141ca7168c6d97172305ec06631710a188e823ad",
+      "index.html": "d32c795461b26c9c4cc55b394b0ef2164c5254f5b8da6220d73dca7b96252088",
+      "pip/agent.json": "1b95b73de4da7b7c07deedf6cc8ac6438a502ba949b9da2bb7e5eb49dbed2739",
+      "pip/answer-e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c.html": "a1027eef9ba8981fc7e6d379a4e3b4824b877a84b7da1d2a34d0a3bd1adcb052",
+      "pip/answer-e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c.json": "8d9ba4b4dc8b70770f0338203807a8ab195214afbb9d9c17ed83ac478bb4fb02",
+      "pip/behavior-b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c.reply.json": "e49f592d4a127aec027bb4a7a503cfc5a06a4de4079b28cb324cdf729bcba1d3",
+      "pip/behavior-b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c.request.json": "b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c",
+      "pip/behavior.html": "3d031e42391f9b3be905cbfabb0c8abd1446b0a9d62cace7f969790013bc5d39",
+      "pip/behavior.json": "caf112bf1bc4ecfd00f68754544f9f3e175c5d1c22918f9251ed3042126c3b9d",
+      "pip/index.html": "128de73170e3ae06fd3dd8473b24595c1070a566d4153db358361cb2437a9727",
+      "pip/report.json": "7b6e4c2883dc8b18792781ea455ab2a74d02bdbee2ab046a506454780a161ea9",
+      "redis/agent.json": "237c6ef78b9ab1a7b474a2366473413e01d650d0a7e4c013a53c5411b85bf30f",
+      "redis/index.html": "7176522da75b938f35a16de990bdcb3ebabb1eee1061ec4511e385f7d6ebcb84",
+      "redis/report.json": "edec99e51dfa7698a37a683cc5e048e62b439a636e7344daac200641b115f52f"
+    },
+    "manifest_sha256": "20bed98c4f7da7605d940b2d3c6c3e1c0bf393cab647516bb218b68d66241fd0",
+    "schema": "software-evidence/deployed/1"
+  },
+  "schema": "software-evidence/onboarding-publication/1",
+  "selection_sha256": "1c68fb09700fc54c7d61e7580f80d01803100290229ecf7cf4d76d0f4fc1a0d2",
+  "worker_receipts": {
+    "forward": "3bb8b847fdd64f8a520e9726648bbd67690aaefc7b8dd4c8728d5a9202902420",
+    "reverse": "3bb8b847fdd64f8a520e9726648bbd67690aaefc7b8dd4c8728d5a9202902420"
+  }
+}

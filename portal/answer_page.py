@@ -46,7 +46,7 @@ def _case(case, anchor):
 <a href="behavior.html#{anchor}-{suffix}">View {label.lower()} in the test report →</a></article>"""
 
 
-def render(record):
+def render(record, *, collection=None):
     """Render a validated portable record. Derive all links from pinned identities."""
     ident = _digest(record['id'])
     project = pin(record['project'])
@@ -73,6 +73,8 @@ def render(record):
     checks,checkout,_ = verification_page.panel(record,'answer',status)
     name,tag = e(project['name']),e(project['tag'])
     question = e(record['question'])
+    locations = ('Keep the registry and plan paths shown here to reproduce this collection.'
+                 if collection else 'For custom locations, append <code>--registry DIR --plans DIR</code>.')
     download = f'answer-{ident}.json'
     css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS+verification_page.CSS
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -98,7 +100,7 @@ matched the prediction. A failure means they differed. A run error leaves the re
 <a href="{root}/tree/{commit}">{project['repo']}</a> containing tag <code>{tag}</code> and its commit
 in <code>../{project['id']}</code>.</li>
 <li>Save the <a href="{download}" download>original JSON file</a> in the generator root with its filename unchanged.
-From that directory run the command below. For custom locations, append <code>--registry DIR --plans DIR</code>.</li></ol>
+From that directory run the command below. {locations}</li></ol>
 <code class="recipe">{e(record['replay'])}</code>
 <p>The verifier reruns the approved cases for this function and compares their outcomes.
 This answer covers only the two cases above. A replay can match even when a case fails.</p>

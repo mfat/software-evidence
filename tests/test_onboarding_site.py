@@ -54,6 +54,8 @@ class OnboardingSite(TrialRecords):
         answer, = project_answer.records(self.results['reader'], collection='onboarding')
         stem = 'reader/answer-' + answer['id']
         self.assertIn(both, self.site[stem + '.html'])
+        self.assertNotIn(b'--registry DIR', self.site[stem + '.html'])
+        self.assertIn(b'Keep the registry and plan paths', self.site[stem + '.html'])
         path = self.tmp / 'answer.json'
         path.write_bytes(self.site[stem + '.json'])
         args = path, answer['id'], self.pins['reader'], self.plan, self.tmp
