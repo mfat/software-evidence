@@ -4,14 +4,14 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 2B.** Implement the limited Python tracer and compare two clean scans against the [12 frozen answers](fixtures/python-paths/v1/). Release pins remain unchanged.
+**Next work item · 2C.** Demonstrate cross-file tracing on two registered Python projects. Check the same evidence with a reader and an agent and detect changes to callers and helpers. Release pins remain unchanged.
 
 ## Release decision
 
 | Order | Required outcome | Status | Evidence needed to close |
 | --- | --- | --- | --- |
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
-| 2 | A reader can follow data across files | [2A specified](fixtures/python-paths/v1/) · 2B next | Expected and observed paths for a fixed set of examples, including explicit gaps |
+| 2 | A reader can follow data across files | [2B reproduced](evidence/milestone-2b.json) · 2C next | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
@@ -101,7 +101,7 @@ The SHA-256 of the complete saved report from attempt 1 is `cacb2080022c9085a509
 ## 2. Follow data across files, with explicit boundaries
 
 - [x] **2A · Set the expected answers first.** Commit a versioned set of at least 12 small Python fixtures with four directly traceable paths, four lookalikes where data does not reach the indicated use, and four unsupported or ambiguous paths. Include a cross-module import, a returned value, reassignment, same-name functions and a dynamic callback. Document the supported subset before measuring it.
-- [ ] **2B · Reproduce the paths.** Match every expected result. Require correct, commit-pinned source lines for each supported step, zero invented links on the lookalikes and explicit stopping points on every ambiguous path. Two clean scans must agree. A source path never implies execution, disclosure or absence of other paths.
+- [x] **2B · Reproduce the paths.** Match every expected result. Require correct, commit-pinned source lines for each supported step, zero invented links on the lookalikes and explicit stopping points on every ambiguous path. Two clean scans must agree. A source path never implies execution, disclosure or absence of other paths.
 - [ ] **2C · Test real reuse.** Demonstrate one cross-file route each in two registered Python projects without project-specific rules. Present how data enters, which functions receive it, what operation uses it and where inference ends. A reader and an agent must recover the same steps and limits. Changing a caller or helper must flag dependent explanations for review even when the last line stays unchanged.
 
 ### 2A evidence · 29 December 2026
@@ -119,6 +119,23 @@ python3 -B -m unittest discover
 ```
 
 The [frozen digest](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/tests/test_python_paths.py#L10) covers the source bytes, scope, questions and answers. The tests parse the examples and verify citations without running them. Tracing accuracy is unmeasured. In 2B, isolate each root, keep the key outside the scanner, pin cited lines to this revision and compare both scans with the unchanged key. Stage 2 stays open through the two real project demonstrations in 2C. No release pins changed.
+
+### 2B evidence · 29 December 2026
+
+[Implementation 215eb33](https://github.com/mfat/software-evidence/commit/215eb33c25ab7fc11833264dc7ea928552289e38) · [Guide and results](https://github.com/mfat/software-evidence/blob/215eb33c25ab7fc11833264dc7ea928552289e38/PYTHON-PATHS.md) · [Frozen answers](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/expected.json) · [Observed JSON](https://github.com/mfat/software-evidence/blob/215eb33c25ab7fc11833264dc7ea928552289e38/evidence/milestone-2b.json) · [Scoring code](https://github.com/mfat/software-evidence/blob/215eb33c25ab7fc11833264dc7ea928552289e38/tools/path_trials.py)
+
+The acceptance check started with no tracer. The first implementation matched the frozen answers. Additional examples caught an unimported sibling being treated as available and a second call to one helper being labeled as a different function. [Regression tests](https://github.com/mfat/software-evidence/blob/215eb33c25ab7fc11833264dc7ea928552289e38/tests/test_path_scan.py) cover both corrections.
+
+Two fresh processes scanned the original fixture commit in opposite orders before the scorer opened the key. All 12 answers matched. Four complete paths contained 21 ordered steps. All four lookalikes had empty paths. Each of the four unresolved cases stopped at its expected expression or statement. The comparison checked all 70 citations, including imports, question endpoints and boundaries. A second local clone reproduced the complete saved report. A clean export passed 429 tests, matched the offline publisher manifest and passed the reference declaration validator.
+
+```sh
+git checkout --detach 215eb33c25ab7fc11833264dc7ea928552289e38
+python3 -B -S -m tools.path_trials --check evidence/milestone-2b.json
+python3 -B -S -m unittest tests.test_python_paths tests.test_path_scan tests.test_trace_edges tests.test_path_report tests.test_path_trials
+python3 -B -m unittest discover
+```
+
+Both scan outputs have SHA-256 `daf9438301d35a8ecd8c95181efffbca31bbe10f934d7e8bd62ec54115082597`. The complete JSON report has SHA-256 `11e2cad338f7fa48776fe57deeea5ffa2184c0027f0216b16e9b7eb7aa5310c9`. The [publication workflow](.github/workflows/pages.yml) repeats the comparison before deployment. These are synthetic source checks using the same tracer. They say nothing about actual execution, disclosure, safety or other paths. Stage 2 remains open for real reuse in 2C. No reference application, release pin or frozen answer changed.
 
 ## 3. Preserve evidence across upgrades
 
