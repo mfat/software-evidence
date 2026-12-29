@@ -216,6 +216,8 @@ python3 -B -S -m portal releases compare --archive data/releases --before v4.9.0
 python3 -B -S -m unittest tests.test_issue_trace tests.test_release_pair tests.test_change_page tests.test_release_changes
 ```
 
+The [first publication of the presentation update](https://github.com/mfat/software-evidence/actions/runs/52518481846/job/162481606810) stopped during the existing SSH Pilot Git fetch for generated combinations. It did not reach the site build or replace the verified publication. A fresh full run is required because the worker receipts bind the run and attempt. [How to check a retry](RELEASES.md#repeat-a-publication).
+
 The publisher selects the issue and supporting files. This proof covers the exact commit, selected lines and currently listed stable releases. It cannot exclude an earlier equivalent change or a deleted release. Capturing another test definition currently requires a top-level Python test with an assertion. Stage 3 remains open for the failure and recovery drill in 3C.
 
 ## 4. Prove another project can adopt it
