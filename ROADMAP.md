@@ -4,14 +4,14 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 2A.** Specify the supported cross-file Python paths and commit the expected answers for at least 12 fixtures before implementing the tracer. Release pins remain unchanged.
+**Next work item · 2B.** Implement the limited Python tracer and compare two clean scans against the [12 frozen answers](fixtures/python-paths/v1/). Release pins remain unchanged.
 
 ## Release decision
 
 | Order | Required outcome | Status | Evidence needed to close |
 | --- | --- | --- | --- |
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
-| 2 | A reader can follow data across files | 2A next | Expected and observed paths for a fixed set of examples, including explicit gaps |
+| 2 | A reader can follow data across files | [2A specified](fixtures/python-paths/v1/) · 2B next | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
@@ -100,9 +100,25 @@ The SHA-256 of the complete saved report from attempt 1 is `cacb2080022c9085a509
 
 ## 2. Follow data across files, with explicit boundaries
 
-- [ ] **2A · Set the expected answers first.** Commit a versioned set of at least 12 small Python fixtures with four directly traceable paths, four lookalikes where data does not reach the indicated use, and four unsupported or ambiguous paths. Include a cross-module import, a returned value, reassignment, same-name functions and a dynamic callback. Document the supported subset before measuring it.
+- [x] **2A · Set the expected answers first.** Commit a versioned set of at least 12 small Python fixtures with four directly traceable paths, four lookalikes where data does not reach the indicated use, and four unsupported or ambiguous paths. Include a cross-module import, a returned value, reassignment, same-name functions and a dynamic callback. Document the supported subset before measuring it.
 - [ ] **2B · Reproduce the paths.** Match every expected result. Require correct, commit-pinned source lines for each supported step, zero invented links on the lookalikes and explicit stopping points on every ambiguous path. Two clean scans must agree. A source path never implies execution, disclosure or absence of other paths.
 - [ ] **2C · Test real reuse.** Demonstrate one cross-file route each in two registered Python projects without project-specific rules. Present how data enters, which functions receive it, what operation uses it and where inference ends. A reader and an agent must recover the same steps and limits. Changing a caller or helper must flag dependent explanations for review even when the last line stays unchanged.
+
+### 2A evidence · 29 December 2026
+
+[Fixture revision 94f8b15](https://github.com/mfat/software-evidence/commit/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4) · [Supported subset and worked examples](https://github.com/mfat/software-evidence/tree/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1) · [Questions](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/queries.json) · [Expected answers](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/expected.json) · [Specification tests](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/tests/test_python_paths.py)
+
+Version 1 sets the expected answers for 12 questions across 32 Python files in separate directories. Four answers give an ordered route, four identify a specific reason the original value cannot reach the selected argument, and four mark where inference must stop. The unknowns involve a callback, a conditional return, a dynamic function name and a variable index. Examples 10 and 11 differ only in argument order. A value can reach the right call and still miss the requested argument.
+
+The initial check failed because there was no question set. On a clean export of the fixture revision, all 409 repository tests passed, including the four new specification tests. The offline publisher manifest matched the baseline and the reference declaration validator passed. Separate edits to disposable copies changed a helper column, downgraded an unknown to a negative, selected the wrong argument and changed a competing call. Each edit failed a check.
+
+```sh
+git checkout --detach 94f8b151cf61fbe8ef7050c7c0d786c25289e2e4
+python3 -B -S -m unittest -v tests.test_python_paths
+python3 -B -m unittest discover
+```
+
+The [frozen digest](https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/tests/test_python_paths.py#L10) covers the source bytes, scope, questions and answers. The tests parse the examples and verify citations without running them. Tracing accuracy is unmeasured. In 2B, isolate each root, keep the key outside the scanner, pin cited lines to this revision and compare both scans with the unchanged key. Stage 2 stays open through the two real project demonstrations in 2C. No release pins changed.
 
 ## 3. Preserve evidence across upgrades
 
