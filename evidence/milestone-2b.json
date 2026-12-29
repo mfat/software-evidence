@@ -1,0 +1,878 @@
+{
+  "schema": "software-evidence/python-path-trials/1",
+  "repo": "mfat/software-evidence",
+  "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+  "root": "fixtures/python-paths/v1",
+  "fixture_sha256": "6f3cf3d31faa0d43e19f164d9adbd574bfcc983688fbe78ef7515a202eb52c65",
+  "expected_sha256": "52e01c07604be6d87aeace523a3812af2b20482770c9d44f7c5c3fa52472cf1b",
+  "scan_sha256": {
+    "forward": "daf9438301d35a8ecd8c95181efffbca31bbe10f934d7e8bd62ec54115082597",
+    "reverse": "daf9438301d35a8ecd8c95181efffbca31bbe10f934d7e8bd62ec54115082597"
+  },
+  "counts": {
+    "reaches": 4,
+    "does_not_reach": 4,
+    "unresolved": 4
+  },
+  "cases": {
+    "01": {
+      "answer": {
+        "boundary": null,
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [
+          [
+            "parameter",
+            "entry.py",
+            4,
+            9,
+            "title"
+          ],
+          [
+            "argument",
+            "entry.py",
+            5,
+            10,
+            "title"
+          ],
+          [
+            "parameter",
+            "view.py",
+            4,
+            10,
+            "label"
+          ],
+          [
+            "use",
+            "view.py",
+            5,
+            24,
+            "label"
+          ]
+        ],
+        "reason": null,
+        "result": "reaches"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "6cc3519f81307ebd3a98107215cbb77e569921fb354414b6024bdc25e2d3f1ec",
+        "view.py": "bc4cade9d3f23a601a4cc4216c8886cc208fd4f08eeeb95be0ca3027474767e5"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": null,
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/entry.py#L1"
+        ],
+        "path": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/entry.py#L4",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/entry.py#L5",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/view.py#L4",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/view.py#L5"
+        ],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/01/view.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/01",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "02": {
+      "answer": {
+        "boundary": [
+          "entry.py",
+          5,
+          5,
+          "title = \"hidden\""
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [],
+        "reason": "reassigned",
+        "result": "does_not_reach"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "09d858d972b3a376a7c582914ac905cfd0ced91b37c74eb9b2d4f23430dcaec0",
+        "view.py": "bc4cade9d3f23a601a4cc4216c8886cc208fd4f08eeeb95be0ca3027474767e5"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/02/entry.py#L5",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/02/entry.py#L1"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/02/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/02/view.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/02",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "03": {
+      "answer": {
+        "boundary": [
+          "entry.py",
+          5,
+          13,
+          "callback(title)"
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [],
+        "reason": "callback",
+        "result": "unresolved"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "cff1ad3bdca7c06168bfa0355de135d59221ee2d48eaa241d9d1e321c8e3cdd2",
+        "view.py": "bc4cade9d3f23a601a4cc4216c8886cc208fd4f08eeeb95be0ca3027474767e5"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/03/entry.py#L5",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/03/entry.py#L1"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/03/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/03/view.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/03",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "04": {
+      "answer": {
+        "boundary": null,
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "import paths as names"
+          ],
+          [
+            "entry.py",
+            2,
+            1,
+            "from archive import load"
+          ]
+        ],
+        "path": [
+          [
+            "parameter",
+            "entry.py",
+            5,
+            9,
+            "path"
+          ],
+          [
+            "argument",
+            "entry.py",
+            6,
+            29,
+            "path"
+          ],
+          [
+            "parameter",
+            "paths.py",
+            1,
+            12,
+            "value"
+          ],
+          [
+            "return",
+            "paths.py",
+            2,
+            5,
+            "return value"
+          ],
+          [
+            "assign",
+            "entry.py",
+            6,
+            5,
+            "selected"
+          ],
+          [
+            "argument",
+            "entry.py",
+            7,
+            17,
+            "selected"
+          ],
+          [
+            "parameter",
+            "archive.py",
+            1,
+            10,
+            "filename"
+          ],
+          [
+            "use",
+            "archive.py",
+            2,
+            17,
+            "filename"
+          ]
+        ],
+        "reason": null,
+        "result": "reaches"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "archive.py": "f3ba9460e79389467afffedf2113a91d29189ed5d368250bfdb0dcb2e9982c7d",
+        "entry.py": "850fb6d9aaf6bc597b1a786d05034c21c16393bf2718496f4ee42826776b7765",
+        "paths.py": "53a88279cbb463a0feda2f32e1c834593a41ff1828e43b3127d758a032fd1d2a"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": null,
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L2"
+        ],
+        "path": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L5",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L6",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/paths.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/paths.py#L2",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L6",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L7",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/archive.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/archive.py#L2"
+        ],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/entry.py#L5",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/04/archive.py#L2"
+      },
+      "query": {
+        "argument": 0,
+        "source": [
+          "entry.py",
+          5,
+          9,
+          "path"
+        ],
+        "use": [
+          "archive.py",
+          2,
+          12,
+          "open"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/04",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "05": {
+      "answer": {
+        "boundary": [
+          "paths.py",
+          2,
+          5,
+          "return \"default.bin\""
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "import paths as names"
+          ],
+          [
+            "entry.py",
+            2,
+            1,
+            "from archive import load"
+          ]
+        ],
+        "path": [],
+        "reason": "constant_return",
+        "result": "does_not_reach"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "archive.py": "f3ba9460e79389467afffedf2113a91d29189ed5d368250bfdb0dcb2e9982c7d",
+        "entry.py": "850fb6d9aaf6bc597b1a786d05034c21c16393bf2718496f4ee42826776b7765",
+        "paths.py": "3f35679226f67beb7e24cfe2355ed85386f14c38ee372a84036f12e03d5b7f0f"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/05/paths.py#L2",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/05/entry.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/05/entry.py#L2"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/05/entry.py#L5",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/05/archive.py#L2"
+      },
+      "query": {
+        "argument": 0,
+        "source": [
+          "entry.py",
+          5,
+          9,
+          "path"
+        ],
+        "use": [
+          "archive.py",
+          2,
+          12,
+          "open"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/05",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "06": {
+      "answer": {
+        "boundary": [
+          "paths.py",
+          2,
+          5,
+          "if use_input:"
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "import paths as names"
+          ],
+          [
+            "entry.py",
+            2,
+            1,
+            "from archive import load"
+          ]
+        ],
+        "path": [],
+        "reason": "conditional",
+        "result": "unresolved"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "archive.py": "f3ba9460e79389467afffedf2113a91d29189ed5d368250bfdb0dcb2e9982c7d",
+        "entry.py": "dbadf3503e81e638c8468c0814e1fb1fe98c96ccfbdc6bb089ec862c96d9ceb3",
+        "paths.py": "8dd2e1ae7ef3cf1a51f63e441e806ea6141d2881dbaf6db6e20581ce3b6e6b49"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/06/paths.py#L2",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/06/entry.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/06/entry.py#L2"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/06/entry.py#L5",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/06/archive.py#L2"
+      },
+      "query": {
+        "argument": 0,
+        "source": [
+          "entry.py",
+          5,
+          9,
+          "path"
+        ],
+        "use": [
+          "archive.py",
+          2,
+          12,
+          "open"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/06",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "07": {
+      "answer": {
+        "boundary": null,
+        "imports": [
+          [
+            "ui/entry.py",
+            1,
+            1,
+            "from .panel import show as render"
+          ],
+          [
+            "ui/entry.py",
+            2,
+            1,
+            "from .preview import show as sample"
+          ]
+        ],
+        "path": [
+          [
+            "parameter",
+            "ui/entry.py",
+            5,
+            9,
+            "title"
+          ],
+          [
+            "argument",
+            "ui/entry.py",
+            7,
+            12,
+            "title"
+          ],
+          [
+            "parameter",
+            "ui/panel.py",
+            4,
+            10,
+            "text"
+          ],
+          [
+            "use",
+            "ui/panel.py",
+            5,
+            24,
+            "text"
+          ]
+        ],
+        "reason": null,
+        "result": "reaches"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "ui/__init__.py": "1ba446d107240684c1a9deba4c8071bd1a71a145881370a408d8fe7d2b881b53",
+        "ui/entry.py": "810f43aaf257bd04e2327e049ed0d1641139ad24554b7bdd213443b6cb3f29cf",
+        "ui/panel.py": "d6f00d99d5cef920c650809a9ec904051479ac5d1ced4a4c75c1e97d9f348539",
+        "ui/preview.py": "477f290b5acfdca749c44ed24812a05634daf0af562b75cd6a03afeabc2bfa1e"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": null,
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/entry.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/entry.py#L2"
+        ],
+        "path": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/entry.py#L5",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/entry.py#L7",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/panel.py#L4",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/panel.py#L5"
+        ],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/entry.py#L5",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/07/ui/panel.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "ui/entry.py",
+          5,
+          9,
+          "title"
+        ],
+        "use": [
+          "ui/panel.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/07",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "08": {
+      "answer": {
+        "boundary": [
+          "ui/entry.py",
+          7,
+          5,
+          "render(\"demo\")"
+        ],
+        "imports": [
+          [
+            "ui/entry.py",
+            1,
+            1,
+            "from .panel import show as render"
+          ],
+          [
+            "ui/entry.py",
+            2,
+            1,
+            "from .preview import show as sample"
+          ]
+        ],
+        "path": [],
+        "reason": "different_function",
+        "result": "does_not_reach"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "ui/__init__.py": "1ba446d107240684c1a9deba4c8071bd1a71a145881370a408d8fe7d2b881b53",
+        "ui/entry.py": "ec3717ed2d6a371c107fbef0c71309a8e6e7e733289f25a010b788109c200430",
+        "ui/panel.py": "d6f00d99d5cef920c650809a9ec904051479ac5d1ced4a4c75c1e97d9f348539",
+        "ui/preview.py": "477f290b5acfdca749c44ed24812a05634daf0af562b75cd6a03afeabc2bfa1e"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/08/ui/entry.py#L7",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/08/ui/entry.py#L1",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/08/ui/entry.py#L2"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/08/ui/entry.py#L5",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/08/ui/panel.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "ui/entry.py",
+          5,
+          9,
+          "title"
+        ],
+        "use": [
+          "ui/panel.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/08",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "09": {
+      "answer": {
+        "boundary": [
+          "ui/entry.py",
+          5,
+          5,
+          "getattr(panel, action)"
+        ],
+        "imports": [
+          [
+            "ui/entry.py",
+            1,
+            1,
+            "from . import panel"
+          ]
+        ],
+        "path": [],
+        "reason": "dynamic_target",
+        "result": "unresolved"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "ui/__init__.py": "1ba446d107240684c1a9deba4c8071bd1a71a145881370a408d8fe7d2b881b53",
+        "ui/entry.py": "452f2aa340edc25cb8644f3ae4865b4a0aa2662c82bea383465c8e2f5140f496",
+        "ui/panel.py": "d6f00d99d5cef920c650809a9ec904051479ac5d1ced4a4c75c1e97d9f348539"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/09/ui/entry.py#L5",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/09/ui/entry.py#L1"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/09/ui/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/09/ui/panel.py#L5"
+      },
+      "query": {
+        "argument": 1,
+        "source": [
+          "ui/entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "ui/panel.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/09",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "10": {
+      "answer": {
+        "boundary": null,
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [
+          [
+            "parameter",
+            "entry.py",
+            4,
+            9,
+            "title"
+          ],
+          [
+            "assign",
+            "entry.py",
+            5,
+            5,
+            "saved"
+          ],
+          [
+            "argument",
+            "entry.py",
+            7,
+            17,
+            "saved"
+          ],
+          [
+            "parameter",
+            "view.py",
+            4,
+            16,
+            "right"
+          ],
+          [
+            "use",
+            "view.py",
+            5,
+            33,
+            "right"
+          ]
+        ],
+        "reason": null,
+        "result": "reaches"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "1da6e1cbb2904ba866805ecd2b889b137a783c8ec6a40c758d375c599732d987",
+        "view.py": "70aa71ea4f076d8f7a0b9777f02798a1e29aa54e9f21828c1f2eaf547cdaa554"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": null,
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/entry.py#L1"
+        ],
+        "path": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/entry.py#L4",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/entry.py#L5",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/entry.py#L7",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/view.py#L4",
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/view.py#L5"
+        ],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/10/view.py#L5"
+      },
+      "query": {
+        "argument": 2,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/10",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "11": {
+      "answer": {
+        "boundary": [
+          "entry.py",
+          7,
+          5,
+          "show(saved, title)"
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [],
+        "reason": "different_argument",
+        "result": "does_not_reach"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "9c7f32f73f8fa84b538c5ba5a771a1950bf19a329bab526113402fe296304617",
+        "view.py": "70aa71ea4f076d8f7a0b9777f02798a1e29aa54e9f21828c1f2eaf547cdaa554"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/11/entry.py#L7",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/11/entry.py#L1"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/11/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/11/view.py#L5"
+      },
+      "query": {
+        "argument": 2,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/11",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    },
+    "12": {
+      "answer": {
+        "boundary": [
+          "entry.py",
+          6,
+          18,
+          "choices[index]"
+        ],
+        "imports": [
+          [
+            "entry.py",
+            1,
+            1,
+            "from view import show"
+          ]
+        ],
+        "path": [],
+        "reason": "dynamic_index",
+        "result": "unresolved"
+      },
+      "commit": "94f8b151cf61fbe8ef7050c7c0d786c25289e2e4",
+      "files": {
+        "entry.py": "ad9505d69dbfa7116bc2258fef8d9d81676e5d726edb729c1911ceb347e96e3d",
+        "view.py": "70aa71ea4f076d8f7a0b9777f02798a1e29aa54e9f21828c1f2eaf547cdaa554"
+      },
+      "limits": "Source only. The answer concerns this parameter and argument under the limited Python model. It cannot show execution, disclosure, safety or the absence of other paths.",
+      "links": {
+        "boundary": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/12/entry.py#L6",
+        "imports": [
+          "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/12/entry.py#L1"
+        ],
+        "path": [],
+        "source": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/12/entry.py#L4",
+        "use": "https://github.com/mfat/software-evidence/blob/94f8b151cf61fbe8ef7050c7c0d786c25289e2e4/fixtures/python-paths/v1/12/view.py#L5"
+      },
+      "query": {
+        "argument": 2,
+        "source": [
+          "entry.py",
+          4,
+          9,
+          "title"
+        ],
+        "use": [
+          "view.py",
+          5,
+          5,
+          "logging.info"
+        ]
+      },
+      "repo": "mfat/software-evidence",
+      "root": "fixtures/python-paths/v1/12",
+      "schema": "software-evidence/python-path/1",
+      "tracer_sha256": "cc0d3ab68ae918aef0945ec3e5b5e77c538c47ef9d39363303d93c4845556202"
+    }
+  }
+}

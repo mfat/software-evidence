@@ -1,0 +1,5 @@
+{
+  "source": ["entry.py", 5, 9, "path"],
+  "use": ["archive.py", 2, 12, "open"],
+  "argument": 0
+}

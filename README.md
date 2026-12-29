@@ -19,7 +19,7 @@ python3 -m portal projects check --registry my-projects --site preview-site --re
 
 [Can the verifier catch altered evidence?](https://mfat.github.io/software-evidence/verification/) See 13 synthetic trials covering altered records, a moved tag, a missing case and reproduced failures. [Run the same checks locally](PROJECTS.md#check-the-verifier-itself).
 
-[Cross-file Python examples](fixtures/python-paths/v1/) define 12 questions and expected answers for the planned tracer. They include misleading matches and cases where the answer must remain unknown.
+[Trace a Python value across files](PYTHON-PATHS.md) from a function parameter to a particular argument of a file or logging call. See the [12 observed answers](evidence/milestone-2b.json) and where analysis stops.
 
 ## Curated evidence for SSH Pilot and Flickterm
 

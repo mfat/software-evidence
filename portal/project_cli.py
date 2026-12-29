@@ -32,6 +32,12 @@ def parser(actions):
     build.add_argument('--local-results',type=Path,help='Include local behavior reports named ID.json')
     for p in (add,build,check):
         p.add_argument('--registry',type=Path,default=DATA/'projects')
+    trace=commands.add_parser('trace',help='Trace one Python parameter to one argument in a local Git commit')
+    trace.add_argument('--git',type=Path,required=True)
+    trace.add_argument('--repo',metavar='OWNER/REPO',required=True,help='Public name for source citations')
+    trace.add_argument('--commit',required=True,help='Full Git commit ID')
+    trace.add_argument('--root',default='.',help='Python import root relative to the repository')
+    trace.add_argument('--query',type=Path,required=True,help='JSON parameter, use and argument locations')
     verify=commands.add_parser('verify',help='Reproduce both revisions or one call from a clone')
     verify.add_argument('--git',type=Path,required=True)
     verify.add_argument('--project',required=True)
@@ -133,6 +139,10 @@ def main(args):
             result['manifest_sha256']=_build({p['id']:p},{p['id']:args.git},args.out)
         args.registry.mkdir(parents=True,exist_ok=True)
         result.update(_write(target,(json.dumps(p,indent=2,ensure_ascii=False)+'\n').encode()))
+    elif op=='trace':
+        from . import path_report
+        result=path_report.coordinates(path_report.report(
+            args.git,args.repo,args.commit,args.root,read(args.query)))
     elif op in ('verify','verify-answer'):
         return identity.verify_cli(args,_verify,behavioral=op=='verify-answer')
     elif op=='build':

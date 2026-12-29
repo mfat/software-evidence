@@ -6,6 +6,8 @@ Use Python 3.12 and Git from the root of the evidence repository. The repository
 
 To run selected Python release functions, follow [the optional behavior test guide](BEHAVIOR.md). It explains how to generate a plan, check the expectations, run it in Docker and verify the report.
 
+To follow a single Python value between files, use [projects trace](PYTHON-PATHS.md). This optional source check works from a local Git clone and a full commit ID. It does not change an existing inventory or run application code.
+
 ## Try one public repository
 
 Replace OWNER/REPO with the GitHub name. Use an empty registry for an independent publication. The first command creates one configuration and a preview of that repository. The second checks the preview against the configuration.
