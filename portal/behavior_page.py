@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from .behavior_agent import CONTRACT as PAIRED
 from .core import DIGEST, OID, encode, require, sha
 from .projects import REPO, pin
 
@@ -51,7 +52,7 @@ def _digest(value):
     return value
 
 
-def _provenance(report, key):
+def _provenance(report, key, proposed):
     origin = report['origin']
     if origin is None:
         tool = None
@@ -67,12 +68,20 @@ def _provenance(report, key):
         note = (f'<a href="{root}/actions/runs/{run}/attempts/{attempt}">GitHub run {run} · attempt {attempt}</a>'
                 ' · Two jobs ran the cases in opposite orders. Each case counts once.')
         checkout = f'Use a trusted checkout of the <a href="{root}/tree/{revision}">evidence generator at {revision}</a>.'
+    explanation = ''
+    if proposed:
+        fixed = report['counts']['cases'] - proposed
+        fixed_label = '1 case' if fixed == 1 else f'{fixed} cases'
+        guide = f' <a href="{tool}/BEHAVIOR.md">Read the test guide</a>.' if tool else ''
+        explanation = f"""<div class="detail"><p><strong>{proposed} cases from adopted agent proposals · {fixed_label} from fixed templates</strong></p>
+<p>Agent proposals supply synthetic inputs and predictions. A fixed runner compares each prediction with the function’s return value.
+Even a matching prediction can describe unintended behavior. The report does not verify the identity of the model or reviewer.{guide}</p></div>"""
     bindings = []
     for path,digest in sorted(report['programs'].items()):
         url = _path(path)
         label = f'<a href="{tool}/{url}">{e(path)}</a>' if tool else e(path)
         bindings.append(f'<dt>{label}</dt><dd><code>{_digest(digest)}</code></dd>')
-    return f"""<p class="sub">{note}</p>
+    return f"""{explanation}<p class="sub">{note}</p>
 <details class="scope" id="verify"><summary>Reproduce the tests and check the hashes</summary>
 <div class="detail"><p>{checkout} Review the test code before running it. Use Python 3.12 and Docker on a disposable x86_64 Linux machine.
 Save <a href="behavior.json" download>behavior.json</a> in the generator root and put a local clone with the release tag and commit in <code>../{key}</code>.</p>
@@ -83,7 +92,24 @@ Save <a href="behavior.json" download>behavior.json</a> in the generator root an
 <h3>Program hashes · SHA-256</h3><dl>{''.join(bindings)}</dl></div></details>"""
 
 
-def _section(group, root):
+def _proposal(group):
+    proposal = group.get('proposal')
+    require(isinstance(proposal,dict) and isinstance(proposal.get('pairs'),list)
+            and 2*len(proposal['pairs'])==len(group['cases'])
+            and all(c['control'] is bool(index%2) for index,c in enumerate(group['cases'])),
+            'Expected paired examples with a control for each prediction')
+    request = _digest(proposal.get('request_sha256'))
+    reply = _digest(proposal.get('reply_sha256'))
+    base = 'behavior-'+request
+    target = e(group['function']+' in '+group['path'])
+    links = (f' <a href="{base}.request.json" aria-label="Agent request JSON for {target}">Agent request JSON</a>'
+             f' <a href="{base}.reply.json" aria-label="Agent reply JSON for {target}">Agent reply JSON</a>')
+    hashes = (f'<dt>Agent request SHA-256</dt><dd><code>{request}</code></dd>'
+              f'<dt>Agent reply SHA-256</dt><dd><code>{reply}</code></dd>')
+    return links, hashes
+
+
+def _section(group, root, show_origins):
     path, function, contract = (group[k] for k in ('path','function','contract'))
     anchor = 'fn-'+sha(encode([path,function,contract]))[:20]
     start, end = group['line'],group['end']
@@ -93,6 +119,15 @@ def _section(group, root):
     source = f'{root}/{_path(path)}#{lines}'
     cases = group['cases']
     require(cases and len({c['id'] for c in cases})==len(cases), 'Expected unique cases per function')
+    paired = contract == PAIRED
+    require(paired == ('proposal' in group), 'Unexpected test origin')
+    links, hashes = _proposal(group) if paired else ('','')
+    kind = 'Adopted agent proposal' if paired else 'Fixed template'
+    origin = f'<span>{kind}</span>' if show_origins else ''
+
+    def value(text):
+        return f'<code>{e(text)}</code>' if paired else e(text)
+
     rows = []
     for c in cases:
         outcome = c['outcome']
@@ -100,7 +135,7 @@ def _section(group, root):
         ident = anchor+'-'+sha(encode(c['id']))[:16]
         label = '<span class="control">Control</span>' if c['control'] else ''
         rows.append(f"""<tr id="{ident}"><th scope="row"><span class="kind"><a href="#{ident}">{e(c['id'])}</a>{label}</span>
-{e(c['input'])}</th><td data-label="Expected">{e(c['expected'])}</td>
+{value(c['input'])}</th><td data-label="Expected">{value(c['expected'])}</td>
 <td><span class="outcome {outcome}">{LABELS[outcome]}</span></td></tr>""")
     passed = sum(c['outcome']=='pass' for c in cases)
     summary = f'{passed} of {len(cases)} passed'
@@ -108,14 +143,14 @@ def _section(group, root):
     if any(c['control'] and c['outcome']!='pass' for c in cases):
         warning = '<p class="caution">A control did not pass. Review the comparison before drawing conclusions about this function.</p>'
     name = e(function)
-    jump = f'<a href="#{anchor}"><code>{name}</code><small>{e(path)}</small><small>{summary}</small></a>'
+    jump = f'<a href="#{anchor}"><code>{name}</code><small>{e(path)}</small>{origin}<small>{summary}</small></a>'
     dependencies = ', '.join(map(e,group['dependencies'])) or 'None listed'
     return jump, f"""<section id="{anchor}">
 <div class="row"><h2>{e(group['title'])}</h2><strong>{summary}</strong></div>
-<div class="source"><a href="{source}">{e(path)} · {lines}</a><code>{name}</code></div>
+<div class="source"><a href="{source}">{e(path)} · {lines}</a><code>{name}</code>{origin}{links}</div>
 <p>{e(group['method'])}</p><p class="limit"><b>Limits</b> · {e(group['limit'])}</p>
 <details class="scope"><summary>Source and test details</summary><div class="detail"><dl>
-<dt>Test template</dt><dd><code>{e(contract)}</code></dd><dt>Dependencies</dt><dd><code>{dependencies}</code></dd>
+<dt>Test template</dt><dd><code>{e(contract)}</code></dd>{hashes}<dt>Dependencies</dt><dd><code>{dependencies}</code></dd>
 <dt>Git blob</dt><dd><code>{group['blob']}</code></dd>
 <dt>File SHA-256</dt><dd><code>{_digest(group['sha256'])}</code></dd>
 <dt>Source lines SHA-256</dt><dd><code>{_digest(group['span_sha256'])}</code></dd></dl></div></details>
@@ -138,7 +173,8 @@ def render(report):
                   **{k:observed[k] for k in LABELS})
     require(encode(counts)==encode(report['counts']), 'Test count mismatch')
     repo, commit = 'https://github.com/'+project['repo'],project['commit']
-    content = [_section(g,f'{repo}/blob/{commit}') for g in groups]
+    proposed = sum(len(g['cases']) for g in groups if g['contract']==PAIRED)
+    content = [_section(g,f'{repo}/blob/{commit}',bool(proposed)) for g in groups]
     status = {'pass':'good','fail':'bad','error':'bad'}
     metrics = ''.join(f'<div class="{status.get(key,"") if counts[key] else ""}"><b>{counts[key]}</b>{label}</div>'
                       for key,label in [('cases','Generated cases'),*LABELS.items()])
@@ -146,6 +182,8 @@ def render(report):
     functions = 'one selected Python function' if len(groups)==1 else f'{len(groups)} selected Python functions'
     controls = 'one control case' if counts['controls']==1 else f"{counts['controls']} control cases"
     css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS
+    if proposed:
+        css += '.cases tbody code{white-space:pre-wrap}.jump a span{font-size:.9rem}'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -159,7 +197,7 @@ It loaded each function with approved dependencies in a disposable Linux contain
 <div class="stats">{metrics}</div>
 <p class="sub">The total includes {controls}. Controls change the input to check that the test distinguishes different outcomes.
 A pass covers only the stated expectation. A failure means the expectation was unmet. A run error leaves the outcome unknown.</p>
-{_provenance(report,project['id'])}
+{_provenance(report,project['id'],proposed)}
 <div class="jump">{''.join(link for link,_ in content)}</div>
 {''.join(section for _,section in content)}
 <footer><a href="index.html">Source report</a> · <a href="behavior.json">Machine-readable results</a></footer></main></body></html>""".encode()

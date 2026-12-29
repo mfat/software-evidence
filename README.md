@@ -6,7 +6,7 @@
 
 [Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)
 
-[Generate reusable behavior tests](BEHAVIOR.md) · [Inspect TVHplayer’s test results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) · [Download JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.json)
+[Generate reusable behavior tests](BEHAVIOR.md) · [Ask any agent for new cases](BEHAVIOR.md#ask-any-agent-for-new-cases) · [Inspect TVHplayer’s test results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) · [Download JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.json)
 
 One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across all three projects. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below.
 

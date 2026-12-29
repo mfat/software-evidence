@@ -40,7 +40,7 @@ class Container(TestCase):
         self.assertEqual(raw,container.context(programs))
         with tarfile.open(fileobj=BytesIO(raw),mode='r:') as archive:
             self.assertEqual(archive.getnames(),['Dockerfile','behavior_extract.py',
-                                                'behavior_cases.py','behavior_worker.py'])
+                                                'behavior_cases.py','behavior_vectors.py','behavior_worker.py'])
             for f in archive:
                 self.assertTrue(f.isfile())
                 self.assertEqual(f.mode,0o444)

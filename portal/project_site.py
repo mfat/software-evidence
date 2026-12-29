@@ -72,10 +72,11 @@ def render(reports, *, nested=False, tests=None):
         data={'index.html':project_page.render(report,tests.get(key)),'report.json':encode(report),
               'agent.json':encode(project_agent.request(report))}
         if key in tests:
-            from . import behavior,behavior_page
+            from . import behavior,behavior_page,behavior_agent
             behavior.unpack(tests[key],report)
             data['behavior.json']=encode(tests[key])
             data['behavior.html']=behavior_page.render(tests[key])
+            data.update(behavior_agent.public_files(tests[key]))
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})

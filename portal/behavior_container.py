@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from .core import BASE,decode,encode,require,sha
 
 IMAGE='python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd'
-MODULES=('behavior_extract.py','behavior_cases.py','behavior_worker.py')
+MODULES=('behavior_extract.py','behavior_cases.py','behavior_vectors.py','behavior_worker.py')
 RECIPE=f'''FROM {IMAGE}
 COPY *.py /worker/
 USER 65534:65534

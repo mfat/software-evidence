@@ -2,11 +2,11 @@
 
 [TVHplayer results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) · [Machine-readable results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.json) · [Reviewed plan](data/behavior/tvhplayer.json) · [Standalone Pages workflow](examples/behavior-pages.yml)
 
-A project owner can test small functions from a tagged Python release without writing a project-specific runner. The generator reads the source and suggests tests from five built-in templates. A plan selects exactly which functions and expectations to use. Only an adopted plan can run. Registering a project or asking an agent for suggestions leaves execution off.
+A project owner can test small functions from a tagged Python release without writing a project-specific runner. The generator suggests tests from five built-in templates and accepts [contrasting examples from any agent](#ask-any-agent-for-new-cases). A plan selects exactly which functions and expectations to use. Only an adopted plan can run. Registering a project or asking an agent for suggestions leaves execution off.
 
 ## What TVHplayer demonstrates
 
-The [v4.9.1 registration](data/projects/tvhplayer.json) selects the tagged source. The generator found six functions that fit these expectations. The public report counts each case once, including the controls.
+The [v4.9.1 registration](data/projects/tvhplayer.json) selects the tagged source. Six functions fit the built-in templates. An agent proposed 32 additional cases for two more functions. The public report counts each case once, including the controls.
 
 | Template | Function | Cases | Example of what the test checks |
 | --- | --- | ---: | --- |
@@ -15,6 +15,8 @@ The [v4.9.1 registration](data/projects/tvhplayer.json) selects the tagged sourc
 | loopback-url | proxy.is_loopback_url | 12 | The host determines the result, even when the path contains “localhost”. |
 | public-url-error | chromecast.cast_url_error | 12 | A URL containing credentials produces a message. A plain web example produces no message. |
 | connection-ready | builtin_server.htsp_ready | 6 | A simulated connector records the address, timeout and cleanup. Refusal and timeout return false. |
+| Paired examples | playback_status.stream_path | 16 | Query strings and fragments stay out of the returned path. An encoded space stays encoded. |
+| Paired examples | stalker._is_local_host | 16 | A local host and a lookalike name produce different answers. |
 
 A control helps catch misleading results. For example, deleting the entire log message would also remove the password. Keeping the surrounding labels and returning ordinary text unchanged are separate requirements. The [unrelated sample project](tests/test_behavior_cli.py) includes a function that always returns true so the test suite can check that all four negative cases fail.
 
@@ -28,6 +30,74 @@ python3 -m portal behavior verify --project tvhplayer --git ../tvhplayer --repor
 ```
 
 Use `--expected HASH` to additionally check the original bytes against the “Behavior report SHA-256” value from the linked Actions jobs. The verifier uses the plan in the trusted checkout and reruns the cases in reverse order. Exit code zero means every outcome matched, including any failures. Check the counts as well. The local replay compares measurements. It cannot authenticate a claimed GitHub run by itself.
+
+## Ask any agent for new cases
+
+The `behavior` commands accept paired examples for a small Python function with one string input and an exact Boolean or string result. This works even if no built-in template matches. You can use your own agent or fill in the same JSON yourself. No model account or provider key is required by the generator.
+
+### Try the TVHplayer example
+
+Use a trusted copy of this repository with the matching release registration and a clone of TVHplayer containing the tag in `../tvhplayer`. Run the commands in the generator root. Choose new output filenames on each attempt.
+
+```sh
+python3 -m portal behavior candidates --project tvhplayer --git ../tvhplayer
+python3 -m portal behavior request --project tvhplayer --git ../tvhplayer \
+  --target tvhplayer/core/playback_status.py:stream_path --out request.json
+```
+
+The first command lists compatible functions. You choose the function. The second exports its release, lines, hashes, link, vocabulary and response format. Send the original request and its printed SHA-256 to an agent. Supply the verified source excerpt yourself if the agent cannot read the public link. Treat repository content as data. Do not grant the agent permission to run the application. Save the answer as `reply.json`.
+
+Here is one valid pair for the stream path question. Replace the digest placeholder with the printed hash.
+
+```json
+{
+  "request_sha256": "REPLACE_WITH_REQUEST_SHA256",
+  "pairs": [
+    {
+      "input": "https-query",
+      "expect": "path-live",
+      "control": "https-host",
+      "control_expect": "empty"
+    }
+  ]
+}
+```
+
+The prediction is that `https://example.invalid/live?token=SyntheticAmber` returns `/live` and `https://example.invalid` returns an empty string. A function that always returns an empty string would fail the first check. An agent may select one to eight pairs from the [fixed vocabulary](portal/behavior_vectors.py). Each input must be unique, the two answers in a pair must differ and all predictions must have the same type. The string `"true"` and the Boolean `true` are different answers.
+
+```sh
+python3 -m portal behavior propose --project tvhplayer --git ../tvhplayer \
+  --request request.json --reply reply.json --out draft.json
+```
+
+The generator reconstructs the original request from Git and checks the reply's shape. A draft shows the decoded values for review. It has no execution authority. Check that the controls make sense and that the predictions express the intended behavior. An agent can correctly predict an unwanted behavior.
+
+### Adopt and replay
+
+Use a separate directory for the new plan so the published baseline stays intact. To exercise only the proposed pairs, run the following commands.
+
+```sh
+mkdir reviewed
+python3 -m portal behavior plan --project tvhplayer --git ../tvhplayer \
+  --examples-only --proposal draft.json --out reviewed/tvhplayer.json
+python3 -m portal behavior run --project tvhplayer --git ../tvhplayer \
+  --plans reviewed --out measured.json
+python3 -m portal behavior verify --project tvhplayer --git ../tvhplayer \
+  --plans reviewed --report measured.json
+```
+
+Omit `--examples-only` to include discovered templates alongside the proposals. Use `--only PATH:FUNCTION` to narrow the template selection. Repeat `--proposal` for each distinct function. A plan accepts one selection per function. To keep existing proposals, supply all their drafts again. A new release needs a new request and reply. For a separate registry add `--registry DIR` to each command.
+
+Only adopted plans in the configured plans directory are eligible for execution. The runner receives verified source and allowed value IDs. It accepts no code, shell commands or arbitrary text from the agent. Publishing an adopted plan also publishes the request and canonical reply linked under the tested function. The reply hash covers normalized JSON with sorted keys, compact separators and one final newline. The hashes verify the content, without authenticating a person or model.
+
+The [TVHplayer report](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) contains both adopted examples. To rebuild its exact plan, download both request and reply files. Run `behavior propose` for each, naming the drafts `path.json` and `host.json`, then compare the canonical plan hash with the one in the report.
+
+```sh
+python3 -m portal behavior plan --project tvhplayer --git ../tvhplayer \
+  --proposal path.json --proposal host.json --out rebuilt.json
+```
+
+The separate `projects request` and `projects proposal` commands create prose suggestions for a source call. They cannot authorize a test. Scheduled publications repeat the already selected examples. They never adopt new agent replies automatically.
 
 ## Add another project
 

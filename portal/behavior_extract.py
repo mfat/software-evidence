@@ -13,7 +13,7 @@ from urllib.parse import urlparse, urlsplit
 import warnings
 
 
-_CONTRACTS = {'redact-text', 'web-address', 'loopback-url', 'public-url-error', 'connection-ready'}
+_CONTRACTS = {'paired-examples', 'redact-text', 'web-address', 'loopback-url', 'public-url-error', 'connection-ready'}
 _TYPES = {'str': str, 'bool': bool, 'int': int}
 _BUILTINS = dict(_TYPES, ValueError=ValueError, OSError=OSError)
 _URLS = {'urlsplit': urlsplit, 'urlparse': urlparse}
@@ -66,9 +66,10 @@ def _literal(node):
     return isinstance(node,ast.Constant) and type(node.value) is str and len(node.value)<=2048
 
 
-def _namespace(tree, fn, required, patterns):
+def _namespace(tree, fn, required, patterns, counts=None):
     """Resolve only unaliased standard library imports and direct re.compile literals."""
-    counts = _bindings(tree)
+    if counts is None:
+        counts = _bindings(tree)
     _need(fn.name not in required and counts[fn.name]==1)
     for key in required:
         _need(counts[key]==(0 if key in _BUILTINS else 1))
@@ -104,6 +105,10 @@ class _Check(ast.NodeVisitor):
               len(params)==(2 if ready else 1) and len(set(p.arg for p in params))==len(params))
         _need(not args.defaults or (ready and len(args.defaults)==1 and
               isinstance(args.defaults[0],ast.Constant) and args.defaults[0].value is None))
+        if contract=='paired-examples':
+            _need(params[0].annotation is None or (isinstance(params[0].annotation,ast.Name)
+                  and params[0].annotation.id=='str'))
+            _need(fn.returns is None or (isinstance(fn.returns,ast.Name) and fn.returns.id in ('str','bool')))
         self.connector = params[1].arg if ready else None
         self.required=set()
         self.patterns=set()
@@ -145,7 +150,8 @@ class _Check(ast.NodeVisitor):
               or (type(node.value) is int and node.value.bit_length()<=32))
 
     def visit_Attribute(self,node):
-        _need(node.attr in _FIELDS and isinstance(node.ctx,ast.Load))
+        allowed=node.attr in _FIELDS or (self.contract=='paired-examples' and node.attr=='path')
+        _need(allowed and isinstance(node.ctx,ast.Load))
         self.visit(node.value)
 
     def visit_Call(self,node):
@@ -244,6 +250,26 @@ class _Selection:
         return env[self._function.name]
 
 
+def _inspect(tree,fn,contract,counts=None):
+    _need(fn.name.isascii() and fn.name.isidentifier() and contract in _CONTRACTS)
+    _need(fn.end_lineno-fn.lineno<80 and sum(1 for _ in ast.walk(fn))<=350)
+    check=_Check(fn,contract)
+    patterns=_namespace(tree,fn,check.required,check.patterns,counts)
+    return _Selection(fn,tuple(sorted(check.required)),patterns)
+
+
+def candidate_names(tree,contract):
+    """A cheap first pass for discovery. Recheck each shortlisted function against its bytes."""
+    counts=_bindings(tree)
+    for fn in tree.body:
+        if isinstance(fn,ast.FunctionDef):
+            try:
+                _inspect(tree,fn,contract,counts)
+            except (RecursionError,OverflowError,ValueError):
+                continue
+            yield fn.name
+
+
 def select(source:bytes,name:str,contract:str):
     """Inspect a pinned UTF-8 file without executing the file or compiling its regexes."""
     _need(type(source) is bytes and 0<len(source)<=1024*1024 and type(name) is str
@@ -255,10 +281,6 @@ def select(source:bytes,name:str,contract:str):
             tree=ast.parse(source.decode('utf-8-sig'),filename='<source>')
         found=[f for f in tree.body if isinstance(f,ast.FunctionDef) and f.name==name]
         _need(len(found)==1)
-        fn=found[0]
-        _need(fn.end_lineno-fn.lineno<80 and sum(1 for _ in ast.walk(fn))<=350)
-        check=_Check(fn,contract)
-        patterns=_namespace(tree,fn,check.required,check.patterns)
-        return _Selection(fn,tuple(sorted(check.required)),patterns)
+        return _inspect(tree,found[0],contract)
     except (SyntaxError,UnicodeError,RecursionError,OverflowError,ValueError):
         raise ValueError('Unsupported or ambiguous Python function') from None

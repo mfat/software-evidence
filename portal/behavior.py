@@ -6,20 +6,20 @@ import re
 import warnings
 
 from . import behavior_cases as templates, behavior_container as sandbox, behavior_extract as extract
-from . import projects, inventory_git
+from . import projects, inventory_git, behavior_agent as agent
 from .core import BASE, DIGEST, OID, decode, encode, read, require, sha
 
 SCHEMA='software-evidence/behavior/1'
 PLAN='software-evidence/behavior-plan/1'
 RECEIPT='software-evidence/behavior-run/1'
 STATES={'P':'pass','F':'fail','E':'error'}
-FIELDS=('path','blob','sha256','function','contract','line','end','dependencies','span_sha256')
+FIELDS=agent.FIELDS
 LIMIT=32
 
 
 def programs():
     return {'portal/'+name:sha((BASE/'portal'/name).read_bytes())
-            for name in ('behavior.py','behavior_container.py',*sandbox.MODULES)}
+            for name in ('behavior.py','behavior_agent.py','behavior_container.py',*sandbox.MODULES)}
 
 
 def _suggest(fn):
@@ -44,24 +44,33 @@ def _suggest(fn):
 
 
 def signature(path,blob,source,name,contract):
-    require(contract in templates.CONTRACTS and len(source)<=1024**2, 'Unsupported contract or file size')
+    require((contract in templates.CONTRACTS or contract==agent.CONTRACT) and len(source)<=1024**2, 'Unsupported contract or file size')
     unit=extract.select(source,name,contract)
     span=b'\n'.join(source.split(b'\n')[unit.line-1:unit.end])
     return dict(path=path,blob=blob,sha256=sha(source),function=name,contract=contract,
                 line=unit.line,end=unit.end,dependencies=unit.dependencies,span_sha256=sha(span))
 
 
-def _case_plan(target):
+def _binding(t):
+    data={k:t[k] for k in FIELDS}
+    if t['contract']==agent.CONTRACT:
+        data['proposal']=t['proposal']
+    return data
+
+
+def _case_plan(project,target):
     key=target['contract']
+    if key==agent.CONTRACT:
+        return agent.expand(project,target)
     return dict(target,**templates.CONTRACTS[key],cases=templates.cases(key))
 
 
 def _plan(project,targets):
     return dict(schema=PLAN,project=project,image=sandbox.IMAGE,programs=programs(),
-                targets=[_case_plan(t) for t in targets])
+                targets=[_case_plan(project,t) for t in targets])
 
 
-def discover(project,entries,only=None):
+def _select(project,entries,only=None,*,paired=False):
     """Inspect pinned bytes without importing, compiling or calling application functions."""
     projects.pin(project)
     requested=set(only or [])
@@ -70,19 +79,24 @@ def discover(project,entries,only=None):
     for path,blob,source,skip in entries:
         if skip or not path.endswith('.py') or len(source)>1024**2:
             continue
+        if requested and not any(label.rpartition(':')[0]==path for label in requested):
+            continue
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore')
                 tree=ast.parse(source.decode('utf-8-sig'),filename='<candidate>')
+                eligible=set(extract.candidate_names(tree,agent.CONTRACT)) if paired and not requested else None
         except (ValueError,UnicodeError,RecursionError,SyntaxError,OverflowError):
             continue
         for node in tree.body:
             if not isinstance(node,ast.FunctionDef):
                 continue
+            if eligible is not None and node.name not in eligible:
+                continue
             label=path+':'+node.name
             if requested and label not in requested:
                 continue
-            contract=_suggest(node)
+            contract=agent.CONTRACT if paired else _suggest(node)
             if contract:
                 try:
                     target=signature(path,blob,source,node.name,contract)
@@ -90,8 +104,36 @@ def discover(project,entries,only=None):
                     continue
                 targets.append(target)
                 found.add(label)
-                require(len(targets)<=LIMIT,'Too many candidates. Limit discovery with --only PATH:FUNCTION.')
+                if not paired:
+                    require(len(targets)<=LIMIT,'Too many candidates. Limit discovery with --only PATH:FUNCTION.')
     require(found>=requested,'Requested function missing or unsupported')
+    return sorted(targets,key=lambda t:(t['path'],t['function']))
+
+
+def candidates(project,entries,only=None):
+    return _select(project,entries,only,paired=True)
+
+
+def chosen(project,entries,label):
+    targets=candidates(project,entries,[label])
+    require(len(targets)==1,'Expected a single supported release function')
+    return targets[0]
+
+
+def discover(project,entries,only=None,*,drafts=(),examples_only=False):
+    """Adopt only explicitly supplied drafts after checking the release again."""
+    require(not (examples_only and only),'Cannot select built-in templates with --examples-only')
+    adopted=[agent.reviewed(project,doc) for doc in drafts]
+    require(len(adopted)<=LIMIT,'Too many proposals')
+    if adopted:
+        entries=list(entries)
+    targets=[] if examples_only else _select(project,entries,only)
+    for binding in adopted:
+        label=binding['path']+':'+binding['function']
+        candidate=chosen(project,entries,label)
+        candidate['proposal']=binding['proposal']
+        require(encode(candidate)==encode(binding),'Draft does not match release bytes')
+        targets.append(candidate)
     require(targets,'No compatible functions found. No tests were generated.')
     targets.sort(key=lambda t:(t['path'],t['function']))
     return validate_plan(_plan(project,targets),project)
@@ -99,7 +141,8 @@ def discover(project,entries,only=None):
 
 def validate_plan(plan,p):
     projects.pin(p)
-    require(type(plan) is dict and type(plan['targets']) is list and 0<len(plan['targets'])<=LIMIT,
+    require(type(plan) is dict and plan.get('schema')==PLAN and type(plan.get('targets')) is list
+            and 0<len(plan['targets'])<=LIMIT,
             'Missing or oversized test plan')
     targets=[]
     previous=None
@@ -108,7 +151,7 @@ def validate_plan(plan,p):
         require(isinstance(path,str) and path.isprintable() and path.endswith('.py') and
                 '\\' not in path and not any(part in ('','.','..') for part in path.split('/'))
                 and projects._include(path,p['roots']) and isinstance(name,str) and name.isidentifier()
-                and t['contract'] in templates.CONTRACTS and re.fullmatch(OID,t['blob'])
+                and (t['contract'] in templates.CONTRACTS or t['contract']==agent.CONTRACT) and re.fullmatch(OID,t['blob'])
                 and all(re.fullmatch(DIGEST,t[k]) for k in ('sha256','span_sha256'))
                 and type(t['line']) is type(t['end']) is int and 0<t['line']<=t['end']
                 and type(t['dependencies']) is list and all(isinstance(dep,str) and dep.isprintable()
@@ -116,7 +159,7 @@ def validate_plan(plan,p):
                 'Unexpected function binding')
         require(previous is None or (path,name)>previous,'Duplicate or out-of-order function')
         previous=path,name
-        targets.append({k:t[k] for k in FIELDS})
+        targets.append(_binding(t))
     require(encode(plan)==encode(_plan(p,targets)), 'Plan differs from the registered release or generator')
     return plan
 
@@ -137,7 +180,9 @@ def approved_sources(plan,p,entries):
         require(t['path'] in sources,'Missing or skipped approved file')
         blob,source=sources[t['path']]
         target=signature(t['path'],blob,source,t['function'],t['contract'])
-        require(encode(_case_plan(target))==encode(t),'Release bytes or selected function changed')
+        if target['contract']==agent.CONTRACT:
+            target['proposal']=t['proposal']
+        require(encode(_case_plan(p,target))==encode(t),'Release bytes or selected function changed')
     return {t['path']:sources[t['path']][1] for t in plan['targets']}
 
 
@@ -151,6 +196,8 @@ def execute(plan,p,local=None,reverse=False):
     states=[]
     for t in reversed(targets) if reverse else targets:
         signature_only={k:t[k] for k in FIELDS}
+        if t['contract']==agent.CONTRACT:
+            signature_only['pairs']=t['proposal']['pairs']
         raw=sandbox.run(image,signature_only,sources[t['path']],reverse)
         ids=[case['id'] for case in t['cases']]
         require(type(raw) is dict and set(raw)==set(ids) and all(v in codes for v in raw.values()),
@@ -194,7 +241,7 @@ def report(plan,execution,where=None):
 def unpack(data,source=None,plan=None):
     """Reconstruct every case and count. This checks structure, not execution."""
     if plan is None:
-        bindings=[{k:t[k] for k in FIELDS} for t in data['results']]
+        bindings=[_binding(t) for t in data['results']]
         plan=_plan(data['project'],bindings)
     if source is not None:
         require(source['project']==plan['project'],'Test belongs to another project')

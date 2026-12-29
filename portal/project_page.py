@@ -161,7 +161,7 @@ def render(report,tests=None):
     packet = request(report)
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'
-             'this release call</a>. The page sends nothing to an agent. Proposals remain local and untested.</p>'
+             'this release call</a>. This request is for a written suggestion only. The page sends nothing to an agent. The suggestion stays local and untested.</p>'
              if packet['record'] else '<p>No release call is available for an agent request.</p>')
     changes = {path:k for k in CHANGES for path in report['changes'][k]}
     stats = ' · '.join(f'{len(report["changes"][k]):,} {k}' for k in CHANGES)
@@ -199,7 +199,10 @@ This scan runs no application tests and issues no TRUST.md declaration.</p>
 <p>Only .py, .c and .h files are eligible. The scan excludes tests, test, scripts, .venv, venv, node_modules and __pycache__ directories.</p>
 <p>The scanner checks Python syntax trees and direct C calls in source files and headers. It can include inactive branches, miss indirect calls or mistake a method name for an unrelated API. Files with no matches and skipped files appear in each file list.</p>
 <p>Download report.json. From the evidence repository, use a local Git clone at ../{key} containing both commits. To check one call, expand its verification instructions.</p>
-<code class="recipe">{verify}</code>{agent}</details>
+<code class="recipe">{verify}</code>{agent}
+<p>To ask an agent for test inputs and predicted answers, start with a supported Python function.
+The following command lists candidates without executing them. Use the matching registration in the generator.</p>
+<code class="recipe">python3 -m portal behavior candidates --project {key} --git ../{key}</code></details>
 <div class="revlinks">{links}</div>{views}
 <footer><a href="../index.html">Repository reports</a><a href="report.json">Report JSON</a><a href="agent.json">Agent JSON</a></footer>
 </main><script>{js}</script></body></html>""".encode()

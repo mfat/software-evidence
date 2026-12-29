@@ -8,6 +8,8 @@ At 06:17 UTC each day, GitHub Actions requests a new proposal for **one SSH Pilo
 
 ## Use your own agent
 
+For executable examples on a registered Python project, use [the paired example workflow](BEHAVIOR.md#ask-any-agent-for-new-cases). The agent predicts exact return values from a fixed vocabulary. You choose which cases enter a release plan. The daily prose workflow below stays separate.
+
 [Choose SSH Pilot or Flickterm](https://mfat.github.io/software-evidence/agents/). Select **Copy prompt** and paste it into any agent that can return JSON. Select **Download JSON** on the same card and save your agent’s answer as **response.json**. Keep the original request because the site rotates to another call each day. The page sends nothing to the agent. You decide which service sees the excerpt and what permissions it has. Use a chat without tools or repository access. Do not send private data.
 
 You can automate this exchange with a local model, a coding assistant or a service you control. Your adapter reads a request, supplies its SHA-256 and returns a JSON object matching the included response_shape. The bridge never launches an agent or requests a provider secret. It accepts no patches or commands. There is no remote callback, hosted account connection or provider-specific integration.

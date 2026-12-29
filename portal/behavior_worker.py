@@ -10,6 +10,10 @@ import subprocess
 import sys
 
 
+def _spec(target):
+    return target['pairs'] if target['contract']=='paired-examples' else target['contract']
+
+
 def execute(packet, extract, templates, case_id):
     """Only used by a disposable case process. Never import an application module."""
     target = packet['target']
@@ -20,7 +24,7 @@ def execute(packet, extract, templates, case_id):
     if (unit.line,unit.end,unit.dependencies)!=(target['line'],target['end'],target['dependencies']):
         raise ValueError('Unexpected function')
     with open(os.devnull,'w') as null,redirect_stdout(null),redirect_stderr(null):
-        value=templates.run(target['contract'],unit.load(),case_id)
+        value=templates.run(_spec(target),unit.load(),case_id)
     if value not in ('pass','fail','error'):
         raise ValueError('Unexpected result')
     return value
@@ -30,11 +34,15 @@ def main():
     if os.getuid()!=65534 or sys.version_info[:2]!=(3,12) or not sys.flags.isolated:
         raise ValueError('Wrong worker environment')
     sys.path.insert(0,str(Path(__file__).parent))
-    import behavior_cases as templates
     import behavior_extract as extract
     raw=sys.stdin.buffer.read(2*1024*1024)
     packet=json.loads(raw)
-    ids=[row['id'] for row in templates.cases(packet['target']['contract'])]
+    target=packet['target']
+    if target['contract']=='paired-examples':
+        import behavior_vectors as templates
+    else:
+        import behavior_cases as templates
+    ids=[row['id'] for row in templates.cases(_spec(target))]
     if len(sys.argv)>1:
         if len(sys.argv)!=2 or sys.argv[1] not in ids:
             raise ValueError('Unexpected case')

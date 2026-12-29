@@ -12,11 +12,13 @@
   },
   "image": "python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
   "programs": {
-    "portal/behavior.py": "637b8176fb153c8a180490c1dcb6f5ae3f2024aab86c45fc51d21c2606476d7a",
-    "portal/behavior_container.py": "9034637c51c8c578c3a075d8a5553d41b5bef78c7e8a7b11d72b8f4c39de52aa",
-    "portal/behavior_extract.py": "0abe817f8e8ca84e2fa55f1e5572b0695ad8d1d769e22bf9f4357ae91b94a06f",
+    "portal/behavior.py": "1a4da105f6aee306181d024d94909dd89d1c1ee9f038c569c48674ea4ea2b792",
+    "portal/behavior_agent.py": "30da7699d7742e90c55166c7600ccb9a29ea9a498f9f2ceaf3c14313df42b46f",
+    "portal/behavior_container.py": "c09030455a20b03872882eab8c9f370388c03f6050c5c34054168a60f373ff52",
+    "portal/behavior_extract.py": "5607f00f946be8e4887ad5f7daa8d60918f8d6e6ac558505be461fe70070d441",
     "portal/behavior_cases.py": "69b81d37a5e55381611cb5fd5b6a18f97df4254737efadcaf9cf93baa822860c",
-    "portal/behavior_worker.py": "9a782c4a6d684dca40b4251aacc3083964cf01ee03309da94ba05df459711e04"
+    "portal/behavior_vectors.py": "b1a3d886a7f5fb3fcf3742361bbc327923ae0a4b87445a2c6173a79e0a5333b6",
+    "portal/behavior_worker.py": "b2660d59817af379f1e169dcc64b8e139d6dbca6af2eed81f1c71720b01af30d"
   },
   "targets": [
     {
@@ -340,6 +342,175 @@
       ]
     },
     {
+      "path": "tvhplayer/core/playback_status.py",
+      "blob": "b38efd024ff696f247a33e63efcd7395d6875123",
+      "sha256": "832cc04f2533cdd30ef6c23d5f863c534fce1c7236ee5b02581919f38c84669c",
+      "function": "stream_path",
+      "contract": "paired-examples",
+      "line": 155,
+      "end": 157,
+      "dependencies": [
+        "str",
+        "urlsplit"
+      ],
+      "span_sha256": "22e41099fe4ced7d00075385ebc35ccd6b6c97f3525becb728679fbe65ca90f3",
+      "proposal": {
+        "request_sha256": "c6e03f8efdca7260007823e880cad4da572318d5c1c21787c7f47c9aa2476471",
+        "reply_sha256": "d53d035d8e557a72d15d396c2b58e4d5b0508c294c0b403b136d960d03cb731e",
+        "pairs": [
+          {
+            "control": "http-root",
+            "control_expect": "path-root",
+            "expect": "empty",
+            "input": "https-host"
+          },
+          {
+            "control": "https-query",
+            "control_expect": "path-live",
+            "expect": "path-encoded",
+            "input": "https-encoded"
+          },
+          {
+            "control": "rtsp-live",
+            "control_expect": "path-live",
+            "expect": "path-feed",
+            "input": "rtsp-feed"
+          },
+          {
+            "control": "fragment-only",
+            "control_expect": "empty",
+            "expect": "path-feed",
+            "input": "https-fragment"
+          },
+          {
+            "control": "query-only",
+            "control_expect": "empty",
+            "expect": "path-relative",
+            "input": "relative-query"
+          },
+          {
+            "control": "https-local",
+            "control_expect": "path-root",
+            "expect": "path-live",
+            "input": "https-ipv6"
+          },
+          {
+            "control": "domain",
+            "control_expect": "domain",
+            "expect": "path-live",
+            "input": "https-userinfo"
+          },
+          {
+            "control": "path-relative",
+            "control_expect": "path-relative",
+            "expect": "empty",
+            "input": "empty"
+          }
+        ]
+      },
+      "title": "Contrasting examples for stream_path",
+      "method": "Each pair compares two synthetic strings. The runner checks the exact return value and its type against the proposed predictions.",
+      "limit": "Only these inputs and this isolated function were exercised. The predictions may be mistaken. Callers and other input values remain untested.",
+      "cases": [
+        {
+          "id": "pair-1",
+          "input": "\"https://example.invalid\"",
+          "expected": "\"\"",
+          "control": false
+        },
+        {
+          "id": "pair-1-control",
+          "input": "\"http://example.invalid/\"",
+          "expected": "\"/\"",
+          "control": true
+        },
+        {
+          "id": "pair-2",
+          "input": "\"https://example.invalid/sample%20file?format=test#part\"",
+          "expected": "\"/sample%20file\"",
+          "control": false
+        },
+        {
+          "id": "pair-2-control",
+          "input": "\"https://example.invalid/live?token=SyntheticAmber\"",
+          "expected": "\"/live\"",
+          "control": true
+        },
+        {
+          "id": "pair-3",
+          "input": "\"rtsp://user:SyntheticAmber@example.invalid/feed/sample.m3u8?mode=test#part\"",
+          "expected": "\"/feed/sample.m3u8\"",
+          "control": false
+        },
+        {
+          "id": "pair-3-control",
+          "input": "\"rtsp://example.invalid:8554/live\"",
+          "expected": "\"/live\"",
+          "control": true
+        },
+        {
+          "id": "pair-4",
+          "input": "\"https://example.invalid/feed/sample.m3u8#section\"",
+          "expected": "\"/feed/sample.m3u8\"",
+          "control": false
+        },
+        {
+          "id": "pair-4-control",
+          "input": "\"#section\"",
+          "expected": "\"\"",
+          "control": true
+        },
+        {
+          "id": "pair-5",
+          "input": "\"sample/file?mode=test\"",
+          "expected": "\"sample/file\"",
+          "control": false
+        },
+        {
+          "id": "pair-5-control",
+          "input": "\"?mode=test\"",
+          "expected": "\"\"",
+          "control": true
+        },
+        {
+          "id": "pair-6",
+          "input": "\"https://[::1]/live\"",
+          "expected": "\"/live\"",
+          "control": false
+        },
+        {
+          "id": "pair-6-control",
+          "input": "\"https://localhost:8443/\"",
+          "expected": "\"/\"",
+          "control": true
+        },
+        {
+          "id": "pair-7",
+          "input": "\"https://user:SyntheticAmber@example.invalid/live\"",
+          "expected": "\"/live\"",
+          "control": false
+        },
+        {
+          "id": "pair-7-control",
+          "input": "\"example.invalid\"",
+          "expected": "\"example.invalid\"",
+          "control": true
+        },
+        {
+          "id": "pair-8",
+          "input": "\"\"",
+          "expected": "\"\"",
+          "control": false
+        },
+        {
+          "id": "pair-8-control",
+          "input": "\"sample/file\"",
+          "expected": "\"sample/file\"",
+          "control": true
+        }
+      ]
+    },
+    {
       "path": "tvhplayer/core/playlist.py",
       "blob": "e5eb3bf48d83d9c187822914ef09afd2e906e98f",
       "sha256": "a58db3aa3c88aa68c1ea3cb0ee8bb2bdaf299141cb6db33b4fb2ff028c7a7146",
@@ -507,6 +678,174 @@
           "id": "userinfo",
           "input": "A loopback address in the username only",
           "expected": "Returns false.",
+          "control": true
+        }
+      ]
+    },
+    {
+      "path": "tvhplayer/core/stalker.py",
+      "blob": "164000283378fa61dec93cc126fa3d43e4521df3",
+      "sha256": "133bab982f6c466c455fda0b255845b31087ad016702303c60bca1ad68d5ca51",
+      "function": "_is_local_host",
+      "contract": "paired-examples",
+      "line": 234,
+      "end": 237,
+      "dependencies": [
+        "bool"
+      ],
+      "span_sha256": "03ef8b226c584e77a33e0e9a7b01fed39e72149eacd99b51d5244ec93e6a83a9",
+      "proposal": {
+        "request_sha256": "713a39a326db4e90e8b1f682852b388df23381085345ac945a000b5a90c35d45",
+        "reply_sha256": "c46d8f576662e526d31366850df3bda33fee9cfe499bb5710b16c67e08e8bfbe",
+        "pairs": [
+          {
+            "control": "local-lookalike",
+            "control_expect": "false",
+            "expect": "true",
+            "input": "localhost"
+          },
+          {
+            "control": "local-dot",
+            "control_expect": "true",
+            "expect": "false",
+            "input": "https-local"
+          },
+          {
+            "control": "subdomain",
+            "control_expect": "false",
+            "expect": "true",
+            "input": "local-subdomain"
+          },
+          {
+            "control": "localdomain",
+            "control_expect": "true",
+            "expect": "false",
+            "input": "domain"
+          },
+          {
+            "control": "ipv4-example",
+            "control_expect": "false",
+            "expect": "true",
+            "input": "ipv4-any"
+          },
+          {
+            "control": "ipv4-other-loopback",
+            "control_expect": "true",
+            "expect": "false",
+            "input": "empty"
+          },
+          {
+            "control": "ipv6-example",
+            "control_expect": "false",
+            "expect": "true",
+            "input": "ipv6-any"
+          },
+          {
+            "control": "ipv6-loopback",
+            "control_expect": "true",
+            "expect": "false",
+            "input": "https-ipv6"
+          }
+        ]
+      },
+      "title": "Contrasting examples for _is_local_host",
+      "method": "Each pair compares two synthetic strings. The runner checks the exact return value and its type against the proposed predictions.",
+      "limit": "Only these inputs and this isolated function were exercised. The predictions may be mistaken. Callers and other input values remain untested.",
+      "cases": [
+        {
+          "id": "pair-1",
+          "input": "\"localhost\"",
+          "expected": "true",
+          "control": false
+        },
+        {
+          "id": "pair-1-control",
+          "input": "\"localhost.example.invalid\"",
+          "expected": "false",
+          "control": true
+        },
+        {
+          "id": "pair-2",
+          "input": "\"https://localhost:8443/\"",
+          "expected": "false",
+          "control": false
+        },
+        {
+          "id": "pair-2-control",
+          "input": "\"LOCALHOST.\"",
+          "expected": "true",
+          "control": true
+        },
+        {
+          "id": "pair-3",
+          "input": "\"node.localhost\"",
+          "expected": "true",
+          "control": false
+        },
+        {
+          "id": "pair-3-control",
+          "input": "\"node.example.invalid\"",
+          "expected": "false",
+          "control": true
+        },
+        {
+          "id": "pair-4",
+          "input": "\"example.invalid\"",
+          "expected": "false",
+          "control": false
+        },
+        {
+          "id": "pair-4-control",
+          "input": "\"localhost.localdomain\"",
+          "expected": "true",
+          "control": true
+        },
+        {
+          "id": "pair-5",
+          "input": "\"0.0.0.0\"",
+          "expected": "true",
+          "control": false
+        },
+        {
+          "id": "pair-5-control",
+          "input": "\"192.0.2.1\"",
+          "expected": "false",
+          "control": true
+        },
+        {
+          "id": "pair-6",
+          "input": "\"\"",
+          "expected": "false",
+          "control": false
+        },
+        {
+          "id": "pair-6-control",
+          "input": "\"127.0.0.2\"",
+          "expected": "true",
+          "control": true
+        },
+        {
+          "id": "pair-7",
+          "input": "\"::\"",
+          "expected": "true",
+          "control": false
+        },
+        {
+          "id": "pair-7-control",
+          "input": "\"2001:db8::1\"",
+          "expected": "false",
+          "control": true
+        },
+        {
+          "id": "pair-8",
+          "input": "\"https://[::1]/live\"",
+          "expected": "false",
+          "control": false
+        },
+        {
+          "id": "pair-8-control",
+          "input": "\"::1\"",
+          "expected": "true",
           "control": true
         }
       ]
