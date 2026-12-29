@@ -1,0 +1,296 @@
+{
+  "schema": "software-evidence/milestone-4a/1",
+  "date": "2026-12-29",
+  "decision": "onboarding_passed",
+  "selection_commit": "f37306dd41be0be2de061f7970936418bd58391c",
+  "selection_file": "evidence/4a/selection.json",
+  "trial_commit": "d161a34bc70755b0fbf97d72651702852eec1e93",
+  "workflow": "https://github.com/mfat/software-evidence/actions/runs/52533281839/job/162531982224",
+  "guide": "https://github.com/mfat/software-evidence/blob/4e6c4fe44f0f8faa9675d273013f9fae9884e1e4/PROJECTS.md",
+  "scope": "Two disposable source-only sites, each started from a clean checkout of the recorded generator and an empty registry. Both routes used the original guide. Neither upstream project participated. No upstream changes, target execution, hosted reports or declarations.",
+  "attempts": {
+    "online": 1,
+    "offline": 1
+  },
+  "workarounds": [],
+  "trials": {
+    "online": {
+      "sha256": "24b17238c38fbe5d3666b09bc9661458ae882416af1f2cefbc863dba4db9d5e6",
+      "receipt": {
+        "checkout_clean_after": true,
+        "files": {
+          ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "SHA256SUMS": "6ae4acd88125beed1b3f527f3c1d22f77f493409c57828c6a42487573178bee5",
+          "catalog.json": "d9cf47786e26af9e94951562f947fe59a16a28477c5df46e45aa87662a7e0e6b",
+          "index.html": "114005a79b2b33f225d78dbb3060a515d6acff13fcb718053aeec342a258a357",
+          "pip/agent.json": "1b95b73de4da7b7c07deedf6cc8ac6438a502ba949b9da2bb7e5eb49dbed2739",
+          "pip/index.html": "038bf86d14217ccb80efd84845ef634b4754adfa3c1352205b18600539a93261",
+          "pip/report.json": "5b8833f0f115310dd3ca90061db46af3684c4ed3be5b7558eeaac717862ec451",
+          "redis/agent.json": "237c6ef78b9ab1a7b474a2366473413e01d650d0a7e4c013a53c5411b85bf30f",
+          "redis/index.html": "e090b3471d08628f5305149c5c7917531bf0f5ecbf35d7bb8f149f96cca528c6",
+          "redis/report.json": "da450c050dbe748cecbc5066cc429ee0254fd9e7a334f5b6b3532c17060e8364"
+        },
+        "git": "git version 2.56.1",
+        "git_replay": "match",
+        "mode": "online",
+        "platform": "linux/x86_64",
+        "projects": {
+          "pip": {
+            "branch": {
+              "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+              "counts": {
+                "calls": 488,
+                "files": 161,
+                "matched": 3,
+                "read": 161,
+                "skipped": 0,
+                "unresolved": 485
+              },
+              "inventory_sha256": "9d4ef7e15d95eebf6f4db94eb69c001d6d32f9553bd3f1ba2f8c090a145e1208",
+              "skipped": {}
+            },
+            "declaration": "not_issued",
+            "generator_sha256": "a10aceb4d08e6f42357de7ed4429f8dccd8cf3b9b0745010e0442e33aa3aee07",
+            "registration_sha256": "f6b3fa575473f803d702fe090d9bd2f5771fdf6bfee6d89deeb43e4adc4a38c3",
+            "release": {
+              "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+              "counts": {
+                "calls": 488,
+                "files": 161,
+                "matched": 3,
+                "read": 161,
+                "skipped": 0,
+                "unresolved": 485
+              },
+              "inventory_sha256": "897f8391fdf03ef5e0ae9a2779f331a10bb48254896fbb2523aff953cf79e095",
+              "skipped": {}
+            },
+            "runtime": "not_run",
+            "scanner": {
+              "sha256": "3e50d9792158f2d8bacf57b7c593feddbf7a61591d4599f28d224ede83552cec",
+              "version": "software-evidence/scanner/1"
+            },
+            "snapshot": {
+              "branch": "main",
+              "checked_at": "2026-12-29T13:42:58+00:00",
+              "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+              "latest_commit": null,
+              "latest_tag": null
+            }
+          },
+          "redis": {
+            "branch": {
+              "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+              "counts": {
+                "calls": 606,
+                "files": 227,
+                "matched": 0,
+                "read": 227,
+                "skipped": 0,
+                "unresolved": 606
+              },
+              "inventory_sha256": "446d032ecd5da4e07421f2335652bcdf86e8fe83b490c896accc8aee11da6165",
+              "skipped": {}
+            },
+            "declaration": "not_issued",
+            "generator_sha256": "a10aceb4d08e6f42357de7ed4429f8dccd8cf3b9b0745010e0442e33aa3aee07",
+            "registration_sha256": "3d9382dceb50779140c747eb4b76e09be3bdecd6abfc30f805059589886c3b8f",
+            "release": {
+              "commit": "048c952b2e2625af56ed152431a18556804a322d",
+              "counts": {
+                "calls": 606,
+                "files": 227,
+                "matched": 0,
+                "read": 227,
+                "skipped": 0,
+                "unresolved": 606
+              },
+              "inventory_sha256": "d9f36de9c48fbcc8f12026a94001a3d96dec39937b4972ccfc480f443362bae3",
+              "skipped": {}
+            },
+            "runtime": "not_run",
+            "scanner": {
+              "sha256": "3e50d9792158f2d8bacf57b7c593feddbf7a61591d4599f28d224ede83552cec",
+              "version": "software-evidence/scanner/1"
+            },
+            "snapshot": {
+              "branch": "unstable",
+              "checked_at": "2026-12-29T13:43:01+00:00",
+              "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+              "latest_commit": "048c952b2e2625af56ed152431a18556804a322d",
+              "latest_tag": "8.12.2"
+            }
+          }
+        },
+        "python": "3.12.3",
+        "revision": "4e6c4fe44f0f8faa9675d273013f9fae9884e1e4",
+        "schema": "software-evidence/onboarding-result/1",
+        "selection_sha256": "1c68fb09700fc54c7d61e7580f80d01803100290229ecf7cf4d76d0f4fc1a0d2",
+        "site_check": "match"
+      }
+    },
+    "offline": {
+      "sha256": "c88c929b88020704572f86c97ef673c3a31ef3379b828171a908444b6536c50f",
+      "receipt": {
+        "checkout_clean_after": true,
+        "files": {
+          ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "SHA256SUMS": "956d78cd164430ce87881e1beba4ab39cb8094945be9574fb558fb9897570212",
+          "catalog.json": "e8bfc91e71920ddbd28539a63fd3885dc35c1ad224ec5c6681799d4d9dab7100",
+          "index.html": "d0a5fc719800e06c8058b3b676d05375f4383616129e341c8928a05785e473ef",
+          "pip/agent.json": "1b95b73de4da7b7c07deedf6cc8ac6438a502ba949b9da2bb7e5eb49dbed2739",
+          "pip/index.html": "a08800999f8ca614bb12c37284e2acb400ca522ec27e71e9f407c494ae70404e",
+          "pip/report.json": "7a338c3ff338d316044f33dab2298b262070c47ec8581ac6b23d82947471e4d7",
+          "redis/agent.json": "237c6ef78b9ab1a7b474a2366473413e01d650d0a7e4c013a53c5411b85bf30f",
+          "redis/index.html": "3a9b088f4d24961810a9b998c18979ddd31592fce53a262ce1e0251eeda972ae",
+          "redis/report.json": "297e92b5709fec4e206cde89f4a5535e4f0b1073e5c2013ad004b7f76f3c0755"
+        },
+        "git": "git version 2.56.1",
+        "git_replay": "not_run",
+        "mode": "offline",
+        "platform": "linux/x86_64",
+        "projects": {
+          "pip": {
+            "branch": {
+              "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+              "counts": {
+                "calls": 488,
+                "files": 161,
+                "matched": 3,
+                "read": 161,
+                "skipped": 0,
+                "unresolved": 485
+              },
+              "inventory_sha256": "9d4ef7e15d95eebf6f4db94eb69c001d6d32f9553bd3f1ba2f8c090a145e1208",
+              "skipped": {}
+            },
+            "declaration": "not_issued",
+            "generator_sha256": "a10aceb4d08e6f42357de7ed4429f8dccd8cf3b9b0745010e0442e33aa3aee07",
+            "registration_sha256": "f6b3fa575473f803d702fe090d9bd2f5771fdf6bfee6d89deeb43e4adc4a38c3",
+            "release": {
+              "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+              "counts": {
+                "calls": 488,
+                "files": 161,
+                "matched": 3,
+                "read": 161,
+                "skipped": 0,
+                "unresolved": 485
+              },
+              "inventory_sha256": "897f8391fdf03ef5e0ae9a2779f331a10bb48254896fbb2523aff953cf79e095",
+              "skipped": {}
+            },
+            "runtime": "not_run",
+            "scanner": {
+              "sha256": "3e50d9792158f2d8bacf57b7c593feddbf7a61591d4599f28d224ede83552cec",
+              "version": "software-evidence/scanner/1"
+            },
+            "snapshot": {
+              "branch": "HEAD",
+              "checked_at": "2026-12-29T13:41:27+00:00",
+              "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+              "latest_commit": null,
+              "latest_tag": null
+            }
+          },
+          "redis": {
+            "branch": {
+              "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+              "counts": {
+                "calls": 606,
+                "files": 227,
+                "matched": 0,
+                "read": 227,
+                "skipped": 0,
+                "unresolved": 606
+              },
+              "inventory_sha256": "446d032ecd5da4e07421f2335652bcdf86e8fe83b490c896accc8aee11da6165",
+              "skipped": {}
+            },
+            "declaration": "not_issued",
+            "generator_sha256": "a10aceb4d08e6f42357de7ed4429f8dccd8cf3b9b0745010e0442e33aa3aee07",
+            "registration_sha256": "3d9382dceb50779140c747eb4b76e09be3bdecd6abfc30f805059589886c3b8f",
+            "release": {
+              "commit": "048c952b2e2625af56ed152431a18556804a322d",
+              "counts": {
+                "calls": 606,
+                "files": 227,
+                "matched": 0,
+                "read": 227,
+                "skipped": 0,
+                "unresolved": 606
+              },
+              "inventory_sha256": "d9f36de9c48fbcc8f12026a94001a3d96dec39937b4972ccfc480f443362bae3",
+              "skipped": {}
+            },
+            "runtime": "not_run",
+            "scanner": {
+              "sha256": "3e50d9792158f2d8bacf57b7c593feddbf7a61591d4599f28d224ede83552cec",
+              "version": "software-evidence/scanner/1"
+            },
+            "snapshot": {
+              "branch": "HEAD",
+              "checked_at": "2026-12-29T13:41:28+00:00",
+              "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+              "latest_commit": null,
+              "latest_tag": null
+            }
+          }
+        },
+        "python": "3.12.16",
+        "revision": "4e6c4fe44f0f8faa9675d273013f9fae9884e1e4",
+        "schema": "software-evidence/onboarding-result/1",
+        "selection_sha256": "1c68fb09700fc54c7d61e7580f80d01803100290229ecf7cf4d76d0f4fc1a0d2",
+        "site_check": "match"
+      }
+    }
+  },
+  "local_git_tree_checks": {
+    "pip": {
+      "release": {
+        "blob_hashes_matched": 161,
+        "by_extension": {
+          ".py": 161
+        },
+        "files_with_no_detected_call": 76
+      },
+      "branch": {
+        "blob_hashes_matched": 161,
+        "by_extension": {
+          ".py": 161
+        },
+        "files_with_no_detected_call": 76
+      },
+      "changes": {
+        "added": 0,
+        "modified": 7,
+        "removed": 0
+      }
+    },
+    "redis": {
+      "release": {
+        "blob_hashes_matched": 227,
+        "by_extension": {
+          ".c": 139,
+          ".h": 88
+        },
+        "files_with_no_detected_call": 190
+      },
+      "branch": {
+        "blob_hashes_matched": 227,
+        "by_extension": {
+          ".c": 139,
+          ".h": 88
+        },
+        "files_with_no_detected_call": 190
+      },
+      "changes": {
+        "added": 0,
+        "modified": 52,
+        "removed": 0
+      }
+    }
+  },
+  "comparison": "All four inventory digests and both generated configurations matched across the two routes. Snapshot metadata and rendered site hashes differ. The online check replayed both reports from Git. The offline check verified the site against its registry only.",
+  "remaining": "The C scanner returned no specific observations for this Redis release. Stage 4B still needs a reproducible observation for each project, controlled publication and the behavior demonstration."
+}
