@@ -284,6 +284,8 @@ For a separate question, [two isolated workers](https://github.com/mfat/software
 
 Run `python3 -B -S -m unittest tests.test_onboarding_publication -v` for offline receipt checks. The dated site includes a generic custom-path hint on the answer page. The displayed command works with the supplied paths. The follow-up clarifies that the collection requires those paths. The live site refreshes, so use the dated reconstruction for historical hashes. The reader and independent agent checks follow in 4C.
 
+**4B recheck after the declaration changes · 29 December 2026.** At [ff504d0](https://github.com/mfat/software-evidence/tree/ff504d069578d5f88ce4a421d6db17ec1419fbd1), the [fresh reader](https://github.com/mfat/software-evidence/actions/runs/52559365227/job/162626229340) reproduced both reports and both selected observations. Their call digests matched the original 4B checkpoint. The separate pip test and control passed. Neither source scan executed target code. Redis remains source-only. [Compare a new publication against its saved manifest and replay the two observations](evidence/4b/README.md#check-a-new-publication). The next open item remains the generator license decision in 5A.
+
 ### 4C evidence · 29 December 2026
 
 [Tested revision cffe613](https://github.com/mfat/software-evidence/tree/cffe613352bd26306d6fd0639f0631ba1773f6c0) · [Publication](https://github.com/mfat/software-evidence/actions/runs/52545874377) · [Fresh replay](https://github.com/mfat/software-evidence/actions/runs/52545874377/job/162578178157) · [Dated receipt](evidence/milestone-4c.json) · [Independent agent](evidence/4c/agent.json) · [Repeat the trial](evidence/4c/README.md)

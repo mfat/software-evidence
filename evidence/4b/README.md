@@ -43,12 +43,45 @@ This explicitly reruns the pip behavior report and its individual answer against
 
 ## Check a new publication
 
-Each refresh has a new timestamp and workflow identity. Choose the specific [publication run](https://github.com/mfat/software-evidence/actions/workflows/pages.yml) and check out its exact generator revision. Retain the `manifest=` value from the build job before using the public site. A digest copied from the same download cannot establish independent agreement.
+Choose a [successful publication](https://github.com/mfat/software-evidence/actions/workflows/pages.yml) and check out its exact generator revision. Use the onboarding `manifest=` line from the build step **Replay trial sources, check both workers and retain the standalone manifest digest**. Save this value as `MANIFEST` separately from the site. The combined portal and recovery sites have different manifests.
+
+Use new paths for the downloaded site and receipt. With the current CLI, carry the same independent digest through the download and the subsequent replay.
 
 ```sh
+set -eu
 python3 -B -S -m portal.deployed --base https://mfat.github.io/software-evidence/onboarding/ \
   --expected "$MANIFEST" --attempts 3 --keep ../live --out ../receipt.json
-python3 -B -S -m portal projects check --site ../live --registry data/onboarding/projects --replay
+python3 -B -S -m portal projects check --site ../live --registry data/onboarding/projects \
+  --expected "$MANIFEST" --replay
 ```
 
-Use new paths for the retained site and receipt. The second command fetches the selected Git commits and repeats the source scans. The [read-only verification job](../../tools/replay_onboarding.py) additionally checks the run and attempt, replays each individual observation, and explicitly reruns the Python pair and answer. A digest from an earlier deployment should fail against a refreshed site. Use the dated procedure above to reproduce the earlier bytes.
+Look for `manifest_pin`, `site` and `git` all equal to `match`. To replay without fetching from GitHub again, append `--git pip=../pip --git redis=../redis` to the second command. Both clones must contain the registered tags and the branch commits named in this publication. The source replay runs no target code.
+
+### Replay one release observation per project
+
+From that same run's [read-only replay job](../../tools/replay_onboarding.py), save the two `REPLAY` lines. Set `PIP_SHA` and `REDIS_SHA` to the respective `report_sha256` values. Set `PUBLICATION` to `mfat/software-evidence@RUN.ATTEMPT` using the recorded run and attempt. Use the local clones from above. The command takes each call ID from the [reviewed selections](../../data/onboarding/observations.json).
+
+```sh
+set -eu
+verify_observation() {
+  project=$1
+  digest=$2
+  call_id=$(python3 -B -S -c 'import json, sys; print(json.load(sys.stdin)[sys.argv[1]])' \
+    "$project" < data/onboarding/observations.json)
+  python3 -B -S -m portal projects verify --registry data/onboarding/projects \
+    --project "$project" --git "../$project" --report "../live/$project/report.json" \
+    --id "$call_id" --expected "$digest" --publication "$PUBLICATION"
+}
+verify_observation pip "$PIP_SHA"
+verify_observation redis "$REDIS_SHA"
+```
+
+Check for `revision` equal to `release`, `publication_check` and `verification.source_replay` equal to `match`, and `runtime` equal to `not_run`. The separate hosted behavior replay checks the pip example and control. Redis has no behavior plan.
+
+### Recheck on 29 December 2026
+
+[Build 52559365227](https://github.com/mfat/software-evidence/actions/runs/52559365227/job/162623072439) · [Fresh reader](https://github.com/mfat/software-evidence/actions/runs/52559365227/job/162626229340) · [Generator ff504d0](https://github.com/mfat/software-evidence/tree/ff504d069578d5f88ce4a421d6db17ec1419fbd1)
+
+The build and the reader independently recorded the onboarding manifest digest `ea06ab7b80ae38743d81e2ad5f6b3fb066080637076fab491d7529b5da22b592`. Both complete reports reproduced. Both selected observations had the same release commit, call ID and call digest as the [original 4B checkpoint](../milestone-4b.json). The pip example and control both passed. The source scans ran no application code.
+
+Each refresh changes the publication identity and timestamps. A saved digest applies only to its own publication. Use the dated procedure above to reconstruct the original 4B site after a refresh.
