@@ -1,0 +1,143 @@
+{
+  "schema": "software-evidence/python-path-expected/1",
+  "cases": {
+    "01": {
+      "result": "reaches",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [
+        ["parameter", "entry.py", 4, 9, "title"],
+        ["argument", "entry.py", 5, 10, "title"],
+        ["parameter", "view.py", 4, 10, "label"],
+        ["use", "view.py", 5, 24, "label"]
+      ],
+      "reason": null,
+      "boundary": null
+    },
+    "02": {
+      "result": "does_not_reach",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [],
+      "reason": "reassigned",
+      "boundary": ["entry.py", 5, 5, "title = \"hidden\""]
+    },
+    "03": {
+      "result": "unresolved",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [],
+      "reason": "callback",
+      "boundary": ["entry.py", 5, 13, "callback(title)"]
+    },
+    "04": {
+      "result": "reaches",
+      "imports": [
+        ["entry.py", 1, 1, "import paths as names"],
+        ["entry.py", 2, 1, "from archive import load"]
+      ],
+      "path": [
+        ["parameter", "entry.py", 5, 9, "path"],
+        ["argument", "entry.py", 6, 29, "path"],
+        ["parameter", "paths.py", 1, 12, "value"],
+        ["return", "paths.py", 2, 5, "return value"],
+        ["assign", "entry.py", 6, 5, "selected"],
+        ["argument", "entry.py", 7, 17, "selected"],
+        ["parameter", "archive.py", 1, 10, "filename"],
+        ["use", "archive.py", 2, 17, "filename"]
+      ],
+      "reason": null,
+      "boundary": null
+    },
+    "05": {
+      "result": "does_not_reach",
+      "imports": [
+        ["entry.py", 1, 1, "import paths as names"],
+        ["entry.py", 2, 1, "from archive import load"]
+      ],
+      "path": [],
+      "reason": "constant_return",
+      "boundary": ["paths.py", 2, 5, "return \"default.bin\""]
+    },
+    "06": {
+      "result": "unresolved",
+      "imports": [
+        ["entry.py", 1, 1, "import paths as names"],
+        ["entry.py", 2, 1, "from archive import load"]
+      ],
+      "path": [],
+      "reason": "conditional",
+      "boundary": ["paths.py", 2, 5, "if use_input:"]
+    },
+    "07": {
+      "result": "reaches",
+      "imports": [
+        ["ui/entry.py", 1, 1, "from .panel import show as render"],
+        ["ui/entry.py", 2, 1, "from .preview import show as sample"]
+      ],
+      "path": [
+        ["parameter", "ui/entry.py", 5, 9, "title"],
+        ["argument", "ui/entry.py", 7, 12, "title"],
+        ["parameter", "ui/panel.py", 4, 10, "text"],
+        ["use", "ui/panel.py", 5, 24, "text"]
+      ],
+      "reason": null,
+      "boundary": null
+    },
+    "08": {
+      "result": "does_not_reach",
+      "imports": [
+        ["ui/entry.py", 1, 1, "from .panel import show as render"],
+        ["ui/entry.py", 2, 1, "from .preview import show as sample"]
+      ],
+      "path": [],
+      "reason": "different_function",
+      "boundary": ["ui/entry.py", 7, 5, "render(\"demo\")"]
+    },
+    "09": {
+      "result": "unresolved",
+      "imports": [
+        ["ui/entry.py", 1, 1, "from . import panel"]
+      ],
+      "path": [],
+      "reason": "dynamic_target",
+      "boundary": ["ui/entry.py", 5, 5, "getattr(panel, action)"]
+    },
+    "10": {
+      "result": "reaches",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [
+        ["parameter", "entry.py", 4, 9, "title"],
+        ["assign", "entry.py", 5, 5, "saved"],
+        ["argument", "entry.py", 7, 17, "saved"],
+        ["parameter", "view.py", 4, 16, "right"],
+        ["use", "view.py", 5, 33, "right"]
+      ],
+      "reason": null,
+      "boundary": null
+    },
+    "11": {
+      "result": "does_not_reach",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [],
+      "reason": "different_argument",
+      "boundary": ["entry.py", 7, 5, "show(saved, title)"]
+    },
+    "12": {
+      "result": "unresolved",
+      "imports": [
+        ["entry.py", 1, 1, "from view import show"]
+      ],
+      "path": [],
+      "reason": "dynamic_index",
+      "boundary": ["entry.py", 6, 18, "choices[index]"]
+    }
+  }
+}

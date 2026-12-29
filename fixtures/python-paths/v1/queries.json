@@ -1,0 +1,65 @@
+{
+  "schema": "software-evidence/python-path-queries/1",
+  "cases": {
+    "01": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "02": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "03": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "04": {
+      "source": ["entry.py", 5, 9, "path"],
+      "use": ["archive.py", 2, 12, "open"],
+      "argument": 0
+    },
+    "05": {
+      "source": ["entry.py", 5, 9, "path"],
+      "use": ["archive.py", 2, 12, "open"],
+      "argument": 0
+    },
+    "06": {
+      "source": ["entry.py", 5, 9, "path"],
+      "use": ["archive.py", 2, 12, "open"],
+      "argument": 0
+    },
+    "07": {
+      "source": ["ui/entry.py", 5, 9, "title"],
+      "use": ["ui/panel.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "08": {
+      "source": ["ui/entry.py", 5, 9, "title"],
+      "use": ["ui/panel.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "09": {
+      "source": ["ui/entry.py", 4, 9, "title"],
+      "use": ["ui/panel.py", 5, 5, "logging.info"],
+      "argument": 1
+    },
+    "10": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 2
+    },
+    "11": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 2
+    },
+    "12": {
+      "source": ["entry.py", 4, 9, "title"],
+      "use": ["view.py", 5, 5, "logging.info"],
+      "argument": 2
+    }
+  }
+}
