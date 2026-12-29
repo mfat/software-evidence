@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -200,12 +200,15 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         from . import project_site
         catalog['repositories'] = project_site.publish(files,repositories,projects,behavior_tests,
                                                         show_trials=verification_trials is not None)
+    if with_releases:
+        from . import release_history
+        catalog['release_history'] = release_history.publish(files, DATA / 'releases')
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
                                pilot=pilot is not None, agents=agent_inputs is not None,
                                automatic=auto_history is not None, generated=generated_tests is not None,
                                desktop=desktop_tests is not None, repositories=repositories,
-                               show_trials=verification_trials is not None)
+                               show_trials=verification_trials is not None, show_releases=with_releases)
     for row, digest, raw in cards:
         key = row['project']
         files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
@@ -232,9 +235,9 @@ def _read_tree(root, schema=FORMAT):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials, with_releases)
     return write_tree(root,files,FORMAT)
 
 
@@ -356,7 +359,8 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
                                 execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
                                 generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
-                                behavior_tests=behavior_tests,verification_trials=verification_trials)
+                                behavior_tests=behavior_tests,verification_trials=verification_trials,
+                                with_releases='release_history' in catalog)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),

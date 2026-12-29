@@ -213,7 +213,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
-            git diff --quiet --no-renames --diff-filter=DMRTUXB "$BEFORE" "$GITHUB_SHA" -- data/archive/ data/probe-history/ ||
+            git diff --quiet --no-renames --diff-filter=DMRTUXB "$BEFORE" "$GITHUB_SHA" -- data/archive/ data/probe-history/ data/releases/entries/ evidence/3a/ ||
               { echo "::error::Archive entries must only be appended."; exit 1; }
           fi
       - name: Require a clean output location
@@ -245,9 +245,11 @@ jobs:
           GENERATED_CASES: ${{ needs.probes.outputs.matrix }}
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
-        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes --projects "$RUNNER_TEMP/repository-site"
+        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes --with-releases --projects "$RUNNER_TEMP/repository-site"
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust --published
+      - name: Check every retained release manifest against this deployment
+        run: python3 -B -S -m tools.verify_release_trial --site public/releases
       - name: Record the expected public file hashes
         id: fingerprints
         working-directory: public
@@ -255,7 +257,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum verification/index.html verification/report.json projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/path.html projects/*/path.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json projects/*/answer-*.json projects/*/answer-*.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum releases/index.html releases/catalog.json releases/versions/*/* verification/index.html verification/report.json projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/path.html projects/*/path.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json projects/*/answer-*.json projects/*/answer-*.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -353,3 +355,11 @@ jobs:
         env:
           EXPECTED: ${{ needs.build.outputs.publication }}
         run: python3 -B -S -m tools.replay_paths
+      - name: Fetch every retained release record and supporting link
+        run: |
+          set -euo pipefail
+          pins=()
+          for file in evidence/3a/manifest-*.json; do
+            pins+=(--manifest "$file")
+          done
+          python3 -B -S -m tools.check_release_urls --base https://mfat.github.io/software-evidence/releases/ "${pins[@]}" --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
