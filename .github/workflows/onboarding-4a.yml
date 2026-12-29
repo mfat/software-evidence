@@ -1,0 +1,75 @@
+name: Rehearse independent source onboarding
+
+on:
+  push:
+    branches: [trials/onboarding-4a]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stage:
+    if: github.repository == 'mfat/software-evidence' && (github.ref == 'refs/heads/trials/onboarding-4a' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Read the recorded selection and result checker outside the trial checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: protocol
+          sparse-checkout: evidence/4a
+      - name: Check out the original generator and public guide
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: generator
+          ref: 4e6c4fe44f0f8faa9675d273013f9fae9884e1e4
+      - name: Require a clean checkout, empty registry and unused stage
+        working-directory: generator
+        run: |
+          set -euo pipefail
+          python3 --version | grep -E '^Python 3\.12\.'
+          git --version
+          git rev-parse HEAD HEAD:portal HEAD:PROJECTS.md
+          test "$(git rev-parse HEAD)" = 4e6c4fe44f0f8faa9675d273013f9fae9884e1e4
+          test -z "$(git status --porcelain --ignored)"
+          mkdir ../registry
+          test -z "$(ls -A ../registry)"
+          test ! -e ../site && test ! -L ../site
+          echo "Clean checkout and empty registry"
+      - name: Follow the two registration commands in PROJECTS.md
+        working-directory: generator
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m portal projects add pypa/pip --name pip --tag 26.3.1 --root src/pip/_internal --registry ../registry
+          python3 -m portal projects add redis/redis --name Redis --tag 8.12.2 --root src --registry ../registry
+      - name: Compare both registrations with the preselected releases
+        run: |
+          python3 -B -S - <<'PY'
+          from pathlib import Path
+          import json
+          selected = json.loads(Path('protocol/evidence/4a/selection.json').read_text())
+          actual = [json.loads(p.read_text()) for p in sorted(Path('registry').glob('*.json'))]
+          if actual != selected['projects']:
+              raise SystemExit('Registration changed since selection')
+          PY
+      - name: Build only the two new reports in a disposable directory
+        working-directory: generator
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m portal projects build --registry ../registry --fetch --out ../site
+      - name: Repeat both source scans against fresh Git objects
+        working-directory: generator
+        run: |
+          set -euo pipefail
+          python3 -m portal projects check --registry ../registry --site ../site --replay | tee ../check.json
+      - name: Record only checksums, identities, scope and counts
+        run: |
+          set -euo pipefail
+          python3 -B -S protocol/evidence/4a/record.py . online | tee result.json
+          sha256sum result.json
