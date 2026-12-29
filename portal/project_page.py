@@ -187,7 +187,7 @@ def _revision(key, title, revision, changes, root, verify, selected=None):
 <a class="top" href="#top">Back to overview ↑</a></section>"""
 
 
-def render(report,tests=None,answers=(),*,collection=None,selected=None):
+def render(report,tests=None,answers=(),*,collection=None,selected=None,declaration=False):
     project, snap = report['project'], report['snapshot']
     key, repo, name = project['id'], project['repo'], e(project['name'])
     release, branch = project['commit'], snap['commit']
@@ -199,6 +199,9 @@ def render(report,tests=None,answers=(),*,collection=None,selected=None):
     registry = project_identity.replay_options(collection)
     hint = ('Compare the release and paths with your trusted registration.' if registry else
             'If your trusted registration is in the standard location, add <code>--registry data/projects</code> to check the release and paths.')
+    disclosure = ('This scan runs no application tests. The publisher’s <a href="trust.md">TRUST.md</a> '
+                  'identifies this source report and makes no assessments.' if declaration else
+                  'This scan runs no application tests and issues no TRUST.md declaration.')
     verify = f'python3 -m portal projects verify --project {key} --git ../{key} --report report.json{registry}'
     if not snap.get('latest_tag'):
         status = 'Latest GitHub release unknown.'
@@ -265,7 +268,7 @@ The following command lists candidates without executing them. Use the matching 
 <main><div class="row heading"><h1>{name}</h1><span class="tags"><span>{badge}</span></span></div>
 <div class="revision"><a href="{root}">{repo}</a></div>
 <p class="intro">Explore where the code calls external services and system APIs.
-This scan runs no application tests and issues no TRUST.md declaration.</p>
+{disclosure}</p>
 {runtime_note(scope)}
 {freshness(report)}
 <p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>{runtime}

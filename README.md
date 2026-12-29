@@ -106,12 +106,12 @@ Open [docs/index.html](docs/index.html) in a local checkout. Select **Saved logi
 From the extracted project root with Python 3.11 or newer, run these commands. On Windows, use `py -3` in place of `python3`. The offline build without declarations uses the standard library. Verifying the publisher declarations requires the packages in requirements-publish.txt.
 
 ```sh
-python3 -m portal build --no-trust
+python3 -m portal build
 python3 -m portal verify
 python3 -m unittest discover -v
 ```
 
-These commands build a local copy without declarations. For the full build and the reference validator, see [DEPLOY.md](DEPLOY.md). The generator only replaces an existing output folder if its manifest is intact. For a fresh build after a manual edit to generated files, pass `--out preview` and use `--site preview` with the verifier.
+These commands build a local copy without declarations. To publish a declaration for your own repository, [configure a publisher](TRUST-SUPPORT.md#create-a-publisher-profile) and verify the output with the same trusted settings. For the full build and the reference validator, see [DEPLOY.md](DEPLOY.md). The generator only replaces an existing output folder if its manifest is intact. For a fresh build after a manual edit to generated files, pass `--out preview` and use `--site preview` with the verifier.
 
 To preview over HTTP, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and open [localhost](http://127.0.0.1:8000/). Press Ctrl+C to stop.
 
@@ -217,4 +217,4 @@ New releases and corrections are kept in the [publication archive](data/archive)
 
 - [portal/core.py](portal/core.py) validates inputs, builds files, computes hashes and reproduces the site. [portal/render.py](portal/render.py), [portal/style.css](portal/style.css) and [portal/reader.js](portal/reader.js) implement the offline reader.
 - [portal/git_objects.py](portal/git_objects.py) and [tools/capture.py](tools/capture.py) read local Git objects. [portal/refresh.py](portal/refresh.py) makes the optional public API requests. [portal/trust.py](portal/trust.py) generates and checks declarations.
-- The excerpts preserve source lines from the pinned app repositories. See the included [SSH Pilot license](licenses/sshpilot.txt) and [Flickterm license](licenses/flickterm.txt). The bundled reference implementation is from [Neuronautix/TRUST.md](https://github.com/Neuronautix/TRUST.md/tree/354beab9732bc72e357507c3a3f4b2f67b3cfced) and includes its [license](vendor/trust-md/LICENSE). No separate license has been selected for the original generator code.
+- No separate license has been selected for the original generator code. Keep the [third-party notices](THIRD-PARTY.md) with the bundled validator and source excerpts. Each publisher specifies the terms for their own declarations separately.

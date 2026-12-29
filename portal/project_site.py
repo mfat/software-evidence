@@ -9,7 +9,7 @@ FORMAT='software-evidence/repositories/1'
 PREFIX='projects/'
 
 
-def directory(reports, nested, tests, show_trials=False, observations=None, answers=None):
+def directory(reports, nested, tests, show_trials=False, observations=None, answers=None, declarations=()):
     link=('<p><a href="../verification/index.html">Can the verifier catch altered evidence?</a> '
           'See the synthetic trials.</p>' if show_trials else '')
     back = '<a href="../index.html">← Software evidence</a>' if nested else 'Software evidence'
@@ -29,6 +29,8 @@ def directory(reports, nested, tests, show_trials=False, observations=None, answ
             runtime=(f'<a href="{key}/behavior.html">Behavior tests · {c["pass"]} of {c["cases"]} passed</a>')
         if 'source_path' in report:
             runtime+=f'<a href="{key}/path.html">Follow a value across files</a>'
+        if key in declarations:
+            runtime+=f'<a href="{key}/trust.md">TRUST.md · No assessments</a>'
         focus = ''
         if observations is not None:
             row = next((r for r in report['release']['calls'] if r['id'] == observations[key]), None)
@@ -78,12 +80,25 @@ Review the selected paths before sharing the resulting site. The generator reads
 </main></body></html>""".encode()
 
 
-def render(reports, *, nested=False, tests=None, show_trials=False, collection=None, observations=None):
+def check_profiles(profiles,projects):
+    from . import trust
+    require(isinstance(profiles,dict) and profiles and profiles.keys()<=projects.keys(),
+            'Expected a nonempty publisher map with registered project IDs')
+    for profile in profiles.values():
+        trust.validate_profile(profile)
+
+
+def render(reports, *, nested=False, tests=None, show_trials=False, collection=None, observations=None,
+           profiles=None):
     project_identity.replay_options(collection)
     answer_lists = {}
     tests=tests or {}
     require(tests.keys()<=reports.keys(),'Behavior report without corresponding source')
     require(type(reports) is dict and reports, 'Expected at least one repository report')
+    if profiles is not None:
+        require(not nested,'Configure portable publishers only for standalone sites')
+        check_profiles(profiles,reports)
+    declarations=profiles or {}
     if observations is not None:
         require(type(observations) is dict and observations.keys() == reports.keys(),
                 'Select one release source match per project')
@@ -97,6 +112,10 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
         selected = observations[key] if observations is not None else None
         packet = project_agent.request(report, selected)
         data={'report.json':encode(report),'agent.json':encode(packet)}
+        if key in declarations:
+            from . import trust
+            data['trust.md']=trust.report_declaration(p,data['report.json'],declarations[key])
+            trust.check_report_declaration(data['trust.md'],p,data['report.json'],declarations[key])
         if 'source_path' in report:
             from . import path_page
             data['path.json']=encode(report['source_path'])
@@ -124,13 +143,14 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
             previous = onboarding.checkpoint(collection, p, call, answers)
             data[f'question-{selected}.html'] = reader_page.source(report, call, collection)
             data['history.html'] = reader_page.history(report, call, answers, previous)
-        data['index.html']=project_page.render(report,tests.get(key),answers,collection=collection,selected=selected)
+        data['index.html']=project_page.render(report,tests.get(key),answers,collection=collection,selected=selected,
+                                               declaration=key in declarations)
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], current_freshness='unknown',
                           runtime_scope=project_page.runtime_scope(report, tests.get(key)),
                           counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
-    files['index.html']=directory(reports,nested,tests,show_trials,observations,answer_lists)
+    files['index.html']=directory(reports,nested,tests,show_trials,observations,answer_lists,declarations)
     catalog = dict(schema=FORMAT,projects=records)
     if collection is not None:
         catalog['collection'] = collection
@@ -143,8 +163,9 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
     return files
 
 
-def save(root,reports,tests=None,*,collection=None,observations=None):
-    return core.write_tree(root,render(reports,tests=tests,collection=collection,observations=observations),FORMAT)
+def save(root,reports,tests=None,*,collection=None,observations=None,profiles=None):
+    return core.write_tree(root,render(reports,tests=tests,collection=collection,observations=observations,
+                                       profiles=profiles),FORMAT)
 
 
 def restore(files, prefix=''):
@@ -166,16 +187,23 @@ def restore_tests(files,prefix=''):
             if 'behavior.json' in row['files']}
 
 
-def read_site(root, registry=None,*,with_tests=False):
+def read_site(root, registry=None,*,with_tests=False,profiles=None,expected=None):
     files=core._read_tree(Path(root),FORMAT)
+    if expected is not None:
+        require(sha(files['SHA256SUMS'])==expected,'Independent site digest mismatch')
     reports=restore(files)
-    tests=restore_tests(files)
-    catalog=decode(files['catalog.json'])
-    require(render(reports,tests=tests,collection=catalog.get('collection'),
-                   observations=catalog.get('observations'))==files,'Repository pages differ from the reports')
     if registry is not None:
         require({k:r['project'] for k,r in reports.items()}==registry,
                 'Report identities differ from the registry')
+    if profiles is not None:
+        require(registry is not None,'Supply an independent project registry for declarations')
+    require({k for k in reports if k+'/trust.md' in files} == set(profiles or {}),
+            'Declaration set differs from the trusted publisher map')
+    tests=restore_tests(files)
+    catalog=decode(files['catalog.json'])
+    # Every supplied declaration must be identical to the independently rendered, validated bytes.
+    require(render(reports,tests=tests,collection=catalog.get('collection'),profiles=profiles,
+                   observations=catalog.get('observations'))==files,'Repository pages differ from the reports or publisher profiles')
     return (reports,tests) if with_tests else reports
 
 

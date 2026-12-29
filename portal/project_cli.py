@@ -25,8 +25,11 @@ def parser(actions):
     source.add_argument('--git',action='append',metavar='ID=PATH',help='Repeat with one existing clone per project')
     check=commands.add_parser('check',help='Validate a standalone site against its registry')
     check.add_argument('--site',type=Path,required=True)
-    check.add_argument('--replay',action='store_true',help='Fetch the same public commits and repeat every scan')
+    check.add_argument('--replay',action='store_true',help='Repeat every scan using Git')
+    check.add_argument('--expected',help='Independent SHA-256 of SHA256SUMS')
+    check.add_argument('--git',action='append',metavar='ID=PATH',help='With --replay, use one local clone per project')
     for p in (build,check):
+        p.add_argument('--profiles',type=Path,help='Opt in to TRUST.md with a trusted JSON map of project IDs to publishers')
         p.add_argument('--paths',type=Path,help='Directory of cross-file questions bound to registered releases')
         p.add_argument('--actions',action='store_true',help='Bind source reports to this GitHub Actions attempt')
         p.add_argument('--with-behavior',action='store_true',help='Check two matching Actions results')
@@ -91,6 +94,14 @@ def _clones(pins,locations):
     return clones
 
 
+def _profiles(args,pins):
+    if args.profiles is None:
+        return None
+    profiles=read(args.profiles)
+    project_site.check_profiles(profiles,pins)
+    return profiles
+
+
 def _load_report(args):
     raw=args.report.read_bytes()
     if args.expected is not None:
@@ -100,7 +111,7 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,observations=None):
+def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,observations=None,profiles=None):
     selections = project_paths.selections(pins, paths)
     reports={}
     for key,p in sorted(pins.items()):
@@ -113,7 +124,7 @@ def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,o
                   sha(encode(record)),flush=True)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
-    return project_site.save(out,reports,tests,collection=collection,observations=observations)
+    return project_site.save(out,reports,tests,collection=collection,observations=observations,profiles=profiles)
 
 
 def _verify(args,checks):
@@ -179,10 +190,14 @@ def main(args):
                 tests[k]=saved
         result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where,args.paths,
                     collection=identity.collection_name(args.registry,args.plans),
-                    observations=read(args.observations) if args.observations else None))
+                    observations=read(args.observations) if args.observations else None,
+                    profiles=_profiles(args,pins)))
     elif op=='check':
         pins=projects.registry(args.registry)
-        reports,tests=project_site.read_site(args.site,pins,with_tests=True)
+        require(not args.git or args.replay,'Use --git with --replay')
+        clones=_clones(pins,args.git) if args.git else {}
+        profiles=_profiles(args,pins)
+        reports,tests=project_site.read_site(args.site,pins,with_tests=True,profiles=profiles,expected=args.expected)
         paths={k:r['source_path']['selection'] for k,r in reports.items() if 'source_path' in r}
         if args.paths is not None:
             require(paths==project_paths.selections(pins,args.paths),'Missing or changed path selections')
@@ -194,12 +209,17 @@ def main(args):
             from . import behavior
             require(tests==behavior.hosted(pins,args.plans),'Behavior test replay mismatch')
         result=dict(site='match',git='not_run',projects=sorted(reports))
+        if profiles:
+            result['declarations']=dict(projects=sorted(profiles),reference_validator='pass',
+                publisher='match',urls='match',report_digests='match',assessments=0)
+        if args.expected is not None:
+            result['manifest_pin']='match'
         if tests:
             result['behavior']={k:dict(verification=r['verification'],counts=r['counts'],
                 publisher_worker_agreement='match' if args.with_behavior else 'not_checked')
                 for k,r in tests.items()}
         if args.replay:
-            result['verified']=[projects.verify(report,k) for k,report in reports.items()]
+            result['verified']=[projects.verify(report,k,clones.get(k)) for k,report in reports.items()]
             result['git']='match'
     else:
         report=_load_report(args)

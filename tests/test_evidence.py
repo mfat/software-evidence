@@ -1,11 +1,15 @@
 import base64
 import hashlib
 import importlib.util
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from html.parser import HTMLParser
-from portal.core import load, build, verify, inventory, sha, read, DATA
+from portal.core import load, build, verify, compile_files, encode, inventory, sha, read, DATA, BASE
 from portal.refresh import check_excerpts
 from tests.test_trust import profile
 
@@ -52,6 +56,60 @@ class OutputChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.root, trust=True)
 
+    def test_default_and_explicit_omission_are_identical_without_optional_packages(self):
+        with patch('portal.core.make_declaration', side_effect=AssertionError('Unexpected declaration')):
+            expected = compile_files(self.data, self.snap, no_trust=True)
+            self.assertEqual(compile_files(self.data, self.snap), expected)
+        self.assertNotIn('declarations', json.loads(expected['catalog.json']))
+        for name, raw in expected.items():
+            self.assertFalse(name.lower().endswith('trust.md'))
+            if name.endswith('.html'):
+                self.assertNotIn(b'TRUST.md', raw)
+                self.assertNotIn(b'trust.md', raw)
+                self.assertNotIn(b'example.invalid', raw)
+        cli = [sys.executable, '-B', '-S', '-m', 'portal']
+        subprocess.run([*cli, 'build', '--out', self.root], cwd=BASE, capture_output=True, check=True)
+        report = subprocess.run([*cli, 'verify', '--site', self.root], cwd=BASE, capture_output=True, check=True)
+        self.assertEqual(json.loads(report.stdout)['reference_validator'], 'not_run')
+        self.assertEqual(verify(self.root)['manifest_sha256'], sha(expected['SHA256SUMS']))
+
+    def test_reject_demo_catalog_even_with_recomputed_manifest(self):
+        build(self.root, self.data, self.snap)
+        path = self.root / 'catalog.json'
+        path.write_bytes(encode(dict(read(path), trust='demo')))
+        files = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        (self.root / 'SHA256SUMS').write_bytes(inventory(files))
+        with self.assertRaisesRegex(ValueError, 'Unknown declaration mode'):
+            verify(self.root)
+
+    def test_profile_choice_cannot_silently_downgrade_to_default(self):
+        profiles = {k: profile() for k in self.data['projects']}
+        with self.assertRaises(ValueError):
+            compile_files(self.data, self.snap, profiles=profiles, no_trust=True)
+        for bad in ([], {}, {'sshpilot': profile()}, dict(profiles, sshpilot=None)):
+            with self.assertRaises(ValueError):
+                compile_files(self.data, self.snap, profiles=bad)
+        build(self.root, self.data, self.snap)
+        with self.assertRaisesRegex(ValueError, 'omits declarations'):
+            verify(self.root, profiles=profiles)
+
+    def test_fork_cannot_inherit_archived_declarations_from_a_checked_in_profile(self):
+        from portal.core import _archive_publisher
+        projects = self.data['projects']
+        profiles = read(DATA / 'publishers.json')
+        self.assertTrue(_archive_publisher(projects, profiles))
+        profiles['sshpilot']['base_url'] += '/'
+        self.assertTrue(_archive_publisher(projects, profiles))
+        with patch('portal.core.read', return_value=profiles):
+            fork = dict(projects, sshpilot=dict(projects['sshpilot'], repo='others/sshpilot'))
+            self.assertFalse(_archive_publisher(fork, profiles))
+            public_url = profiles['sshpilot']['base_url']
+            profiles['sshpilot']['base_url'] = 'https://others.github.io/evidence'
+            self.assertFalse(_archive_publisher(projects, profiles))
+            profiles['sshpilot']['base_url'] = public_url
+            profiles['sshpilot']['produced_by']['humans'][0]['name'] = 'Other maintainer'
+            self.assertFalse(_archive_publisher(projects, profiles))
+
     def test_reader_links_and_downloads(self):
         build(self.root, self.data, self.snap)
         pages = list(self.root.rglob('index.html'))
@@ -75,10 +133,8 @@ class OutputChecks(unittest.TestCase):
                         self.assertIn(f'src-{part[0]}-{part[2]}',parsed.ids)
                 elif 'download' in a:
                     raw = base64.b64decode(url.split(',',1)[1],validate=True)
-                    if a['download'].endswith('.json'):
-                        self.assertEqual(len(list(self.root.glob('*/records/'+sha(raw)+'.json'))),1)
-                    else:
-                        self.assertEqual(raw, (self.root/a['download'].split('-')[0]/'trust.md').read_bytes())
+                    self.assertTrue(a['download'].endswith('.json'))
+                    self.assertEqual(len(list(self.root.glob('*/records/'+sha(raw)+'.json'))),1)
                 elif not url.startswith('https://github.com/'):
                     self.assertEqual((path.parent/url.split('#')[0]).resolve(),self.root/'index.html')
 
@@ -92,8 +148,39 @@ class OutputChecks(unittest.TestCase):
 
     @unittest.skipUnless(all(importlib.util.find_spec(x) for x in ('yaml','jsonschema')), 'optional TRUST.md packages')
     def test_configured_publisher(self):
-        build(self.root, self.data, self.snap, profiles={k:profile() for k in self.data['projects']})
-        self.assertEqual(verify(self.root, trust=True)['reference_validator'], 'pass')
+        profiles = {k: profile() for k in self.data['projects']}
+        pin = build(self.root, self.data, self.snap, profiles=profiles)
+        report = verify(self.root, pin, trust=True)
+        self.assertEqual(report['reference_validator'], 'pass')
+        self.assertEqual(report['publisher_profile'], 'not_supplied')
+        self.assertNotIn('history', read(self.root / 'catalog.json'))
+        self.assertFalse((self.root / 'history').exists())
+        html = (self.root / 'index.html').read_text()
+        self.assertNotIn('href="history/index.html"', html)
+        links = Scan()
+        links.feed(html)
+        downloads = [a for a in links.links if a.get('download', '').endswith('-trust.md')]
+        self.assertEqual(len(downloads), len(self.data['entries']))
+        for a in downloads:
+            key = a['download'].removesuffix('-trust.md')
+            self.assertEqual(base64.b64decode(a['href'].split(',',1)[1], validate=True),
+                             (self.root / key / 'trust.md').read_bytes())
+        path = self.root.parent / 'profiles.json'
+        path.write_bytes(encode(profiles))
+        cli = [sys.executable, '-B', '-m', 'portal', 'verify', '--site', self.root, '--profiles', path]
+        verified = subprocess.run(cli, cwd=BASE, capture_output=True, check=True)
+        self.assertEqual(json.loads(verified.stdout)['publisher_profile'], 'match')
+        published = subprocess.run([*cli, '--published'], cwd=BASE, capture_output=True)
+        self.assertNotEqual(published.returncode, 0)
+        self.assertIn(b'configured publisher profiles', published.stderr)
+        # Same evidence with a different publisher is structurally valid but
+        # must fail against the operator's independent publisher configuration.
+        profiles['sshpilot']['produced_by']['humans'][0]['name'] = 'Another publisher'
+        with self.assertRaisesRegex(ValueError, 'reproduce'):
+            verify(self.root, profiles=profiles)
+        build(self.root, self.data, self.snap)
+        self.assertFalse(list(self.root.rglob('trust.md')))
+        self.assertNotIn('declarations', read(self.root / 'catalog.json'))
 
     @unittest.skipUnless(all(importlib.util.find_spec(x) for x in ('yaml','jsonschema')), 'optional TRUST.md packages')
     def test_public_declarations_cover_each_index_and_do_not_drift(self):
@@ -102,6 +189,8 @@ class OutputChecks(unittest.TestCase):
         build(self.root, self.data, self.snap, profiles=profiles)
         catalog = read(self.root/'catalog.json')
         self.assertEqual(catalog['trust'], 'publisher')
+        self.assertEqual(catalog['history'], 'history/catalog.json')
+        self.assertEqual(verify(self.root, profiles=profiles)['publisher_profile'], 'match')
         self.assertEqual(set(catalog['declarations']), set(catalog['indexes']))
         old = {}
         for key, path in catalog['declarations'].items():

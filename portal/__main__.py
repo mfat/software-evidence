@@ -39,14 +39,15 @@ def main():
     freeze.add_argument('--date', required=True)
     freeze.add_argument('--note', required=True)
     mode = make.add_mutually_exclusive_group()
-    mode.add_argument('--profiles', type=Path)
-    mode.add_argument('--no-trust', action='store_true')
+    mode.add_argument('--profiles', type=Path, help='Opt in to declaration export with one profile per app')
+    mode.add_argument('--no-trust', action='store_true', help='Omit all declarations (the default)')
     check = actions.add_parser('verify', help='Rebuild and compare the site, optionally with Git')
     check.add_argument('--published', action='store_true', help='Require the inventory and both archive heads')
     check.add_argument('--expected', help='Independent SHA-256 of SHA256SUMS')
     check.add_argument('--git', type=Path, help='Local clone with release tag')
     check.add_argument('--project')
-    check.add_argument('--trust', action='store_true', help='Run upstream declaration checks')
+    check.add_argument('--trust', action='store_true', help='Require validated publisher declarations')
+    check.add_argument('--profiles', type=Path, help='Check declarations against independently trusted publisher profiles')
     check.add_argument('--json', action='store_true', help='Return errors as JSON too')
     inspect = actions.add_parser('inspect', help='Read one indexed record or list questions')
     inspect.add_argument('--project')
@@ -121,20 +122,31 @@ def main():
                         with_releases=args.with_releases, recovery_data=recovery_data,
                         onboarding_site=onboarding_site)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
-            if not args.no_trust and profiles is None:
-                print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
+            if profiles is None:
+                print('Declarations omitted. Supply --profiles to export TRUST.md.')
         elif args.action == 'reproduce':
             from .generated import reproduce
             print(json.dumps(reproduce(args.project,args.git,args.commit,args.id),indent=2))
         elif args.action == 'archive':
             from .archive import capture
-            verify(args.site, trust=True)
+            approved = read(DATA / 'publishers.json')
+            require(isinstance(approved, dict), 'Expected configured publisher profiles')
+            verify(args.site, trust=True, profiles=approved)
+            require('history' in read(args.site / 'catalog.json'), 'This publisher cannot extend the reference archive')
             digests = capture(args.site, DATA/'archive', date=args.date, note=args.note,
                               plans=read(DATA/'architecture.json'))
             print(json.dumps({'new_entries': digests}))
         elif args.action == 'verify':
             require(bool(args.project) == bool(args.git), 'Use --project and --git together')
-            report = verify(args.site, args.expected, trust=args.trust, git=args.git, project=args.project)
+            profiles = read(args.profiles) if args.profiles else None
+            require(not args.profiles or isinstance(profiles, dict), 'Expected a profile mapping')
+            if args.published:
+                approved = read(DATA / 'publishers.json')
+                require(isinstance(approved, dict) and (profiles is None or profiles == approved),
+                        'Publication requires the configured publisher profiles')
+                profiles = approved
+            report = verify(args.site, args.expected, trust=args.trust, profiles=profiles,
+                            git=args.git, project=args.project)
             if args.published:
                 from .archive import ensure_current
                 require(report.get('inventory'), 'Missing source inventory')

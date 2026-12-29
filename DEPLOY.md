@@ -16,7 +16,7 @@ A separate job runs the [isolated release tests](AUTOMATION.md). It passes the f
 
 The build runs the generator tests, fetches release tags and Git trees, compares every cited range with the tagged source, checks the default branch and public issue states, and looks up published advisory IDs. Only the refresh step receives a short-lived read-only GitHub job token. No personal token is required. Local refresh is anonymous.
 
-A moved tag, missing source, changed excerpt, malformed profile, failed reference validation or failed consistency check stops publication. The previous site can remain visible. Unavailable advisory data is marked unknown. New releases and changed default-branch files trigger review notices. This automation does not move the release pins, rewrite an answer, change the declaration review dates, run either app or assess its security.
+The build rehearses [optional declaration export](TRUST-SUPPORT.md) with an unpublished synthetic project. It verifies the real publication against the checked-in profiles. A moved tag, missing source, changed excerpt, malformed profile, failed reference validation or failed consistency check stops publication. The previous site can remain visible. Unavailable advisory data is marked unknown. New releases and changed default-branch files trigger review notices. This automation does not move the release pins, rewrite an answer, change the declaration review dates, run either app or assess its security.
 
 The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads the home page, both declarations, the catalog, the snapshot, the generated evidence, the test report and the HTML and JSON for the investigations, explorer and archive. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
 
@@ -41,11 +41,11 @@ python3 -m pip install -r requirements-publish.txt
 python3 -m unittest discover -v
 python3 -m portal refresh
 python3 -m portal build --out public --profiles data/publishers.json
-python3 -m portal verify --site public --trust
+python3 -m portal verify --site public --trust --profiles data/publishers.json
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open [the preview](http://127.0.0.1:8000/). To intentionally update the offline baseline, build and verify again with docs in place of public. Commit the data and generated changes together. Keep the profiles accurate as described in [TRUST-SUPPORT.md](TRUST-SUPPORT.md). An unconfigured build writes sample declarations and must never be published.
+Open [the preview](http://127.0.0.1:8000/). To intentionally update the offline baseline, build and verify again with docs in place of public. Commit the data and generated changes together. Keep the profiles accurate as described in [TRUST-SUPPORT.md](TRUST-SUPPORT.md). A build without profiles omits both declarations and their archive.
 
 ## Troubleshooting
 

@@ -1,4 +1,4 @@
-"""Export an unassessed TRUST.md v0.4 declaration from one frozen project index."""
+"""Export an unassessed TRUST.md v0.4 declaration for a curated index or standalone source report."""
 from __future__ import annotations
 
 from datetime import date
@@ -24,22 +24,14 @@ BANDS = [
     ("high", "Evidence covers the stated scope with little inference."),
     ("very-high", "Direct, repeatable evidence covers the full stated scope."),
 ]
-DEMO = {
-    "base_url": "https://example.invalid",
-    "license": "REPLACE-WITH-DECLARATION-LICENSE",
-    "last_reviewed": "2026-12-28",
-    "produced_by": {
-        "humans": [{"name": "REPLACE WITH ACTUAL PUBLISHER", "role": "placeholder"}],
-        "agents": [],
-    },
-    "governance": {
-        "source_of_truth": "The local example records.",
-        "no_fabricated_citations": True,
-        "review_policy": "Demonstration only. No review claimed.",
-        "correction_policy": "REPLACE WITH ACTUAL CORRECTION POLICY",
-        "conflict_of_interest": "REPLACE WITH ACTUAL DISCLOSURE",
-    },
-}
+PROFILE_FIELDS = ("base_url", "license", "last_reviewed", "produced_by", "governance")
+GOVERNANCE_FIELDS = ("source_of_truth", "no_fabricated_citations", "review_policy",
+                     "correction_policy", "conflict_of_interest")
+_MARKER = re.compile(
+    r"(?i)(?:^replace(?:$|[ _-])|(?:^|[\W_])(?:placeholder|todo|tbd|change[-_ ]?me|"
+    r"your[-_ ]?(?:name|domain|org|publisher|username|company|site|license))(?:$|[\W_])"
+    r"|\breplace[-_ ](?:me|with)\b|\bexample\.(?:invalid|com|org|net)\b|\$\{|\{\{|<[^>]+>)"
+)
 
 
 def _fields(obj, names, context):
@@ -49,24 +41,21 @@ def _fields(obj, names, context):
 
 def _text(value, field):
     if (not isinstance(value, str) or not value.strip() or not value.isprintable()
-            or re.match(r"(?:REPLACE|PLACEHOLDER|TODO|TBD)\b", value.strip(), re.I)):
+            or _MARKER.search(value.strip())):
         raise ValueError(f"Provide a real single-line value for {field}")
 
 
-def _validate_profile(profile):
-    _fields(profile, DEMO, "Publisher profile")
+def validate_profile(profile):
+    _fields(profile, PROFILE_FIELDS, "Publisher profile")
     for key in ("base_url", "license", "last_reviewed"):
         _text(profile[key], key)
     base = profile["base_url"]
-    parts = urlsplit(base)
-    host = parts.hostname or ""
     if (not re.fullmatch(r"https://(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+"
                          r"[a-zA-Z]{2,63}(?:/[a-zA-Z0-9_~-][a-zA-Z0-9._~-]*)*/?", base)
-            or host.endswith((".invalid", ".test", ".example", ".localhost"))
-            or re.search(r"(^|\.)example\.(com|net|org)$", host)):
+            or urlsplit(base).hostname.endswith((".invalid", ".test", ".example", ".localhost"))):
         raise ValueError("base_url must be a real HTTPS site URL above the project directory")
     reviewed = profile["last_reviewed"]
-    if date.fromisoformat(reviewed).isoformat() != reviewed:
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", reviewed) or date.fromisoformat(reviewed).isoformat() != reviewed:
         raise ValueError("last_reviewed requires YYYY-MM-DD")
     producers = profile["produced_by"]
     _fields(producers, ("humans", "agents"), "produced_by")
@@ -82,7 +71,7 @@ def _validate_profile(profile):
                     "none", "automated", "human-in-the-loop", "human-reviewed"):
                 raise ValueError("Invalid agent oversight")
     policy = profile["governance"]
-    _fields(policy, DEMO["governance"], "governance")
+    _fields(policy, GOVERNANCE_FIELDS, "governance")
     if policy["no_fabricated_citations"] is not True:
         raise ValueError("Confirm no_fabricated_citations with true")
     for key in policy:
@@ -105,13 +94,31 @@ def _yaml(value, pad=""):
             yield prefix + " " + json.dumps(child, ensure_ascii=False)
 
 
+def _body(profile, name, url, companion, subjects, description):
+    return {
+        "trust_md_version": "0.4",
+        "title": f"{name} evidence",
+        "description": description,
+        "canonical": url + "/trust.md",
+        "license": profile["license"],
+        "companions": {"claim_records": companion},
+        "produced_by": profile["produced_by"],
+        "governance": profile["governance"],
+        "epistemic_model": {
+            "categories": [{"id": "behavior", "label": "Software behavior",
+                            "definition": "What one version does under stated conditions."}],
+            "support_bands": [{"id": key, "label": key.title(), "meaning": meaning}
+                              for key, meaning in BANDS],
+        },
+        "subjects": subjects,
+        "assessments": [],
+        "last_reviewed": profile["last_reviewed"],
+    }
+
+
 def make_declaration(project: str, index: dict, index_hash: str, profile: dict | None = None) -> bytes:
-    """Use the caller's verified digests. Missing metadata produces only a marked demo."""
-    demo = profile is None
-    if demo:
-        profile = DEMO
-    else:
-        _validate_profile(profile)
+    """Render only for an explicitly configured publisher. The caller checks record digests."""
+    validate_profile(profile)
     if (not isinstance(project, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", project)
             or index.get("project") != project):
         raise ValueError("Mismatched or invalid project")
@@ -137,25 +144,8 @@ def make_declaration(project: str, index: dict, index_hash: str, profile: dict |
             "snapshot": {"identifier": f"{url}/records/{digest}.json",
                          "digest": {"algorithm": "sha-256", "value": digest}},
         })
-    body = {
-        "trust_md_version": "0.4",
-        "title": ("DO NOT PUBLISH — " if demo else "") + f"{name} evidence",
-        "description": "Unassessed evidence records for one software revision.",
-        "canonical": url + "/trust.md",
-        "license": profile["license"],
-        "companions": {"claim_records": companion},
-        "produced_by": profile["produced_by"],
-        "governance": profile["governance"],
-        "epistemic_model": {
-            "categories": [{"id": "behavior", "label": "Software behavior",
-                            "definition": "What one version does under stated conditions."}],
-            "support_bands": [{"id": key, "label": key.title(), "meaning": meaning}
-                              for key, meaning in BANDS],
-        },
-        "subjects": subjects,
-        "assessments": [],
-        "last_reviewed": profile["last_reviewed"],
-    }
+    body = _body(profile, name, url, companion, subjects,
+                 "Unassessed evidence records for one software revision.")
     prose = [
         f"# Evidence for {project}", "",
         f"Open the [project index]({companion}) for this revision. Each subject points to a "
@@ -164,7 +154,7 @@ def make_declaration(project: str, index: dict, index_hash: str, profile: dict |
         "This declaration makes no assessments. A matching digest identifies the record. "
         "You still need to check what the evidence covers and what remains unknown.", "",
     ]
-    if not demo and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._+-]*', index.get("tag", "")) and re.fullmatch(
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._+-]*', index.get("tag", "")) and re.fullmatch(
             r"[a-zA-Z0-9_-]+/[a-zA-Z0-9._-]+", index.get("repo", "")) and re.fullmatch(
             r"[0-9a-f]{40}", index.get("commit", "")):
         prose[2:2] = [f"Source revision [{index['tag']}](https://github.com/{index['repo']}/tree/{index['commit']}).",
@@ -173,10 +163,61 @@ def make_declaration(project: str, index: dict, index_hash: str, profile: dict |
         if profile["license"] == "NOASSERTION":
             prose += ["No separate license is specified for this declaration. "
                       "Source excerpts retain their project licenses.", ""]
-    if demo:
-        prose[2:2] = ["**DO NOT PUBLISH.** This local example uses placeholder URLs, publisher "
-                       "details, license and date. No review is claimed.", ""]
     return "\n".join(["---", *_yaml(body), "---", "", *prose]).encode("utf-8")
+
+
+def report_declaration(project, report_bytes, profile):
+    """Bind a portable scanner record to its own publisher and deployment prefix."""
+    from .projects import pin
+    pin(project)
+    validate_profile(profile)
+    key = project["id"]
+    url = profile["base_url"].rstrip("/") + "/" + key
+    digest = sha256(report_bytes).hexdigest()
+    companion = urlsplit(url).path + "/report.json"
+    subject = {
+        "id": "s-" + digest, "type": "evidence-record", "identifier": url + "/index.html",
+        "snapshot": {"identifier": url + "/report.json",
+                     "digest": {"algorithm": "sha-256", "value": digest}},
+    }
+    body = _body(profile, project["name"], url, companion, [subject],
+                 "Unassessed source inventory for a tagged release and a comparison commit.")
+    prose = [
+        f"# Source evidence for {key}", "",
+        f"Open the [source report]({url}/index.html) or [download its JSON]({companion}).",
+        f"The [release commit](https://github.com/{project['repo']}/tree/{project['commit']}) "
+        "and the comparison commit are recorded separately in the report.", "",
+        "Check the SHA-256 of the complete report.json file against the subject digest. "
+        "Only the source inventory is a subject. This declaration makes no assessments. "
+        "It does not cover separate behavior results or establish that the application is safe.", "",
+    ]
+    if profile["license"] == "NOASSERTION":
+        prose += ["No separate license is specified for this declaration.", ""]
+    return "\n".join(["---", *_yaml(body), "---", "", *prose]).encode("utf-8")
+
+
+def check_report_declaration(raw, project, report_bytes, profile):
+    """Compare both machine and prose fields with the trusted inputs, without following URLs."""
+    from .core import decode, encode
+    from .projects import validate
+    validate_profile(profile)
+    record = validate(decode(report_bytes))
+    if encode(record) != report_bytes or record["project"] != project:
+        raise ValueError("Declaration targets another release")
+    check_declaration(raw)
+    import yaml
+    doc = yaml.safe_load(raw.split(b"\n---\n", 1)[0])
+    url = profile["base_url"].rstrip("/") + "/" + project["id"]
+    digest = sha256(report_bytes).hexdigest()
+    subject = {"id": "s-" + digest, "type": "evidence-record", "identifier": url + "/index.html",
+               "snapshot": {"identifier": url + "/report.json",
+                            "digest": {"algorithm": "sha-256", "value": digest}}}
+    if (any(doc.get(k) != v for k, v in profile.items() if k != "base_url")
+            or doc.get("canonical") != url + "/trust.md"
+            or doc.get("companions") != {"claim_records": urlsplit(url).path + "/report.json"}
+            or doc.get("subjects") != [subject]
+            or raw != report_declaration(project, report_bytes, profile)):
+        raise ValueError("Declaration differs from the trusted publisher, URLs or report digest")
 
 
 def _preflight(raw):
@@ -219,7 +260,11 @@ def _preflight(raw):
                 stack.append(value)
         elif isinstance(item, yaml.SequenceNode):
             stack.extend(item.value)
-    version = {k.value: v for k, v in node.value}.get("trust_md_version")
+    fields = {k.value: v for k, v in node.value}
+    assessments = fields.get("assessments")
+    if not isinstance(assessments, yaml.SequenceNode) or assessments.value:
+        raise ValueError("Only unassessed declarations are supported")
+    version = fields.get("trust_md_version")
     if (not isinstance(version, yaml.ScalarNode) or version.value != "0.4"
             or version.style not in ('"', "'")):
         raise ValueError('Expected trust_md_version "0.4"')
@@ -241,8 +286,7 @@ def check_declaration(raw: bytes) -> None:
                 [sys.executable, "-I", str(ROOT / "tools/validate.py"), str(path)],
                 cwd=tmp, timeout=15, capture_output=True, check=False,
             )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise ValueError(f"Could not run the bundled TRUST.md validator: {exc}") from exc
+    except (OSError, subprocess.TimeoutExpired):
+        raise ValueError("Could not run the bundled TRUST.md validator") from None
     if result.returncode or result.stdout.strip() != b"PASS: 0 warning(s), 0 notice(s)" or result.stderr:
-        detail = (result.stdout + result.stderr)[:1500].decode("utf-8", "replace").strip()
-        raise ValueError(f"TRUST.md validator exited {result.returncode}: {detail}")
+        raise ValueError("TRUST.md reference validation failed or produced a warning or notice")

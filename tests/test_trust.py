@@ -35,13 +35,13 @@ class TrustTests(unittest.TestCase):
     def render(self, metadata=None):
         return make_declaration("demo", index(), "c" * 64, metadata)
 
-    def test_default_is_explicitly_unpublishable(self):
-        data = self.render()
-        self.assertIn(b'example.invalid', data)
-        self.assertIn(b'DO NOT PUBLISH', data)
+    def test_missing_publisher_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.render()
+        data = self.render(profile())
         self.assertIn(b'assessments: []', data)
         self.assertIn(b'trust_md_version: "0.4"', data)
-        self.assertEqual(data, self.render())
+        self.assertEqual(data, self.render(profile()))
 
     def test_nested_paths_and_multiple_subjects(self):
         data = self.render(profile()).decode()
@@ -58,6 +58,10 @@ class TrustTests(unittest.TestCase):
     def test_incomplete_or_fake_profile_is_rejected(self):
         for key, value in [("base_url", "http://docs.example.org"),
                            ("base_url", "https://example.invalid"),
+                           ("base_url", "https://docs.example.com/reports"),
+                           ("base_url", "https://user:pass@docs.our-domain.org/"),
+                           ("base_url", "https://docs.our-domain.org/%2e%2e/"),
+                           ("base_url", "https://your-domain.org/"),
                            ("base_url", "https://docs.our-domain.org/../bad"),
                            ("last_reviewed", "2026-02-29"), ("license", "REPLACE"),
                            ("produced_by", {"humans": [], "agents": []}),
@@ -71,14 +75,17 @@ class TrustTests(unittest.TestCase):
         obj = index()
         for claims in [[], [obj["claims"][0]] * 2, [{"digest": "a"}]]:
             with self.assertRaises(ValueError):
-                make_declaration("demo", {**obj, "claims": claims}, "c" * 64)
+                make_declaration("demo", {**obj, "claims": claims}, "c" * 64, profile())
         with self.assertRaises(ValueError):
-            make_declaration("other", obj, "c" * 64)
+            make_declaration("other", obj, "c" * 64, profile())
         with self.assertRaises(ValueError):
-            make_declaration("demo", obj, "malformed")
+            make_declaration("demo", obj, "malformed", profile())
 
     def test_producer_and_governance_are_explicit(self):
         for path, value in [(("governance", "no_fabricated_citations"), 1),
+                            (("governance", "source_of_truth"), "Read <URL>"),
+                            (("governance", "review_policy"), "Details TBD"),
+                            (("produced_by", "humans", 0, "name"), "YOUR_NAME"),
                             (("produced_by", "agents", 0, "oversight"), "unknown"),
                             (("produced_by", "humans", 0, "name"), "REPLACE with actual name")]:
             metadata = profile()
@@ -92,7 +99,7 @@ class TrustTests(unittest.TestCase):
     def test_reference_pin_required(self):
         with patch("portal.trust.ROOT", Path("absent-test-folder")):
             with self.assertRaises(ValueError):
-                check_declaration(self.render())
+                check_declaration(self.render(profile()))
 
     @unittest.skipUnless(importlib.util.find_spec("yaml") and importlib.util.find_spec("jsonschema"),
                          "optional PyYAML and jsonschema are missing")
@@ -100,7 +107,7 @@ class TrustTests(unittest.TestCase):
         import yaml
         metadata = profile()
         metadata["produced_by"]["humans"][0]["name"] = 'Ünicode: "name" # text'
-        for data in [self.render(), self.render(metadata)]:
+        for data in [self.render(profile()), self.render(metadata)]:
             check_declaration(data)
             doc = yaml.safe_load(data.decode().split("---\n", 2)[1])
             self.assertEqual(doc["assessments"], [])

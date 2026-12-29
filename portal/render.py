@@ -147,12 +147,9 @@ def render_card(record, digest, raw, state, decl, mode, single):
     if mode == 'publisher':
         url = '../../trust.md' if single else f'{key}/trust.md'
         trust_link = ext(url, 'TRUST.md', 'repo')
-    if decl:
-        description = ('Local example with placeholder metadata. Do not publish.' if mode=='demo' else
-                       'Publisher declaration. No assessments are issued.')
-        trust = f'<h3>TRUST.md</h3><p>{description}</p>'+download(decl,key+'-trust.md','Download '+('example ' if mode=='demo' else '')+'TRUST.md')
-        if mode == 'publisher':
-            trust += ' &nbsp; ' + ext(url, 'Open public declaration')
+        trust = ('<h3>TRUST.md</h3><p>Publisher declaration. No assessments are issued.</p>'
+                 + download(decl, key+'-trust.md', 'Download TRUST.md')
+                 + ' &nbsp; ' + ext(url, 'Open public declaration'))
     back = (f'<a class="button" href="../../../index.html#{issue}">All questions</a>' if single else
             f'<button class="menu" aria-label="Browse questions" aria-expanded="false">{icon("menu")}</button>')
     alert = (f'<div class="warning"><b>Review needed</b> · {e(info)}</div>' if review else '')
@@ -186,7 +183,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False, show_recovery=False, show_onboarding=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False, show_recovery=False, show_onboarding=False, show_history=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -230,7 +227,7 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
             links += '<a class="item" href="automatic/index.html">'+icon('test')+'Daily findings</a>'
         if agents:
             links += '<a class="item" href="agents/index.html">' + icon('code')+'Use your own agent</a>'
-        if mode == 'publisher':
+        if show_history:
             links += '<a class="item" href="history/index.html">' + icon('retry')+'Release history</a>'
         if links:
             links = '<nav class="more" aria-label="Explore">'+links+'</nav>'

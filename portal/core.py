@@ -124,16 +124,36 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
+def _check_profiles(profiles, projects):
+    require(isinstance(profiles, dict) and profiles.keys() == projects.keys()
+            and all(isinstance(p, dict) for p in profiles.values()), 'Supply one profile per app')
+
+
+def _archive_publisher(projects, profiles):
+    """A new publisher cannot inherit declarations from the reference site's history."""
+    base = 'https://mfat.github.io/software-evidence'
+    if (set(projects) != {'sshpilot', 'flickterm'}
+            or any(p['repo'] != 'mfat/' + key for key, p in projects.items())
+            or any(p['base_url'].rstrip('/') != base or p['produced_by']['humans'][0]['name'] != 'mfat'
+                   for p in profiles.values())):
+        return False
+    # A trailing slash is immaterial and is removed when serializing the URL.
+    approved = read(DATA / 'publishers.json')
+    return (isinstance(approved, dict) and approved.keys() == projects.keys()
+            and all(approved[k] in (dict(p, base_url=base), dict(p, base_url=base + '/'))
+                    for k, p in profiles.items()))
+
+
 def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
     if profiles is not None:
-        require(not no_trust and profiles.keys() == projects.keys()
-                and all(isinstance(p, dict) for p in profiles.values()), 'Supply one profile per app')
+        require(not no_trust, 'Cannot combine publisher profiles with no_trust')
+        _check_profiles(profiles, projects)
     files = {'.nojekyll': b'', 'snapshot.json': encode(snapshot)}
     cards, indexes, declarations = [], {}, {}
-    mode = 'off' if no_trust else 'demo' if profiles is None else 'publisher'
+    mode = 'off' if profiles is None else 'publisher'
     for key, p in projects.items():
         index = dict(p, project=key, claims=[])
         for row in data['entries']:
@@ -150,11 +170,9 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         h = sha(encoded)
         indexes[key] = h
         files[f'{key}/evidence.json'] = files[f'{key}/indexes/{h}.json'] = encoded
-        if not no_trust:
-            profile = None if profiles is None else profiles[key]
-            declaration = make_declaration(key, index, h, profile)
-            if profile is not None:
-                check_declaration(declaration)
+        if profiles is not None:
+            declaration = make_declaration(key, index, h, profiles[key])
+            check_declaration(declaration)
             files[f'{key}/trust.md'] = declarations[key] = declaration
         license_path = BASE/'licenses'/f'{key}.txt'
         if license_path.is_file():
@@ -163,7 +181,7 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
                    snapshot='snapshot.json')
     if mode == 'publisher':
         catalog['declarations'] = {key: f'{key}/trust.md' for key in projects}
-    if mode == 'publisher':
+    if profiles is not None and _archive_publisher(projects, profiles):
         from .archive import add_archive
         add_archive(files, DATA/'archive')
         catalog['history'] = 'history/catalog.json'
@@ -215,6 +233,7 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
                                automatic=auto_history is not None, generated=generated_tests is not None,
                                desktop=desktop_tests is not None, repositories=repositories,
                                show_trials=verification_trials is not None, show_releases=with_releases,
+                               show_history='history' in catalog,
                                show_recovery=recovery_data is not None, show_onboarding=onboarding_site is not None,
                                show_comparison='comparison' in catalog.get('release_history', {}))
     for row, digest, raw in cards:
@@ -286,7 +305,7 @@ def unpack_site(root, expected=None):
         require(pin == expected, 'Independent SHA256SUMS pin mismatch')
     catalog = decode(files['catalog.json'])
     snapshot = decode(files['snapshot.json'])
-    require(catalog['trust'] in ('off','demo','publisher'), 'Unknown declaration mode')
+    require(catalog['trust'] in ('off', 'publisher'), 'Unknown declaration mode')
     require(len(set(catalog['order'])) == len(catalog['order']) and
             set(catalog['order']) == catalog['indexes'].keys(), 'Bad catalog order')
     projects, rows = {}, []
@@ -313,20 +332,25 @@ def unpack_site(root, expected=None):
     return files, catalog, data, snapshot, pin
 
 
-def verify(root, expected=None, *, trust=False, project=None, git=None):
+def verify(root, expected=None, *, trust=False, profiles=None, project=None, git=None):
     from .git_objects import verify_git
     files, catalog, data, snapshot, pin = unpack_site(root, expected)
-    # Derive public profile values from the generated declaration in publisher mode.
-    profiles = None
     mode = catalog['trust']
-    if trust or mode == 'publisher':
-        require(mode != 'off', 'This build omits declarations')
-        if mode == 'publisher':
+    if trust or profiles is not None:
+        require(mode == 'publisher', 'This build omits declarations')
+    if profiles is not None:
+        _check_profiles(profiles, data['projects'])
+    trusted = profiles is not None
+    if mode == 'publisher':
+        # Without an independent profile, only check self-consistency. With a
+        # trusted profile the complete byte-for-byte rebuild below uses it.
+        if not trusted:
             profiles = {}
         for key in data['projects']:
-            raw = files[f'{key}/trust.md']
-            check_declaration(raw)
-            if profiles is not None:
+            require(f'{key}/trust.md' in files, 'Missing publisher declaration')
+            if not trusted:
+                raw = files[f'{key}/trust.md']
+                check_declaration(raw)
                 import yaml
                 decl = yaml.safe_load(raw.decode().split('\n---\n')[0])
                 profile = {k: decl[k] for k in ('license','last_reviewed','produced_by','governance')}
@@ -383,7 +407,8 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),
                   summary_count=sum(r['run'] is not None for r in rows), manifest_sha256=pin,
                   pin='match' if expected else 'not_provided', site='match', declarations=mode,
-                  reference_validator='pass' if (trust or profiles is not None) else 'not_run',
+                  reference_validator='pass' if mode == 'publisher' else 'not_run',
+                  publisher_profile='match' if trusted else 'not_supplied',
                   git='not_run', application_tests='not_run')
     if verification_trials is not None:
         report['verification_trials']=len(verification_trials['trials'])

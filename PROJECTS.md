@@ -2,7 +2,7 @@
 
 [Repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer test case](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Registration files](data/projects/) · [Standalone deployment](examples/repository-pages.yml)
 
-Use Python 3.12 and Git from the root of the evidence repository. The repository commands use only the Python standard library and Git. They work without a hosted model, any of the reference apps, Docker or the TRUST.md validator.
+Use Python 3.12 and Git from the root of the evidence repository. The default repository commands use only the Python standard library and Git. They work without a hosted model, any of the reference apps, Docker or the TRUST.md validator.
 
 To run selected Python release functions, follow [the optional behavior test guide](BEHAVIOR.md). It explains how to generate a plan, check the expectations, run it in Docker and verify the report.
 
@@ -45,6 +45,12 @@ After deployment the workflow verifies all public report bytes against the diges
 In the combined reference site the default registry is also `data/projects/`. Commit one JSON file per project there. [The publishing workflow](.github/workflows/pages.yml) discovers the files, replays the scans, embeds the reports in `projects/` and verifies the deployed hashes. Existing authored evidence and TRUST.md declarations are separate. If a project also has authored evidence, its name, repository, tag and commit must agree in both places. Keep those pins in sync during intentional release upgrades.
 
 A refresh checks that the selected tag still resolves to the registered commit. It reports the observed default branch and latest published release separately. A newer release never silently replaces the original pin. To upgrade a tag, run `projects add` in a separate registry with the desired tag, inspect its report and review the configuration diff before replacing the published file. A moved tag or failed replay stops publication. The previous site may remain online. Check the observation time and workflow status.
+
+## Optional publisher declaration
+
+The default build issues no declarations. To identify a source report in TRUST.md, [prepare a separate publisher file](TRUST-SUPPORT.md#create-a-publisher-profile), install the validator dependencies and pass `--profiles my-publishers.json` to both `projects build` and `projects check`. Choose one or more registered project IDs. Each selected project gets a link to a declaration with the report digest and zero assessments. Keep the registry, publisher file and build digest separately for verification.
+
+The [worked example](TRUST-SUPPORT.md#build-and-check-a-standalone-site) includes verification with `--expected` and replay from local clones. Run `python3 -B -m tools.declaration_trial` to try the complete process offline with a disposable Git repository.
 
 ## Publish a source question
 
