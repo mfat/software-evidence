@@ -1,4 +1,4 @@
-"""Check the reviewed third-party files in a clean checkout, without network access."""
+"""Check the generator license and reviewed third-party files in a clean checkout, without network access."""
 from hashlib import sha256
 from pathlib import Path
 from unittest import TestCase
@@ -23,6 +23,17 @@ UPSTREAM_GPL = '230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809
 
 
 class DistributionNotices(TestCase):
+    def test_original_generator_license_matches_the_recorded_decision(self):
+        decision = core.read(ROOT / 'evidence/milestone-5a.json')['distribution']
+        self.assertEqual(decision['generator_license'], 'MIT')
+        self.assertEqual(decision['license_path'], 'LICENSE')
+        license_file = ROOT / 'LICENSE'
+        self.assertFalse(license_file.is_symlink())
+        raw = license_file.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), decision['license_sha256'])
+        self.assertEqual(raw.decode('utf-8').splitlines()[:3], [
+            'MIT License', '', 'Copyright (c) 2026 ' + decision['copyright_holder']])
+
     def test_original_validator_schemas_license_and_citation(self):
         folder = ROOT / 'vendor/trust-md'
         for name, digest in REFERENCE.items():

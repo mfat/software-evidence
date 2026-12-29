@@ -3,8 +3,8 @@
   "revision": "76cd2c3630de086df852afc3c15b41cfd6ff591b",
   "tree": "cd897d4a353fe4035d28d49cdcc7c952fa6cf51b",
   "milestone": "5A",
-  "status": "open",
-  "next": "Record the repository owner's license choice for the original generator.",
+  "status": "passed",
+  "next": "5B",
   "baseline": {
     "revision": "09f5dab8e1ad1967fa8abad137749e91684cac1e",
     "gaps": [
@@ -14,8 +14,14 @@
     ]
   },
   "distribution": {
-    "generator_license": null,
-    "owner_choice": "pending",
+    "generator_license": "MIT",
+    "owner_choice": "confirmed",
+    "decision_date": "2026-12-29",
+    "scope": "Original software-evidence generator",
+    "copyright_holder": "mfat",
+    "license_revision": "49e8c4c5339023cc4bcf6c4af8ab424d4aadb270",
+    "license_path": "LICENSE",
+    "license_sha256": "1ae95ecc1810323b7c9d4f493a969ab7944e9e73a3eb8a6bb461c0867050184b",
     "notices": "THIRD-PARTY.md",
     "notices_sha256": "54356fd439333ad6f20f31a275ed801635d96f8fd3815837dfb4f5e82d6f6d92",
     "trust_md_upstream": "https://github.com/Neuronautix/TRUST.md/tree/354beab9732bc72e357507c3a3f4b2f67b3cfced",

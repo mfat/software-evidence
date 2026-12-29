@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 5A.** Record the owner's license choice for the original generator. [Declaration checks and third-party notices](#5a-evidence--29-december-2026) are in place. Keep 5B on hold.
+**Next work item · 5B.** Freeze a release candidate and its dependencies, then rehearse publication and replay in two clean environments.
 
 ## Release decision
 
@@ -14,7 +14,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Passed · [4A](evidence/milestone-4a.json), [4B](evidence/milestone-4b.json), [4C](evidence/milestone-4c.json) | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
-| 5 | A release candidate is ready to distribute | [5A technical checks](evidence/milestone-5a.json) passed · generator license pending | A versioned release report with replay results, distribution terms and a recovery record |
+| 5 | A release candidate is ready to distribute | [5A](evidence/milestone-5a.json) passed · 5B next | A versioned release report with replay results, distribution terms and a recovery record |
 
 Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
 
@@ -284,7 +284,7 @@ For a separate question, [two isolated workers](https://github.com/mfat/software
 
 Run `python3 -B -S -m unittest tests.test_onboarding_publication -v` for offline receipt checks. The dated site includes a generic custom-path hint on the answer page. The displayed command works with the supplied paths. The follow-up clarifies that the collection requires those paths. The live site refreshes, so use the dated reconstruction for historical hashes. The reader and independent agent checks follow in 4C.
 
-**4B recheck after the declaration changes · 29 December 2026.** At [ff504d0](https://github.com/mfat/software-evidence/tree/ff504d069578d5f88ce4a421d6db17ec1419fbd1), the [fresh reader](https://github.com/mfat/software-evidence/actions/runs/52559365227/job/162626229340) reproduced both reports and both selected observations. Their call digests matched the original 4B checkpoint. The separate pip test and control passed. Neither source scan executed target code. Redis remains source-only. [Compare a new publication against its saved manifest and replay the two observations](evidence/4b/README.md#check-a-new-publication). The next open item remains the generator license decision in 5A.
+**4B recheck after the declaration changes · 29 December 2026.** At [ff504d0](https://github.com/mfat/software-evidence/tree/ff504d069578d5f88ce4a421d6db17ec1419fbd1), the [fresh reader](https://github.com/mfat/software-evidence/actions/runs/52559365227/job/162626229340) reproduced both reports and both selected observations. Their call digests matched the original 4B checkpoint. The separate pip test and control passed. Neither source scan executed target code. Redis remains source-only. [Compare a new publication against its saved manifest and replay the two observations](evidence/4b/README.md#check-a-new-publication).
 
 ### 4C evidence · 29 December 2026
 
@@ -304,7 +304,7 @@ The agent used only JSON and the CLI, replayed both release observations and rea
 
 ## 5. Decide whether to ship
 
-- [ ] **5A · Distribution and declarations.** Record the owner’s choice of license for the original generator and preserve third-party notices. Keep declaration licensing separate. Demonstrate optional export for a newly configured publisher. Pass both the pinned TRUST.md reference validator and local identity, URL and digest checks. Reject placeholders, altered records and unsupported formats. Publish no assessment or declaration by default.
+- [x] **5A · Distribution and declarations.** Record the owner’s choice of license for the original generator and preserve third-party notices. Keep declaration licensing separate. Demonstrate optional export for a newly configured publisher. Pass both the pinned TRUST.md reference validator and local identity, URL and digest checks. Reject placeholders, altered records and unsupported formats. Publish no assessment or declaration by default.
 - [ ] **5B · Run a release rehearsal.** Freeze a candidate revision and dependency versions. From two clean environments rebuild the same frozen inputs, compare manifests and replay the earlier checks. Require successful push, scheduled and manual publications of that candidate, including post-deployment verification. Retain a manifest digest separately from the served site. Demonstrate that hostile text, synthetic secret markers in private fields and malformed paths cannot cause execution or unintended disclosure.
 - [ ] **5C · Write the release decision.** Publish a versioned checklist with commit, inputs, commands, results, failed attempts, limitations, URLs, digests and recovery instructions. Link each row above to its evidence. Require zero open defects that misstate a result, attribute evidence to the wrong revision, expose private data, execute unapproved code, lose history or prevent documented onboarding or replay. Record other known issues. Only then propose the release and its exact supported scope. The checklist does not publish a release or send an announcement.
 
@@ -312,11 +312,13 @@ The agent used only JSON and the CLI, replayed both release observations and rea
 
 [Tested revision 76cd2c3](https://github.com/mfat/software-evidence/tree/76cd2c3630de086df852afc3c15b41cfd6ff591b) · [Publication](https://github.com/mfat/software-evidence/actions/runs/52558074379) · [Publisher trial](https://github.com/mfat/software-evidence/actions/runs/52558074379/job/162618699269) · [Dated results](evidence/milestone-5a.json) · [Export guide](TRUST-SUPPORT.md) · [Third-party notices](THIRD-PARTY.md)
 
-**5A remains open for the owner's generator license choice.** No generator license has been granted by this change. The reference validator and schemas retain their original notices. The two applications keep their source terms. The publisher sets the declaration license separately.
+**5A passed on 29 December 2026.** The owner chose the [MIT License](https://github.com/mfat/software-evidence/blob/49e8c4c5339023cc4bcf6c4af8ab424d4aadb270/LICENSE) for the original generator. The [distribution record](evidence/milestone-5a.json) identifies the license revision and SHA-256 separately from the earlier declaration trial. The reference validator and schemas retain their original notices. Application excerpts keep their upstream terms. Each publisher chooses the license for its own declarations.
+
+Run `python3 -B -S -m unittest tests.test_distribution_notices -v` in the checkout containing this decision to check the generator license, bundled notices and site copies.
 
 Before 5A the default curated preview emitted placeholder declarations, and a new standalone publisher had no export option. Both builds now omit declarations by default. The standalone trial opted in for one fictional publisher on a disposable two-commit repository. Its only subject was the source report. The reference validator, independent profile and URL comparisons, report digest, site digest and Git replay passed. The sample stayed local with zero assessments and no application execution.
 
-All 564 generator tests and all 14 publication jobs passed. The trial rejected an example host in the publisher configuration and eight altered sites, covering publisher identity, governance, URLs, digest, version, added assessment, placeholder text and a replaced report. Each site had an updated catalog and manifest. The negative checks ran without a separate manifest pin. The [public file comparison](https://github.com/mfat/software-evidence/actions/runs/52558074379/job/162621276053) and direct downloads confirmed the existing declarations. All six referenced JSON records matched their digests. Both declarations still use `NOASSERTION`.
+The original trial passed all 564 generator tests and all 14 publication jobs. It rejected an example host in the publisher configuration and eight altered sites, covering publisher identity, governance, URLs, digest, version, added assessment, placeholder text and a replaced report. Each site had an updated catalog and manifest. The negative checks ran without a separate manifest pin. The [public file comparison](https://github.com/mfat/software-evidence/actions/runs/52558074379/job/162621276053) and direct downloads confirmed the existing declarations. All six referenced JSON records matched their digests. Both declarations still use `NOASSERTION`.
 
 Use Python 3.12 and Git in the checkout that first added the dated results. Install the [validator dependencies](requirements-publish.txt) in a virtual environment, then run the following commands.
 
