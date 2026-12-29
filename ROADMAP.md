@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 3C.** Exercise publication failures and demonstrate recovery of the last good evidence.
+**Next work item · 4A.** Record two unrelated public projects and their release pins, then try onboarding from a clean checkout and empty registry.
 
 ## Release decision
 
@@ -12,7 +12,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | --- | --- | --- | --- |
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
-| 3 | A maintainer can preserve and correct answers across releases | [3A](evidence/milestone-3a.json) and [3B](evidence/milestone-3b.json) passed · 3C next | A two-release publication, a correction, stale data and a recovery drill |
+| 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
 
@@ -169,7 +169,7 @@ For each publication, use the GitHub run on the two pages. The [final job](.gith
 
 - [x] **3A · Publish twice and correct once.** In a disposable nested Pages site, publish release A, then B, then correct a statement about B. Retrieve every immutable A and original B record, test definition, result and supporting link by its old URL. Compare bytes with a separately saved manifest. Show the correction and both versions. Keep a missing release visibly unavailable.
 - [x] **3B · Explain change.** Compare releases by question and component. Show one already-public issue, the change addressing it, evidence of the first release containing the change and the regression check or its absence. A closed issue alone cannot prove a release contains a fix. A changed dependency opens a review item. Old observations retain their original date.
-- [ ] **3C · Fail safely.** Exercise an unavailable provider, moved tag, mismatched worker results and a changed public file. Confirm the last good publication stays recoverable. Show its last successful check and a visible stale or unknown state. Verify deployed bytes for both standalone workflows. Demonstrate restoring a known-good artifact and rechecking the original hashes after a bad deployment.
+- [x] **3C · Fail safely.** Exercise an unavailable provider, moved tag, mismatched worker results and a changed public file. Confirm the last good publication stays recoverable. Show its last successful check and a visible stale or unknown state. Verify deployed bytes for both standalone workflows. Demonstrate restoring a known-good artifact and rechecking the original hashes after a bad deployment.
 
 ### 3A evidence · 29 December 2026
 
@@ -218,7 +218,31 @@ python3 -B -S -m unittest tests.test_issue_trace tests.test_release_pair tests.t
 
 The [first publication of the presentation update](https://github.com/mfat/software-evidence/actions/runs/52518481846/job/162481606810) stopped during the existing SSH Pilot Git fetch for generated combinations. It did not reach the site build or replace the verified publication. A fresh full run is required because the worker receipts bind the run and attempt. [How to check a retry](RELEASES.md#repeat-a-publication).
 
-The publisher selects the issue and supporting files. This proof covers the exact commit, selected lines and currently listed stable releases. It cannot exclude an earlier equivalent change or a deleted release. Capturing another test definition currently requires a top-level Python test with an assertion. Stage 3 remains open for the failure and recovery drill in 3C.
+The publisher selects the issue and supporting files. This proof covers the exact commit, selected lines and currently listed stable releases. It cannot exclude an earlier equivalent change or a deleted release. Capturing another test definition currently requires a top-level Python test with an assertion.
+
+### 3C evidence · 29 December 2026
+
+[Recovery drill](https://mfat.github.io/software-evidence/recovery/) · [Saved hashes and receipts](evidence/milestone-3c.json) · [Recovery procedure](RECOVERY.md) · [Tested revision 6486a1d](https://github.com/mfat/software-evidence/commit/6486a1da36a355b92bb7bf2ae133bcff7cc15819) · [Publication 52526892971](https://github.com/mfat/software-evidence/actions/runs/52526892971)
+
+The [build](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162511613732) passed 523 tests, the source replays, the TRUST.md checks and all 27 retained release files. The [failure trials](tools/recovery_failures.py) accepted valid inputs first. They then rejected a provider outage during branch lookup, a moved tag with identical file contents and a disagreement between two individually valid worker receipts. Both previously served test sites still matched their original hashes.
+
+The [HTTP drill](tools/recovery_drill.py) changed each test copy’s home page on a private server. Each check rejected that specific file, kept the last verified copy and restored it to the same address. All public file hashes matched again. The [report directory](https://mfat.github.io/software-evidence/projects/) and each source page show the last successful source check and mark present freshness unknown. The catalog records the same state.
+
+| Standalone site on Pages | Successful public check (UTC) | Files matched, including the manifest | Second download and restore (UTC) |
+| --- | --- | ---: | --- |
+| [Source only](https://mfat.github.io/software-evidence/recovery/source/) | [13:11:39](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465679) | 12 of 12 | 13:12:06 |
+| [Source and behavior](https://mfat.github.io/software-evidence/recovery/behavior/) | [13:11:43](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465755) | 26 of 26 | 13:12:29 |
+
+A [fresh runner](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513607600) downloaded the two verified Actions artifacts, restored each against the digest saved before upload and rechecked every manifest entry. A second download outside Actions reproduced both receipt hashes using the logged check times. Repeating the private drill with those public downloads reproduced the original, altered and restored hashes. The [public site check](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465688) and [independent answer replay](https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513604517) also passed.
+
+Run these checks in the checkout containing the saved receipts. The first reconstructs both original manifest digests offline. The second runs the failure and restore checks on disposable data.
+
+```sh
+python3 -B -S -m unittest tests.test_recovery_record -v
+python3 -B -S -m unittest tests.test_recovery_failures tests.test_deployed tests.test_recovery tests.test_recovery_drill tests.test_recovery_page -v
+```
+
+The combined publisher hosted both formats under separate paths and used the standalone verifier. Only private copies served the deliberately changed bytes. The manual standalone restore workflow was tested through its components and workflow checks. It was never dispatched against the combined portal. A failed live check requires operator action. Backups request 30 days of retention. The saved receipts describe this run only. Later deployments have their own hashes. Keep the original digest and a backup under separate control.
 
 ## 4. Prove another project can adopt it
 

@@ -1,0 +1,206 @@
+{
+  "schema": "software-evidence/milestone-3c/1",
+  "revision": "6486a1da36a355b92bb7bf2ae133bcff7cc15819",
+  "tree": "581a704c96c359dbfc509d5f00f55d8611fd6d33",
+  "workflow": "https://github.com/mfat/software-evidence/actions/runs/52526892971",
+  "jobs": {
+    "build": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162511613732",
+    "deploy": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513266000",
+    "source": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465679",
+    "verify_live": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465688",
+    "behavior": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513465755",
+    "replay": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513604517",
+    "restore": "https://github.com/mfat/software-evidence/actions/runs/52526892971/job/162513607600"
+  },
+  "tests": 523,
+  "earlier_archive_files_matched": 27,
+  "scope": "Controlled fixture failures and changed HTTP copies on loopback. Live checks of the two original standalone sites under separate Pages directories. Both verified Actions artifacts downloaded and restored on a new runner.",
+  "backup_retention_days_requested": 30,
+  "drill": {
+    "report": {
+      "failures": [
+        {
+          "case": "provider_unavailable",
+          "check": "The provider stopped answering during the branch lookup.",
+          "control_passed": true,
+          "rejected": true
+        },
+        {
+          "case": "tag_moved",
+          "check": "The release tag moved to another commit with identical files.",
+          "control_passed": true,
+          "rejected": true
+        },
+        {
+          "case": "worker_disagreement",
+          "check": "The two worker receipts disagreed on the control result.",
+          "control_passed": true,
+          "rejected": true
+        }
+      ],
+      "origin": {
+        "attempt": 1,
+        "repo": "mfat/software-evidence",
+        "revision": "6486a1da36a355b92bb7bf2ae133bcff7cc15819",
+        "run": 52526892971
+      },
+      "schema": "software-evidence/recovery/1",
+      "sites": {
+        "behavior": {
+          "altered_sha256": "2d38a61a616434a006a82ea78ff65a03524e6966aad716aac629ca0741fb0fd4",
+          "changed_file": "index.html",
+          "checked_at": "2026-12-29T13:10:41+00:00",
+          "failed_at": "2026-12-29T13:10:41+00:00",
+          "file_count": 26,
+          "manifest_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+          "original_sha256": "977cd9661f48e44c5715405987f714123d5e00b2f153b95ecedf80febd34bf94",
+          "restored": true,
+          "restored_at": "2026-12-29T13:10:41+00:00",
+          "restored_manifest_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+          "restored_sha256": "977cd9661f48e44c5715405987f714123d5e00b2f153b95ecedf80febd34bf94",
+          "status": "unknown"
+        },
+        "source": {
+          "altered_sha256": "2d38a61a616434a006a82ea78ff65a03524e6966aad716aac629ca0741fb0fd4",
+          "changed_file": "index.html",
+          "checked_at": "2026-12-29T13:10:40+00:00",
+          "failed_at": "2026-12-29T13:10:40+00:00",
+          "file_count": 12,
+          "manifest_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+          "original_sha256": "af5e027a802a8e13fe547ef5e7e132c011dc3042553bd243644bb027f9a3908f",
+          "restored": true,
+          "restored_at": "2026-12-29T13:10:41+00:00",
+          "restored_manifest_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+          "restored_sha256": "af5e027a802a8e13fe547ef5e7e132c011dc3042553bd243644bb027f9a3908f",
+          "status": "unknown"
+        }
+      }
+    },
+    "sha256": "9649fd8c4084684914a947a4b5cc9d672e22faa6188e50714259b5c5fd0bd795",
+    "page_sha256": "0ebf7a805c1177ff6b0e39d45b56fa2b993c4c9aca9cc52f02c82b443aec18f8"
+  },
+  "repeat_drill_from_public_downloads": {
+    "failures": [
+      {
+        "case": "provider_unavailable",
+        "check": "The provider stopped answering during the branch lookup.",
+        "control_passed": true,
+        "rejected": true
+      },
+      {
+        "case": "tag_moved",
+        "check": "The release tag moved to another commit with identical files.",
+        "control_passed": true,
+        "rejected": true
+      },
+      {
+        "case": "worker_disagreement",
+        "check": "The two worker receipts disagreed on the control result.",
+        "control_passed": true,
+        "rejected": true
+      }
+    ],
+    "origin": null,
+    "schema": "software-evidence/recovery/1",
+    "sites": {
+      "behavior": {
+        "altered_sha256": "2d38a61a616434a006a82ea78ff65a03524e6966aad716aac629ca0741fb0fd4",
+        "changed_file": "index.html",
+        "checked_at": "2026-12-29T13:12:44+00:00",
+        "failed_at": "2026-12-29T13:12:44+00:00",
+        "file_count": 26,
+        "manifest_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+        "original_sha256": "977cd9661f48e44c5715405987f714123d5e00b2f153b95ecedf80febd34bf94",
+        "restored": true,
+        "restored_at": "2026-12-29T13:12:44+00:00",
+        "restored_manifest_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+        "restored_sha256": "977cd9661f48e44c5715405987f714123d5e00b2f153b95ecedf80febd34bf94",
+        "status": "unknown"
+      },
+      "source": {
+        "altered_sha256": "2d38a61a616434a006a82ea78ff65a03524e6966aad716aac629ca0741fb0fd4",
+        "changed_file": "index.html",
+        "checked_at": "2026-12-29T13:12:43+00:00",
+        "failed_at": "2026-12-29T13:12:44+00:00",
+        "file_count": 12,
+        "manifest_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+        "original_sha256": "af5e027a802a8e13fe547ef5e7e132c011dc3042553bd243644bb027f9a3908f",
+        "restored": true,
+        "restored_at": "2026-12-29T13:12:44+00:00",
+        "restored_manifest_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+        "restored_sha256": "af5e027a802a8e13fe547ef5e7e132c011dc3042553bd243644bb027f9a3908f",
+        "status": "unknown"
+      }
+    }
+  },
+  "publications": {
+    "source": {
+      "pre_upload_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+      "artifact": "verified-source-1",
+      "receipt_sha256": "eb625e5cc0941c22abb8feb26a34ea1a9df0973cda6256c24cccfa225fc83fc6",
+      "receipt": {
+        "base": "https://mfat.github.io/software-evidence/recovery/source/",
+        "checked_at": "2026-12-29T13:11:39+00:00",
+        "files": {
+          "SHA256SUMS": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+          "catalog.json": "a6482aa1d35ec4861562cca7541555560069b530c61a41eade7df562b9b9bae1",
+          "flickterm/agent.json": "401410eb565d2218e63c906b7e9c82d6fc8d491ff4a314d5f5e114c3ea9e3c41",
+          "flickterm/index.html": "ceb1b218efa55b61984d667e4297844af3c72cc8dd260d3163ccbf8471db6da2",
+          "flickterm/report.json": "b800c0188be5999a74902744ec972ec0148bdf5021648b3678ab80c2abf161e8",
+          "index.html": "af5e027a802a8e13fe547ef5e7e132c011dc3042553bd243644bb027f9a3908f",
+          "sshpilot/agent.json": "a1a8d4b7739ed073cd8357308225b249ed1abb0ff4e4291a5f41e6ec677d5495",
+          "sshpilot/index.html": "bafdf21310c57dcffc070409ecb306237668154a432ee081392197bc536c93a7",
+          "sshpilot/report.json": "32d0c52fec4f236ecf6d1c07f438c00215435aaa057ec7aff0e432c7cf915c99",
+          "tvhplayer/agent.json": "1e6a7a357b953e9516befeccc840dbb478a5d1a9d14def9f17fce4d9ffdc539c",
+          "tvhplayer/index.html": "ba9403caa91640c0e06528c7dda4e290ce69d27215aaba21a9bd81e77eb4ed4c",
+          "tvhplayer/report.json": "a052fe489e6643b3ed9e1cc699fc5845558caecf710479b4c4e37e218fd66295"
+        },
+        "manifest_sha256": "3f58c1ad8a80e99b29aa93bfcbd2c52614fc3397546f7f7a34673b007bc5250d",
+        "schema": "software-evidence/deployed/1"
+      },
+      "additional_download_and_restore_at": "2026-12-29T13:12:06+00:00",
+      "additional_receipt_sha256": "32826b89f6ab108d6954c3d7c9757030ee0691979b0b7f83d14a3a09a4b764b8"
+    },
+    "behavior": {
+      "pre_upload_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+      "artifact": "verified-behavior-1",
+      "receipt_sha256": "ccaa958b5157d7889fdef5d7dc1957a435979eef9d8ff1a4b20abd194c67d88b",
+      "receipt": {
+        "base": "https://mfat.github.io/software-evidence/recovery/behavior/",
+        "checked_at": "2026-12-29T13:11:43+00:00",
+        "files": {
+          "SHA256SUMS": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+          "catalog.json": "69f4519e924ad227769b2066081c889e947a7445e93e706cb0b6969e6a2cf609",
+          "flickterm/agent.json": "401410eb565d2218e63c906b7e9c82d6fc8d491ff4a314d5f5e114c3ea9e3c41",
+          "flickterm/index.html": "5660fd0316de60ba09cb757e83ea6f3eb3a1760201fc473aadbb9b1289faf5c6",
+          "flickterm/report.json": "03bcf6de885e1a8c15917a1efb34953e4d91d7bfcc368f6f62dd887162d33ea2",
+          "index.html": "977cd9661f48e44c5715405987f714123d5e00b2f153b95ecedf80febd34bf94",
+          "sshpilot/agent.json": "a1a8d4b7739ed073cd8357308225b249ed1abb0ff4e4291a5f41e6ec677d5495",
+          "sshpilot/index.html": "0c17836c37232e4de301d230051eea6ddd1349fbd1abf46ba160071a79ca6e71",
+          "sshpilot/path.html": "da3d1e0c96ba5b15de58bf33534d768e6aec4af1c3d6e6bcdb4fcbd3c5768902",
+          "sshpilot/path.json": "2eb166183cdef74c331ecb526124a7ec8834520958e096c11f4d5ce09562352c",
+          "sshpilot/report.json": "bd5bca93afab213cc03331e857b67f8dbc7da056b69cf9e64096922f0c326bf4",
+          "tvhplayer/agent.json": "1e6a7a357b953e9516befeccc840dbb478a5d1a9d14def9f17fce4d9ffdc539c",
+          "tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html": "faf3378d36d05912d003e1d85cf2d53f82aa7c38f590f8c85b1e1218bdab25fc",
+          "tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.json": "e4fe9ad5ac985769ed03f68bf13b4027bf5ef9df4dc8db23f67feb1a383d4721",
+          "tvhplayer/answer-6f745dc24377e4e53fd50e76fd6b505005afb01102b86a9f6eea01928705e634.html": "86016ce42b4064870e797c26decfec7522d281b1d36a703d4adde25c3f3d5075",
+          "tvhplayer/answer-6f745dc24377e4e53fd50e76fd6b505005afb01102b86a9f6eea01928705e634.json": "1e5785d7e3c5a8efcbdb03654263de5891cb3e47acbffcc2edcfc4853ed0768d",
+          "tvhplayer/behavior-713a39a326db4e90e8b1f682852b388df23381085345ac945a000b5a90c35d45.reply.json": "c46d8f576662e526d31366850df3bda33fee9cfe499bb5710b16c67e08e8bfbe",
+          "tvhplayer/behavior-713a39a326db4e90e8b1f682852b388df23381085345ac945a000b5a90c35d45.request.json": "713a39a326db4e90e8b1f682852b388df23381085345ac945a000b5a90c35d45",
+          "tvhplayer/behavior-c6e03f8efdca7260007823e880cad4da572318d5c1c21787c7f47c9aa2476471.reply.json": "d53d035d8e557a72d15d396c2b58e4d5b0508c294c0b403b136d960d03cb731e",
+          "tvhplayer/behavior-c6e03f8efdca7260007823e880cad4da572318d5c1c21787c7f47c9aa2476471.request.json": "c6e03f8efdca7260007823e880cad4da572318d5c1c21787c7f47c9aa2476471",
+          "tvhplayer/behavior.html": "6731eea7290be5cb7bd22a64246d211797a2eba422b61aa20912fa0306147a54",
+          "tvhplayer/behavior.json": "f03aaaa1e1a2a82d7059cef19820e9131daf78edbb554b42eb671543fa54ad6a",
+          "tvhplayer/index.html": "689d9559b7339fda5a9a4a425a1f0a0b6ed951e1d47c6d9eed1dc791bfae6fdd",
+          "tvhplayer/path.html": "07151bcf968facd4f9a67e5f9c5804f41e2571b7cc2036296d8cd4d6fcff7ec0",
+          "tvhplayer/path.json": "2754c85f81709c5036b967e4d17eb4c54462ae511b25ad4539e1b4cba79ba5ca",
+          "tvhplayer/report.json": "39261b727d855f29c583fcccda4ce33ae1b41415222ef455e1a509da13fee40f"
+        },
+        "manifest_sha256": "d366442600404b3465f71f6b52ae8b838c925dd3b6eb53e0ffcbe04e7da58d04",
+        "schema": "software-evidence/deployed/1"
+      },
+      "additional_download_and_restore_at": "2026-12-29T13:12:29+00:00",
+      "additional_receipt_sha256": "445c0875c8cb757dc3d951d3e9b183e8803f4b589ac508987f0c0d105f8be239"
+    }
+  }
+}

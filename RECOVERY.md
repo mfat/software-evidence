@@ -15,7 +15,7 @@ Use either the [source-only](examples/repository-pages.yml) or [behavior](exampl
 3. Only a successful check produces the Actions backup `verified-site-ATTEMPT`. It contains `site/` and `receipt.json`. Save the receipt digest from the verification log separately if you need to establish the exact check time and URL. The manifest digest binds the site bytes alone.
 4. The workflow requests 30 days of retention. Keep independent copies before expiry, especially before a release. Losing every copy cannot be repaired from a hash. The ordinary Pages upload precedes the live check and may contain an unconfirmed candidate.
 
-A provider failure, moved release tag or disagreement between the two behavior runs stops the candidate before deployment. A failed **post-deployment** check can leave a bad site live. Check the failing path and the run before restoring. A temporary outage is also a failed check. A rerun can publish a different snapshot.
+A provider failure, moved release tag or disagreement between the two behavior runs stops the candidate before deployment. A failed **post-deployment** check can leave a bad site live. Check the failing path and the run before restoring. A temporary outage is also a failed check. A rerun can publish a different snapshot. Choose **Re-run all jobs** so both worker receipts and all backups belong to the same attempt.
 
 ## Restore the standalone site
 
