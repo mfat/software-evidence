@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-29",
+  "revision": "76cd2c3630de086df852afc3c15b41cfd6ff591b",
+  "tree": "cd897d4a353fe4035d28d49cdcc7c952fa6cf51b",
+  "milestone": "5A",
+  "status": "open",
+  "next": "Record the repository owner's license choice for the original generator.",
+  "baseline": {
+    "revision": "09f5dab8e1ad1967fa8abad137749e91684cac1e",
+    "gaps": [
+      "Unconfigured curated builds produced placeholder declarations.",
+      "Standalone reports had no opt-in publisher export.",
+      "No license had been selected for the original generator."
+    ]
+  },
+  "distribution": {
+    "generator_license": null,
+    "owner_choice": "pending",
+    "notices": "THIRD-PARTY.md",
+    "notices_sha256": "54356fd439333ad6f20f31a275ed801635d96f8fd3815837dfb4f5e82d6f6d92",
+    "trust_md_upstream": "https://github.com/Neuronautix/TRUST.md/tree/354beab9732bc72e357507c3a3f4b2f67b3cfced",
+    "dependency_pins": {
+      "tools/validate.py": "8bc6deff6c284e4af7eac8a5529caaa2085a7c67982efebe6d5ba5615783c3af",
+      "schema/v0.4/trust.schema.json": "49620eb0bb3a96c1462fcb6759ae5cb54dd6490a7db9b5cdccb6bbfe1acf83bf"
+    },
+    "vendor_files_checked": 8,
+    "excerpt_license_files_checked": 2,
+    "notice_tests": "python3 -B -S -m unittest tests.test_distribution_notices -v",
+    "declaration_license_source": "Publisher profile for each project"
+  },
+  "local": {
+    "tests": 564,
+    "skips": 0,
+    "python": "3.12.16",
+    "requirements_sha256": "5b23fa868701a7db06469abf492ab503184b0d62f305c58071cb342b3d0f6a2b",
+    "commands": [
+      "python3 -m pip install --only-binary=:all: -r requirements-publish.txt",
+      "python3 -B -m unittest discover -v",
+      "python3 -B -m tools.declaration_trial",
+      "python3 -B -m portal build --profiles data/publishers.json --out public",
+      "python3 -B -m portal verify --site public --trust --profiles data/publishers.json",
+      "diff -qr docs public"
+    ],
+    "profiles_sha256": "79f8a4b6faf18499b26ef0bc5d9e0c70ba5260a9f32592bd21390b3340a81c46",
+    "offline_manifest_sha256": "37cd862a49dc2d1a00d3ba789e857873551fe125a4ff279514af98140d5ad47b",
+    "baseline_compare": "identical",
+    "trial": {
+      "branch": "4868cbd683ec38a566aa467ccb03006dc35631ce",
+      "declaration_sha256": "d131dcca2b2a82d0aea3816e328f6b4140ef923693a66b2198f1582221e266b0",
+      "declarations": {
+        "assessments": 0,
+        "projects": [
+          "window-notes"
+        ],
+        "publisher": "match",
+        "reference_validator": "pass",
+        "report_digests": "match",
+        "urls": "match"
+      },
+      "default_declaration": false,
+      "license": "NOASSERTION",
+      "manifest_pin": "match",
+      "manifest_sha256": "a869e2aa90d1c34c22950cf90eb2490a559951df2c29802be70b4f1a1ed2e25b",
+      "placeholder_profile": "rejected",
+      "profile_sha256": "c9b3dde3abf0e59d4eddde748fcf0ad29e4362e925fe5d34725894e80415be14",
+      "project": "window-notes",
+      "publication": "withheld",
+      "publisher": "synthetic",
+      "rejected": [
+        "assessment",
+        "digest",
+        "governance",
+        "placeholder",
+        "publisher",
+        "report",
+        "url",
+        "version"
+      ],
+      "release": "df59045371cace5bcfd1bba920327764048cfb1d",
+      "replay": "match",
+      "report_sha256": "25ff38fca33d9d6fbfc77a1db36d25f0e778b7a396e590748a93a271468c4026",
+      "runtime": "not_run"
+    }
+  },
+  "frozen_example": {
+    "project": {
+      "id": "window-notes",
+      "repo": "CanopyFixture/window-notes",
+      "name": "window-notes",
+      "tag": "v1",
+      "commit": "df59045371cace5bcfd1bba920327764048cfb1d",
+      "roots": [
+        "src"
+      ]
+    },
+    "snapshot": {
+      "branch": "HEAD",
+      "checked_at": "2026-12-29T15:59:19+00:00",
+      "commit": "4868cbd683ec38a566aa467ccb03006dc35631ce",
+      "latest_commit": null,
+      "latest_tag": null
+    },
+    "environment": {
+      "platform": "linux/x86_64",
+      "python": "3.12"
+    },
+    "generator_sha256": "27abc91289a33d98d44bcc6364ade162f866865e005782c9a7eb28fe4ac05fc2",
+    "profile_sha256": "c9b3dde3abf0e59d4eddde748fcf0ad29e4362e925fe5d34725894e80415be14",
+    "declarations": {
+      "projects": [
+        "window-notes"
+      ],
+      "reference_validator": "pass",
+      "publisher": "match",
+      "urls": "match",
+      "report_digests": "match",
+      "assessments": 0
+    },
+    "files": {
+      "SHA256SUMS": "c3a178ad9b6a1f8c03ef8658c710105869329587a07c208289fb7a2007e39447",
+      ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "catalog.json": "7e360ee2a66ed4b357838dc22af51c7834db951a7986740fe8dd4fc35366fe14",
+      "index.html": "e42ace5ea2a842a1fbc751469a0f5e8c5cb9a513eb16fdda992a955dd3de7d49",
+      "window-notes/index.html": "bb5c025b7f02fd73c058b1e2372d26d551693725f3c0532f422ca43a8a16d782",
+      "window-notes/trust.md": "faa7160bcab44d2f9169e0b915be030a239f6fd61969c9e85758f2d2c754a3b9",
+      "window-notes/agent.json": "c832266a8f5ed81e8e2b432ed38bb8f5c6c7045d56e42e5174c4c96e472b33ec",
+      "window-notes/report.json": "d2bfa826b0fbf322d99b3327173b763dd5810a7b4c650aa2133f6e5700f9419a"
+    }
+  },
+  "frozen_replay": "python3 -B -m evidence.replay_5a",
+  "publication": {
+    "run": 52558074379,
+    "workflow": "https://github.com/mfat/software-evidence/actions/runs/52558074379",
+    "build_job": 162618699269,
+    "deploy_job": 162620965371,
+    "live_job": 162621276053,
+    "tests": 564,
+    "manifest_sha256": "8e4b1ccdb439eece797482472cdb634cc062524df00500d8f1cd4ae4c98133ab",
+    "trial": {
+      "branch": "4868cbd683ec38a566aa467ccb03006dc35631ce",
+      "declaration_sha256": "96609f4263c014b4a5faf585f48c82aa95dc039928c538317acb843f01b5a2b8",
+      "declarations": {
+        "assessments": 0,
+        "projects": [
+          "window-notes"
+        ],
+        "publisher": "match",
+        "reference_validator": "pass",
+        "report_digests": "match",
+        "urls": "match"
+      },
+      "default_declaration": false,
+      "license": "NOASSERTION",
+      "manifest_pin": "match",
+      "manifest_sha256": "6a40184041c6a025d09459c4523c2e3521755ff8595a52b27eacbfb70e9947b5",
+      "placeholder_profile": "rejected",
+      "profile_sha256": "c9b3dde3abf0e59d4eddde748fcf0ad29e4362e925fe5d34725894e80415be14",
+      "project": "window-notes",
+      "publication": "withheld",
+      "publisher": "synthetic",
+      "rejected": [
+        "assessment",
+        "digest",
+        "governance",
+        "placeholder",
+        "publisher",
+        "report",
+        "url",
+        "version"
+      ],
+      "release": "df59045371cace5bcfd1bba920327764048cfb1d",
+      "replay": "match",
+      "report_sha256": "0e9fc4d021e2205708f4eaf7b339c5239a1c8531ef45645649ce5aaed55eaf41",
+      "runtime": "not_run"
+    },
+    "live": {
+      "flickterm": {
+        "assessments": 0,
+        "canonical": "https://mfat.github.io/software-evidence/flickterm/trust.md",
+        "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+        "declaration_sha256": "a78bf6cc048474974abb245d6e484548102163a77ef0684a8da6f7623d855d2a",
+        "index_sha256": "ac7f900f6294b8b2c300fdfe695e4c5dfad261a4dcc0168d16336a9c118cb857",
+        "license": "NOASSERTION",
+        "record_sha256": [
+          "b79430bd9afa7fcb917ea9b80e001a94e556258b33f14d45973134e2c1d7dfea",
+          "f5690a2550aee63bbb4c4ae784601453760e2b811679eb40b2b2575e86196b52",
+          "7649ddbb9f8e994e36fa576f8e83b725726c5762555ff82f2d557ee9b4326763"
+        ],
+        "tag": "v0.1.16"
+      },
+      "sshpilot": {
+        "assessments": 0,
+        "canonical": "https://mfat.github.io/software-evidence/sshpilot/trust.md",
+        "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+        "declaration_sha256": "1473e7f5f5f73b770f41b1c1e9fad10ecd44d945681b1beb8022adf481eea304",
+        "index_sha256": "53b04cce2a4f1c41d13c56a7b3ca838f4cb28795d2f34889262b9cf8a859f028",
+        "license": "NOASSERTION",
+        "record_sha256": [
+          "71cd14b876e4d09b4d3f3ba78e742452a2be464a5cc6a3cef120af9b8ffed83d",
+          "b9f4e2831c5ae45d0d141111a774bde8946b196507967f3884b304cb4f73a03f",
+          "83e551bce7567063b4a265c3a6178ae061ccc5d3caa8b61d1c42670fae24e2f1"
+        ],
+        "tag": "v6.6.10"
+      }
+    },
+    "live_manifest_match": true,
+    "live_manifest_entries": 202,
+    "live_job_files_matched": 86,
+    "conclusion": "success",
+    "jobs_passed": 14
+  },
+  "limits": [
+    "The publisher in the trial is fictional. No example declaration was deployed and the trial ran no application code.",
+    "The frozen example comes from a separate positive run. It reuses the saved observation time and environment metadata. Fresh scans produce new digests.",
+    "Profile comparison requires a trusted input. Checksums and schema validation cannot authenticate the publisher, verify a policy statement or assess application safety.",
+    "Only unassessed v0.4 exports are supported. Import, migration and rating applications are outside this check."
+  ],
+  "frozen_replay_controls": [
+    "replaced declaration digest rejected",
+    "changed comparison commit rejected",
+    "changed repository name rejected"
+  ]
+}
