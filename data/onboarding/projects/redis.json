@@ -1,0 +1,10 @@
+{
+  "id": "redis",
+  "repo": "redis/redis",
+  "name": "Redis",
+  "tag": "8.12.2",
+  "commit": "048c952b2e2625af56ed152431a18556804a322d",
+  "roots": [
+    "src"
+  ]
+}

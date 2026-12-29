@@ -65,7 +65,7 @@ def _wording(kind,group,pair,status):
     return question,answer,limit
 
 
-def _record(project,group,plan_sha256,image,origin,observed_at):
+def _record(project,group,plan_sha256,image,origin,observed_at,collection=None):
     ident,kind,i=_identity(project,group)
     pair=group['cases'][i:i+2]
     labels={c['outcome'] for c in pair}
@@ -76,7 +76,7 @@ def _record(project,group,plan_sha256,image,origin,observed_at):
     anchor='fn-'+sha(encode([group[k] for k in ('path','function','contract')]))[:20]
     key=project['id']
     replay=(f'python3 -m portal projects verify-answer --project {key} --git ../{key} '
-            f'--report answer-{ident}.json --id {ident}')
+            f'--report answer-{ident}.json --id {ident}' + identity.replay_options(collection, behavior=True))
     return dict(schema=SCHEMA,id=ident,project=project,source=source,
                 question=question,answer=answer,limit=limit,status=status,cases=pair,
                 function_outcomes={case['id']:case['outcome'] for case in group['cases']},
@@ -86,18 +86,18 @@ def _record(project,group,plan_sha256,image,origin,observed_at):
                 reply_sha256=group['proposal']['reply_sha256'],behavior_anchor=anchor,replay=replay)
 
 
-def records(report):
+def records(report, *, collection=None):
     """Caller checks the complete behavior report against the source inventory first."""
-    return [_record(report['project'],g,report['plan_sha256'],report['image'],report['origin'],report['observed_at'])
+    return [_record(report['project'],g,report['plan_sha256'],report['image'],report['origin'],report['observed_at'],collection)
             for g in report['results'] if g['contract']==behavior_agent.CONTRACT]
 
 
-def _from_execution(plan,scoped,execution,origin,observed_at):
+def _from_execution(plan,scoped,execution,origin,observed_at,collection=None):
     measured=behavior.report(scoped,execution,origin,observed_at=observed_at)
-    return _record(plan['project'],measured['results'][0],sha(encode(plan)),plan['image'],origin,observed_at)
+    return _record(plan['project'],measured['results'][0],sha(encode(plan)),plan['image'],origin,observed_at,collection)
 
 
-def verify(path,ident,project,plan,clone,expected=None,*,checks=None):
+def verify(path,ident,project,plan,clone,expected=None,*,checks=None,collection=None):
     """Accept no programs, command lines, paths or case definitions from the record."""
     require(re.fullmatch(DIGEST,ident),'Expected a full answer ID')
     require(path.is_file() and path.stat().st_size<=1024**2,'Expected a small answer record')
@@ -129,7 +129,7 @@ def verify(path,ident,project,plan,clone,expected=None,*,checks=None):
     previous=dict(plan_sha256=sha(encode(scoped)),states=[states])
     origin=saved['origin']
     observed_at=identity.timestamp(saved['observed_at'])
-    canonical=_from_execution(plan,scoped,previous,origin,observed_at)
+    canonical=_from_execution(plan,scoped,previous,origin,observed_at,collection)
     # Diagnostics only. No field-specific comparison replaces the full byte check.
     for key,reason in (('source','file'),('environment','platform'),('generator','generator')):
         checks.require(encode(saved.get(key))==encode(canonical[key]),reason+'_mismatch',
@@ -141,7 +141,7 @@ def verify(path,ident,project,plan,clone,expected=None,*,checks=None):
     # A matching document is insufficient. Run every approved example on the
     # selected function from the tagged clone and compare all outcomes again.
     actual=behavior.execute(scoped,project,clone,reverse=True,checks=checks)
-    reproduced=_from_execution(plan,scoped,actual,origin,observed_at)
+    reproduced=_from_execution(plan,scoped,actual,origin,observed_at,collection)
     checks.compare(encode(reproduced)==raw)
     require(checks.states['behavioral_replay']=='match','Fresh behavioral results differ from the saved answer')
     return dict(checks.summary,id=ident,project=project['id'],commit=project['commit'],

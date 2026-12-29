@@ -8,11 +8,27 @@ import subprocess
 import sys
 
 from . import inventory_git
-from .core import BASE, OID, encode, require, sha
+from .core import BASE, DATA, PROJECT, OID, encode, require, sha
 
 SCANNER = 'software-evidence/scanner/1'
 SCAN_FILES = ('inventory_git.py','projects.py','project_scan.py','py_inventory.py',
               'py_facts.py','c_inventory.py','c_facts.py')
+
+
+def collection_name(registry, plans):
+    """Advertise only a conventional, trusted pair of checkout-relative paths."""
+    root = registry.resolve().parent
+    if (root.parent == DATA and re.fullmatch(PROJECT, root.name)
+            and registry.resolve() == root / 'projects' and plans.resolve() == root / 'behavior'):
+        return root.name
+    return None
+
+
+def replay_options(name, *, behavior=False):
+    if name is None:
+        return ''
+    require(isinstance(name, str) and re.fullmatch(PROJECT, name), 'Invalid collection name')
+    return f' --registry data/{name}/projects' + (f' --plans data/{name}/behavior' if behavior else '')
 
 
 def _digest(names):

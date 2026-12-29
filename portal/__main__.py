@@ -21,6 +21,7 @@ def main():
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
     make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
+    make.add_argument('--onboarding', type=Path, help='Include the separate independent onboarding site')
     make.add_argument('--recovery-source', type=Path, help='Source-only site used in the recovery drill')
     make.add_argument('--recovery-report', type=Path, help='Completed recovery drill JSON')
     make.add_argument('--with-releases', action='store_true', help='Include the checked data/releases archive')
@@ -70,6 +71,10 @@ def main():
                 from . import projects, project_site
                 repositories,behavior_tests=project_site.read_site(
                     args.projects,projects.registry(args.data/'projects'),with_tests=True)
+            onboarding_site = None
+            if args.onboarding:
+                from . import core, project_site
+                onboarding_site = core._read_tree(args.onboarding, project_site.FORMAT)
             recovery_data = None
             if args.recovery_source or args.recovery_report:
                 require(args.recovery_source and args.recovery_report and behavior_tests,
@@ -113,7 +118,8 @@ def main():
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
                         generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                         behavior_tests=behavior_tests,verification_trials=verification_trials,
-                        with_releases=args.with_releases, recovery_data=recovery_data)
+                        with_releases=args.with_releases, recovery_data=recovery_data,
+                        onboarding_site=onboarding_site)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -147,6 +153,8 @@ def main():
                             'Published trials differ from the read-only workers')
                     where=project_identity.origin()
                     project_identity.check_revision(where)
+                    from . import onboarding
+                    onboarding.verify_publication(site_files, catalog, where, os.environ['ONBOARDING_MANIFEST'])
                     require('recovery' in catalog and read(args.site/'recovery/report.json')['origin']==where,
                             'Missing or mismatched standalone recovery drill')
                     require(all(r['origin']==where for r in actual.values()),'Wrong source workflow attempt')

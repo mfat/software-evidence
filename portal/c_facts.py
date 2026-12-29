@@ -175,12 +175,48 @@ _rule('c.credentials.prompt', 'credentials',
       'variable(L"SSH_ASKPASS_PROMPT")')
 
 
-def facts(text: str, calls: list[dict]) -> dict:
+# File modes belong to the portable source inventory. The curated topics do
+# not include file access, so keep this vocabulary out of the curated catalog.
+_FOPEN_MODES = {}
+FOPEN_FACTS = {}
+for _letter, _action, _meaning in (
+        ('r', 'read', 'read access to an existing file'),
+        ('w', 'write', 'write access, creating a file or truncating an existing one'),
+        ('a', 'append', 'append mode, creating a file if needed and directing writes to its end')):
+    _key = 'c.fopen.' + _action
+    _FOPEN_MODES[f'"{_letter}"'] = _FOPEN_MODES[f'"{_letter}b"'] = _key
+    FOPEN_FACTS[_key] = (
+        'file-read' if _letter == 'r' else 'file-write',
+        f'The literal mode passed to fopen requests {_meaning}.',
+        f'Check that fopen has exactly two arguments and the second is "{_letter}" or "{_letter}b".',
+        'This describes the standard C mode. The scanner does not resolve macros or shadowed names, '
+        'identify the actual file or establish that the call ran or succeeded.')
+
+
+def _fopen(words, i):
+    """Recognize a simple path and one exact mode token. Never emit the path."""
+    if i + 5 >= len(words) or words[i+1] != '(':
+        return None
+    path = words[i+2]
+    comma = i+3
+    if path.isidentifier():
+        if words[comma] in ('.', '->') and words[comma+1].isidentifier():
+            comma += 2
+    elif len(path) < 2 or not path.startswith('"') or not path.endswith('"'):
+        return None
+    if comma+2 >= len(words) or words[comma] != ',' or words[comma+2] != ')':
+        return None
+    key = _FOPEN_MODES.get(words[comma+1])
+    return (key, comma+2) if key else None
+
+
+def facts(text: str, calls: list[dict], *, portable=False) -> dict:
     """Match whole call token sequences at the supplied physical coordinates."""
+    symbols = _PATTERNS.keys() | {'fopen'} if portable else _PATTERNS
     wanted = {}
     for call in calls:
         symbol = call.get('symbol')
-        if symbol not in _PATTERNS:
+        if symbol not in symbols:
             continue
         if any(type(call.get(k)) is not int or call[k] < 1 for k in ('line', 'column', 'end')):
             continue
@@ -194,12 +230,21 @@ def facts(text: str, calls: list[dict]) -> dict:
     lines = [0] + [m.end() for m in re.finditer('\n', text)]
     matches = {}
     for i, (symbol, offset) in enumerate(tokens):
-        if symbol not in _PATTERNS:
+        if symbol not in symbols:
             continue
         line = bisect_right(lines, offset)
         key = (line, offset - lines[line - 1] + 1, symbol)
         call = wanted.get(key)
         if call is None:
+            continue
+        if symbol == 'fopen':
+            match = _fopen(words, i)
+            if match:
+                fact_id, close = match
+                if (call.get('category') == FOPEN_FACTS[fact_id][0]
+                        and bisect_right(lines, tokens[close][1]) == call['end']
+                        and '#' not in text[offset:tokens[close][1]]):
+                    matches[key] = fact_id
             continue
         for fact_id, pattern, before, after in _PATTERNS[symbol]:
             stop = i + len(pattern)

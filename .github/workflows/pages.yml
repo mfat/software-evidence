@@ -141,6 +141,7 @@ jobs:
       contents: read
     outputs:
       receipt: ${{ steps.check.outputs.receipt }}
+      onboarding: ${{ steps.onboarding.outputs.receipt }}
       trials: ${{ steps.trials.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -153,6 +154,9 @@ jobs:
       - name: Exercise the approved release functions in isolated workers
         id: check
         run: python3 -B -m portal behavior actions
+      - name: Run the separately reviewed trial pair in isolation
+        id: onboarding
+        run: python3 -B -m portal behavior actions --registry data/onboarding/projects --plans data/onboarding/behavior
       - name: Check real replay, substitution rejection and incomplete answers
         id: trials
         run: python3 -B -m tools.verification_trials --actions
@@ -171,6 +175,7 @@ jobs:
       contents: read
     outputs:
       digest: ${{ steps.check.outputs.digest }}
+      onboarding: ${{ steps.onboarding.outputs.digest }}
       trials: ${{ steps.trials.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -179,6 +184,9 @@ jobs:
       - name: Exercise the approved release functions in isolated workers
         id: check
         run: python3 -B -m portal behavior actions
+      - name: Run the separately reviewed trial pair in isolation
+        id: onboarding
+        run: python3 -B -m portal behavior actions --registry data/onboarding/projects --plans data/onboarding/behavior
       - name: Check real replay, substitution rejection and incomplete answers
         id: trials
         run: python3 -B -m tools.verification_trials --actions
@@ -198,6 +206,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       publication: ${{ steps.fingerprints.outputs.publication }}
+      onboarding: ${{ steps.onboarding.outputs.manifest }}
       source: ${{ steps.fingerprints.outputs.source }}
       behavior: ${{ steps.fingerprints.outputs.behavior }}
     permissions:
@@ -251,6 +260,26 @@ jobs:
         run: |
           python3 -B -S -m tools.recovery_drill --actions --source "$RUNNER_TEMP/source-site" \
             --behavior "$RUNNER_TEMP/repository-site" --out "$RUNNER_TEMP/recovery.json"
+      - name: Build independent trial reports using only the separate registry
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
+          BEHAVIOR_TESTS: ${{ needs.behavior.outputs.onboarding }}
+          BEHAVIOR_REPLAY: ${{ needs.behavior-replay.outputs.onboarding }}
+        run: |
+          python3 -B -S -m portal projects build --registry data/onboarding/projects --plans data/onboarding/behavior \
+            --observations data/onboarding/observations.json --fetch --with-behavior --out "$RUNNER_TEMP/onboarding"
+      - name: Replay trial sources, check both workers and retain the standalone manifest digest
+        id: onboarding
+        env:
+          BEHAVIOR_TESTS: ${{ needs.behavior.outputs.onboarding }}
+          BEHAVIOR_REPLAY: ${{ needs.behavior-replay.outputs.onboarding }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -S -m portal projects check --registry data/onboarding/projects --plans data/onboarding/behavior \
+            --site "$RUNNER_TEMP/onboarding" --replay --with-behavior
+          digest=$(sha256sum "$RUNNER_TEMP/onboarding/SHA256SUMS" | cut -d ' ' -f1)
+          echo "manifest=$digest" | tee -a "$GITHUB_OUTPUT"
       - name: Inventory pinned releases and current branches, then build the combined site
         env:
           DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
@@ -260,8 +289,10 @@ jobs:
         run: |
           python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes \
             --with-releases --projects "$RUNNER_TEMP/repository-site" --recovery-source "$RUNNER_TEMP/source-site" \
-            --recovery-report "$RUNNER_TEMP/recovery.json"
+            --recovery-report "$RUNNER_TEMP/recovery.json" --onboarding "$RUNNER_TEMP/onboarding"
       - name: Check the generated site
+        env:
+          ONBOARDING_MANIFEST: ${{ steps.onboarding.outputs.manifest }}
         run: python3 -m portal verify --site public --trust --published
       - name: Check every retained release manifest against this deployment
         run: python3 -B -S -m tools.verify_release_trial --site public/releases
@@ -426,6 +457,25 @@ jobs:
             python3 -B -S -m portal.recovery --artifact "$artifact" --expected "${!key}" --out "$RUNNER_TEMP/$mode"
             (cd "$RUNNER_TEMP/$mode" && sha256sum --strict --check SHA256SUMS)
           done
+
+  replay-onboarding:
+    name: Reproduce the published trial reports, individual calls and Python pair
+    needs: [build, deploy, verify-live]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact generator and trusted selections on a fresh runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the deployed standalone bytes and replay with fresh Git clones
+        env:
+          BASE: ${{ needs.deploy.outputs.url }}
+          EXPECTED: ${{ needs.build.outputs.onboarding }}
+        run: python3 -B -S -m tools.replay_onboarding
 
   replay-answers:
     name: Reproduce published answers from fresh release clones

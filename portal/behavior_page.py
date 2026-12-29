@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from . import verification_page
+from . import project_identity, verification_page
 from .behavior_agent import CONTRACT as PAIRED
 from .verification_page import digest as _digest
 from .core import OID, encode, require, sha
@@ -49,7 +49,7 @@ def _path(path):
     return quote(path, safe='/')
 
 
-def _provenance(report, key, proposed):
+def _provenance(report, key, proposed, collection):
     counts = report['counts']
     expectation = 'error' if counts['error'] else 'failed' if counts['fail'] else 'supported'
     checks,checkout,tool = verification_page.panel(report,'behavior',expectation)
@@ -73,7 +73,7 @@ Even a matching prediction can describe unintended behavior. The report does not
 <details class="scope"><summary>Reproduce the tests and check the hashes</summary>
 <div class="detail"><p>{checkout} Review the test code before running it. Use Python 3.12 and Docker on a disposable x86_64 Linux machine.
 Save <a href="behavior.json" download>behavior.json</a> in the generator root and put a local clone with the release tag and commit in <code>../{key}</code>.</p>
-<code class="recipe">python3 -m portal behavior verify --project {key} --git ../{key} --report behavior.json</code>
+<code class="recipe">python3 -m portal behavior verify --project {key} --git ../{key} --report behavior.json{project_identity.replay_options(collection, behavior=True)}</code>
 <p>The container image may need to download before the tests can run. A matching replay can include failures or run errors.</p>
 <h3>Program hashes · SHA-256</h3><dl>{''.join(bindings)}</dl></div></details>"""
 
@@ -150,7 +150,7 @@ def _section(group, root, show_origins, answers):
 <p><a class="top" href="#top">Back to overview ↑</a></p></section>"""
 
 
-def render(report, answers=()):
+def render(report, answers=(), *, collection=None):
     """Render only the fixed public fields of a verified report."""
     project = pin(report['project'])
     groups = report['results']
@@ -189,7 +189,7 @@ It loaded each function with approved dependencies in a disposable Linux contain
 <div class="stats">{metrics}</div>
 <p class="sub">The total includes {controls}. Controls change the input to check that the test distinguishes different outcomes.
 A pass covers only the stated expectation. A failure means the expectation was unmet. A run error leaves the outcome unknown.</p>
-{_provenance(report,project['id'],proposed)}
+{_provenance(report,project['id'],proposed,collection)}
 <div class="jump">{''.join(link for link,_ in content)}</div>
 {''.join(section for _,section in content)}
 <footer><a href="index.html">Source report</a> · <a href="behavior.json">Machine-readable results</a></footer></main></body></html>""".encode()

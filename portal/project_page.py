@@ -59,6 +59,38 @@ footer{display:flex;gap:.7rem 1.3rem;flex-wrap:wrap}
 """
 
 
+def runtime_scope(report, tests=None):
+    """Describe only this release and its optional, separate Python results."""
+    langs = sorted({f['language'] for f in report['release']['files'] if not f['skip']})
+    count = 0
+    if tests is not None:
+        count = tests['counts']['functions']
+        require('python' in langs and type(count) is int and count > 0, 'Missing Python target')
+    return dict(release_languages=langs, source_scan_executed_target=False,
+                c_compiled=False, c_executed=False, python_functions_selected=count)
+
+
+def runtime_note(scope):
+    langs, count = scope['release_languages'], scope['python_functions_selected']
+    if not langs:
+        return '<p><strong>No readable release files.</strong> Runtime behavior is untested.</p>'
+    if count:
+        target = 'one selected Python function' if count == 1 else f'{count} selected Python functions'
+        note = (f'<strong>Separate tests cover {target} in isolation.</strong> '
+                'They did not run the full application.')
+        if 'c' in langs:
+            note += ' No C code was compiled or run in these tests.'
+    else:
+        label = ' and '.join('Python' if lang == 'python' else 'C' for lang in langs)
+        note = f'<strong>{label} source only.</strong> '
+        if 'c' in langs:
+            note += 'The scanner did not compile or run C code. '
+        if 'python' in langs:
+            note += 'The scanner did not import or run the project’s Python code. '
+        note += 'Runtime behavior is untested.'
+    return f'<p>{note}</p>'
+
+
 def freshness(report):
     """Only a successful refresh can replace this static snapshot."""
     checked = project_identity.timestamp(report['snapshot']['checked_at'])
@@ -153,7 +185,7 @@ def _revision(key, title, revision, changes, root, verify):
 <a class="top" href="#top">Back to overview ↑</a></section>"""
 
 
-def render(report,tests=None,answers=()):
+def render(report,tests=None,answers=(),*,collection=None):
     project, snap = report['project'], report['snapshot']
     key, repo, name = project['id'], project['repo'], e(project['name'])
     release, branch = project['commit'], snap['commit']
@@ -162,7 +194,10 @@ def render(report,tests=None,answers=()):
             and release == report['release']['commit'] and branch == report['branch']['commit'],
             'Unexpected project or source revision')
     root = 'https://github.com/' + repo
-    verify = f'python3 -m portal projects verify --project {key} --git ../{key} --report report.json'
+    registry = project_identity.replay_options(collection)
+    hint = ('Compare the release and paths with your trusted registration.' if registry else
+            'If your trusted registration is in the standard location, add <code>--registry data/projects</code> to check the release and paths.')
+    verify = f'python3 -m portal projects verify --project {key} --git ../{key} --report report.json{registry}'
     if not snap.get('latest_tag'):
         status = 'Latest GitHub release unknown.'
     else:
@@ -171,12 +206,13 @@ def render(report,tests=None,answers=()):
         status = (f'Latest GitHub release at that check <a href="{root}/tree/{snap["latest_commit"]}">'
                   f'{e(snap["latest_tag"])}</a> · ' + ('Matches selected tag.' if current else
                   'Differs from the selected tag. This report keeps the original release pin.'))
+    scope = runtime_scope(report, tests)
+    badge = 'Source scan and Python tests' if tests is not None else 'Source only'
     runtime=''
     if tests is not None:
         counts=tests['counts']
         runtime=(f'<p class="sub"><a class="download" href="behavior.html">Behavior tests · '
                  f'{counts["pass"]} of {counts["cases"]} passed →</a> '
-                 f' {counts["functions"]} isolated release functions · '
                  '<a href="behavior.json">Results JSON</a></p>')
     if answers:
         require(all(re.fullmatch(DIGEST,a['id']) and a['project']==project for a in answers),
@@ -194,6 +230,10 @@ def render(report,tests=None,answers=()):
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'
              'this release call</a>. This request is for a written suggestion only. The page sends nothing to an agent. The suggestion stays local and untested.</p>'
              if packet['record'] else '<p>No release call is available for an agent request.</p>')
+    if 'python' in scope['release_languages']:
+        agent += f"""<p>To ask an agent for test inputs and predicted answers, start with a supported Python function.
+The following command lists candidates without executing them. Use the matching registration in the generator.</p>
+<code class="recipe">python3 -m portal behavior candidates --project {key} --git ../{key}{registry}</code>"""
     changes = {path:k for k in CHANGES for path in report['changes'][k]}
     stats = ' · '.join(f'{len(report["changes"][k]):,} {k}' for k in CHANGES)
     files = ''.join(f'<div class="file"><a href="{_link(root,release if k=="removed" else branch,path)}">'
@@ -217,10 +257,11 @@ def render(report,tests=None,answers=()):
 <title>{name} · Source inventory</title><style>{css}</style></head><body id="top">
 <header><nav><a href="../index.html" class="home">← Repository reports</a>
 <a href="agent.json" download>{agent_label} ↓</a><a class="download" href="report.json" download>Report JSON ↓</a></nav></header>
-<main><div class="row heading"><h1>{name}</h1><span class="tags"><span>Source only</span></span></div>
+<main><div class="row heading"><h1>{name}</h1><span class="tags"><span>{badge}</span></span></div>
 <div class="revision"><a href="{root}">{repo}</a></div>
 <p class="intro">Explore where the code calls external services and system APIs.
 This scan runs no application tests and issues no TRUST.md declaration.</p>
+{runtime_note(scope)}
 {freshness(report)}
 <p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>{runtime}
 <details class="scope"><summary>Changes from release to {compared} · {stats}</summary>
@@ -233,12 +274,9 @@ This scan runs no application tests and issues no TRUST.md declaration.</p>
 <p>The scanner checks Python syntax trees and direct C calls in source files and headers. It can include inactive branches, miss indirect calls or mistake a method name for an unrelated API. Files with no matches and skipped files appear in each file list.</p>
 <p>{checkout} Use the recorded operating system, architecture and Python version.
 Save <a href="report.json" download>report.json</a> in the generator root. Use a local Git clone in <code>../{key}</code> with the selected tag and both commits.
-If your trusted registration is in the standard location, add <code>--registry data/projects</code> to check the release and paths.
+{hint}
 To check one call, expand its verification instructions.</p>
-<code class="recipe">{verify}</code>{agent}
-<p>To ask an agent for test inputs and predicted answers, start with a supported Python function.
-The following command lists candidates without executing them. Use the matching registration in the generator.</p>
-<code class="recipe">python3 -m portal behavior candidates --project {key} --git ../{key}</code></details>
+<code class="recipe">{verify}</code>{agent}</details>
 <div class="revlinks">{links}</div>{views}
 <footer><a href="../index.html">Repository reports</a><a href="report.json">Report JSON</a><a href="agent.json">Agent JSON</a></footer>
 </main><script>{js}</script></body></html>""".encode()

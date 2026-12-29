@@ -1,0 +1,68 @@
+{
+  "schema": "software-evidence/behavior-plan/1",
+  "project": {
+    "id": "pip",
+    "repo": "pypa/pip",
+    "name": "pip",
+    "tag": "26.3.1",
+    "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+    "roots": [
+      "src/pip/_internal"
+    ]
+  },
+  "image": "python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+  "programs": {
+    "portal/behavior.py": "ba2f786f52f5c7decea6b4e26715b1f03e9f5326d32d3a7d9d73074700fd7a7a",
+    "portal/behavior_agent.py": "30da7699d7742e90c55166c7600ccb9a29ea9a498f9f2ceaf3c14313df42b46f",
+    "portal/behavior_container.py": "5a265741e33780371b506b47a69558f047e93402bbf23fada63351303224d5b1",
+    "portal/behavior_extract.py": "5607f00f946be8e4887ad5f7daa8d60918f8d6e6ac558505be461fe70070d441",
+    "portal/behavior_cases.py": "69b81d37a5e55381611cb5fd5b6a18f97df4254737efadcaf9cf93baa822860c",
+    "portal/behavior_vectors.py": "b1a3d886a7f5fb3fcf3742361bbc327923ae0a4b87445a2c6173a79e0a5333b6",
+    "portal/behavior_worker.py": "b2660d59817af379f1e169dcc64b8e139d6dbca6af2eed81f1c71720b01af30d"
+  },
+  "targets": [
+    {
+      "path": "src/pip/_internal/utils/pylock.py",
+      "blob": "d30c4be92f3a27b9034a4d2f65c9183a5cc2b59c",
+      "sha256": "6c1d5ce45ceb16428181d293a262c60b533e4f1512050c921aae56af4941cd49",
+      "function": "_is_url",
+      "contract": "paired-examples",
+      "line": 133,
+      "end": 134,
+      "dependencies": [
+        "bool",
+        "str"
+      ],
+      "span_sha256": "2b7f70bdd266f939460852532920fa93b71f852b45ef9ab2edf982f988b40b85",
+      "proposal": {
+        "request_sha256": "b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c",
+        "reply_sha256": "e49f592d4a127aec027bb4a7a503cfc5a06a4de4079b28cb324cdf729bcba1d3",
+        "pairs": [
+          {
+            "control": "domain",
+            "control_expect": "false",
+            "expect": "true",
+            "input": "https-host"
+          }
+        ]
+      },
+      "title": "Contrasting examples for _is_url",
+      "method": "Each pair compares two synthetic strings. The runner checks the exact return value and its type against the proposed predictions.",
+      "limit": "Only these inputs and this isolated function were exercised. The predictions may be mistaken. Callers and other input values remain untested.",
+      "cases": [
+        {
+          "id": "pair-1",
+          "input": "\"https://example.invalid\"",
+          "expected": "true",
+          "control": false
+        },
+        {
+          "id": "pair-1-control",
+          "input": "\"example.invalid\"",
+          "expected": "false",
+          "control": true
+        }
+      ]
+    }
+  ]
+}

@@ -124,7 +124,7 @@ def validate(data, snapshot):
     require(seen == projects.keys(), 'No questions for a project')
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -200,6 +200,9 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         from . import project_site
         catalog['repositories'] = project_site.publish(files,repositories,projects,behavior_tests,
                                                         show_trials=verification_trials is not None)
+    if onboarding_site is not None:
+        from . import onboarding
+        catalog[onboarding.NAME] = onboarding.publish(files, onboarding_site)
     if recovery_data is not None:
         from . import recovery_site
         catalog['recovery'] = recovery_site.publish(files, recovery_data, repositories, behavior_tests)
@@ -212,7 +215,7 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
                                automatic=auto_history is not None, generated=generated_tests is not None,
                                desktop=desktop_tests is not None, repositories=repositories,
                                show_trials=verification_trials is not None, show_releases=with_releases,
-                               show_recovery=recovery_data is not None,
+                               show_recovery=recovery_data is not None, show_onboarding=onboarding_site is not None,
                                show_comparison='comparison' in catalog.get('release_history', {}))
     for row, digest, raw in cards:
         key = row['project']
@@ -240,9 +243,9 @@ def _read_tree(root, schema=FORMAT):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials, with_releases, recovery_data)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials, with_releases, recovery_data, onboarding_site)
     return write_tree(root,files,FORMAT)
 
 
@@ -365,11 +368,16 @@ def verify(root, expected=None, *, trust=False, project=None, git=None):
     if 'recovery' in catalog:
         require(repositories and behavior_tests, 'Missing repository reports for recovery')
         recovery_data = (project_site.restore(files, 'recovery/source/'), decode(files['recovery/report.json']))
+    onboarding_site = None
+    if 'onboarding' in catalog:
+        from .onboarding import PREFIX
+        onboarding_site = {k[len(PREFIX):]: v for k, v in files.items() if k.startswith(PREFIX)}
     regenerated = compile_files(data, snapshot, profiles, no_trust=mode == 'off', scans=scans,
                                 execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
                                 generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                                 behavior_tests=behavior_tests,verification_trials=verification_trials,
-                                with_releases='release_history' in catalog, recovery_data=recovery_data)
+                                with_releases='release_history' in catalog, recovery_data=recovery_data,
+                                onboarding_site=onboarding_site)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),

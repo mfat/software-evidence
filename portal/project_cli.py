@@ -19,6 +19,7 @@ def parser(actions):
     add.add_argument('--out',type=Path,help='Also build this single report in a new directory')
     build=commands.add_parser('build',help='Build a standalone site for all configured projects')
     build.add_argument('--out',type=Path,required=True)
+    build.add_argument('--observations', type=Path, help='Highlight one selected release call per project by ID')
     source=build.add_mutually_exclusive_group(required=True)
     source.add_argument('--fetch',action='store_true',help='Fetch public GitHub source and metadata')
     source.add_argument('--git',action='append',metavar='ID=PATH',help='Repeat with one existing clone per project')
@@ -99,7 +100,7 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out,tests=None,origin=None,paths=None):
+def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,observations=None):
     selections = project_paths.selections(pins, paths)
     reports={}
     for key,p in sorted(pins.items()):
@@ -112,7 +113,7 @@ def _build(pins,clones,out,tests=None,origin=None,paths=None):
                   sha(encode(record)),flush=True)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
-    return project_site.save(out,reports,tests)
+    return project_site.save(out,reports,tests,collection=collection,observations=observations)
 
 
 def _verify(args,checks):
@@ -125,7 +126,7 @@ def _verify(args,checks):
         plan=plans[args.project]
         checks.reason,checks.error='file_unavailable','Expected a small answer record and a full ID'
         return project_answer.verify(args.report,args.id,pins[args.project],plan,
-                                     args.git,checks=checks)
+                                     args.git,checks=checks,collection=identity.collection_name(args.registry,args.plans))
     raw=args.report.read_bytes()
     checks.digest(raw)
     report=decode(raw)
@@ -176,7 +177,9 @@ def main(args):
                 require(saved['origin'] is None,'Expected local behavior results')
                 behavior.unpack(saved,plan=plan)
                 tests[k]=saved
-        result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where,args.paths))
+        result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where,args.paths,
+                    collection=identity.collection_name(args.registry,args.plans),
+                    observations=read(args.observations) if args.observations else None))
     elif op=='check':
         pins=projects.registry(args.registry)
         reports,tests=project_site.read_site(args.site,pins,with_tests=True)

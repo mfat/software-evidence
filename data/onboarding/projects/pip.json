@@ -1,0 +1,10 @@
+{
+  "id": "pip",
+  "repo": "pypa/pip",
+  "name": "pip",
+  "tag": "26.3.1",
+  "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+  "roots": [
+    "src/pip/_internal"
+  ]
+}

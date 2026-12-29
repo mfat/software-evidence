@@ -11,6 +11,7 @@ from . import c_facts, c_inventory, py_facts, py_inventory
 from .core import DIGEST, OID, PROJECT, encode, require, sha
 
 _PARSERS = {'python': (py_inventory, py_facts), 'c': (c_inventory, c_facts)}
+_FACTS = {'python': py_facts.FACTS, 'c': {**c_facts.FACTS, **c_facts.FOPEN_FACTS}}
 # Only use assertions that describe public APIs. A project with its own helper
 # of the same name as one in a reference application cannot inherit its claims.
 _SUBPROCESS = {'subprocess.' + name for name in ('run', 'Popen', 'call', 'check_call', 'check_output')}
@@ -26,6 +27,7 @@ _PORTABLE = {
     'py.network.address-bind': {'socket.socket().bind'},
     'py.network.connect-timeout': {'socket.create_connection'},
     'py.plugin.literal': {'importlib.import_module'},
+    **{key: {'fopen'} for key in c_facts.FOPEN_FACTS},
     'c.process.probe': {'kill'},
     'c.socket.ipv4': {'socket'},
     'c.socket.listen': {'g_socket_listener_add_address'},
@@ -74,7 +76,7 @@ def _language(path):
 def _observation(language, row, fact):
     if row['symbol'] not in _PORTABLE.get(fact, ()):
         return None
-    topic, claim, method, limit = _PARSERS[language][1].FACTS[fact]
+    topic, claim, method, limit = _FACTS[language][fact]
     require(topic==row['category'], 'Mismatched source check')
     return dict(id=fact,claim=claim,method=method,limit=limit)
 
@@ -103,7 +105,7 @@ def _parse(project, commit, file, source):
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
             rows = inventory.scan('<source>',text)
-            facts = checker.facts(text,rows)
+            facts = checker.facts(text,rows,portable=True) if language=='c' else checker.facts(text,rows)
     except UnicodeDecodeError:
         file['skip'] = 'Cannot decode as UTF-8'
         return []
@@ -215,7 +217,7 @@ def validate(project, revision):
         obs = row['observation']
         if obs is not None:
             require(type(obs) is dict and isinstance(obs.get('id'),str)
-                    and obs['id'] in _PARSERS[language][1].FACTS
+                    and obs['id'] in _FACTS[language]
                     and obs==_observation(language,row,obs['id']), 'Invalid source observation')
         require(row['id']==_identity(project,revision['commit'],row), 'Source call identity mismatch')
     require(encode(revision['counts'])==encode(_totals(files,calls)), 'Source counts disagree')
