@@ -43,6 +43,7 @@ def parser(actions):
     answer.add_argument('--registry',type=Path,default=DATA/'projects')
     answer.add_argument('--plans',type=Path,default=DATA/'behavior')
     answer.add_argument('--report',type=Path,required=True,help='Downloaded answer JSON')
+    answer.add_argument('--html',type=Path,help='Also write an offline verification receipt to a new file')
     answer.add_argument('--expected',help='Independent SHA-256 of the downloaded file')
     export=commands.add_parser('request',help='Prepare a source-only request for any agent')
     for p in (verify,answer):
@@ -98,10 +99,13 @@ def _build(pins,clones,out,tests=None,origin=None):
 def _verify(args,checks):
     if args.operation=='verify-answer':
         from . import behavior, project_answer
+        checks.reason='plan_unavailable'
         checks.error='Missing or invalid local registration or approved plan'
         pins=projects.registry(args.registry)
         plans=behavior.plans(pins,args.plans)
-        return project_answer.verify(args.report,args.id,pins[args.project],plans[args.project],
+        plan=plans[args.project]
+        checks.reason,checks.error='file_unavailable','Expected a small answer record and a full ID'
+        return project_answer.verify(args.report,args.id,pins[args.project],plan,
                                      args.git,checks=checks)
     raw=args.report.read_bytes()
     checks.digest(raw)

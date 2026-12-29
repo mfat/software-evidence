@@ -108,16 +108,21 @@ class Verification:
             self.states.update(behavioral_replay='not_run',expectation='unavailable')
         self.summary=dict(verification=self.states,
                           publication_check='not_run' if publication is not None else 'not_supplied')
-        self.error='Cannot read this record'
+        self.reason,self.error='file_unavailable','Cannot read this record'
+
+    def require(self,condition,reason,message):
+        if not condition:
+            self.reason,self.error=reason,message
+            raise ValueError(message)
 
     def digest(self,raw):
         self.summary['sha256']=sha(raw)
         if self.expected is not None:
-            self.error='Independent file digest mismatch'
+            self.reason,self.error='digest_mismatch','Independent file digest mismatch'
             self.states['independent_digest']='mismatch'
             require(self.expected==self.summary['sha256'],self.error)
             self.states['independent_digest']='match'
-        self.error='Check record format, generator files, project and plan'
+        self.reason,self.error='record_mismatch','Check record format, generator files, project and plan'
         self.states['internal_consistency']='mismatch'
 
     def bind(self,record,*,registry=None):
@@ -133,26 +138,26 @@ class Verification:
             self.summary['registry']='match'
         where=record['origin']
         if self.publication is not None:
-            self.error='Wrong publisher, workflow run or attempt'
+            self.reason,self.error='publication_mismatch','Wrong publisher, workflow run or attempt'
             self.summary['publication_check']='mismatch'
             require(where and self.publication==f"{where['repo']}@{where['run']}.{where['attempt']}",self.error)
             self.summary['publication_check']='match'
         self.states['source_replay']='unavailable'
-        self.error='Use the exact generator commit named in the record'
+        self.reason,self.error='generator_mismatch','Use the exact generator commit named in the record'
         check_revision(where)
         if 'plan_schema' not in record:
             self.summary['local_environment']=source_environment()
             self.error='Use the recorded OS, architecture and Python version for source replay'
             require(self.summary['local_environment']==record['environment'],self.error)
-        self.error='Cannot reproduce the selected source from the tagged clone'
+        self.reason,self.error='source_unavailable','Cannot reproduce the selected source from the tagged clone'
 
     def source_match(self):
         self.states.update(source_replay='match',behavioral_replay='unavailable')
-        self.error='Isolated execution unavailable or incomplete'
+        self.reason,self.error='replay_unavailable','Isolated execution unavailable or incomplete'
 
     def compare(self,agrees):
         self.states.update(source_replay='match',behavioral_replay='match' if agrees else 'mismatch')
-        self.error='Local results differ from the report'
+        self.reason,self.error='replay_mismatch','Local results differ from the report'
 
 
 def verify_cli(args,callback,*,behavioral):
@@ -162,7 +167,21 @@ def verify_cli(args,callback,*,behavioral):
     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,RecursionError,
             subprocess.SubprocessError):
         # Never echo arbitrary exception messages, input values or local paths from a bad record.
-        print(json.dumps(dict(checks.summary,error=checks.error),indent=2))
-        return 1
-    print(json.dumps(dict(checks.summary,**result),indent=2))
-    return 0
+        result=dict(checks.summary,error=checks.error)
+        code=1
+    else:
+        result=dict(checks.summary,**result)
+        code=0
+    if args.operation=='verify-answer':
+        result['reason']=checks.reason if code else 'match'
+        if args.html is not None:
+            from . import replay_receipt
+            try:
+                content=replay_receipt.render(result)
+                with args.html.open('xb') as dest:
+                    dest.write(content)
+            except OSError:
+                result['receipt_error']='Cannot create the receipt. Choose a new writable HTML path.'
+                code=1
+    print(json.dumps(result,indent=2))
+    return code

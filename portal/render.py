@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -206,6 +206,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
                 if slug not in groups:
                     links += (f'<a class="item" href="projects/{slug}/index.html">'+icon('code')
                               +e(item['project']['name'])+' · Source report</a>')
+        if show_trials:
+            links += '<a class="item" href="verification/index.html">'+icon('test')+'Verification trials</a>'
         if explorer:
             links += '<a class="item" href="architecture/index.html" id="explore">' + icon('branch')+'Architecture &amp; coverage</a>'
             links += '<a class="item" href="architecture/index.html#sshpilot/release/evidence" id="auto-link">' + icon('test')+'Automated evidence</a>'

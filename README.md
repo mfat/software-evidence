@@ -17,6 +17,8 @@ python3 -m portal projects add OWNER/REPO --registry my-projects --out preview-s
 python3 -m portal projects check --registry my-projects --site preview-site --replay
 ```
 
+[Can the verifier catch altered evidence?](https://mfat.github.io/software-evidence/verification/) See 13 synthetic trials covering altered records, a moved tag, a missing case and reproduced failures. [Run the same checks locally](PROJECTS.md#check-the-verifier-itself).
+
 ## Curated evidence for SSH Pilot and Flickterm
 
 [SSH Pilot TRUST.md](https://mfat.github.io/software-evidence/sshpilot/trust.md) · [Flickterm TRUST.md](https://mfat.github.io/software-evidence/flickterm/trust.md) · [Live observations](https://mfat.github.io/software-evidence/snapshot.json) · [Refresh history](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)

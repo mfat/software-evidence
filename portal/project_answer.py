@@ -110,20 +110,32 @@ def verify(path,ident,project,plan,clone,expected=None,*,checks=None):
             'Expected the original answer for this ID')
     projects.pin(project)
     behavior.validate_plan(plan,project)
-    require(saved['project']==project and saved['plan_sha256']==sha(encode(plan)),
-            'Answer does not match this release and approved plan')
+    checks.require(saved['project']['tag']==project['tag'],'tag_mismatch','Release tag differs')
+    checks.require(saved['project']==project,'project_mismatch','Project registration differs')
+    require(saved['plan_sha256']==sha(encode(plan)),'Answer does not match the approved plan')
     matches=[t for t in plan['targets'] if t['contract']==behavior_agent.CONTRACT
              and _identity(project,t)[0]==ident]
     require(len(matches)==1,'No matching answer in the approved plan')
     target=matches[0]
     scoped=dict(plan,targets=[target])
     codes={v:k for k,v in behavior.STATES.items()}
-    saved_labels=saved['function_outcomes']
+    saved_labels=saved.get('function_outcomes')
+    cases=saved.get('cases')
+    checks.require(type(cases) is list and len(cases)>=2
+                   and all(type(c) is dict and 'outcome' in c for c in cases)
+                   and type(saved_labels) is dict and all(c['id'] in saved_labels for c in target['cases']),
+                   'missing_case','Missing case or outcome in the saved answer')
     states=''.join(codes[saved_labels[c['id']]] for c in target['cases'])
     previous=dict(plan_sha256=sha(encode(scoped)),states=[states])
     origin=saved['origin']
     observed_at=identity.timestamp(saved['observed_at'])
     canonical=_from_execution(plan,scoped,previous,origin,observed_at)
+    # Diagnostics only. No field-specific comparison replaces the full byte check.
+    for key,reason in (('source','file'),('environment','platform'),('generator','generator')):
+        checks.require(encode(saved.get(key))==encode(canonical[key]),reason+'_mismatch',
+                       'The recorded '+reason+' differs from the approved replay')
+    checks.require(encode(cases[1])==encode(canonical['cases'][1]),'control_mismatch',
+                   'Control differs from the approved example or recorded outcome')
     require(encode(canonical)==raw,'Answer does not match the selected examples and outcomes')
     checks.bind(saved)
     # A matching document is insufficient. Run every approved example on the

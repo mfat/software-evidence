@@ -103,6 +103,36 @@ The verifier selects the target from the trusted plan, verifies the Git tag, fil
 
 The selection rule ignores measured results. It uses the first pair with a query-bearing URL, a control URL of the same scheme without a query, and predictions equal to the respective nonempty paths. Otherwise it uses the first pair and describes both predicted values. Failed controls and errors stay visible. The answer JSON includes the outcomes for the entire function and a link to its source. The project catalog lists both files under `answer-<id>.html` and `answer-<id>.json`. Source-only registrations continue to publish without runtime answers.
 
+## Check the verifier itself
+
+[Public verification trials](https://mfat.github.io/software-evidence/verification/) · [Results for agents](https://mfat.github.io/software-evidence/verification/report.json) · [Trial code](tools/verification_trials.py) · [Required results](portal/trials.py)
+
+The trials create a temporary Git repository and register a synthetic release. The fixture predicts true for `on` and false for `off`. One function behaves as predicted. A second always returns true. A third raises an error on `off`. The verifier checks the release in a separate bare clone, with a different default branch tip. The trials use the same `projects verify-answer` CLI as a reader. A deliberately rejected record cannot become a public application answer.
+
+To repeat the trials, inspect the code at the generator revision linked from the public report. Use Git, Python 3.12 and Docker on disposable x86-64 Linux. The pinned image may need to download. From the generator root, choose a new directory and run the following.
+
+```sh
+python3 -B -m tools.verification_trials --out trial-results
+```
+
+The command prints JSON and writes `index.html` and `report.json`. It exits successfully only when all 13 scenarios produce their required results. Compare the `trials` array and generator hash with the public report from the same checkout. A local run has its own completion time and no hosted origin. The fixture uses fixed Git dates and synthetic observation times so its input hashes remain comparable. Nothing is pushed.
+
+| Scenario | Expected result |
+| --- | --- |
+| Original answer | The retained file digest, source and fresh behavior agree. The example and control pass. |
+| Changed source file hash, release tag, predicted control value, project ID, worker platform or generator hash | Each copy differs in exactly one field. The verifier rejects all six before execution without consulting a separately saved hash. |
+| Moved tag | Even the original file with a matching digest cannot replay from a clone where the tag now refers to another commit. |
+| Edited observation time | Regenerating the site updates its catalog and manifest. The original behavior still reproduces. Supplying the original answer digest detects the edit before replay. These two checks use the same edited bytes. |
+| Wrong prediction | The control fails in the original run and in the replay. Exit 0 records agreement. The expectation stays failed. |
+| Missing case | A deleted control gives `missing_case` and exit 1. Execution never starts. |
+| Run error | The error occurs again. The replay matches and the answer remains unknown. |
+
+The [related tests](tests/test_verification_trials.py) also substitute actual file bytes outside the selected function and simulate an incomplete worker response. The former stops before building a worker. The latter retains the successful source check and leaves behavioral replay unavailable. Neither receives replay credit.
+
+For a single real answer, append `--html receipt.html` to [the verification command](#reproduce-one-answer) to save an offline receipt as well as printing JSON. Use a new path. A rejected file also produces a receipt when that path is writable. The JSON field `reason` explains a stopped comparison. A result of `match` can coexist with a failed prediction or a run error. If writing the receipt fails, `receipt_error` explains why the command exited with an error.
+
+The two publishing jobs are controlled by the same publisher. These trials demonstrate specific checks. They cannot prove the publisher is independent, authenticate every observation or establish that an application is safe.
+
 ## Use an agent of your choice
 
 Download the project's agent.json and keep its matching report. Alternatively, export a packet for a selected release call with `--id`, or omit it to select a pending call automatically.

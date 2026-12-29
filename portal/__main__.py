@@ -59,7 +59,7 @@ def main():
         if args.action == 'projects':
             return project_cli.main(args)
         if args.action == 'build':
-            repositories=behavior_tests=None
+            repositories=behavior_tests=verification_trials=None
             if args.projects:
                 from . import projects, project_site
                 repositories,behavior_tests=project_site.read_site(
@@ -93,10 +93,13 @@ def main():
                 agent_inputs = collect_requests
                 from .automatic_site import load_history
                 auto_history = load_history()
+                if args.projects:
+                    from . import trials
+                    verification_trials=trials.hosted()
             pin = build(args.out, values, snapshot, profiles=profiles, no_trust=args.no_trust,
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
                         generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
-                        behavior_tests=behavior_tests)
+                        behavior_tests=behavior_tests,verification_trials=verification_trials)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -124,7 +127,9 @@ def main():
                     require({k:r['project'] for k,r in actual.items()}==projects.registry(DATA/'projects'),
                             'Published registry mismatch')
                     from . import behavior
-                    from . import project_identity
+                    from . import project_identity, trials
+                    require('verification_trials' in catalog and read(args.site/trials.PATH)==trials.hosted(),
+                            'Published trials differ from the read-only workers')
                     where=project_identity.origin()
                     project_identity.check_revision(where)
                     require(all(r['origin']==where for r in actual.values()),'Wrong source workflow attempt')

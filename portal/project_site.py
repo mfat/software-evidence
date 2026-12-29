@@ -9,7 +9,9 @@ FORMAT='software-evidence/repositories/1'
 PREFIX='projects/'
 
 
-def directory(reports, nested,tests):
+def directory(reports, nested,tests,show_trials=False):
+    link=('<p><a href="../verification/index.html">Can the verifier catch altered evidence?</a> '
+          'See the synthetic trials.</p>' if show_trials else '')
     back = '<a href="../index.html">← Software evidence</a>' if nested else 'Software evidence'
     cards=[]
     for key,report in sorted(reports.items()):
@@ -53,13 +55,13 @@ nav{{border-top:1px solid #dce5e5;padding-top:1rem;display:flex;gap:.65rem 1.4re
 Each project uses the same Python and C scanner.</p>
 <p>Counts below describe the selected tag. An unresolved call lacks a specific source observation.
 Source counts describe syntax only. Separate behavior reports show which release functions ran.</p>
-{''.join(cards)}
+{link}{''.join(cards)}
 <h2>Check another repository</h2><p>From a copy of the generator, use <code>python3 -m portal projects add OWNER/REPO --out preview-site</code>.
 Review the selected paths before sharing the resulting site. The generator reads public source without running the target application.</p>
 </main></body></html>""".encode()
 
 
-def render(reports, *, nested=False, tests=None):
+def render(reports, *, nested=False, tests=None, show_trials=False):
     tests=tests or {}
     require(tests.keys()<=reports.keys(),'Behavior report without corresponding source')
     require(type(reports) is dict and reports, 'Expected at least one repository report')
@@ -90,7 +92,7 @@ def render(reports, *, nested=False, tests=None):
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
-    files['index.html']=directory(reports,nested,tests)
+    files['index.html']=directory(reports,nested,tests,show_trials)
     files['catalog.json']=encode(dict(schema=FORMAT,projects=records))
     if not nested:
         files['.nojekyll']=b''
@@ -132,11 +134,11 @@ def read_site(root, registry=None,*,with_tests=False):
     return (reports,tests) if with_tests else reports
 
 
-def publish(files,reports,curated,tests=None):
+def publish(files,reports,curated,tests=None,*,show_trials=False):
     for k in curated.keys() & reports.keys():
         require(all(curated[k][field]==reports[k]['project'][field] for field in ('name','repo','tag','commit')),
                 'Conflicting source and curated project pins')
-    added=render(reports,nested=True,tests=tests)
+    added=render(reports,nested=True,tests=tests,show_trials=show_trials)
     files.update({PREFIX+path:raw for path,raw in added.items()})
     return dict(path=PREFIX+'catalog.json',sha256=sha(added['catalog.json']),
                 page=PREFIX+'index.html',page_sha256=sha(added['index.html']),order=sorted(reports))

@@ -102,6 +102,8 @@ From that directory run the command below. For custom locations, append <code>--
 <code class="recipe">{e(record['replay'])}</code>
 <p>The verifier reruns the approved cases for this function and compares their outcomes.
 This answer covers only the two cases above. A replay can match even when a case fails.</p>
+<p>Add <code>--html receipt.html</code> to save the result alongside the JSON printed by the verifier.
+Choose a new filename. An incomplete record produces a rejection receipt.</p>
 <p class="sub">The answer ID identifies the question and examples, so it cannot serve as the file digest.</p>
 <details class="scope"><summary>Source identifiers</summary><dl>
 <dt>Source Git blob</dt><dd><code>{source['blob']}</code></dd>
