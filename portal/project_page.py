@@ -165,6 +165,11 @@ def render(report,tests=None,answers=()):
         links=''.join(f'<li><a href="answer-{a["id"]}.html">{e(a["question"])}</a> · '
                       f'<a href="answer-{a["id"]}.json" download>JSON</a></li>' for a in answers)
         runtime+=f'<div><h2>Answers you can reproduce</h2><ul>{links}</ul></div>'
+    if 'source_path' in report:
+        record = report['source_path']
+        review = ' · Branch needs review' if record['review']['state']=='review_required' else ''
+        runtime += (f'<h2>Follow a value across files</h2><p><a href="path.html">{e(record["question"])}</a>'
+                    f' · <a href="path.json">Path JSON</a>{review}</p>')
     packet = request(report)
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'

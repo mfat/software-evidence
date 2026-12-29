@@ -1,0 +1,11 @@
+{
+  "project": "tvhplayer",
+  "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+  "root": ".",
+  "question": "Does the HLS check pass the original stream address to the URL parser?",
+  "query": {
+    "source": ["tvhplayer/core/playlist.py", 509, 16, "url: str"],
+    "use": ["tvhplayer/core/ffmpeg_starter.py", 127, 12, "urlsplit"],
+    "argument": 0
+  }
+}

@@ -10,6 +10,9 @@ import warnings
 from .core import require
 
 
+ENDPOINTS = {'open', 'logging.info', 'os.replace', 'urllib.parse.urlsplit'}
+
+
 class _Stop(Exception):
     def __init__(self, reason, point):
         self.reason = reason
@@ -77,12 +80,19 @@ class _Module:
             init = '/'.join(package[:i]) + '/__init__.py'
             require(init in files, 'Missing package initializer')
             require('/'.join(package[:i]) + '.py' not in files, 'Ambiguous package')
-            for stmt in _Module(init, files[init]).body:
-                require(isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant),
-                        'Unsupported package initializer')
+            # Only explicit submodule bindings are resolved. Initializer code
+            # is a dependency, never a source of re-exported functions.
+            _Module(init, files[init])
         for stmt in self.body:
             if isinstance(stmt, ast.FunctionDef):
                 self.bind(stmt.name, stmt)
+            elif isinstance(stmt, ast.ClassDef):
+                self.bind(stmt.name, None)
+            elif isinstance(stmt, ast.Assign) and all(isinstance(t, ast.Name) for t in stmt.targets):
+                require(not any(isinstance(n, ast.NamedExpr) for n in ast.walk(stmt.value)),
+                        'Unsupported module-level assignment')
+                for target in stmt.targets:
+                    self.bind(target.id, None)
             elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
                 prefix = []
                 if isinstance(stmt, ast.ImportFrom):
@@ -139,6 +149,7 @@ class _Scan:
         require(len(selected) == 1 and self.slot < len(selected[0].args), 'Call or argument citation did not match')
         self.end = selected[0]
         self.observed = None
+        self.operation = None
         self.receivers = set()
         self.active = set()
         self.remaining = 4096
@@ -197,6 +208,40 @@ class _Frame:
                                      ast.Nonlocal, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     raise _Stop('unsupported_scope', self.point(node))
 
+    def _guard(self, stmt):
+        # A conditional side operation can prevent execution but cannot change
+        # the lexical operand. Reject writes, exits, unknown calls and handlers
+        # that bind a name. Never skip the selected operation itself.
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.stmt) and not isinstance(node, (ast.If, ast.Expr, ast.Try, ast.Pass)):
+                return False
+            if isinstance(node, ast.ExceptHandler) and node.name:
+                return False
+            if isinstance(node, (ast.NamedExpr, ast.comprehension, ast.Lambda, ast.Await)):
+                return False
+            if isinstance(node, ast.Call):
+                name = _name(node.func)
+                if (name not in ('os.path.exists', 'os.chmod') or node is self.scan.end
+                        or self.module.imported_modules.get('os') != 'os'
+                        or 'os' in self.locals or 'os' in self.values
+                        or 'os.py' in self.scan.files or 'os/__init__.py' in self.scan.files):
+                    return False
+        return True
+
+    def _guarded_return(self, stmt):
+        # A failing call may produce a different return value. Only inspect
+        # the argument *inside* the attempt and never propagate its result.
+        if (stmt.orelse or stmt.finalbody or len(stmt.body) != 1
+                or not isinstance(stmt.body[0], ast.Return)
+                or not isinstance(stmt.body[0].value, ast.Call)
+                or any(h.name or not isinstance(h.type, ast.Name) or len(h.body) != 1
+                       or not isinstance(h.body[0], ast.Return)
+                       or not isinstance(h.body[0].value, ast.Constant) for h in stmt.handlers)):
+            raise _Stop('exception_path', self.point(stmt))
+        self.call(stmt.body[0].value)
+        if self.scan.observed is None:
+            raise _Stop('exception_path', self.point(stmt))
+
     def visit(self):
         for stmt in self.fn.body:
             self.scan.remaining -= 1
@@ -218,8 +263,11 @@ class _Frame:
                 return value.step('return', self.point(stmt)) if value else None
             elif isinstance(stmt, ast.Expr):
                 self.expression(stmt.value)
+            elif isinstance(stmt, ast.Try):
+                return self._guarded_return(stmt)
             elif isinstance(stmt, ast.If):
-                raise _Stop('conditional', self.point(stmt))
+                if not self._guard(stmt):
+                    raise _Stop('conditional', self.point(stmt))
             elif not isinstance(stmt, ast.Pass):
                 raise _Stop('unsupported_statement', self.point(stmt))
         return None
@@ -248,6 +296,14 @@ class _Frame:
             raise _Stop('unsupported_arguments', self.point(call))
         name = _name(call.func)
         if not name:
+            # The selected call may be the receiver of later operations.
+            # Follow only the leading expression and stop at its input.
+            receiver = call.func
+            while isinstance(receiver, (ast.Attribute, ast.Call)):
+                if receiver is self.scan.end:
+                    self.call(receiver)
+                    return None
+                receiver = receiver.value if isinstance(receiver, ast.Attribute) else receiver.func
             raise _Stop('dynamic_target', self.point(call.func))
         base, dot, _ = name.partition('.')
         if base in self.values or base in self.locals:
@@ -259,15 +315,18 @@ class _Frame:
             symbol = imported + '.' + member if imported else None
         else:
             symbol = binding if isinstance(binding, str) else None
-        builtin = name == 'open' and base not in self.module.bindings
-        logger = symbol == 'logging.info' and not {'logging.py', 'logging/__init__.py'} & self.scan.files.keys()
+        if name == 'open' and base not in self.module.bindings:
+            symbol = 'open'
+        package = (symbol or '').partition('.')[0]
+        external = symbol == 'open' or not {package + '.py', package + '/__init__.py'} & self.scan.files.keys()
         args = [self.expression(a) for a in call.args]
         if any(v is None for v in args):
             raise _Stop('unknown_value', self.point(call))
-        if builtin or logger:
+        if symbol in ENDPOINTS and external:
             if call is self.scan.end:
                 if self.scan.observed is not None:
                     raise _Stop('multiple_visits', self.point(call))
+                self.scan.operation = symbol
                 i = self.scan.slot
                 self.scan.observed = args[i].step('use', self.point(call.args[i]))
             return None
@@ -305,10 +364,15 @@ class _Frame:
         return self.scan.function(module, fn, bound)
 
 
-def trace(files, query):
+def analyze(files, query):
     """Reject stale questions. Incomplete analysis cannot produce a negative."""
     require(type(files) is dict and all(
         isinstance(path, str) and path.endswith('.py') and '\\' not in path
         and not set(path.split('/')) & {'', '.', '..'} and isinstance(raw, bytes)
         for path, raw in files.items()), 'Expected relative Python source blobs')
-    return _Scan(files, query).walk()
+    scan = _Scan(files, query)
+    return scan.walk(), scan
+
+
+def trace(files, query):
+    return analyze(files, query)[0]

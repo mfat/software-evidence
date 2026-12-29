@@ -36,11 +36,24 @@ Give `--query` a JSON file with three fields.
 - Each path step gives a role, file, line and column. Match it by position to `links.path` for a commit-pinned source link. Import lines provide binding context. They do not by themselves establish a route. The output includes hashes of the selected Python files and tracer. It omits raw statement excerpts. Review the filenames, question and repository name before sharing.
 - Exit 0 means a result is available, including an unresolved result. An invalid question, unreadable source, unsupported module structure or unavailable commit can stop the command with a nonzero exit.
 
+## Two release examples
+
+[Download and replay](PROJECTS.md#follow-a-value-across-files) · [Saved comparison](evidence/milestone-2c.json) · [Questions](data/paths/) · [Reader check](tools/check_paths.py) · [Edit tests](tests/test_project_paths.py)
+
+- **[SSH Pilot v6.6.10](https://mfat.github.io/software-evidence/projects/sshpilot/path.html).** The [download caller](https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/daemon/transfer_runtime.py#L151-L153) passes `local_dst` to [replace_local_file](https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/platform/fs.py#L39-L51). That function calls `os.replace(source, destination)`. The value reaches the second argument. This says nothing about whether a file was actually replaced or the destination was appropriate.
+- **[TVHplayer v4.9.1](https://mfat.github.io/software-evidence/projects/tvhplayer/path.html).** [The playlist check](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/playlist.py#L509-L513) passes `url` to [is_hls](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/ffmpeg_starter.py#L125-L127). Its first argument reaches `urllib.parse.urlsplit`. The trace stops before the parser result is used. It gives no evidence of a network request.
+
+A maintainer selects the start and end of each question. The same tracer discovers the intermediate calls from source in both projects. An agent can download the ordered steps and a reader can follow the numbered citations. The publication checks the two views against one another before deployment and replays the public downloads afterward.
+
 ## Supported paths and limits
 
-The [tracer](portal/py_paths.py) follows direct positional calls among plain top-level synchronous functions. It resolves explicit module, function and regular package-relative imports, follows name copies and helper returns, and handles replacement with literals. It distinguishes module identity and argument position. The supported endpoints are the built-in `open` and `logging.info`. Values are tracked by where they came from, even if an unrelated literal has the same text.
+The [tracer](portal/py_paths.py) follows direct positional calls among plain top-level synchronous functions. It resolves explicit imports and regular package-relative imports, follows name copies and helper returns, and handles replacement with literals. It distinguishes module identity and argument position. It recognizes the built-in `open`, `logging.info`, `os.replace` and `urllib.parse.urlsplit`. It tracks where a value came from even if an unrelated literal has the same text.
 
-Use small, self-contained import roots. The model assumes ordinary lexical bindings, regular packages with empty or docstring-only initializers, and modules containing imports, plain functions and constant expressions. It does not model external library behavior, decorators, dynamic dispatch, mutation, loops, recursion, keyword binding or general transformations. It stops on unsupported decisions, repeated visits to the same target, more than 32 active functions or more than 4,096 visited statements. A negative is scoped to this question and the modeled calls. Other arguments, callers and routes may behave differently.
+The model assumes ordinary lexical bindings within the selected Python files. It parses package initializers without executing them or following re-exports. Other classes and simple module assignments can reserve names without supplying callable targets. A local module shadowing a supported library within the scanned root can prevent a match. External packages and runtime changes to bindings remain outside the model.
+
+A conditional can precede the call if it cannot rebind the tracked names or exit and contains only supported statements and calls such as `os.path.exists` and `os.chmod`. These calls can still fail. For a direct return inside a try block with constant fallbacks, the tracer may inspect an argument within the attempted call. It does not infer a return value across the exception handlers. A chain such as `urlsplit(url).path.lower()` can establish the parser input only.
+
+The tracer stops on unsupported decisions, dynamic dispatch, repeated visits to the same target, more than 32 active functions or more than 4,096 visited statements. It does not model decorators on traced functions, mutation, loops, recursion, keyword binding or general transformations. A negative is scoped to this question and the modeled calls. Other arguments, callers and routes may behave differently.
 
 ## Twelve frozen questions
 

@@ -36,13 +36,16 @@ class AnswerWorkflow(TestCase):
         self.assertIn('tests.test_project_answer',build)
         for suffix in ('json','html'):
             self.assertIn('projects/*/answer-*.'+suffix,build)
+            self.assertIn('projects/*/path.'+suffix,build)
+        self.assertIn('tools.check_paths --site',build)
         self.assertIn('    needs: [build, verify-live]',job)
         self.assertIn('    runs-on: ubuntu-24.04',job)
         self.assertIn('    permissions:\n      contents: read\n    steps:',job)
         self.assertRegex(job,r'uses: actions/checkout@[0-9a-f]{40} ')
         self.assertIn('persist-credentials: false',job)
-        self.assertIn('EXPECTED: ${{ needs.build.outputs.publication }}',job)
-        self.assertEqual(job.count('run: '),1)
+        self.assertEqual(job.count('EXPECTED: ${{ needs.build.outputs.publication }}'),2)
+        self.assertEqual(job.count('run: '),2)
+        self.assertIn('run: python3 -B -S -m tools.replay_paths',job)
         self.assertIn('run: python3 -B -m tools.replay_answers',job)
         self.assertNotRegex(job,r'write|github\.token|secrets\.|continue-on-error|always\(')
 

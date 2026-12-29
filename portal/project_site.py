@@ -27,6 +27,8 @@ def directory(reports, nested,tests,show_trials=False):
         if key in tests:
             c=tests[key]['counts']
             runtime=(f'<a href="{key}/behavior.html">Behavior tests · {c["pass"]} of {c["cases"]} passed</a>')
+        if 'source_path' in report:
+            runtime+=f'<a href="{key}/path.html">Follow a value across files</a>'
         cards.append(f"""<article>
 <h2><a href="{key}/index.html">{name} <small>{tag}</small></a></h2>
 <div class="by">{p['repo']}{notice}</div>
@@ -73,6 +75,10 @@ def render(reports, *, nested=False, tests=None, show_trials=False):
         p=report['project']
         require(key==p['id'],'Wrong project path')
         data={'report.json':encode(report),'agent.json':encode(project_agent.request(report))}
+        if 'source_path' in report:
+            from . import path_page
+            data['path.json']=encode(report['source_path'])
+            data['path.html']=path_page.render(report['source_path'])
         answers=[]
         if key in tests:
             from . import behavior,behavior_page,behavior_agent,project_answer

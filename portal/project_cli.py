@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import projects, project_site, project_agent, project_identity as identity
+from . import projects, project_site, project_agent, project_paths, project_identity as identity
 from .core import DATA, encode, decode, read, require, sha
 
 
@@ -26,6 +26,7 @@ def parser(actions):
     check.add_argument('--site',type=Path,required=True)
     check.add_argument('--replay',action='store_true',help='Fetch the same public commits and repeat every scan')
     for p in (build,check):
+        p.add_argument('--paths',type=Path,help='Directory of cross-file questions bound to registered releases')
         p.add_argument('--actions',action='store_true',help='Bind source reports to this GitHub Actions attempt')
         p.add_argument('--with-behavior',action='store_true',help='Check two matching Actions results')
         p.add_argument('--plans',type=Path,default=DATA/'behavior')
@@ -52,7 +53,14 @@ def parser(actions):
     answer.add_argument('--html',type=Path,help='Also write an offline verification receipt to a new file')
     answer.add_argument('--expected',help='Independent SHA-256 of the downloaded file')
     export=commands.add_parser('request',help='Prepare a source-only request for any agent')
-    for p in (verify,answer):
+    path=commands.add_parser('verify-path',help='Reproduce a selected Python path and compare its dependencies')
+    path.add_argument('--project',required=True)
+    path.add_argument('--git',type=Path,required=True)
+    path.add_argument('--registry',type=Path,default=DATA/'projects')
+    path.add_argument('--paths',type=Path,default=DATA/'paths')
+    path.add_argument('--report',type=Path,required=True)
+    path.add_argument('--expected',help='Independent SHA-256 of path.json')
+    for p in (verify,answer,path):
         p.add_argument('--publication',metavar='OWNER/REPO@RUN.ATTEMPT',help='Require this hosted publication')
     for p in (export,verify):
         p.add_argument('--id',help='Full source call ID')
@@ -91,12 +99,17 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out,tests=None,origin=None):
+def _build(pins,clones,out,tests=None,origin=None,paths=None):
+    selections = project_paths.selections(pins, paths)
     reports={}
     for key,p in sorted(pins.items()):
         local=clones.get(key)
         s=projects.observe(p,local)
-        report=reports[key]=projects.collect(p,s,local,origin=origin)
+        report=reports[key]=projects.collect(p,s,local,origin=origin,selection=selections.get(key))
+        if 'source_path' in report:
+            record=report['source_path']
+            print(key,'path',record['result'],record['operation']['name'],record['review']['state'],
+                  sha(encode(record)),flush=True)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
     return project_site.save(out,reports,tests)
@@ -143,6 +156,8 @@ def main(args):
         from . import path_report
         result=path_report.coordinates(path_report.report(
             args.git,args.repo,args.commit,args.root,read(args.query)))
+    elif op=='verify-path':
+        return identity.verify_cli(args,project_paths.verify,behavioral=False)
     elif op in ('verify','verify-answer'):
         return identity.verify_cli(args,_verify,behavioral=op=='verify-answer')
     elif op=='build':
@@ -161,10 +176,13 @@ def main(args):
                 require(saved['origin'] is None,'Expected local behavior results')
                 behavior.unpack(saved,plan=plan)
                 tests[k]=saved
-        result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where))
+        result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where,args.paths))
     elif op=='check':
         pins=projects.registry(args.registry)
         reports,tests=project_site.read_site(args.site,pins,with_tests=True)
+        paths={k:r['source_path']['selection'] for k,r in reports.items() if 'source_path' in r}
+        if args.paths is not None:
+            require(paths==project_paths.selections(pins,args.paths),'Missing or changed path selections')
         if args.actions or args.with_behavior:
             where=identity.origin()
             identity.check_revision(where)

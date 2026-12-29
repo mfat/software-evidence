@@ -214,15 +214,22 @@ def validate(report):
     require(report.get('schema')==SCHEMA,'Use the generator version that produced this report')
     expected=assemble(report['project'],report['snapshot'],report['release'],report['branch'],
                       origin=report['origin'],environment=report['environment'])
+    if 'source_path' in report:
+        from . import project_paths
+        expected['source_path'] = project_paths.validate(expected, report['source_path'])
     require(encode(expected)==encode(report),'Unexpected report data or change summary')
     return report
 
 
-def collect(p,s,local=None,*,origin=None):
+def collect(p,s,local=None,*,origin=None,selection=None):
     with repository(p,s,local) as root:
         release=revision(root,p,p['commit'])
         branch=release if p['commit']==s['commit'] else revision(root,p,s['commit'])
-    return assemble(p,s,release,branch,origin=origin)
+        report = assemble(p,s,release,branch,origin=origin)
+        if selection is not None:
+            from . import project_paths
+            report['source_path'] = project_paths.collect(root, report, selection)
+        return report
 
 
 def verify(report,project,local=None,ident=None,*,checks=None,registration=None):
@@ -235,7 +242,8 @@ def verify(report,project,local=None,ident=None,*,checks=None,registration=None)
     checks.bind(report,registry=registration)
     result=dict(checks.summary,project=project,repo=p['repo'],git='match',runtime='not_run')
     if ident is None:
-        replay=collect(p,s,local,origin=report['origin'])
+        replay=collect(p,s,local,origin=report['origin'],
+                       selection=report.get('source_path',{}).get('selection'))
         if encode(report)!=encode(replay):
             checks.states['source_replay']='mismatch'
             raise ValueError('Report differs from Git')

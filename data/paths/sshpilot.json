@@ -1,0 +1,11 @@
+{
+  "project": "sshpilot",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "root": "src",
+  "question": "Does the download destination reach the destination argument of os.replace?",
+  "query": {
+    "source": ["sshpilot/daemon/transfer_runtime.py", 151, 45, "local_dst: str"],
+    "use": ["sshpilot/platform/fs.py", 51, 5, "os.replace"],
+    "argument": 1
+  }
+}

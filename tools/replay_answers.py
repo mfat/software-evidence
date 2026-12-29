@@ -36,8 +36,11 @@ def selected(manifest):
     return entries
 
 
-def download(path,digest,where):
-    require(ANSWER.fullmatch(path) and path.endswith('.json'),'Unexpected answer path')
+def download(path,digest,where,*,path_file=False):
+    if path_file:
+        require(re.fullmatch(rf'projects/{PROJECT}/path\.(json|html)',path),'Unexpected path file')
+    else:
+        require(ANSWER.fullmatch(path) and path.endswith('.json'),'Unexpected answer path')
     opener=build_opener(ProxyHandler({}),refresh._NoRedirect())
     for attempt in range(1,4):
         url=SITE+path+f"?run={where['run']}-{where['attempt']}-{attempt}"
@@ -50,7 +53,8 @@ def download(path,digest,where):
             pass
         if attempt<3:
             sleep(3)
-    raise ValueError('Published answer unavailable or digest mismatch')
+    kind='path file' if path_file else 'answer'
+    raise ValueError(f'Published {kind} unavailable or digest mismatch')
 
 
 def clone_tag(root,project):
