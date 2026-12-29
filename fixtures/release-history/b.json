@@ -1,0 +1,68 @@
+{
+  "schema": "software-evidence/behavior-plan/1",
+  "project": {
+    "id": "tvhplayer",
+    "repo": "mfat/tvhplayer",
+    "name": "TVHplayer",
+    "tag": "v4.9.1",
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "roots": [
+      "tvhplayer/core/playback_status.py"
+    ]
+  },
+  "image": "python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+  "programs": {
+    "portal/behavior.py": "ba2f786f52f5c7decea6b4e26715b1f03e9f5326d32d3a7d9d73074700fd7a7a",
+    "portal/behavior_agent.py": "30da7699d7742e90c55166c7600ccb9a29ea9a498f9f2ceaf3c14313df42b46f",
+    "portal/behavior_container.py": "5a265741e33780371b506b47a69558f047e93402bbf23fada63351303224d5b1",
+    "portal/behavior_extract.py": "5607f00f946be8e4887ad5f7daa8d60918f8d6e6ac558505be461fe70070d441",
+    "portal/behavior_cases.py": "69b81d37a5e55381611cb5fd5b6a18f97df4254737efadcaf9cf93baa822860c",
+    "portal/behavior_vectors.py": "b1a3d886a7f5fb3fcf3742361bbc327923ae0a4b87445a2c6173a79e0a5333b6",
+    "portal/behavior_worker.py": "b2660d59817af379f1e169dcc64b8e139d6dbca6af2eed81f1c71720b01af30d"
+  },
+  "targets": [
+    {
+      "path": "tvhplayer/core/playback_status.py",
+      "blob": "b38efd024ff696f247a33e63efcd7395d6875123",
+      "sha256": "832cc04f2533cdd30ef6c23d5f863c534fce1c7236ee5b02581919f38c84669c",
+      "function": "stream_path",
+      "contract": "paired-examples",
+      "line": 155,
+      "end": 157,
+      "dependencies": [
+        "str",
+        "urlsplit"
+      ],
+      "span_sha256": "22e41099fe4ced7d00075385ebc35ccd6b6c97f3525becb728679fbe65ca90f3",
+      "proposal": {
+        "request_sha256": "7d103f3e34170e2902f67f39a71ae3bab60bbb5565f08f69f46e912288be5426",
+        "reply_sha256": "467eee2b7c954d95ae7c9d081e30e3cc755837dbd79c9ea0ae633008c55ffe88",
+        "pairs": [
+          {
+            "control": "rtsp-live",
+            "control_expect": "path-live",
+            "expect": "path-feed",
+            "input": "rtsp-feed"
+          }
+        ]
+      },
+      "title": "Contrasting examples for stream_path",
+      "method": "Each pair compares two synthetic strings. The runner checks the exact return value and its type against the proposed predictions.",
+      "limit": "Only these inputs and this isolated function were exercised. The predictions may be mistaken. Callers and other input values remain untested.",
+      "cases": [
+        {
+          "id": "pair-1",
+          "input": "\"rtsp://user:SyntheticAmber@example.invalid/feed/sample.m3u8?mode=test#part\"",
+          "expected": "\"/feed/sample.m3u8\"",
+          "control": false
+        },
+        {
+          "id": "pair-1-control",
+          "input": "\"rtsp://example.invalid:8554/live\"",
+          "expected": "\"/live\"",
+          "control": true
+        }
+      ]
+    }
+  ]
+}
