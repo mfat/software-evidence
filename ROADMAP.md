@@ -4,14 +4,14 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 1C.** Reproduce a known record from an independent clone, test each substitution separately and demonstrate negative outcomes across HTML, JSON and CLI. Release pins remain unchanged.
+**Next work item · 2A.** Specify the supported cross-file Python paths and commit the expected answers for at least 12 fixtures before implementing the tracer. Release pins remain unchanged.
 
 ## Release decision
 
 | Order | Required outcome | Status | Evidence needed to close |
 | --- | --- | --- | --- |
-| 1 | A reader can verify a specific answer | 1A and 1B implemented · 1C next | One portable record reproduced from a clean clone, with negative tests |
-| 2 | A reader can follow data across files | Pending | Expected and observed paths for a fixed set of examples, including explicit gaps |
+| 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
+| 2 | A reader can follow data across files | 2A next | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
@@ -48,7 +48,7 @@ The product must work without a hosted AI account or a human security audit. Rea
 
 - [x] **1A · First deliverable.** Use the [stream path example](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html#fn-db740e9efe2c383879c4) to answer “Does this function keep the query string when it returns a stream path?” Link the exact release, source span, a query-bearing case, its control, measured results and what callers might do elsewhere. Use one stable record ID in HTML, JSON and CLI output. Generate the same kind of record for an unrelated fixture without adding project names to the implementation.
 - [x] **1B · Record identity and verdicts.** Include the generator revision or immutable local build identity, scanner and schema versions, project, tag, commit, source scope, test plan when present, environment and observation time. Report internal consistency, independently supplied digest, source replay, behavioral replay and expectation outcome separately. An unavailable check is explicit. Never silently substitute another release, platform or attempt.
-- [ ] **1C · Prove rejection.** Reproduce one good record from an independent clone. Change the file, tag, control, project, platform and generator identity one at a time. Check that each substitution is rejected or marked unavailable. Recompute internal hashes after an edit and confirm a separately retained digest still detects it. Show a matching replay of a failed expectation, a missing case and a run error in HTML, JSON and CLI output.
+- [x] **1C · Prove rejection.** Reproduce one good record from an independent clone. Change the file, tag, control, project, platform and generator identity one at a time. Check that each substitution is rejected or marked unavailable. Recompute internal hashes after an edit and confirm a separately retained digest still detects it. Show a matching replay of a failed expectation, a missing case and a run error in HTML, JSON and CLI output.
 
 ### 1A evidence · 29 December 2026
 
@@ -72,6 +72,31 @@ python3 -B -m unittest discover
 The three portable records now carry the generator and scanner digests, record versions, environment, observation time, release, scope and applicable plan. The source-only fixture checked a matching digest, a missing digest, a wrong attempt and an unavailable platform. A synthetic project reproduced four failed controls with a matching replay. Simulating a missing container runner retained the successful source check and marked behavioral replay unavailable. The public answer IDs retain their original namespace. Two program hashes changed in the TVHplayer plan. Its targets, cases and release did not change.
 
 The offline tests use synthetic workers. The [publication workflow](.github/workflows/pages.yml) requires a real container run, agreement between workers, fresh source scans and a separate replay of deployed answers for the same attempt. Check its result for the publishing revision linked from each page. A mismatch reopens 1B. The publisher controls these jobs. The broader substitution tests and demonstrations of negative outcomes remain open under 1C.
+
+### 1C evidence · 29 December 2026
+
+[Implementation c3f1c21](https://github.com/mfat/software-evidence/commit/c3f1c217dafb91aff8d15093d3d403a7d275ec17) · [Saved results](evidence/milestone-1c.json) · [Published trials](https://mfat.github.io/software-evidence/verification/) · [Run 52477074886](https://github.com/mfat/software-evidence/actions/runs/52477074886) · [First worker](https://github.com/mfat/software-evidence/actions/runs/52477074886/job/162342312822) · [Second worker](https://github.com/mfat/software-evidence/actions/runs/52477074886/job/162342313240) · [Repeat locally](PROJECTS.md#check-the-verifier-itself)
+
+The initial tests found that the verifier offered no HTML receipt and treated a missing outcome as a generic mismatch. The implementation now reports a missing case and writes a receipt on request. All 405 tests passed on a clean export. The offline manifest matched the baseline and the declaration validator passed. Both hosted workers independently ran all 13 trials with Docker. They agreed on every input hash, result, exit code, generator, release and workflow attempt. The comparison omits only the suite completion time.
+
+| Trial | Result |
+| --- | --- |
+| Original synthetic answer | A new bare clone reproduced the release, file, function and both cases. |
+| Six independent edits | The file hash, tag, control prediction, project ID, worker platform and generator hash each triggered a distinct rejection before execution. No external digest was supplied. |
+| Moved tag | The original digest matched. The verifier refused to run against the different commit. |
+| Changed time and rebuilt site | The edited record passed structural checks and behavioral replay. The independently retained digest rejected the same bytes. |
+| Wrong prediction, missing case and run error | The wrong prediction and the exception each reproduced, with expectations still failed and unknown respectively. The missing control stopped replay. HTML, JSON and command results agreed. |
+
+The [CLI tests](tests/test_verification_trials.py) separately substituted actual release bytes outside the function and returned an incomplete worker result. Neither received replay credit. The application release pins, behavior plan and two public answer IDs stayed unchanged. [Final replay job](https://github.com/mfat/software-evidence/actions/runs/52477074886/job/162344058121) checked both public answers from fresh clones after deployment.
+
+To repeat on disposable x86-64 Linux with Python 3.12, Git and Docker, use the implementation revision above. Compare the resulting `trials` array with [the saved JSON](evidence/milestone-1c.json). A local run has a different origin and time.
+
+```sh
+python3 -B -S -m unittest tests.test_verification_trials tests.test_trial_page tests.test_replay_receipt tests.test_project_answer
+python3 -B -m tools.verification_trials --out trial-results
+```
+
+The SHA-256 of the complete saved report from attempt 1 is `cacb2080022c9085a509c72cf13f56d9210f73f95c6449ba3b2f8297a697d48d`. The [published-file comparison](https://github.com/mfat/software-evidence/actions/runs/52477074886/job/162343941138) checked the served copy. Preserve a digest outside the publisher’s control when independent confirmation matters. Both workers and this repository share a publisher. These checks cover the listed scenarios only. Stage 1 passes for this revision. Stages 2 through 5 remain open.
 
 ## 2. Follow data across files, with explicit boundaries
 
