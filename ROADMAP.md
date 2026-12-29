@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 5B.** [Rehearse this candidate](evidence/5b/README.md) and collect verified push, manual and scheduled publications at the same commit.
+**Next work item · 5B.** [Rehearse this candidate](evidence/5b/README.md) and collect a verified scheduled publication at the same commit.
 
 ## Release decision
 
@@ -337,6 +337,12 @@ The first trial takes a fresh observation. The [dated replay](evidence/replay_5a
 The [first candidate](https://github.com/mfat/software-evidence/tree/055a5502a5b637152b644b81dce34b0b661bcc1f) passed its [push](https://github.com/mfat/software-evidence/actions/runs/52583133262). Its [manual publication](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518791) failed the combined check and skipped recovery. The [parallel comparison](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518608) saw five mismatches for `architecture/probes.json` before it matched. The combined verifier did not identify which file failed. It exhausted its three attempts in about 13 seconds.
 
 The revised candidate starts the full check after the live comparison, uses a distinct refresh ID and allows six complete attempts over a longer interval. The delayed-publication test requires a fresh complete pass. The permanent-mismatch test still fails closed. This change restarts the three-event rehearsal. Keep it fixed until the three publication types and their post-deployment checks have run. The two offline builds must reproduce the same 80 entries, including release history. Each refreshed publication has its own pre-deployment digest. A rerun of a push cannot fill either of the other two slots. Leave 5B open until the results are recorded.
+
+The revised candidate `29534e24cb97bf4729f04ea1b369956edd3ead50` passed all 15 jobs on both [push #70](https://github.com/mfat/software-evidence/actions/runs/52585956182) and [manual #71](https://github.com/mfat/software-evidence/actions/runs/52589973999). Each ran on attempt 1. All four clean rebuilds agreed on 80 frozen files. Both downloaded archives matched their upload digests, the committed wheel lock and the frozen inventory. Each live check matched its own pre-deployment inventory across 199 public files. Both fresh replays and recovery passed in each run. All 577 candidate tests passed locally with the locked dependencies. The local frozen rebuild, path trials, declaration trial and dated 5A replay also passed.
+
+[Run records](evidence/milestone-5b.json) · [Push inventory](evidence/5b/push.sha256) · [Manual inventory](evidence/5b/workflow_dispatch.sha256)
+
+Keep 5B open until a scheduled publication passes on this same commit. The 18:39 UTC rehearsal entry had produced no visible scheduled run as of 18:58 UTC on 29 December. The regular daily entry is 04:23 UTC. Leave main unchanged until verification.
 
 ## How to keep this plan stable
 

@@ -1,0 +1,215 @@
+{
+  "candidate": "29534e24cb97bf4729f04ea1b369956edd3ead50",
+  "status": "open",
+  "pending": [
+    "schedule"
+  ],
+  "publications": {
+    "push": {
+      "run": 52585956182,
+      "attempt": 1,
+      "url": "https://github.com/mfat/software-evidence/actions/runs/52585956182",
+      "jobs": [
+        {
+          "id": 162714777354,
+          "name": "Repeat the desktop checks on a separate runner",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714777960,
+          "name": "Rebuild frozen evidence in a clean container",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714777981,
+          "name": "Exercise the pinned release units",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714778071,
+          "name": "Independently regenerate and replay the inputs in reverse order",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714778089,
+          "name": "Drive the released AppImages on disposable desktops",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714778275,
+          "name": "Independently replay behavior tests in reverse order",
+          "conclusion": "success"
+        },
+        {
+          "id": 162714778587,
+          "name": "Generate and run reusable behavior tests",
+          "conclusion": "success"
+        },
+        {
+          "id": 162718094728,
+          "name": "build",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720130645,
+          "name": "deploy",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720281750,
+          "name": "Check the published evidence, tests and declarations",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720488181,
+          "name": "Reproduce the published trial reports, individual calls and Python pair",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720488216,
+          "name": "Check and retain the source publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720488248,
+          "name": "Check and retain the behavior publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720488308,
+          "name": "Reproduce published answers from fresh release clones",
+          "conclusion": "success"
+        },
+        {
+          "id": 162720695576,
+          "name": "Restore both retained artifacts after download",
+          "conclusion": "success"
+        }
+      ],
+      "matching_rebuild_jobs": [
+        162714777960,
+        162718094728
+      ],
+      "rebuild": {
+        "files": 80,
+        "frozen_releases": "match",
+        "lock_sha256": "29773c2aa44383da6cda91745b2f960c255ef59716fed26077c5a3ed78af7bf8",
+        "manifest_sha256": "7066484cac72cdcd3dc3420c238ff34a2a60f6247b464b9958f8e57cf6eca04e",
+        "packages": 21,
+        "publisher_profile": "match",
+        "python": "3.12.16",
+        "reference_validator": "pass"
+      },
+      "artifact_id": 18174065004,
+      "artifact_sha256": "e3148f310177ace8ea8aa9bcd4a323d8dbb72b9cb669869c38a70d5795f2d20f",
+      "predeploy_sha256": "476c99aa177807650b38310c34ee9b58761dcca7643b4058901544510d767443",
+      "verified": {
+        "manifest_sha256": "476c99aa177807650b38310c34ee9b58761dcca7643b4058901544510d767443",
+        "public_files": 199
+      }
+    },
+    "workflow_dispatch": {
+      "run": 52589973999,
+      "attempt": 1,
+      "url": "https://github.com/mfat/software-evidence/actions/runs/52589973999",
+      "jobs": [
+        {
+          "id": 162728642911,
+          "name": "Rebuild frozen evidence in a clean container",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643270,
+          "name": "Independently regenerate and replay the inputs in reverse order",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643293,
+          "name": "Generate and run reusable behavior tests",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643394,
+          "name": "Exercise the pinned release units",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643442,
+          "name": "Drive the released AppImages on disposable desktops",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643547,
+          "name": "Independently replay behavior tests in reverse order",
+          "conclusion": "success"
+        },
+        {
+          "id": 162728643677,
+          "name": "Repeat the desktop checks on a separate runner",
+          "conclusion": "success"
+        },
+        {
+          "id": 162729472391,
+          "name": "build",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732009624,
+          "name": "deploy",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732152109,
+          "name": "Check the published evidence, tests and declarations",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732370658,
+          "name": "Reproduce published answers from fresh release clones",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732370858,
+          "name": "Reproduce the published trial reports, individual calls and Python pair",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732370903,
+          "name": "Check and retain the behavior publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732371443,
+          "name": "Check and retain the source publication",
+          "conclusion": "success"
+        },
+        {
+          "id": 162732490664,
+          "name": "Restore both retained artifacts after download",
+          "conclusion": "success"
+        }
+      ],
+      "matching_rebuild_jobs": [
+        162728642911,
+        162729472391
+      ],
+      "rebuild": {
+        "files": 80,
+        "frozen_releases": "match",
+        "lock_sha256": "29773c2aa44383da6cda91745b2f960c255ef59716fed26077c5a3ed78af7bf8",
+        "manifest_sha256": "7066484cac72cdcd3dc3420c238ff34a2a60f6247b464b9958f8e57cf6eca04e",
+        "packages": 21,
+        "publisher_profile": "match",
+        "python": "3.12.16",
+        "reference_validator": "pass"
+      },
+      "artifact_id": 18174705988,
+      "artifact_sha256": "618b634040c51a7edaafff19b68af3b5885b36c38ccefcefdeeead111ce6352e",
+      "predeploy_sha256": "7e8b10dfd21335f8065d1334f574283c853755cb126639f83f83382bdd4a0a6d",
+      "verified": {
+        "manifest_sha256": "7e8b10dfd21335f8065d1334f574283c853755cb126639f83f83382bdd4a0a6d",
+        "public_files": 199
+      }
+    }
+  }
+}

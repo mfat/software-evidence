@@ -46,3 +46,14 @@ python3 -B -S -m tools.check_combined --base https://mfat.github.io/software-evi
 ```
 
 All runners share the same publisher. The hosted runner OS, Git, Docker and native application test packages can change. The frozen rebuild uses its own pinned userspace and Python dependencies. This exercise does not establish an independent witness, reproduce every native application environment or authorize a release.
+
+## Check the retained receipts offline
+
+From the repository root on the evidence branch, run
+
+```sh
+python3 -B -S -m evidence.replay_5b
+python3 -B -m unittest tests.test_replay_5b
+```
+
+The [record](../milestone-5b.json) lists the candidate, event types, job IDs, matching rebuild receipts, archive digests and live results. The checker parses each saved inventory, compares its digest to both recorded checks and counts public entries. It exits with status 1 while an event is pending. It checks internal consistency only. Check the linked Actions runs for event identity, candidate revision and actual execution. The downloaded archives were checked separately against their upload digests. Their contents include the retained inventories and the candidate's frozen manifest and dependency lock.
