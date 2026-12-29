@@ -148,7 +148,7 @@ jobs:
       - name: Test onboarding, generated inputs and a deliberately incorrect implementation
         env:
           PORTAL_DOCKER_TEST: '1'
-        run: python3 -B -m unittest -v tests.test_behavior_cli tests.test_behavior_agent_flow
+        run: python3 -B -m unittest -v tests.test_behavior_cli tests.test_behavior_agent_flow tests.test_project_answer
       - name: Exercise the approved release functions in isolated workers
         id: check
         run: python3 -B -m portal behavior actions
@@ -241,7 +241,7 @@ jobs:
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json projects/*/answer-*.json projects/*/answer-*.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -318,3 +318,20 @@ jobs:
           done
           echo "::error::The public files could not be verified after deployment."
           exit 1
+
+  replay-answers:
+    name: Reproduce published answers from fresh release clones
+    needs: [build, verify-live]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download each pinned answer and repeat its measurements
+        env:
+          EXPECTED: ${{ needs.build.outputs.publication }}
+        run: python3 -B -m tools.replay_answers

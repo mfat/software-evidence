@@ -109,7 +109,7 @@ def _proposal(group):
     return links, hashes
 
 
-def _section(group, root, show_origins):
+def _section(group, root, show_origins, answers):
     path, function, contract = (group[k] for k in ('path','function','contract'))
     anchor = 'fn-'+sha(encode([path,function,contract]))[:20]
     start, end = group['line'],group['end']
@@ -142,6 +142,10 @@ def _section(group, root, show_origins):
     warning = ''
     if any(c['control'] and c['outcome']!='pass' for c in cases):
         warning = '<p class="caution">A control did not pass. Review the comparison before drawing conclusions about this function.</p>'
+    if anchor in answers:
+        record=answers[anchor]
+        ident=_digest(record['id'])
+        links+=f' <a href="answer-{ident}.html">Read and reproduce the answer →</a>'
     name = e(function)
     jump = f'<a href="#{anchor}"><code>{name}</code><small>{e(path)}</small>{origin}<small>{summary}</small></a>'
     dependencies = ', '.join(map(e,group['dependencies'])) or 'None listed'
@@ -160,7 +164,7 @@ def _section(group, root, show_origins):
 <p><a class="top" href="#top">Back to overview ↑</a></p></section>"""
 
 
-def render(report):
+def render(report, answers=()):
     """Render only the fixed public fields of a verified report."""
     require(report['schema']=='software-evidence/behavior/1', 'Unexpected behavior schema')
     project = pin(report['project'])
@@ -174,7 +178,10 @@ def render(report):
     require(encode(counts)==encode(report['counts']), 'Test count mismatch')
     repo, commit = 'https://github.com/'+project['repo'],project['commit']
     proposed = sum(len(g['cases']) for g in groups if g['contract']==PAIRED)
-    content = [_section(g,f'{repo}/blob/{commit}',bool(proposed)) for g in groups]
+    by_anchor={a['behavior_anchor']:a for a in answers}
+    require(len(by_anchor)==len(answers) and all(a['project']==project for a in answers),
+            'Wrong answer reference')
+    content = [_section(g,f'{repo}/blob/{commit}',bool(proposed),by_anchor) for g in groups]
     status = {'pass':'good','fail':'bad','error':'bad'}
     metrics = ''.join(f'<div class="{status.get(key,"") if counts[key] else ""}"><b>{counts[key]}</b>{label}</div>'
                       for key,label in [('cases','Generated cases'),*LABELS.items()])

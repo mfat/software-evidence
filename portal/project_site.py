@@ -69,14 +69,22 @@ def render(reports, *, nested=False, tests=None):
         projects.validate(report)
         p=report['project']
         require(key==p['id'],'Wrong project path')
-        data={'index.html':project_page.render(report,tests.get(key)),'report.json':encode(report),
-              'agent.json':encode(project_agent.request(report))}
+        data={'report.json':encode(report),'agent.json':encode(project_agent.request(report))}
+        answers=[]
         if key in tests:
-            from . import behavior,behavior_page,behavior_agent
+            from . import behavior,behavior_page,behavior_agent,project_answer
             behavior.unpack(tests[key],report)
             data['behavior.json']=encode(tests[key])
-            data['behavior.html']=behavior_page.render(tests[key])
+            answers=project_answer.records(tests[key])
+            if answers:
+                from . import answer_page
+                for record in answers:
+                    stem='answer-'+record['id']
+                    data[stem+'.json']=encode(record)
+                    data[stem+'.html']=answer_page.render(record)
+            data['behavior.html']=behavior_page.render(tests[key],answers)
             data.update(behavior_agent.public_files(tests[key]))
+        data['index.html']=project_page.render(report,tests.get(key),answers)
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})

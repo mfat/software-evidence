@@ -133,7 +133,7 @@ def _revision(key, title, revision, changes, root, verify):
 <a class="top" href="#top">Back to overview ↑</a></section>"""
 
 
-def render(report,tests=None):
+def render(report,tests=None,answers=()):
     project, snap = report['project'], report['snapshot']
     key, repo, name = project['id'], project['repo'], e(project['name'])
     release, branch = project['commit'], snap['commit']
@@ -158,6 +158,12 @@ def render(report,tests=None):
                  f'{counts["pass"]} of {counts["cases"]} passed →</a> '
                  f' {counts["functions"]} isolated release functions · '
                  '<a href="behavior.json">Results JSON</a></p>')
+    if answers:
+        require(all(re.fullmatch(DIGEST,a['id']) and a['project']==project for a in answers),
+                'Unexpected answer link')
+        links=''.join(f'<li><a href="answer-{a["id"]}.html">{e(a["question"])}</a> · '
+                      f'<a href="answer-{a["id"]}.json" download>JSON</a></li>' for a in answers)
+        runtime+=f'<section><h2>Answers you can reproduce</h2><ul>{links}</ul></section>'
     packet = request(report)
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'

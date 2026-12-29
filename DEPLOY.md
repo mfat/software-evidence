@@ -20,6 +20,8 @@ A moved tag, missing source, changed excerpt, malformed profile, failed referenc
 
 The deploy job receives only the verified public files, Pages write and identity-token permissions. After deployment, a separate job with no repository permissions downloads the home page, both declarations, the catalog, the snapshot, the generated evidence, the test report and the HTML and JSON for the investigations, explorer and archive. It compares their SHA-256 hashes with the build outputs and retries while the site propagates. A failure at this stage flags a live mismatch and does not roll back the site. The workflow never commits to the application repositories. Do not add credentials or private disclosures to inputs. The public artifact includes the generated .nojekyll file.
 
+After the live file check, a separate read-only job [replays individual answers](tools/replay_answers.py). It checks the publication hashes and origin, fetches each registered release tag into a fresh bare clone, and uses the trusted generator checkout to rerun the selected functions in isolation. The job reports matching failures as failures of the expectation. A replay mismatch fails the job after deployment. It cannot roll back a published site. See [the local command](PROJECTS.md#reproduce-one-answer).
+
 The build also inventories the exact app release and default-branch snapshots. Changes to existing archive entries stop a push deployment. A new or corrected record must be captured before publication. See [the architecture and archive guide](ARCHITECTURE.md) for local clone requirements and the full build.
 
 ## Reproduce the offline baseline

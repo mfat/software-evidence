@@ -56,6 +56,32 @@ For a completely offline site, use `projects add OWNER/REPO --tag TAG --git ../c
 
 The directory's `catalog.json` gives the paths and SHA-256 hashes of each HTML page, report and agent request. The combined site's root catalog links to this nested catalog under `repositories`. Each verification command accepts `--expected` with an independently obtained report SHA-256 when using a single report. A matching checksum from the same site only detects inconsistencies. The standalone `projects check` command reconstructs every page and packet. Adding `--replay` also re-fetches the exact two commits and rescans them. That replay checks source content. The earlier metadata lookup checks the public tag and branch names.
 
+## Reproduce one answer
+
+[Does this function keep the query string when it returns a stream path?](https://mfat.github.io/software-evidence/projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html) · [Answer JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.json)
+
+The portable site publishes an answer for each function with [adopted pairs](BEHAVIOR.md#ask-any-agent-for-new-cases). Each answer compares a synthetic example and its control. The page links both cases to the full measurement and the tagged source lines. The answer is limited to that pair. It cannot establish what a caller later writes to a log or sends to a server.
+
+For the TVHplayer example, the test supplies a stream URL ending in `/feed/sample.m3u8?mode=test#part`. It expects only `/feed/sample.m3u8`. The control supplies a different stream with no query and expects `/live`. A function that always returns the same path cannot pass both.
+
+1. Download the original answer JSON. Inspect `generator.repo` and `generator.revision` and confirm them against a trusted publication. Check out that exact generator commit and review its registered release, plan and test code. The CLI checks the generator revision for hosted answers. It compares the digest of the generator’s Python modules for local and hosted answers.
+2. Use Python 3.12, Git and Docker on disposable x86-64 Linux. Put the original JSON in the generator root and a trusted application clone containing the release tag in a sibling directory. You do not need a branch checkout, the full site, a model or a separate download of the behavior report.
+3. Run the verifier with the project ID and the answer ID from that publication. Here is the command for the stream path example.
+
+```sh
+id=0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1
+python3 -m portal projects verify-answer --project tvhplayer --git ../tvhplayer \
+  --report "answer-$id.json" --id "$id"
+```
+
+For a custom local publication supply trusted `--registry DIR` and `--plans DIR` arguments. Add `--expected HASH` with the independently retained SHA-256 of the complete JSON file if available. An answer ID identifies the question and example definitions at the selected source revision. It remains stable across reruns. A file hash also covers the outcomes, generator and run. The current URL can serve new measurements under the same ID. Keep the original file and digest to retain a particular observation.
+
+The verifier selects the target from the trusted plan, verifies the Git tag, file and source span and repeats all approved cases for that function in reverse order. It never executes command text from a record. A zero exit and `replay: match` mean every case label agreed. Check `status` separately. Only `supported` means both highlighted cases met their expectations. A matching `failed` or `error` still leaves the proposed answer unconfirmed. A missing runner or inconsistent record cannot pass verification. Without a separate digest, replay does not authenticate the publisher or the claimed run.
+
+### How the example is selected
+
+The selection rule ignores measured results. It uses the first pair with a query-bearing URL, a control URL of the same scheme without a query, and predictions equal to the respective nonempty paths. Otherwise it uses the first pair and describes both predicted values. Failed controls and errors stay visible. The answer JSON includes the outcomes for the entire function and a link to its source. The project catalog lists both files under `answer-<id>.html` and `answer-<id>.json`. Source-only registrations continue to publish without runtime answers.
+
 ## Use an agent of your choice
 
 Download the project's agent.json and keep its matching report. Alternatively, export a packet for a selected release call with `--id`, or omit it to select a pending call automatically.

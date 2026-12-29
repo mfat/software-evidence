@@ -1,5 +1,6 @@
 """The repository report commands work without any application-specific evidence."""
 import json
+import subprocess
 from pathlib import Path
 
 from . import projects, project_site, project_agent
@@ -34,6 +35,14 @@ def parser(actions):
     verify=commands.add_parser('verify',help='Reproduce both revisions or one call from a clone')
     verify.add_argument('--git',type=Path,required=True)
     verify.add_argument('--project',required=True)
+    answer=commands.add_parser('verify-answer',help='Recheck a tagged function in Docker using a trusted plan')
+    answer.add_argument('--project',required=True)
+    answer.add_argument('--git',type=Path,required=True)
+    answer.add_argument('--id',required=True,help='Full answer ID')
+    answer.add_argument('--registry',type=Path,default=DATA/'projects')
+    answer.add_argument('--plans',type=Path,default=DATA/'behavior')
+    answer.add_argument('--report',type=Path,required=True,help='Downloaded answer JSON')
+    answer.add_argument('--expected',help='Independent SHA-256 of the downloaded file')
     export=commands.add_parser('request',help='Prepare a source-only request for any agent')
     for p in (export,verify):
         p.add_argument('--id',help='Full source call ID')
@@ -95,6 +104,16 @@ def main(args):
             result['manifest_sha256']=_build({p['id']:p},{p['id']:args.git},args.out)
         args.registry.mkdir(parents=True,exist_ok=True)
         result.update(_write(target,(json.dumps(p,indent=2,ensure_ascii=False)+'\n').encode()))
+    elif op=='verify-answer':
+        from . import behavior, project_answer
+        pins=projects.registry(args.registry)
+        plans=behavior.plans(pins,args.plans)
+        require(args.project in plans,'Missing approved plan for this project')
+        try:
+            result=project_answer.verify(args.report,args.id,pins[args.project],
+                                         plans[args.project],args.git,args.expected)
+        except subprocess.SubprocessError as exc:
+            raise ValueError('Isolated replay failed. No answer was verified.') from exc
     elif op=='build':
         pins=projects.registry(args.registry)
         clones={} if args.fetch else _clones(pins,args.git)
