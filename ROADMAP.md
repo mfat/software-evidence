@@ -263,6 +263,10 @@ Starting from two clean checkouts of `4e6c4fe` and empty registries, the public 
 
 Run `python3 -B -S -m unittest tests.test_onboarding_record -v` in the checkout with these receipts to recheck the recorded digests. Both routes used explicit tags. The online lookup returned no latest GitHub release for pip. Both sites stayed in disposable staging, with no application execution or declarations. The current scanner could not explain a specific Redis call. This leaves 4B’s per-project observation requirement open. Retain that result and these pins when testing the next revision.
 
+#### Production check after 4A
+
+The [first routine publication](https://github.com/mfat/software-evidence/actions/runs/52533960785/job/162534297352) after the trial stopped while fetching the pinned Flickterm commit for the existing release investigations. The Git error did not establish a cause. No candidate was deployed. The live recovery record still named [the previous successful publication](https://github.com/mfat/software-evidence/actions/runs/52528282090). A separate shallow fetch confirmed that [the unchanged release commit](https://github.com/mfat/flickterm/commit/c929f518856c4e64c796c62dd1f15f86a2a18e50) was available. A [full publication retry](RELEASES.md#repeat-a-publication) keeps each worker's results tied to one attempt. This interruption was outside both 4A onboarding runs.
+
 ## 5. Decide whether to ship
 
 - [ ] **5A · Distribution and declarations.** Record the owner’s choice of license for the original generator and preserve third-party notices. Keep declaration licensing separate. Demonstrate optional export for a newly configured publisher. Pass both the pinned TRUST.md reference validator and local identity, URL and digest checks. Reject placeholders, altered records and unsupported formats. Publish no assessment or declaration by default.
