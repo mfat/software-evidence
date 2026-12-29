@@ -7,10 +7,10 @@ from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.error import URLError
 
-from . import inventory_git as git, project_scan, refresh
+from . import inventory_git as git, project_scan, refresh, project_identity as identity
 from .core import PROJECT, OID, encode, read, require, sha
 
-SCHEMA = 'software-evidence/project/1'
+SCHEMA = 'software-evidence/project/2'
 EXCLUDE = {'test','tests','scripts','.venv','venv','node_modules','__pycache__'}
 REPO = r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?/[a-zA-Z0-9_.-]{1,100}'
 EXTENSIONS = ('.py','.c','.h')
@@ -196,7 +196,7 @@ def _changes(release, branch):
                 modified=sorted(k for k in right.keys() & left.keys() if left[k]!=right[k]))
 
 
-def assemble(p,s,release,branch):
+def assemble(p,s,release,branch,*,origin=None,environment=None):
     pin(p)
     _snapshot(p,s)
     for rev,commit in ((release,p['commit']),(branch,s['commit'])):
@@ -206,29 +206,40 @@ def assemble(p,s,release,branch):
     require(release['commit']!=branch['commit'] or release==branch, 'One commit has two inventories')
     return dict(schema=SCHEMA,project=p,snapshot=s,release=release,branch=branch,
                 changes=_changes(release,branch),runtime='not_run',declaration='not_issued',
-                scope=dict(extensions=list(EXTENSIONS),excluded_directories=sorted(EXCLUDE)))
+                scope=dict(extensions=list(EXTENSIONS),excluded_directories=sorted(EXCLUDE)),
+                **identity.metadata(origin,s['checked_at'],environment=environment))
 
 
 def validate(report):
-    expected=assemble(report['project'],report['snapshot'],report['release'],report['branch'])
+    require(report.get('schema')==SCHEMA,'Use the generator version that produced this report')
+    expected=assemble(report['project'],report['snapshot'],report['release'],report['branch'],
+                      origin=report['origin'],environment=report['environment'])
     require(encode(expected)==encode(report),'Unexpected report data or change summary')
     return report
 
 
-def collect(p,s,local=None):
+def collect(p,s,local=None,*,origin=None):
     with repository(p,s,local) as root:
         release=revision(root,p,p['commit'])
         branch=release if p['commit']==s['commit'] else revision(root,p,s['commit'])
-    return assemble(p,s,release,branch)
+    return assemble(p,s,release,branch,origin=origin)
 
 
-def verify(report,project,local=None,ident=None):
+def verify(report,project,local=None,ident=None,*,checks=None,registration=None):
     validate(report)
     p,s=report['project'],report['snapshot']
     require(project==p['id'],'Wrong repository report')
-    result=dict(project=project,repo=p['repo'],git='match',runtime='not_run',sha256=sha(encode(report)))
+    if checks is None:
+        checks=identity.Verification(False)
+        checks.digest(encode(report))
+    checks.bind(report,registry=registration)
+    result=dict(checks.summary,project=project,repo=p['repo'],git='match',runtime='not_run')
     if ident is None:
-        require(encode(report)==encode(collect(p,s,local)), 'Report differs from Git')
+        replay=collect(p,s,local,origin=report['origin'])
+        if encode(report)!=encode(replay):
+            checks.states['source_replay']='mismatch'
+            raise ValueError('Report differs from Git')
+        checks.states['source_replay']='match'
         return dict(result,release=report['release']['counts'],branch=report['branch']['counts'])
     for label in ('release','branch'):
         rev=report[label]
@@ -237,6 +248,9 @@ def verify(report,project,local=None,ident=None):
             continue
         with repository(p,s,local) as root:
             regenerated=revision(root,p,rev['commit'])
-        require(call in regenerated['calls'],'Source call differs from Git')
+        if call not in regenerated['calls']:
+            checks.states['source_replay']='mismatch'
+            raise ValueError('Source call differs from Git')
+        checks.states['source_replay']='match'
         return dict(result,revision=label,commit=rev['commit'],call=call)
     raise ValueError('No matching call ID')

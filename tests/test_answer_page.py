@@ -4,6 +4,7 @@ from html import escape
 from unittest import TestCase
 
 from portal.answer_page import render
+from portal.project_identity import metadata
 from portal.core import decode, encode, sha
 from tests.test_behavior_page import _Links
 
@@ -16,11 +17,12 @@ def example():
                   url=url,sha256='1'*64,span_sha256='2'*64)
     cases = [dict(id='pair-1',input='"  yes  "',expected='true',outcome='pass',control=False),
              dict(id='pair-1-control',input='"off"',expected='false',outcome='pass',control=True)]
-    return dict(schema='software-evidence/answer/1',id='3'*64,project=project,source=source,
+    image='python:slim@sha256:'+'6'*64
+    fields=metadata(origin,'2026-12-29T11:53:29+00:00',image=image,expectation='supported')
+    return dict(schema='software-evidence/answer/2',id='3'*64,project=project,source=source,
                 question='What does the function recognize?',answer='It accepted the first input.',
-                limit='Other spellings remain untested.',cases=cases,status='supported',origin=origin,
-                generator=dict(repo=origin['repo'],revision=origin['revision'],sha256='4'*64),
-                plan_sha256='5'*64,image='python:slim@sha256:'+'6'*64,
+                limit='Other spellings remain untested.',cases=cases,status='supported',**fields,
+                plan_sha256='5'*64,image=image,plan_schema='software-evidence/behavior-plan/1',
                 replay='python3 -m portal projects verify-answer --project demo --git ../demo '
                        '--report answer-'+'3'*64+'.json --id '+'3'*64,
                 behavior_anchor='fn-'+'7'*20)
@@ -62,6 +64,7 @@ class AnswerPage(TestCase):
         page=render(record).decode()
         self.assertIn('Local run',page)
         self.assertNotIn('/actions/runs/',page)
+        self.assertNotIn('--publication',page)
         self.assertNotIn('publisher/guide',page)
         self.assertIn('4'*64,page)
 
@@ -70,6 +73,7 @@ class AnswerPage(TestCase):
             record=example()
             record['cases'][1]['outcome']=outcome
             record['status']=status
+            record['verification']['expectation']=status
             record['answer']='Insufficient evidence.'
             page=render(record).decode()
             self.assertIn(label,page)

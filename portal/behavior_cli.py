@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from . import projects, behavior, behavior_agent as agent
+from . import projects, behavior, behavior_agent as agent, project_identity as identity
 from .core import DATA, decode, encode, read, require, sha
 
 
@@ -26,6 +26,7 @@ def parser(actions):
     verify=ops.add_parser('verify',help='Replay against a trusted plan and compare a saved report')
     verify.add_argument('--report',type=Path,required=True)
     verify.add_argument('--expected',help='Optional independent SHA-256 of the report bytes')
+    verify.add_argument('--publication',metavar='OWNER/REPO@RUN.ATTEMPT',help='Require this hosted publication')
     ci=ops.add_parser('actions',help='Run approved plans in a read-only workflow job')
     for command in (run,verify,ci):
         command.add_argument('--plans',type=Path,default=DATA/'behavior')
@@ -42,20 +43,45 @@ def actions(pins,directory):
     job=os.environ['GITHUB_JOB']
     require(job in ('behavior','behavior-replay'),'Wrong workflow job')
     where=behavior.origin()
+    identity.check_revision(where)
     records=behavior.plans(pins,directory)
     reverse=job=='behavior-replay'
-    raw=encode(behavior.receipt(records,where,reverse))
+    receipt=behavior.receipt(records,where,reverse)
+    observed=identity.now()
+    raw=encode(receipt)
     require(len(raw)<60000,'Behavior receipt is too large for the workflow')
     print('Behavior tests SHA-256',sha(raw))
     with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as output:
         if reverse:
             print('digest='+sha(raw),file=output)
         else:
-            output.write('receipt='+raw.decode())
+            envelope=encode(dict(observed_at=observed,receipt=receipt))
+            output.write('receipt='+envelope.decode())
+            for key,plan in records.items():
+                report=behavior.report(plan,receipt['projects'][key],where,observed_at=observed)
+                print('Behavior report SHA-256',key,sha(encode(report)),flush=True)
     return 0
 
 
+def _verify(args,checks):
+    raw=args.report.read_bytes()
+    checks.digest(raw)
+    saved=decode(raw)
+    require(encode(saved)==raw,'Expected a canonical behavior report')
+    pins=projects.registry(args.registry)
+    p=pins[args.project]
+    plan=behavior.plans(pins,args.plans)[args.project]
+    expected=behavior.unpack(saved,plan=plan)
+    checks.bind(saved)
+    actual=behavior.execute(plan,p,args.git,reverse=True,checks=checks)
+    checks.compare(encode(expected)==encode(actual))
+    require(checks.states['behavioral_replay']=='match',checks.error)
+    return dict(project=args.project,counts=saved['counts'])
+
+
 def main(args):
+    if args.operation=='verify':
+        return identity.verify_cli(args,_verify,behavioral=True)
     try:
         return _run(args)
     except subprocess.SubprocessError as exc:
@@ -83,8 +109,7 @@ def _run(args):
         print(json.dumps(dict(project=p,targets=[dict(selector=t['path']+':'+t['function'],
               line=t['line'],end=t['end'],span_sha256=t['span_sha256']) for t in targets]),indent=2))
         return 0
-    if args.operation!='verify':
-        require(not args.out.exists() and not args.out.is_symlink(),'Choose a new output file')
+    require(not args.out.exists() and not args.out.is_symlink(),'Choose a new output file')
     if args.operation in ('request','propose'):
         if args.operation=='request':
             label=args.target
@@ -115,16 +140,6 @@ def _run(args):
         print('Canonical plan SHA-256',sha(encode(plan)))
         return 0
     plan=behavior.plans(pins,args.plans)[key]
-    if args.operation=='verify':
-        raw=args.report.read_bytes()
-        require(args.expected is None or args.expected==sha(raw),'Wrong report digest')
-        saved=decode(raw)
-        require(encode(saved)==raw,'Expected a canonical behavior report')
-        expected=behavior.unpack(saved,plan=plan)
-        actual=behavior.execute(plan,p,args.git,reverse=True)
-        require(encode(expected)==encode(actual),'Local results differ from the report')
-        print('Reproduced',key,p['tag'],saved['counts'])
-        return 0
     result=behavior.execute(plan,p,args.git,args.reverse)
     measured=behavior.report(plan,result)
     with args.out.open('xb') as f:

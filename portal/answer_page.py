@@ -3,9 +3,11 @@ from html import escape as e
 from pathlib import Path
 import re
 
-from .behavior_page import LABELS, _digest, _path
+from . import verification_page
+from .behavior_page import LABELS, _path
+from .verification_page import digest as _digest
 from .core import OID, encode, require, sha
-from .projects import _repo, pin
+from .projects import pin
 
 
 CSS = """
@@ -44,24 +46,6 @@ def _case(case, anchor):
 <a href="behavior.html#{anchor}-{suffix}">View {label.lower()} in the test report →</a></article>"""
 
 
-def _provenance(generator, origin):
-    repo,rev = generator['repo'],generator['revision']
-    if origin is None:
-        require(repo is None and rev is None,'Unexpected local generator reference')
-        return ('Local run. No hosted run is attached.',
-                'Use a trusted copy of the original generator with the SHA-256 shown below. '
-                'For custom locations, append <code>--registry DIR --plans DIR</code> to the command.')
-    _repo(repo)
-    run,attempt = origin['run'],origin['attempt']
-    require(isinstance(rev,str) and re.fullmatch(OID,rev)
-            and (repo,rev)==(origin['repo'],origin['revision'])
-            and all(type(n) is int and n>0 for n in (run,attempt)), 'Invalid generator or workflow run')
-    root = 'https://github.com/'+repo
-    return (f'<a href="{root}/actions/runs/{run}/attempts/{attempt}">GitHub run {run} · attempt {attempt}</a>',
-            f'Use a trusted checkout of <a href="{root}/tree/{rev}">{repo}</a> '
-            f'at exactly <code>{rev}</code>.')
-
-
 def render(record):
     """Render a validated portable record. Derive all links from pinned identities."""
     ident = _digest(record['id'])
@@ -86,12 +70,11 @@ def render(record):
     title = {'supported':'Supported by this pair','failed':'Expectation failed',
              'error':'Run error · answer unconfirmed'}[status]
     warning = '' if status=='supported' else ' warning'
-    generator = record['generator']
-    run,checkout = _provenance(generator,record['origin'])
+    checks,checkout,_ = verification_page.panel(record,'answer',status)
     name,tag = e(project['name']),e(project['tag'])
     question = e(record['question'])
     download = f'answer-{ident}.json'
-    css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS
+    css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS+verification_page.CSS
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -108,24 +91,21 @@ def render(record):
 <div class="case-grid">{''.join(_case(c,anchor) for c in cases)}</div>
 <p>The control changes the input and predicts a different result. A pass means the return value and type
 matched the prediction. A failure means they differed. A run error leaves the result unknown.</p>
-<p class="sub"><a href="behavior.html#{anchor}">All cases for this function</a> · {run}</p></section>
-<section id="verify"><h2>Verify this answer</h2>
+<p class="sub"><a href="behavior.html#{anchor}">All cases for this function</a></p></section>
+<section id="verify"><h2>Verify this answer</h2>{checks}
 <ol><li>{checkout} Inspect the test plan and runner before executing them.</li>
 <li>Use Git, Python 3.12 and Docker on a disposable x86-64 Linux machine. Put a trusted clone of
 <a href="{root}/tree/{commit}">{project['repo']}</a> containing tag <code>{tag}</code> and its commit
 in <code>../{project['id']}</code>.</li>
 <li>Save the <a href="{download}" download>original JSON file</a> in the generator root with its filename unchanged.
-From that directory run the command below.</li></ol>
+From that directory run the command below. For custom locations, append <code>--registry DIR --plans DIR</code>.</li></ol>
 <code class="recipe">{e(record['replay'])}</code>
 <p>The verifier reruns the approved cases for this function and compares their outcomes.
 This answer covers only the two cases above. A replay can match even when a case fails.</p>
-<p class="sub">If you obtained the JSON file’s SHA-256 independently, append <code>--expected HASH</code>
-using that digest. The answer ID identifies the question and examples, so it cannot serve as the file digest.</p>
-<details class="scope"><summary>Source, generator and test identifiers</summary><dl>
+<p class="sub">The answer ID identifies the question and examples, so it cannot serve as the file digest.</p>
+<details class="scope"><summary>Source identifiers</summary><dl>
 <dt>Source Git blob</dt><dd><code>{source['blob']}</code></dd>
 <dt>Source file SHA-256</dt><dd><code>{_digest(source['sha256'])}</code></dd>
 <dt>Source lines SHA-256</dt><dd><code>{_digest(source['span_sha256'])}</code></dd>
-<dt>Generator SHA-256</dt><dd><code>{_digest(generator['sha256'])}</code></dd>
-<dt>Test plan SHA-256</dt><dd><code>{_digest(record['plan_sha256'])}</code></dd>
-<dt>Container image</dt><dd><code>{e(record['image'])}</code></dd></dl></details></section>
+</dl></details></section>
 <footer>Answer ID<code>{ident}</code></footer></main></body></html>""".encode()

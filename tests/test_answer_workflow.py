@@ -106,8 +106,13 @@ class AnswerWorkflow(TestCase):
                                              'refs/tags/v1:refs/tags/v1'))
 
     def test_replay_requires_cli_measurement_and_displays_reproduced_failure(self):
-        for verdict in ('match','not_run'):
-            result=dict(id=self.ident,status='failed',replay=verdict,project='sample',
+        for verdict in ('match','not_run','wrong_attempt','incomplete'):
+            result=dict(id=self.ident,status='failed',replay='not_run' if verdict=='not_run' else 'match',
+                        project='sample',origin=self.where,
+                        publication_check='mismatch' if verdict=='wrong_attempt' else 'match',
+                        verification=dict(internal_consistency='match',independent_digest='match',
+                                          source_replay='match',expectation='failed',
+                                          behavioral_replay='unavailable' if verdict=='incomplete' else 'match'),
                         sha256=sha(self.raw),source='match',independent_digest='match')
             with patch.object(audit,'download',return_value=self.raw) as get, \
                     patch.object(audit,'clone_tag') as clone,redirect_stdout(StringIO()) as out, \
@@ -124,6 +129,7 @@ class AnswerWorkflow(TestCase):
                 command=cli.call_args.args[0]
                 self.assertEqual(command[1:6],['-B','-m','portal','projects','verify-answer'])
                 self.assertNotIn(self.record['replay'],command)
+                self.assertEqual(command[command.index('--publication')+1],'example/evidence@189.2')
                 self.assertEqual(command[command.index('--id')+1],self.ident)
                 self.assertEqual(command[command.index('--expected')+1],sha(self.raw))
                 self.assertEqual(command[command.index('--git')+1],str(clone.call_args.args[0]))

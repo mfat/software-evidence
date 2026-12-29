@@ -7,16 +7,12 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from . import behavior, behavior_agent, inventory_git, projects
-from .core import BASE, DIGEST, decode, encode, require, sha
+from . import behavior, behavior_agent, projects, project_identity as identity
+from .core import DIGEST, decode, encode, require, sha
 
-SCHEMA='software-evidence/answer/1'
-
-
-def generator_digest():
-    """Identify the Python generator even in a local build with no Git metadata."""
-    files={f.name:sha(f.read_bytes()) for f in sorted((BASE/'portal').glob('*.py'))}
-    return sha(encode(files))
+SCHEMA='software-evidence/answer/2'
+# The ID describes the question and examples, independently of the record format.
+QUESTION_NAMESPACE='software-evidence/answer/1'
 
 
 def _select(group):
@@ -38,10 +34,10 @@ def _identity(project,group):
                 for c in group['cases'][i:i+2]]
     # Publication, runner, observed outcomes and branch tip are deliberately
     # outside the question ID. Pin those separately in the record bytes.
-    identity=dict(schema=SCHEMA,project=project['id'],repo=project['repo'],
+    key=dict(schema=QUESTION_NAMESPACE,project=project['id'],repo=project['repo'],
                   tag=project['tag'],commit=project['commit'],kind=kind,
                   target={k:group[k] for k in behavior.FIELDS},examples=definition)
-    return sha(encode(identity)),kind,i
+    return sha(encode(key)),kind,i
 
 
 def _wording(kind,group,pair,status):
@@ -69,7 +65,7 @@ def _wording(kind,group,pair,status):
     return question,answer,limit
 
 
-def _record(project,group,plan_sha256,image,origin):
+def _record(project,group,plan_sha256,image,origin,observed_at):
     ident,kind,i=_identity(project,group)
     pair=group['cases'][i:i+2]
     labels={c['outcome'] for c in pair}
@@ -81,33 +77,34 @@ def _record(project,group,plan_sha256,image,origin):
     key=project['id']
     replay=(f'python3 -m portal projects verify-answer --project {key} --git ../{key} '
             f'--report answer-{ident}.json --id {ident}')
-    generator=dict(sha256=generator_digest(),repo=origin['repo'] if origin else None,
-                   revision=origin['revision'] if origin else None)
     return dict(schema=SCHEMA,id=ident,project=project,source=source,
                 question=question,answer=answer,limit=limit,status=status,cases=pair,
                 function_outcomes={case['id']:case['outcome'] for case in group['cases']},
-                generator=generator,origin=origin,plan_sha256=plan_sha256,image=image,
+                plan_schema=behavior.PLAN,plan_sha256=plan_sha256,image=image,
+                **identity.metadata(origin,observed_at,image=image,expectation=status),
                 request_sha256=group['proposal']['request_sha256'],
                 reply_sha256=group['proposal']['reply_sha256'],behavior_anchor=anchor,replay=replay)
 
 
 def records(report):
     """Caller checks the complete behavior report against the source inventory first."""
-    return [_record(report['project'],g,report['plan_sha256'],report['image'],report['origin'])
+    return [_record(report['project'],g,report['plan_sha256'],report['image'],report['origin'],report['observed_at'])
             for g in report['results'] if g['contract']==behavior_agent.CONTRACT]
 
 
-def _from_execution(plan,scoped,execution,origin):
-    measured=behavior.report(scoped,execution,origin)
-    return _record(plan['project'],measured['results'][0],sha(encode(plan)),plan['image'],origin)
+def _from_execution(plan,scoped,execution,origin,observed_at):
+    measured=behavior.report(scoped,execution,origin,observed_at=observed_at)
+    return _record(plan['project'],measured['results'][0],sha(encode(plan)),plan['image'],origin,observed_at)
 
 
-def verify(path,ident,project,plan,clone,expected=None):
+def verify(path,ident,project,plan,clone,expected=None,*,checks=None):
     """Accept no programs, command lines, paths or case definitions from the record."""
     require(re.fullmatch(DIGEST,ident),'Expected a full answer ID')
     require(path.is_file() and path.stat().st_size<=1024**2,'Expected a small answer record')
     raw=path.read_bytes()
-    require(expected is None or expected==sha(raw),'Independent answer digest mismatch')
+    if checks is None:
+        checks=identity.Verification(True,expected)
+    checks.digest(raw)
     saved=decode(raw)
     require(encode(saved)==raw and saved.get('schema')==SCHEMA and saved.get('id')==ident,
             'Expected the original answer for this ID')
@@ -125,18 +122,18 @@ def verify(path,ident,project,plan,clone,expected=None):
     states=''.join(codes[saved_labels[c['id']]] for c in target['cases'])
     previous=dict(plan_sha256=sha(encode(scoped)),states=[states])
     origin=saved['origin']
-    canonical=_from_execution(plan,scoped,previous,origin)
+    observed_at=identity.timestamp(saved['observed_at'])
+    canonical=_from_execution(plan,scoped,previous,origin,observed_at)
     require(encode(canonical)==raw,'Answer does not match the selected examples and outcomes')
-    if origin is not None:
-        local=inventory_git._git(BASE,'rev-parse','--verify','HEAD').decode('ascii').strip()
-        require(local==origin['revision'],'Use the exact generator commit named in the answer')
+    checks.bind(saved)
     # A matching document is insufficient. Run every approved example on the
     # selected function from the tagged clone and compare all outcomes again.
-    actual=behavior.execute(scoped,project,clone,reverse=True)
-    reproduced=_from_execution(plan,scoped,actual,origin)
-    require(encode(reproduced)==raw,'Fresh behavioral results differ from the saved answer')
-    return dict(id=ident,project=project['id'],commit=project['commit'],sha256=sha(raw),
-                independent_digest='match' if expected else 'not_supplied',
+    actual=behavior.execute(scoped,project,clone,reverse=True,checks=checks)
+    reproduced=_from_execution(plan,scoped,actual,origin,observed_at)
+    checks.compare(encode(reproduced)==raw)
+    require(checks.states['behavioral_replay']=='match','Fresh behavioral results differ from the saved answer')
+    return dict(checks.summary,id=ident,project=project['id'],commit=project['commit'],
+                independent_digest=checks.states['independent_digest'],
                 source='match',replay='match',replayed_cases=len(target['cases']),
                 status=reproduced['status'],question=reproduced['question'],
                 answer=reproduced['answer'],limit=reproduced['limit'],cases=reproduced['cases'])

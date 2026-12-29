@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from unittest import TestCase
 
 from portal.behavior_page import render
+from portal.project_identity import metadata
 from portal.core import decode, encode
 
 
@@ -38,12 +39,15 @@ class BehaviorPage(TestCase):
         second['path']='other/worker.py'
         second['cases'][0]['outcome']='error'
         second['cases'][1]['outcome']='pass'
-        self.report = dict(schema='software-evidence/behavior/1',
+        origin = dict(repo='publisher/evidence',revision='b'*40,run=98,attempt=2)
+        image = 'python:slim@sha256:'+'4'*64
+        fields = metadata(origin,'2026-12-29T11:53:29+00:00',image=image,expectation='error')
+        self.report = dict(schema='software-evidence/behavior/2',
                            project=dict(id='example',name='Example',repo='example/client',
                                         roots=['.'],tag='v1',commit='a'*40),
-                           origin=dict(repo='publisher/evidence',revision='b'*40,run=98,attempt=2),
+                           **fields,plan_schema='software-evidence/behavior-plan/1',
                            results=[result,second],programs={'portal/behavior.py':'3'*64},
-                           image='python:slim@sha256:'+'4'*64,plan_sha256='5'*64,
+                           image=image,plan_sha256='5'*64,
                            counts={'functions':2,'cases':4,'pass':2,'fail':1,'error':1,'controls':2})
 
     def page(self):
@@ -78,7 +82,8 @@ class BehaviorPage(TestCase):
         self.assertEqual(html.count('A control did not pass.'),1)
 
     def test_local_single_function_no_hosted_claims(self):
-        self.report.update(origin=None,results=self.report['results'][:1],
+        fields = metadata(None,self.report['observed_at'],image=self.report['image'],expectation='failed')
+        self.report.update(**fields,results=self.report['results'][:1],
                            counts={'functions':1,'cases':2,'pass':1,'fail':1,'error':0,'controls':1})
         html,parsed=self.page()
         self.assertIn('Local run',html)

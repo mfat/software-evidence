@@ -42,15 +42,36 @@ In the combined reference site the default registry is also `data/projects/`. Co
 
 A refresh checks that the selected tag still resolves to the registered commit. It reports the observed default branch and latest published release separately. A newer release never silently replaces the original pin. To upgrade a tag, run `projects add` in a separate registry with the desired tag, inspect its report and review the configuration diff before replacing the published file. A moved tag or failed replay stops publication. The previous site may remain online. Check the observation time and workflow status.
 
+## Read the five checks
+
+The source report, behavior report and individual answers use version 2 records. Their HTML and JSON show what the publisher recorded. A reader can run `projects verify`, `behavior verify` or `projects verify-answer` to get a fresh JSON result. Each command prints a `verification` object, including when a check fails. Look at each field separately.
+
+| Field | What it checks |
+| --- | --- |
+| `internal_consistency` | The original bytes have the expected format. The local generator can reconstruct the record from its data and, for behavior, the approved plan. A consistent file can still contain a false observation. |
+| `independent_digest` | The complete file matches a SHA-256 you supplied with `--expected HASH`. Without a separate hash this reads `not_supplied`. |
+| `source_replay` | The selected source agrees with Git. The scope is both inventories, one call with `--id`, or just the approved release functions for a behavioral check. |
+| `behavioral_replay` | Fresh execution reproduced all case outcomes in scope. Source reports never run the application and show `not_applicable`. |
+| `expectation` | The saved examples were `supported`, `failed` or had an `error`. For an answer this applies to the highlighted pair. For a behavior report it covers all cases, with errors taking precedence. Source reports have no runtime expectation. |
+
+A saved record shows `not_run` for fresh checks a reader can perform. An earlier failure can also leave a later check `not_run`. A missing tool, environment or required input can make a replay `unavailable`. An actual difference produces a `mismatch`. Check exit status before accepting a replay. Exit 1 means verification stopped or failed. Exit 0 means the requested comparisons agreed. For example, if the control always returns true and should return false, the verifier can report both `behavioral_replay = match` and `expectation = failed`.
+
+### Identify the publication
+
+- Confirm the generator repository and commit against a source you trust before checking out or running any program. A hosted record links to the workflow run and attempt. To require an exact publication, add `--publication OWNER/REPO@RUN.ATTEMPT` using the **publisher's** repository and independently retained run and attempt numbers. For example, `--publication example/guide@245.1` rejects attempt 2. The CLI reports this comparison in `publication_check`. An omitted pin reads `not_supplied`. Matching these fields cannot authenticate a publisher.
+- Every record includes a generator SHA-256 over the canonical JSON mapping from each top-level `portal/*.py` filename to its file SHA-256. The [scanner version and file list](portal/project_identity.py) identify a second digest calculated the same way for the source reader, registration, scanner and language rules. Local records use these hashes and have no hosted origin. Keep the generator files alongside any saved results.
+- `observed_at` is the UTC snapshot time for source and the completion time of the primary test run for behavior and answers. Replaying preserves the original observation time. A behavioral record includes its plan format, plan digest, pinned container image and target platform. A source replay requires the recorded operating system, machine architecture and Python major and minor version. It reads the original tag and commits even if new releases exist.
+- Keep the original bytes and their hash separately. A later refresh can replace the files at these URLs. To check a version 1 record, use its original generator. Older source reports omitted its revision, so look up the original publishing run. An unknown revision is a gap in that evidence.
+
 ## Verify against an independent clone
 
-Download [report.json](https://mfat.github.io/software-evidence/projects/tvhplayer/report.json) and use a trusted TVHplayer clone containing its release tag and the observed branch commit. Compare the project identity and paths with the [registration](data/projects/tvhplayer.json). Then run the following command from the evidence repository.
+Download [report.json](https://mfat.github.io/software-evidence/projects/tvhplayer/report.json) and use a trusted TVHplayer clone containing its release tag and the observed branch commit. Compare the project identity and paths with the [registration](data/projects/tvhplayer.json). Check out the exact generator commit shown on the page and use the recorded source environment. Then run the following command from the evidence repository.
 
 ```sh
-python3 -m portal projects verify --project tvhplayer --git ../tvhplayer --report report.json
+python3 -m portal projects verify --project tvhplayer --git ../tvhplayer --report report.json --registry data/projects
 ```
 
-A full replay checks the local tag and reproduces the files, source observations, call IDs and file changes at both exact commits. A single call can be checked with `--id` and the 64-character ID printed in the page link. It checks only that record at its own commit. The checkout can contain local edits. Neither verification fetches missing objects or imports application code.
+The optional `--registry DIR` compares the entire registration, including source paths, against your local configuration. Without it, the command checks the requested project ID and uses the registration from the file. A full replay checks the local tag and reproduces the files, source observations, call IDs and file changes at both exact commits. A single call can be checked with `--id` and the 64-character ID printed in the page link. It checks only that record at its own commit. The checkout can contain local edits. Neither verification fetches missing objects or imports application code.
 
 For a completely offline site, use `projects add OWNER/REPO --tag TAG --git ../clone --registry offline`, then `projects build --registry offline --git ID=../clone --out offline-site`. Repeat `--git ID=PATH` for each registered project. The second revision is local HEAD. Release currency is unknown in this mode.
 

@@ -5,9 +5,11 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from . import verification_page
 from .behavior_agent import CONTRACT as PAIRED
-from .core import DIGEST, OID, encode, require, sha
-from .projects import REPO, pin
+from .verification_page import digest as _digest
+from .core import OID, encode, require, sha
+from .projects import pin
 
 LABELS = {'pass':'Passed', 'fail':'Failed', 'error':'Run error'}
 CSS = """
@@ -47,27 +49,12 @@ def _path(path):
     return quote(path, safe='/')
 
 
-def _digest(value):
-    require(isinstance(value,str) and re.fullmatch(DIGEST,value), 'Invalid checksum')
-    return value
-
-
 def _provenance(report, key, proposed):
-    origin = report['origin']
-    if origin is None:
-        tool = None
-        note = 'Local run. This report has no GitHub replay record.'
-        checkout = 'Use the trusted copy of the evidence generator that produced this report.'
-    else:
-        repo, revision, run, attempt = (origin[k] for k in ('repo','revision','run','attempt'))
-        require(re.fullmatch(REPO,repo) and repo.split('/')[1] not in ('.','..') and
-                re.fullmatch(OID,revision) and type(run) is type(attempt) is int
-                and min(run,attempt)>0, 'Invalid workflow origin')
-        root = 'https://github.com/'+repo
-        tool = f'{root}/blob/{revision}'
-        note = (f'<a href="{root}/actions/runs/{run}/attempts/{attempt}">GitHub run {run} · attempt {attempt}</a>'
-                ' · Two jobs ran the cases in opposite orders. Each case counts once.')
-        checkout = f'Use a trusted checkout of the <a href="{root}/tree/{revision}">evidence generator at {revision}</a>.'
+    counts = report['counts']
+    expectation = 'error' if counts['error'] else 'failed' if counts['fail'] else 'supported'
+    checks,checkout,tool = verification_page.panel(report,'behavior',expectation)
+    note = ('Two jobs ran the cases in opposite orders. Each case counts once.' if tool else
+            'This report has no GitHub replay record.')
     explanation = ''
     if proposed:
         fixed = report['counts']['cases'] - proposed
@@ -82,13 +69,12 @@ Even a matching prediction can describe unintended behavior. The report does not
         label = f'<a href="{tool}/{url}">{e(path)}</a>' if tool else e(path)
         bindings.append(f'<dt>{label}</dt><dd><code>{_digest(digest)}</code></dd>')
     return f"""{explanation}<p class="sub">{note}</p>
-<details class="scope" id="verify"><summary>Reproduce the tests and check the hashes</summary>
+<div id="verify">{checks}</div>
+<details class="scope"><summary>Reproduce the tests and check the hashes</summary>
 <div class="detail"><p>{checkout} Review the test code before running it. Use Python 3.12 and Docker on a disposable x86_64 Linux machine.
 Save <a href="behavior.json" download>behavior.json</a> in the generator root and put a local clone with the release tag and commit in <code>../{key}</code>.</p>
 <code class="recipe">python3 -m portal behavior verify --project {key} --git ../{key} --report behavior.json</code>
-<p>The container image may need to download before the tests can run.</p>
-<dl><dt>Container image</dt><dd><code>{e(report['image'])}</code></dd>
-<dt>Plan SHA-256</dt><dd><code>{_digest(report['plan_sha256'])}</code></dd></dl>
+<p>The container image may need to download before the tests can run. A matching replay can include failures or run errors.</p>
 <h3>Program hashes · SHA-256</h3><dl>{''.join(bindings)}</dl></div></details>"""
 
 
@@ -166,7 +152,6 @@ def _section(group, root, show_origins, answers):
 
 def render(report, answers=()):
     """Render only the fixed public fields of a verified report."""
-    require(report['schema']=='software-evidence/behavior/1', 'Unexpected behavior schema')
     project = pin(report['project'])
     groups = report['results']
     require(groups and len({(g['path'],g['function'],g['contract']) for g in groups})==len(groups),
@@ -188,7 +173,7 @@ def render(report, answers=()):
     name = e(project['name'])
     functions = 'one selected Python function' if len(groups)==1 else f'{len(groups)} selected Python functions'
     controls = 'one control case' if counts['controls']==1 else f"{counts['controls']} control cases"
-    css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS
+    css = Path(__file__).with_name('explorer.css').read_text(encoding='utf-8')+CSS+verification_page.CSS
     if proposed:
         css += '.cases tbody code{white-space:pre-wrap}.jump a span{font-size:.9rem}'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">

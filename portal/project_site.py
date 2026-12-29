@@ -67,12 +67,14 @@ def render(reports, *, nested=False, tests=None):
     records={}
     for key,report in sorted(reports.items()):
         projects.validate(report)
+        require(report['origin']==next(iter(reports.values()))['origin'],'Mixed workflow origins')
         p=report['project']
         require(key==p['id'],'Wrong project path')
         data={'report.json':encode(report),'agent.json':encode(project_agent.request(report))}
         answers=[]
         if key in tests:
             from . import behavior,behavior_page,behavior_agent,project_answer
+            require(tests[key]['origin']==report['origin'],'Behavior and source workflow origins differ')
             behavior.unpack(tests[key],report)
             data['behavior.json']=encode(tests[key])
             answers=project_answer.records(tests[key])

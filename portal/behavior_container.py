@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 
 from .core import BASE,decode,encode,require,sha
 
-IMAGE='python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd'
+PLATFORM='linux/amd64'
+PYTHON='3.12'
+IMAGE=f'python:{PYTHON}-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd'
 MODULES=('behavior_extract.py','behavior_cases.py','behavior_vectors.py','behavior_worker.py')
 RECIPE=f'''FROM {IMAGE}
 COPY *.py /worker/
@@ -40,7 +42,7 @@ def context(programs):
 def build(programs):
     with TemporaryDirectory() as tmp:
         image_id=Path(tmp)/'image'
-        subprocess.run(['docker','build','--platform=linux/amd64','--network=none',
+        subprocess.run(['docker','build','--platform='+PLATFORM,'--network=none',
                         '--iidfile',str(image_id),'-'],input=context(programs),check=True,timeout=240,
                        stdout=subprocess.DEVNULL)
         image=image_id.read_text('ascii').strip()
@@ -54,7 +56,7 @@ def run(image,target,source,reverse):
             'Source outside the approved file pin or limit')
     packet=encode(dict(target=target,source=base64.b64encode(source).decode('ascii'),reverse=reverse))
     name='behavior-'+secrets.token_hex(10)
-    cmd=['docker','run','--name',name,'--rm','--init','-i','--pull=never','--platform=linux/amd64',
+    cmd=['docker','run','--name',name,'--rm','--init','-i','--pull=never','--platform='+PLATFORM,
          '--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges',
          '--user=65534:65534','--pids-limit=16','--memory=320m','--cpus=1',
          '--ulimit','core=0:0','--tmpfs','/tmp:rw,noexec,nosuid,nodev,mode=1777,size=8m',image]

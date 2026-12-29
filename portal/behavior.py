@@ -6,12 +6,13 @@ import re
 import warnings
 
 from . import behavior_cases as templates, behavior_container as sandbox, behavior_extract as extract
-from . import projects, inventory_git, behavior_agent as agent
+from . import projects, inventory_git, behavior_agent as agent, project_identity as identity
+from .project_identity import origin
 from .core import BASE, DIGEST, OID, decode, encode, read, require, sha
 
-SCHEMA='software-evidence/behavior/1'
+SCHEMA='software-evidence/behavior/2'
 PLAN='software-evidence/behavior-plan/1'
-RECEIPT='software-evidence/behavior-run/1'
+RECEIPT='software-evidence/behavior-run/2'
 STATES={'P':'pass','F':'fail','E':'error'}
 FIELDS=agent.FIELDS
 LIMIT=32
@@ -186,10 +187,12 @@ def approved_sources(plan,p,entries):
     return {t['path']:sources[t['path']][1] for t in plan['targets']}
 
 
-def execute(plan,p,local=None,reverse=False):
+def execute(plan,p,local=None,reverse=False,*,checks=None):
     validate_plan(plan,p)
     paths={t['path'] for t in plan['targets']}
     sources=approved_sources(plan,p,release_files(p,local,paths))
+    if checks is not None:
+        checks.source_match()
     image=sandbox.build(plan['programs'])
     targets=plan['targets']
     codes={value:k for k,value in STATES.items()}
@@ -208,22 +211,10 @@ def execute(plan,p,local=None,reverse=False):
     return dict(plan_sha256=sha(encode(plan)),states=states)
 
 
-def origin():
-    env=os.environ
-    require(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_EVENT_NAME') in
-            ('push','schedule','workflow_dispatch','workflow_run') and
-            env.get('GITHUB_REF','').startswith('refs/heads/'), 'Unexpected workflow event')
-    return dict(repo=env['GITHUB_REPOSITORY'],revision=env['GITHUB_SHA'],
-                run=int(env['GITHUB_RUN_ID']),attempt=int(env['GITHUB_RUN_ATTEMPT']))
-
-
-def report(plan,execution,where=None):
+def report(plan,execution,where=None,*,observed_at=None):
     validate_plan(plan,plan['project'])
-    if where is not None:
-        projects._repo(where['repo'])
-        require(set(where)=={'repo','revision','run','attempt'} and re.fullmatch(OID,where['revision'])
-                and all(type(where[k]) is int and 0<where[k]<10**18 for k in ('run','attempt')),
-                'Invalid behavior test origin')
+    if observed_at is None:
+        observed_at=identity.now()
     require(set(execution)=={'plan_sha256','states'} and execution['plan_sha256']==sha(encode(plan))
             and type(execution['states']) is list,'Results are from a different test plan')
     results=[]
@@ -234,8 +225,10 @@ def report(plan,execution,where=None):
     rows=[c for group in results for c in group['cases']]
     counts={state:sum(c['outcome']==state for c in rows) for state in STATES.values()}
     counts.update(functions=len(results),cases=len(rows),controls=sum(c['control'] for c in rows))
-    return dict(schema=SCHEMA,project=plan['project'],origin=where,plan_sha256=execution['plan_sha256'],
-                programs=plan['programs'],image=plan['image'],results=results,counts=counts)
+    status='error' if counts['error'] else 'failed' if counts['fail'] else 'supported'
+    return dict(schema=SCHEMA,project=plan['project'],plan_schema=PLAN,plan_sha256=execution['plan_sha256'],
+                programs=plan['programs'],image=plan['image'],results=results,counts=counts,
+                **identity.metadata(where,observed_at,image=plan['image'],expectation=status))
 
 
 def unpack(data,source=None,plan=None):
@@ -253,7 +246,9 @@ def unpack(data,source=None,plan=None):
     codes={v:k for k,v in STATES.items()}
     states=[''.join(codes[c['outcome']] for c in t['cases']) for t in data['results']]
     result=dict(plan_sha256=data['plan_sha256'],states=states)
-    require(encode(report(plan,result,data['origin']))==encode(data),'Changed test results or definitions')
+    observed_at=identity.timestamp(data['observed_at'])
+    require(encode(report(plan,result,data['origin'],observed_at=observed_at))==encode(data),
+            'Changed test results or definitions')
     return result
 
 
@@ -279,23 +274,28 @@ def receipt(records,where,reverse=False):
         for group in measured['results']:
             print('Behavior',key,group['contract'],sha(encode([group['path'],group['function']]))[:16],
                   ' '.join(c['id']+'='+c['outcome'] for c in group['cases']),flush=True)
-        print('Behavior report SHA-256',key,sha(encode(measured)),measured['counts'],flush=True)
+        print('Behavior counts',key,measured['counts'],flush=True)
         if measured['counts']['error'] or measured['counts']['fail']:
             print('::warning::A behavioral check failed or could not run for',key)
-    return dict(schema=RECEIPT,origin=where,projects=items)
+    return dict(schema=RECEIPT,origin=where,generator_sha256=identity.generator_digest(),projects=items)
 
 
-def agreed(records,where,raw,digest):
+def agreed(records,where,raw,digest,*,observed_at=None):
     require(sha(raw)==digest,'Independent behavior runs disagreed')
     data=decode(raw)
-    require(encode(data)==raw and set(data)=={'schema','origin','projects'} and
-            data['schema']==RECEIPT and encode(data['origin'])==encode(where) and data['projects'].keys()==records.keys(),
+    require(encode(data)==raw and set(data)=={'schema','origin','generator_sha256','projects'}
+            and data['generator_sha256']==identity.generator_digest() and data['schema']==RECEIPT
+            and encode(data['origin'])==encode(where) and data['projects'].keys()==records.keys(),
             'Wrong behavioral test receipt or workflow attempt')
-    return {k:report(plan,data['projects'][k],where) for k,plan in records.items()}
+    return {k:report(plan,data['projects'][k],where,observed_at=observed_at) for k,plan in records.items()}
 
 
 def hosted(pins,directory):
     # Actions consumes the line delimiter of a single-line GITHUB_OUTPUT value.
-    # Restore that one LF for the canonical receipt hash. Never trim the payload.
+    # The primary job timestamps its envelope. Both jobs hash identical inner results.
     raw=os.environ['BEHAVIOR_TESTS'].encode()+b'\n'
-    return agreed(plans(pins,directory),origin(),raw,os.environ['BEHAVIOR_REPLAY'])
+    envelope=decode(raw)
+    require(encode(envelope)==raw and set(envelope)=={'observed_at','receipt'},
+            'Behavior outputs disagreed with the canonical envelope')
+    return agreed(plans(pins,directory),origin(),encode(envelope['receipt']),os.environ['BEHAVIOR_REPLAY'],
+                  observed_at=identity.timestamp(envelope['observed_at']))

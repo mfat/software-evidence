@@ -5,6 +5,7 @@ from unittest import TestCase
 
 from portal import behavior_agent as agent
 from portal.behavior_page import render
+from portal.project_identity import metadata
 from portal.core import decode, encode, sha
 from tests.test_behavior_page import _Links
 
@@ -25,11 +26,13 @@ def fixture():
     del fixed['proposal']
     fixed.update(function='address', contract='web-address', title='Address recognition')
     fixed['cases'][1]['outcome']='pass'
-    return dict(schema='software-evidence/behavior/1',
-                project=project,
-                origin=dict(repo='org/portal', revision='b'*40, run=201, attempt=3),
+    origin = dict(repo='org/portal',revision='b'*40,run=201,attempt=3)
+    image = 'python:slim@sha256:'+'4'*64
+    fields = metadata(origin,'2026-12-29T11:53:29+00:00',image=image,expectation='failed')
+    return dict(schema='software-evidence/behavior/2',project=project,**fields,
+                plan_schema='software-evidence/behavior-plan/1',
                 results=[fixed,group], programs={'portal/behavior.py':'3'*64},
-                image='python:slim@sha256:'+'4'*64, plan_sha256='5'*64,
+                image=image,plan_sha256='5'*64,
                 counts={'functions':2,'cases':4,'pass':3,'fail':1,'error':0,'controls':2})
 
 
@@ -63,7 +66,8 @@ class AgentBehaviorPage(TestCase):
 
     def test_local_pairs_remain_inspectable_without_a_hosted_origin(self):
         data=fixture()
-        data.update(origin=None,results=data['results'][1:],
+        fields=metadata(None,data['observed_at'],image=data['image'],expectation='failed')
+        data.update(**fields,results=data['results'][1:],
                     counts={'functions':1,'cases':2,'pass':1,'fail':1,'error':0,'controls':1})
         html=render(data).decode()
         self.assertIn('Local run',html)
@@ -73,6 +77,7 @@ class AgentBehaviorPage(TestCase):
 
     def test_template_only_page_has_no_proposal_links_or_labels(self):
         data=fixture()
+        data['verification']['expectation']='supported'
         data.update(results=data['results'][:1],
                     counts={'functions':1,'cases':2,'pass':2,'fail':0,'error':0,'controls':1})
         html=render(data).decode()

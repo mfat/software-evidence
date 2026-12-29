@@ -65,11 +65,12 @@ def clone_tag(root,project):
     require(projects.local_tag(root,project['tag'])==project['commit'],'Release tag moved')
 
 
-def check_file(report,clone,key,ident,digest):
+def check_file(report,clone,key,ident,digest,where):
     # Do not interpret any command, program, file path or option from the downloaded JSON.
     command=[sys.executable,'-B','-m','portal','projects','verify-answer',
              '--project',key,'--report',str(report),'--git',str(clone),
-             '--id',ident,'--expected',digest]
+             '--id',ident,'--expected',digest,
+             '--publication',f"{where['repo']}@{where['run']}.{where['attempt']}"]
     result=subprocess.run(command,cwd=BASE,stdout=subprocess.PIPE,
                           stdin=subprocess.DEVNULL,check=True,timeout=420)
     verdict=decode(result.stdout)
@@ -77,6 +78,10 @@ def check_file(report,clone,key,ident,digest):
             and verdict['source']=='match' and verdict['independent_digest']=='match'
             and verdict['replay']=='match','Answer replay did not match')
     require(verdict['status'] in ('supported','failed','error'),'Unexpected expectation status')
+    require(verdict['publication_check']=='match' and verdict['origin']==where
+            and verdict['verification']==dict(internal_consistency='match',independent_digest='match',
+                source_replay='match',behavioral_replay='match',expectation=verdict['status']),
+            'Incomplete replay verdicts')
     print('Reproduced',key,ident,'expectation',verdict['status'],'file SHA-256',digest,flush=True)
 
 
@@ -108,7 +113,7 @@ def replay(plans,where,manifest):
             clone=root/'release.git'
             clone_tag(clone,project)
             for ident,hashes in sorted(items.items()):
-                check_file(root/('answer-'+ident+'.json'),clone,key,ident,hashes['json'])
+                check_file(root/('answer-'+ident+'.json'),clone,key,ident,hashes['json'],where)
 
 
 def main():

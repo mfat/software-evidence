@@ -29,7 +29,7 @@ curl -fsSL https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.
 python3 -m portal behavior verify --project tvhplayer --git ../tvhplayer --report behavior.json
 ```
 
-Use `--expected HASH` to additionally check the original bytes against the “Behavior report SHA-256” value from the linked Actions jobs. The verifier uses the plan in the trusted checkout and reruns the cases in reverse order. Exit code zero means every outcome matched, including any failures. Check the counts as well. The local replay compares measurements. It cannot authenticate a claimed GitHub run by itself.
+Use `--expected HASH` to additionally check the original bytes against the “Behavior report SHA-256” value from the primary Actions job. The reverse job checks the same outcome data. The primary job records its completion time separately so clock differences cannot alter that comparison. See [the five checks](PROJECTS.md#read-the-five-checks) for the JSON output and optional publication pin. The verifier uses the plan in the trusted checkout and reruns the cases in reverse order. Exit code zero means every outcome matched, including any failures. Check the counts as well. The local replay compares measurements. It cannot authenticate a claimed GitHub run by itself.
 
 ## Ask any agent for new cases
 
@@ -123,7 +123,7 @@ python3 -m portal projects check --registry registry --site preview
 
 The run writes a report and exits nonzero if any expectation fails or a case errors. A failed assertion means the stated expectation was unmet. An error leaves the outcome unknown. Keep both visible. A local preview shows the supplied results as local. The site checker validates the files and calculations, while the behavior verifier reruns the cases.
 
-For standalone hosting follow [repository setup](PROJECTS.md) and choose [the opt-in workflow](examples/behavior-pages.yml). Commit registrations under `data/projects/` and adopted plans under `data/behavior/` with matching IDs. Other registered projects remain source-only. Each publication runs the approved tests twice in read-only jobs, once in reverse order. Both jobs must agree on all results, the plan and the workflow attempt. Disagreement or missing execution blocks the build. Matching failures and errors appear in the public report. A passing deployment alone says nothing about the test outcomes.
+For standalone hosting follow [repository setup](PROJECTS.md) and choose [the opt-in workflow](examples/behavior-pages.yml). Commit registrations under `data/projects/` and adopted plans under `data/behavior/` with matching IDs. Other registered projects remain source-only. Each publication runs the approved tests twice in read-only jobs, once in reverse order. Both jobs must agree on all results, the plan, generator hash and workflow attempt. The site builder checks its generator hash against both jobs. Disagreement or missing execution blocks the build. Matching failures and errors appear in the public report. A passing deployment alone says nothing about the test outcomes.
 
 ## Scope and safeguards
 

@@ -78,6 +78,12 @@ class PortableAnswer(TestCase):
             self.assertEqual(checked['replay'],'match')
             self.assertEqual(checked['answer'],record['answer'])
             self.assertEqual(checked['status'],'supported')
+            self.assertEqual(checked['verification'],dict(internal_consistency='match',
+                             source_replay='match',behavioral_replay='match',independent_digest='match',
+                             expectation='supported'))
+            for key in ('origin','generator','observed_at','environment','plan_schema','plan_sha256','scanner'):
+                self.assertEqual(checked[key],record[key])
+                self.assertEqual(record[key],core.read(root/'hidden-site/demo/behavior.json')[key])
             if docker:
                 print('Reproduced isolated answer in a fresh unrelated clone',ident,flush=True)
             with patch.object(behavior,'execute',side_effect=AssertionError('Bad record was executed')):
@@ -157,6 +163,6 @@ def split(value):
                 with self.subTest(field=field),self.assertRaises(ValueError):
                     self.answers.verify(*args)
             f.write_bytes(core.encode(original))
-            with patch.object(self.answers.inventory_git,'_git',return_value=b'c'*40), \
+            with patch.object(self.answers.identity.inventory_git,'_git',return_value=b'c'*40), \
                     self.assertRaisesRegex(ValueError,'exact generator commit'):
                 self.answers.verify(*args)

@@ -193,28 +193,41 @@ def diagnose(value):
                                      ('behavior-replay','digest','BEHAVIOR_REPLAY')]:
                 output=Path(temp)/job
                 os.environ.update(GITHUB_JOB=job,GITHUB_OUTPUT=str(output))
-                self.assertEqual(behavior_cli.actions(pins,temp),0)
+                with patch.object(b.identity,'checkout',return_value=self.where['revision']):
+                    self.assertEqual(behavior_cli.actions(pins,temp),0)
                 line,=output.read_text().splitlines()
                 name,value=line.split('=',1)
                 self.assertEqual(name,key)
                 os.environ[variable]=value
-            self.assertEqual(b.hosted(pins,temp),{'sample':b.report(self.plan,self.result,self.where)})
+            observed=decode(os.environ['BEHAVIOR_TESTS'].encode())['observed_at']
+            with patch.object(b.identity,'now',side_effect=AssertionError('Must retain worker time')):
+                self.assertEqual(b.hosted(pins,temp),{'sample':b.report(self.plan,self.result,self.where,
+                                                                       observed_at=observed)})
             for extra in (' ', '\n'):
                 with patch.dict(os.environ,BEHAVIOR_TESTS=os.environ['BEHAVIOR_TESTS']+extra):
                     with self.assertRaisesRegex(ValueError,'disagreed'):
                         b.hosted(pins,temp)
 
     def test_hosted_requires_configured_projects_and_this_exact_attempt(self):
-        message=dict(schema=b.RECEIPT,origin=self.where,projects=dict(sample=self.result))
-        raw=encode(message)
+        message=dict(schema=b.RECEIPT,origin=self.where,generator_sha256=b.identity.generator_digest(),
+                     projects=dict(sample=self.result))
+        observed='2026-12-29T01:02:03+00:00'
+        raw=encode(dict(receipt=message,observed_at=observed))
         hosted=dict(GITHUB_ACTIONS='true',GITHUB_EVENT_NAME='push',GITHUB_REF='refs/heads/main',
                     GITHUB_REPOSITORY=self.where['repo'],GITHUB_SHA=self.where['revision'],
-                    GITHUB_RUN_ID='91',GITHUB_RUN_ATTEMPT='1',BEHAVIOR_TESTS=raw.decode().removesuffix('\n'),BEHAVIOR_REPLAY=sha(raw))
+                    GITHUB_RUN_ID='91',GITHUB_RUN_ATTEMPT='1',BEHAVIOR_TESTS=raw.decode().removesuffix('\n'),BEHAVIOR_REPLAY=sha(encode(message)))
         with TemporaryDirectory() as temp,patch.dict(os.environ,hosted,clear=True):
             path=Path(temp)/'sample.json'
             path.write_bytes(encode(self.plan))
             pins={'sample':self.p}
-            self.assertEqual(b.hosted(pins,temp),{'sample':b.report(self.plan,self.result,self.where)})
+            observed=decode(os.environ['BEHAVIOR_TESTS'].encode())['observed_at']
+            with patch.object(b.identity,'now',side_effect=AssertionError('Must retain worker time')):
+                self.assertEqual(b.hosted(pins,temp),{'sample':b.report(self.plan,self.result,self.where,
+                                                                       observed_at=observed)})
+            for invalid in (None,'yesterday','2026-12-29T01:02:03','2026-12-29T01:02:03+02:00'):
+                bad=encode(dict(receipt=message,observed_at=invalid)).decode().removesuffix('\n')
+                with patch.dict(os.environ,BEHAVIOR_TESTS=bad),self.assertRaises(ValueError):
+                    b.hosted(pins,temp)
             for key,value in [('GITHUB_REPOSITORY','other/mirror'),('GITHUB_SHA','9'*40),
                               ('GITHUB_RUN_ID','92'),('GITHUB_RUN_ATTEMPT','2'),
                               ('GITHUB_EVENT_NAME','pull_request'),('GITHUB_REF','refs/tags/v3')]:
@@ -222,7 +235,7 @@ def diagnose(value):
                     b.hosted(pins,temp)
             for wrong in [dict(origin=dict(self.where,attempt=True)),
                           dict(projects={}),dict(projects=dict(unregistered=self.result)),
-                          dict(schema='unknown'),dict(instructions='unexpected')]:
+                          dict(generator_sha256='0'*64),dict(schema='unknown'),dict(instructions='unexpected')]:
                 other=encode(dict(message,**wrong))
                 with self.assertRaises(ValueError):
                     b.agreed(self.records,self.where,other,sha(other))

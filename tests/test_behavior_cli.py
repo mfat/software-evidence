@@ -1,6 +1,7 @@
 """Use the public interface with an unrelated tagged repository and a known defect."""
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -75,12 +76,29 @@ class GeneratedBehaviorCLI(unittest.TestCase):
             self.assertEqual(report['counts'],dict(functions=2,cases=20,controls=8,**{'pass':16,'fail':4,'error':0}))
             self.assertEqual([c['id'] for c in report['results'][0]['cases'] if c['outcome']=='fail'],
                              ['empty','path','other-scheme','embedded'])
-            self.invoke('behavior','verify',*selected,'--report',path,'--expected',core.sha(path.read_bytes()))
+            replay=json.loads(self.invoke('behavior','verify',*selected,'--report',path,
+                                          '--expected',core.sha(path.read_bytes())))
+            self.assertEqual(replay['verification'],dict(internal_consistency='match',
+                             source_replay='match',behavioral_replay='match',independent_digest='match',
+                             expectation='failed'))
+            self.assertEqual(report['environment']['platform'],'linux/amd64')
+            self.assertEqual(report['observed_at'],replay['observed_at'])
+            self.assertEqual(report['plan_schema'],plan['schema'])
+            self.assertEqual(report['verification']['behavioral_replay'],'not_run')
+            with patch.object(behavior.sandbox,'build',side_effect=FileNotFoundError('private directory')):
+                stopped=json.loads(self.invoke('behavior','verify',*selected,'--report',path,status=1))
+            self.assertNotIn('private directory',str(stopped))
+            self.assertEqual(stopped['verification'],dict(replay['verification'],
+                             behavioral_replay='unavailable',independent_digest='not_supplied'))
             self.invoke('projects','build',*reg,'--git','example='+str(clone),'--local-results',results,
                         '--plans',plans,'--out',site)
             self.invoke('projects','check',*reg,'--site',site)
             sources,tests=project_site.read_site(site,with_tests=True)
             self.assertEqual(tests,{'example':report})
+            where=dict(repo='example/guide',revision='b'*40,run=245,attempt=1)
+            other=behavior.report(plan,behavior.unpack(report),where)
+            with self.assertRaisesRegex(ValueError,'origins differ'):
+                project_site.render(sources,tests={'example':other})
             self.assertEqual(0,sources['example']['release']['counts']['calls'])
             pin=core.build(combined,*core.load(),repositories=sources,behavior_tests=tests)
             self.assertEqual(core.verify(combined,pin)['recorded_behavior'],{'example':report['counts']})
@@ -91,3 +109,4 @@ class GeneratedBehaviorCLI(unittest.TestCase):
             path.write_bytes(core.encode(report))
             msg=self.invoke('behavior','verify',*selected,'--report',path,status=1)
             self.assertIn('Local results differ',msg)
+            self.assertEqual(json.loads(msg)['verification']['behavioral_replay'],'mismatch')

@@ -1,9 +1,8 @@
 """The repository report commands work without any application-specific evidence."""
 import json
-import subprocess
 from pathlib import Path
 
-from . import projects, project_site, project_agent
+from . import projects, project_site, project_agent, project_identity as identity
 from .core import DATA, encode, decode, read, require, sha
 
 
@@ -27,6 +26,7 @@ def parser(actions):
     check.add_argument('--site',type=Path,required=True)
     check.add_argument('--replay',action='store_true',help='Fetch the same public commits and repeat every scan')
     for p in (build,check):
+        p.add_argument('--actions',action='store_true',help='Bind source reports to this GitHub Actions attempt')
         p.add_argument('--with-behavior',action='store_true',help='Check two matching Actions results')
         p.add_argument('--plans',type=Path,default=DATA/'behavior')
     build.add_argument('--local-results',type=Path,help='Include local behavior reports named ID.json')
@@ -35,6 +35,7 @@ def parser(actions):
     verify=commands.add_parser('verify',help='Reproduce both revisions or one call from a clone')
     verify.add_argument('--git',type=Path,required=True)
     verify.add_argument('--project',required=True)
+    verify.add_argument('--registry',type=Path,help='Also require the exact registered release and roots')
     answer=commands.add_parser('verify-answer',help='Recheck a tagged function in Docker using a trusted plan')
     answer.add_argument('--project',required=True)
     answer.add_argument('--git',type=Path,required=True)
@@ -44,6 +45,8 @@ def parser(actions):
     answer.add_argument('--report',type=Path,required=True,help='Downloaded answer JSON')
     answer.add_argument('--expected',help='Independent SHA-256 of the downloaded file')
     export=commands.add_parser('request',help='Prepare a source-only request for any agent')
+    for p in (verify,answer):
+        p.add_argument('--publication',metavar='OWNER/REPO@RUN.ATTEMPT',help='Require this hosted publication')
     for p in (export,verify):
         p.add_argument('--id',help='Full source call ID')
     reply=commands.add_parser('proposal',help='Check a local proposal against the exact request')
@@ -81,15 +84,37 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out,tests=None):
+def _build(pins,clones,out,tests=None,origin=None):
     reports={}
     for key,p in sorted(pins.items()):
         local=clones.get(key)
         s=projects.observe(p,local)
-        report=reports[key]=projects.collect(p,s,local)
+        report=reports[key]=projects.collect(p,s,local,origin=origin)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
     return project_site.save(out,reports,tests)
+
+
+def _verify(args,checks):
+    if args.operation=='verify-answer':
+        from . import behavior, project_answer
+        checks.error='Missing or invalid local registration or approved plan'
+        pins=projects.registry(args.registry)
+        plans=behavior.plans(pins,args.plans)
+        return project_answer.verify(args.report,args.id,pins[args.project],plans[args.project],
+                                     args.git,checks=checks)
+    raw=args.report.read_bytes()
+    checks.digest(raw)
+    report=decode(raw)
+    require(raw==encode(report),'Use the original canonical report')
+    registration=None
+    if args.registry is not None:
+        checks.error='Missing or invalid local registration'
+        registration=projects.registry(args.registry)[args.project]
+    else:
+        checks.summary['registry']='not_supplied'
+    checks.error='Check record format, generator files and project'
+    return projects.verify(report,args.project,args.git,args.id,checks=checks,registration=registration)
 
 
 def main(args):
@@ -104,21 +129,15 @@ def main(args):
             result['manifest_sha256']=_build({p['id']:p},{p['id']:args.git},args.out)
         args.registry.mkdir(parents=True,exist_ok=True)
         result.update(_write(target,(json.dumps(p,indent=2,ensure_ascii=False)+'\n').encode()))
-    elif op=='verify-answer':
-        from . import behavior, project_answer
-        pins=projects.registry(args.registry)
-        plans=behavior.plans(pins,args.plans)
-        require(args.project in plans,'Missing approved plan for this project')
-        try:
-            result=project_answer.verify(args.report,args.id,pins[args.project],
-                                         plans[args.project],args.git,args.expected)
-        except subprocess.SubprocessError as exc:
-            raise ValueError('Isolated replay failed. No answer was verified.') from exc
+    elif op in ('verify','verify-answer'):
+        return identity.verify_cli(args,_verify,behavioral=op=='verify-answer')
     elif op=='build':
         pins=projects.registry(args.registry)
         clones={} if args.fetch else _clones(pins,args.git)
         from . import behavior
         require(not (args.with_behavior and args.local_results),'Choose one source of test results')
+        where=identity.origin() if args.actions or args.with_behavior else None
+        identity.check_revision(where)
         tests={}
         if args.with_behavior:
             tests=behavior.hosted(pins,args.plans)
@@ -128,22 +147,28 @@ def main(args):
                 require(saved['origin'] is None,'Expected local behavior results')
                 behavior.unpack(saved,plan=plan)
                 tests[k]=saved
-        result=dict(manifest_sha256=_build(pins,clones,args.out,tests))
+        result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where))
     elif op=='check':
         pins=projects.registry(args.registry)
         reports,tests=project_site.read_site(args.site,pins,with_tests=True)
+        if args.actions or args.with_behavior:
+            where=identity.origin()
+            identity.check_revision(where)
+            require(all(r['origin']==where for r in reports.values()),'Wrong source workflow attempt')
         if args.with_behavior:
             from . import behavior
             require(tests==behavior.hosted(pins,args.plans),'Behavior test replay mismatch')
         result=dict(site='match',git='not_run',projects=sorted(reports))
+        if tests:
+            result['behavior']={k:dict(verification=r['verification'],counts=r['counts'],
+                publisher_worker_agreement='match' if args.with_behavior else 'not_checked')
+                for k,r in tests.items()}
         if args.replay:
             result['verified']=[projects.verify(report,k) for k,report in reports.items()]
             result['git']='match'
     else:
         report=_load_report(args)
-        if op=='verify':
-            result=projects.verify(report,args.project,args.git,args.id)
-        elif op=='request':
+        if op=='request':
             result=_write(args.out,encode(project_agent.request(report,args.id)))
         elif op=='proposal':
             raw=args.request.read_bytes()

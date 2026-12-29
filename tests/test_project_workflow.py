@@ -8,8 +8,8 @@ WORKFLOW = (ROOT/'examples/repository-pages.yml').read_text(encoding='utf-8')
 HEADER, JOBS = WORKFLOW.split('\njobs:\n')
 BUILD, DEPLOY = JOBS.split('\n  deploy:\n')
 GATE = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
-GENERATE = 'python3 -B -m portal projects build --registry data/projects --fetch --out public'
-REPLAY = 'python3 -B -m portal projects check --registry data/projects --site public --replay'
+GENERATE = 'python3 -B -m portal projects build --registry data/projects --fetch --out public --actions'
+REPLAY = 'python3 -B -m portal projects check --registry data/projects --site public --replay --actions'
 
 
 class RepositoryPages(TestCase):

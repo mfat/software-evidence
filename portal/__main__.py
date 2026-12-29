@@ -124,6 +124,10 @@ def main():
                     require({k:r['project'] for k,r in actual.items()}==projects.registry(DATA/'projects'),
                             'Published registry mismatch')
                     from . import behavior
+                    from . import project_identity
+                    where=project_identity.origin()
+                    project_identity.check_revision(where)
+                    require(all(r['origin']==where for r in actual.values()),'Wrong source workflow attempt')
                     measured=project_site.restore_tests(site_files,project_site.PREFIX)
                     trusted=behavior.hosted(projects.registry(DATA/'projects'),DATA/'behavior')
                     require(measured==trusted,'Published outcomes differ from the replayed tests')

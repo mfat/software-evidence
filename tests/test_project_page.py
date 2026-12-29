@@ -8,6 +8,7 @@ import re
 from unittest import TestCase
 
 from portal import project_page, project_scan
+from portal.project_identity import metadata
 from portal.core import decode, encode
 
 
@@ -47,7 +48,9 @@ class ProjectPage(TestCase):
         branch = project_scan.scan('example','b'*40,[
             entry(self.path,b'print("different")\n'),
             entry('src/new.py',b'def child():\n    open("sensitive-path")\n')])
-        self.report = dict(project=self.project,snapshot=self.snapshot,release=release,branch=branch,
+        fields = metadata(None,self.snapshot['checked_at'])
+        self.report = dict(schema='software-evidence/project/2',**fields,
+                           project=self.project,snapshot=self.snapshot,release=release,branch=branch,
                            changes=dict(added=['src/new.py'],removed=['src/empty.c','src/bad.py'],modified=[self.path]))
 
     def render(self):

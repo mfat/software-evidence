@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from . import verification_page
 from .architecture import CATEGORIES, RULES
 from .core import DIGEST, OID, PROJECT, require
 from .project_agent import request
@@ -163,7 +164,7 @@ def render(report,tests=None,answers=()):
                 'Unexpected answer link')
         links=''.join(f'<li><a href="answer-{a["id"]}.html">{e(a["question"])}</a> · '
                       f'<a href="answer-{a["id"]}.json" download>JSON</a></li>' for a in answers)
-        runtime+=f'<section><h2>Answers you can reproduce</h2><ul>{links}</ul></section>'
+        runtime+=f'<div><h2>Answers you can reproduce</h2><ul>{links}</ul></div>'
     packet = request(report)
     agent_label = 'Download agent request' if packet['record'] else 'Empty agent queue'
     agent = (f'<p>Use the agent request to propose a test for <a href="#{packet["record"]["id"]}">'
@@ -181,10 +182,10 @@ def render(report,tests=None,answers=()):
         titles = {'release':f'Selected tag · {tag} and {label}'}
     links = ''.join(f'<a href="#{k}">{v}</a>' for k,v in titles.items())
     views = ''.join(_revision(k,v,report[k],changes,root,verify) for k,v in titles.items())
-    css = (HERE/'explorer.css').read_text(encoding='utf-8') + CSS
+    css = (HERE/'explorer.css').read_text(encoding='utf-8') + CSS + verification_page.CSS
     js = (HERE/'project_page.js').read_text(encoding='utf-8')
     digest = b64encode(hashlib.sha256(js.encode()).digest()).decode()
-    checked = e(snap['checked_at'].replace('T',' ').replace('+00:00',' UTC'))
+    checks,checkout,_ = verification_page.panel(report,'project')
     roots = 'Repository root' if project['roots']==['.'] else ', '.join(map(e,project['roots']))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
@@ -193,18 +194,22 @@ def render(report,tests=None,answers=()):
 <header><nav><a href="../index.html" class="home">← Repository reports</a>
 <a href="agent.json" download>{agent_label} ↓</a><a class="download" href="report.json" download>Report JSON ↓</a></nav></header>
 <main><div class="row heading"><h1>{name}</h1><span class="tags"><span>Source only</span></span></div>
-<div class="revision"><a href="{root}">{repo}</a> · Checked {checked}</div>
+<div class="revision"><a href="{root}">{repo}</a></div>
 <p class="intro">Explore where the code calls external services and system APIs.
 This scan runs no application tests and issues no TRUST.md declaration.</p>
 <p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>{runtime}
 <details class="scope"><summary>Changes from release to {compared} · {stats}</summary>
 <p>These counts cover files in scope. A change to a file can leave individual calls untouched.</p>
 <div class="paths">{files or '<p>No file differences in scope.</p>'}</div></details>
+{checks}
 <details class="scope"><summary>Scope and how to verify</summary>
 <p>Selected paths · {roots}</p>
 <p>Only .py, .c and .h files are eligible. The scan excludes tests, test, scripts, .venv, venv, node_modules and __pycache__ directories.</p>
 <p>The scanner checks Python syntax trees and direct C calls in source files and headers. It can include inactive branches, miss indirect calls or mistake a method name for an unrelated API. Files with no matches and skipped files appear in each file list.</p>
-<p>Download report.json. From the evidence repository, use a local Git clone at ../{key} containing both commits. To check one call, expand its verification instructions.</p>
+<p>{checkout} Use the recorded operating system, architecture and Python version.
+Save <a href="report.json" download>report.json</a> in the generator root. Use a local Git clone in <code>../{key}</code> with the selected tag and both commits.
+If your trusted registration is in the standard location, add <code>--registry data/projects</code> to check the release and paths.
+To check one call, expand its verification instructions.</p>
 <code class="recipe">{verify}</code>{agent}
 <p>To ask an agent for test inputs and predicted answers, start with a supported Python function.
 The following command lists candidates without executing them. Use the matching registration in the generator.</p>

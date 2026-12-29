@@ -10,7 +10,7 @@
 
 [Reproduce one answer](PROJECTS.md#reproduce-one-answer) · [Generate reusable behavior tests](BEHAVIOR.md) · [Ask any agent for new cases](BEHAVIOR.md#ask-any-agent-for-new-cases) · [Inspect TVHplayer’s test results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) · [Download JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.json)
 
-One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across all three projects. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below.
+One configuration per repository selects a public GitHub tag, exact commit and source roots. The same scanner reads Python and C across all three projects. Compare versions, inspect calls, reproduce a finding and prepare a test proposal for any agent. The portable site can run independently of the curated evidence below. Each report names the tools and environment that produced it. [Read the five checks](PROJECTS.md#read-the-five-checks) to distinguish a reproduced measurement from a passing test.
 
 ```sh
 python3 -m portal projects add OWNER/REPO --registry my-projects --out preview-site
