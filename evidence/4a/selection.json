@@ -1,0 +1,40 @@
+{
+  "schema": "software-evidence/onboarding-selection/1",
+  "date": "2026-12-29",
+  "scope": "Independent, source-only staging exercise. Neither upstream project participates or endorses these reports.",
+  "generator": {
+    "repo": "mfat/software-evidence",
+    "revision": "4e6c4fe44f0f8faa9675d273013f9fae9884e1e4",
+    "portal_tree": "b54ff279836610046977bff8686a196009567379",
+    "guide": "PROJECTS.md",
+    "guide_blob": "c03d0743c0c56eae30e16fccf60f99573d794d5f"
+  },
+  "choice": "Use the highest numeric stable tags listed at selection for two widely used tools maintained outside the publisher's repositories. Choose their primary implementation directories before running the scanner. Keep both pins regardless of coverage.",
+  "projects": [
+    {
+      "id": "pip",
+      "repo": "pypa/pip",
+      "name": "pip",
+      "tag": "26.3.1",
+      "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+      "roots": [
+        "src/pip/_internal"
+      ]
+    },
+    {
+      "id": "redis",
+      "repo": "redis/redis",
+      "name": "Redis",
+      "tag": "8.12.2",
+      "commit": "048c952b2e2625af56ed152431a18556804a322d",
+      "roots": [
+        "src"
+      ]
+    }
+  ],
+  "languages": {
+    "pip": "python",
+    "redis": "c"
+  },
+  "target": "Start each route with an empty registry and a clean generator checkout. Register both with the guide, build one combined standalone site, validate it against its own registry and compare release inventories. Keep unsupported and skipped inputs visible. No application execution, publisher declarations or Pages deployment of the trial sites."
+}
