@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 3A.** Publish two releases and a correction in a disposable nested Pages site. Check the original URLs and bytes against an independent manifest and show a missing release as unavailable.
+**Next work item · 3B.** Compare releases by question and component. Trace one public issue to its fix, the first release containing it and any regression check.
 
 ## Release decision
 
@@ -12,7 +12,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | --- | --- | --- | --- |
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
-| 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
+| 3 | A maintainer can preserve and correct answers across releases | [3A passed](evidence/milestone-3a.json) · 3B next | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
 
@@ -163,13 +163,39 @@ python3 -B -S -m portal projects check --registry data/projects --paths data/pat
 python3 -B -S -m tools.check_paths --site path-site --check evidence/milestone-2c.json
 ```
 
-For each publication, use the GitHub run on the two pages. The [final job](.github/workflows/pages.yml) checks downloaded HTML and JSON against the build digests and [replays both paths](tools/replay_paths.py) in fresh repositories. A missing or failed replay reopens 2C. The branch comparison covers whole modules and package initializers. An unrelated edit inside one of them can trigger review. The trace assumes imports resolve as written. It establishes no execution, successful file replacement or network activity. Preserving old answers through upgrades and corrections remains open under 3A.
+For each publication, use the GitHub run on the two pages. The [final job](.github/workflows/pages.yml) checks downloaded HTML and JSON against the build digests and [replays both paths](tools/replay_paths.py) in fresh repositories. A missing or failed replay reopens 2C. The branch comparison covers whole modules and package initializers. An unrelated edit inside one of them can trigger review. The trace assumes imports resolve as written. It establishes no execution, successful file replacement or network activity. See 3A for the subsequent release preservation exercise.
 
 ## 3. Preserve evidence across upgrades
 
-- [ ] **3A · Publish twice and correct once.** In a disposable nested Pages site, publish release A, then B, then correct a statement about B. Retrieve every immutable A and original B record, test definition, result and supporting link by its old URL. Compare bytes with a separately saved manifest. Show the correction and both versions. Keep a missing release visibly unavailable.
+- [x] **3A · Publish twice and correct once.** In a disposable nested Pages site, publish release A, then B, then correct a statement about B. Retrieve every immutable A and original B record, test definition, result and supporting link by its old URL. Compare bytes with a separately saved manifest. Show the correction and both versions. Keep a missing release visibly unavailable.
 - [ ] **3B · Explain change.** Compare releases by question and component. Show one already-public issue, the change addressing it, evidence of the first release containing the change and the regression check or its absence. A closed issue alone cannot prove a release contains a fix. A changed dependency opens a review item. Old observations retain their original date.
 - [ ] **3C · Fail safely.** Exercise an unavailable provider, moved tag, mismatched worker results and a changed public file. Confirm the last good publication stays recoverable. Show its last successful check and a visible stale or unknown state. Verify deployed bytes for both standalone workflows. Demonstrate restoring a known-good artifact and rechecking the original hashes after a bad deployment.
+
+### 3A evidence · 29 December 2026
+
+[Live history](https://mfat.github.io/software-evidence/releases/) · [Catalog](https://mfat.github.io/software-evidence/releases/catalog.json) · [Three publication checks](evidence/milestone-3a.json) · [Guide](RELEASES.md) · [Original measurement run](https://github.com/mfat/software-evidence/actions/runs/52511406300) · [Two worker records](evidence/3a/measurements.json)
+
+The portable site originally replaced its current answer on rebuild. A separate archive at `releases/` now retains each published version. The rehearsal used TVHplayer’s `stream_path` at two real tags without changing the app or its registration. Both tags have identical bytes for the selected file. Each release still has its own commit, test plan, source report and answer. Two read-only workers ran the same synthetic RTSP example and control in opposite orders.
+
+| Published page | Tested revision | Pages run | Immutable URLs checked | Retained checks |
+| --- | --- | --- | --- | --- |
+| [A · v4.9.0](https://mfat.github.io/software-evidence/releases/versions/e8dfd3d3b4cfd969a05b941a732f828d2742d3552a4892e3f04916e76f06e4ca/index.html) | [456fe72](https://github.com/mfat/software-evidence/commit/456fe7226862e5f3ef2b19fd4ca7a12ea4489d67) | [52512142206](https://github.com/mfat/software-evidence/actions/runs/52512142206) | [9 of 9](https://github.com/mfat/software-evidence/actions/runs/52512142206/job/162462205039) | [Hashes](evidence/3a/manifest-a.json) · [URL check](evidence/3a/published-a.json) |
+| [B · v4.9.1](https://mfat.github.io/software-evidence/releases/versions/b32b31debc5d1cdc8e19d0286472d84146fe43aaf265493e875adf0ebdd15158/index.html) | [786e821](https://github.com/mfat/software-evidence/commit/786e82189de18963ee02807db298b4b3d09577d8) | [52512813728](https://github.com/mfat/software-evidence/actions/runs/52512813728) | [18 of 18](https://github.com/mfat/software-evidence/actions/runs/52512813728/job/162464274457) | [Hashes](evidence/3a/manifest-b.json) · [URL check](evidence/3a/published-b.json) |
+| [Correction to B](https://mfat.github.io/software-evidence/releases/versions/5296d8261b9d8da810f8041ddeaad08f1b54d29d3a768c85161f2aafc9e80892/index.html) | [c4c7b47](https://github.com/mfat/software-evidence/commit/c4c7b4701bcbbac083674173442612ef8186174d) | [52513495344](https://github.com/mfat/software-evidence/actions/runs/52513495344) | [27 of 27](https://github.com/mfat/software-evidence/actions/runs/52513495344/job/162467028192) | [Hashes](evidence/3a/manifest-c.json) · [URL check](evidence/3a/published-c.json) |
+
+Each publication had a separately retained manifest before deployment. Each saved URL check fetched the immutable HTTPS paths without redirects or query parameters. After the correction all 18 original files were still byte-identical, including both original pages. The nine additional files are the correction. Its statement and page changed. All seven supporting JSON documents and the original observation time stayed identical to B. The corrected statement describes what the helper returned. The check did not observe a network stream or a server log. The history and catalog both report no archived answer for v4.8.0.
+
+The final job repeated both original source reports and isolated tests from the public files, fresh release tags and the [original generator](https://github.com/mfat/software-evidence/commit/4b012cdab31b2194da982625900a7d0cb1fb9997). All 470 tests passed on a clean export of the correction revision. The offline baseline and TRUST.md reference checks passed. Negative tests cover missing files, stale correction targets, changed plans, mismatched outcomes and a rewritten page. Verification now also compares the outcomes with each worker and checks the retained index and catalog hashes.
+
+Use Python 3.12 in the repository checkout containing the three receipts. The first two commands work offline. The third reads the public files. [Full measurement replay](RELEASES.md#reproduce-the-archived-measurements) also needs Git and Docker.
+
+```sh
+python3 -B -S -m portal releases build --archive data/releases --out history-check
+python3 -B -S -m tools.verify_release_trial --site history-check
+python3 -B -S -m tools.check_release_urls --base https://mfat.github.io/software-evidence/releases/ --manifest evidence/3a/manifest-a.json --manifest evidence/3a/manifest-b.json --manifest evidence/3a/manifest-c.json
+```
+
+The exercise covers one question and two tags. The archive is opt-in and currently accepts paired Python answers. The publisher controls the site, workers and example manifests. Keep a copy of the hashes under separate control to detect a simultaneous rewrite. Stage 3 remains open for release comparisons in 3B and recovery in 3C.
 
 ## 4. Prove another project can adopt it
 
