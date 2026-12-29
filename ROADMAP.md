@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 3B.** Compare releases by question and component. Trace one public issue to its fix, the first release containing it and any regression check.
+**Next work item · 3C.** Exercise publication failures and demonstrate recovery of the last good evidence.
 
 ## Release decision
 
@@ -12,7 +12,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | --- | --- | --- | --- |
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
-| 3 | A maintainer can preserve and correct answers across releases | [3A passed](evidence/milestone-3a.json) · 3B next | A two-release publication, a correction, stale data and a recovery drill |
+| 3 | A maintainer can preserve and correct answers across releases | [3A](evidence/milestone-3a.json) and [3B](evidence/milestone-3b.json) passed · 3C next | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
 | 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
 
@@ -168,7 +168,7 @@ For each publication, use the GitHub run on the two pages. The [final job](.gith
 ## 3. Preserve evidence across upgrades
 
 - [x] **3A · Publish twice and correct once.** In a disposable nested Pages site, publish release A, then B, then correct a statement about B. Retrieve every immutable A and original B record, test definition, result and supporting link by its old URL. Compare bytes with a separately saved manifest. Show the correction and both versions. Keep a missing release visibly unavailable.
-- [ ] **3B · Explain change.** Compare releases by question and component. Show one already-public issue, the change addressing it, evidence of the first release containing the change and the regression check or its absence. A closed issue alone cannot prove a release contains a fix. A changed dependency opens a review item. Old observations retain their original date.
+- [x] **3B · Explain change.** Compare releases by question and component. Show one already-public issue, the change addressing it, evidence of the first release containing the change and the regression check or its absence. A closed issue alone cannot prove a release contains a fix. A changed dependency opens a review item. Old observations retain their original date.
 - [ ] **3C · Fail safely.** Exercise an unavailable provider, moved tag, mismatched worker results and a changed public file. Confirm the last good publication stays recoverable. Show its last successful check and a visible stale or unknown state. Verify deployed bytes for both standalone workflows. Demonstrate restoring a known-good artifact and rechecking the original hashes after a bad deployment.
 
 ### 3A evidence · 29 December 2026
@@ -195,7 +195,28 @@ python3 -B -S -m tools.verify_release_trial --site history-check
 python3 -B -S -m tools.check_release_urls --base https://mfat.github.io/software-evidence/releases/ --manifest evidence/3a/manifest-a.json --manifest evidence/3a/manifest-b.json --manifest evidence/3a/manifest-c.json
 ```
 
-The exercise covers one question and two tags. The archive is opt-in and currently accepts paired Python answers. The publisher controls the site, workers and example manifests. Keep a copy of the hashes under separate control to detect a simultaneous rewrite. Stage 3 remains open for release comparisons in 3B and recovery in 3C.
+The exercise covers one question and two tags. The archive is opt-in and currently accepts paired Python answers. The publisher controls the site, workers and example manifests. Keep a copy of the hashes under separate control to detect a simultaneous rewrite. See 3B for the subsequent comparison.
+
+### 3B evidence · 29 December 2026
+
+[Compare releases](https://mfat.github.io/software-evidence/releases/compare.html) · [Report JSON](https://mfat.github.io/software-evidence/releases/compare.json) · [Retained result](evidence/milestone-3b.json) · [Reproduction guide](RELEASES.md#compare-two-releases)
+
+Tested [3aedbb4](https://github.com/mfat/software-evidence/commit/3aedbb439074a5329b226e59adcbaf2c32d2d03b) in [publication 52517620311](https://github.com/mfat/software-evidence/actions/runs/52517620311). The [build](https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162479349827) passed all 495 tests and the TRUST.md validator, and replayed the public inventory from fresh Git tags. The [public check](https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162480452872) matched the comparison page, comparison JSON and issue trace to the build. The [archive replay](https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162480584262) retained all 27 original URLs and reproduced both prior measurements. A second direct download matched all five files in the retained result, including the two current indexes. The retained result also lists the expected hashes after a spacing and screen reader adjustment to the comparison page. Only its HTML and the catalog that pins it changed.
+
+- **Recording indicator.** [TVHplayer #52](https://github.com/mfat/tvhplayer/issues/52) → [fix 610ae74](https://github.com/mfat/tvhplayer/commit/610ae743916470366739d5542a9226807c09dc60) → [v4.6.0](https://github.com/mfat/tvhplayer/releases/tag/v4.6.0) → [regression test](https://github.com/mfat/tvhplayer/blob/f8efbeafea677fec7267e647336f0ade1651c6b1/tests/test_pyqt6_ui.py#L3783-L3831). All 19 earlier public stable GitHub releases through [v4.5.0](https://github.com/mfat/tvhplayer/releases/tag/v4.5.0) lack this commit. The signal connection, new handler and complete test definition match the fix at the release. The test was present. The source verifier did not execute it.
+- **Open reviews.** The source, test module and accessibility dependency changed. The badge [uses the helper](https://github.com/mfat/tvhplayer/blob/f8efbeafea677fec7267e647336f0ade1651c6b1/tvhplayer/player_bar.py#L707-L723). The helper file changed only in its keyboard help. The review records flag whole-file changes and link both revisions. No source edit automatically establishes a failure.
+- **Stream path.** The separate [archived comparison](https://mfat.github.io/software-evidence/releases/compare.html#tests) shows matching example and control outcomes in v4.9.0 and v4.9.1. The original observations remain 11:31:51 and 11:31:52 UTC on 29 December. The correction has its own publication time. Changing a test input or component makes the pair incomparable. A changed dependency can open a review even when both checks pass.
+- **Negative checks.** [Git fixtures](tests/test_issue_trace.py) reject changed tags, a similar issue number, an omitted intervening release, ambiguous publication order, a reverted edit and a partial test. [Comparison tests](tests/test_release_pair.py) cover missing evidence, errors, changed expectations and supporting inputs. [Publication tests](tests/test_release_changes.py) cover wrong projects, altered records and a mismatched independent digest.
+
+From the tested revision, use Python 3.12 and Git. The first command contacts GitHub. The other two work offline.
+
+```sh
+python3 -B -S -m portal releases verify-trace --record data/releases/trace.json --expected ef9d0b29aa5f34f9695b2e5180599fbfb5ced8c24f8b67dc65c54e3f172c4dd5 --fetch
+python3 -B -S -m portal releases compare --archive data/releases --before v4.9.0 --after v4.9.1 --trace data/releases/trace.json
+python3 -B -S -m unittest tests.test_issue_trace tests.test_release_pair tests.test_change_page tests.test_release_changes
+```
+
+The publisher selects the issue and supporting files. This proof covers the exact commit, selected lines and currently listed stable releases. It cannot exclude an earlier equivalent change or a deleted release. Capturing another test definition currently requires a top-level Python test with an assertion. Stage 3 remains open for the failure and recovery drill in 3C.
 
 ## 4. Prove another project can adopt it
 

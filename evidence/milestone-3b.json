@@ -1,0 +1,178 @@
+{
+  "schema": "software-evidence/milestone-3b/1",
+  "revision": "3aedbb439074a5329b226e59adcbaf2c32d2d03b",
+  "tree": "5885ec70528548eca4e2f3131613d508e66568e9",
+  "workflow": "https://github.com/mfat/software-evidence/actions/runs/52517620311",
+  "jobs": {
+    "build": "https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162479349827",
+    "verify_live": "https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162480452872",
+    "replay": "https://github.com/mfat/software-evidence/actions/runs/52517620311/job/162480584262"
+  },
+  "tests": 495,
+  "earlier_archive_files_matched": 27,
+  "publication": {
+    "base": "https://mfat.github.io/software-evidence/releases/",
+    "checked_at": "2026-12-29T12:14:19+00:00",
+    "files": {
+      "catalog.json": "5ece7485d547b498b086e7bbacdebf17377aa2be86870553f405d0b37d1002eb",
+      "compare.html": "74d704a199bf7a7ec63abc0a13bc5010028129a181e9606418f1a293a1033f61",
+      "compare.json": "75887b2201bd7a8e3e3af2a07d175fac880d9db3ab157997095db518e5b99ea3",
+      "index.html": "4fda6fb27826158e0df93065e6a526596435e5171c42bfc7b9e1a7c3ece77007",
+      "trace.json": "ef9d0b29aa5f34f9695b2e5180599fbfb5ced8c24f8b67dc65c54e3f172c4dd5"
+    }
+  },
+  "scope": "One question per archive. One separately selected public source change.",
+  "archived_tests": {
+    "question": "Does this function keep the query string when it returns a stream path?",
+    "component": {
+      "function": "stream_path",
+      "path": "tvhplayer/core/playback_status.py"
+    },
+    "outcomes": "same",
+    "changes": [],
+    "observations": [
+      {
+        "tag": "v4.9.0",
+        "commit": "4bd133782df33e97ee8a27a43e62ea977c3be1a1",
+        "original": "e8dfd3d3b4cfd969a05b941a732f828d2742d3552a4892e3f04916e76f06e4ca",
+        "latest": "e8dfd3d3b4cfd969a05b941a732f828d2742d3552a4892e3f04916e76f06e4ca",
+        "observed_at": "2026-12-29T11:31:51+00:00",
+        "status": "supported"
+      },
+      {
+        "tag": "v4.9.1",
+        "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+        "original": "b32b31debc5d1cdc8e19d0286472d84146fe43aaf265493e875adf0ebdd15158",
+        "latest": "5296d8261b9d8da810f8041ddeaad08f1b54d29d3a768c85161f2aafc9e80892",
+        "observed_at": "2026-12-29T11:31:52+00:00",
+        "status": "supported"
+      }
+    ]
+  },
+  "source_trace": {
+    "issue": "https://github.com/mfat/tvhplayer/issues/52",
+    "fix": "https://github.com/mfat/tvhplayer/commit/610ae743916470366739d5542a9226807c09dc60",
+    "component": "Recording indicator",
+    "observed_at": "2026-12-29T12:08:03+00:00",
+    "scope": "Public stable GitHub releases by publication time through the selected release",
+    "releases_checked": 20,
+    "preceding": {
+      "commit": "882fbf25b102c5be4d5b9b7ff6cd83b704500227",
+      "contains": false,
+      "id": 428935703,
+      "published_at": "2026-10-30T11:08:38+00:00",
+      "tag": "v4.5.0",
+      "url": "https://github.com/mfat/tvhplayer/releases/tag/v4.5.0"
+    },
+    "first_containing": {
+      "commit": "f8efbeafea677fec7267e647336f0ade1651c6b1",
+      "contains": true,
+      "id": 435788657,
+      "published_at": "2026-11-05T21:55:10+00:00",
+      "tag": "v4.6.0",
+      "url": "https://github.com/mfat/tvhplayer/releases/tag/v4.6.0"
+    },
+    "source": [
+      {
+        "fix": {
+          "blob": "23e91dae222af08f2404d4eaf92885babd31ecc4",
+          "lines": [
+            4301,
+            4301
+          ],
+          "path": "tvhplayer/tvhplayer.py",
+          "sha256": "59eefb8d33e2ef85c10033e6fa5a27116b67b7a8025c7866fb8811a3897ad6d6",
+          "url": "https://github.com/mfat/tvhplayer/blob/610ae743916470366739d5542a9226807c09dc60/tvhplayer/tvhplayer.py#L4301-L4301"
+        },
+        "release": {
+          "blob": "b38e74d60a715dd40373caa06c40c06b270ddc59",
+          "lines": [
+            4312,
+            4312
+          ],
+          "path": "tvhplayer/tvhplayer.py",
+          "sha256": "59eefb8d33e2ef85c10033e6fa5a27116b67b7a8025c7866fb8811a3897ad6d6",
+          "url": "https://github.com/mfat/tvhplayer/blob/f8efbeafea677fec7267e647336f0ade1651c6b1/tvhplayer/tvhplayer.py#L4312-L4312"
+        }
+      },
+      {
+        "fix": {
+          "blob": "23e91dae222af08f2404d4eaf92885babd31ecc4",
+          "lines": [
+            7086,
+            7093
+          ],
+          "path": "tvhplayer/tvhplayer.py",
+          "sha256": "3fd3f6c87bc813b16325324e8eef7bccdf12f443fbbfdd6389fd3f83ef9f9b00",
+          "url": "https://github.com/mfat/tvhplayer/blob/610ae743916470366739d5542a9226807c09dc60/tvhplayer/tvhplayer.py#L7086-L7093"
+        },
+        "release": {
+          "blob": "b38e74d60a715dd40373caa06c40c06b270ddc59",
+          "lines": [
+            7097,
+            7104
+          ],
+          "path": "tvhplayer/tvhplayer.py",
+          "sha256": "3fd3f6c87bc813b16325324e8eef7bccdf12f443fbbfdd6389fd3f83ef9f9b00",
+          "url": "https://github.com/mfat/tvhplayer/blob/f8efbeafea677fec7267e647336f0ade1651c6b1/tvhplayer/tvhplayer.py#L7097-L7104"
+        }
+      }
+    ],
+    "regression": {
+      "fix": {
+        "blob": "3531a5ba8765d3552c7658caa397f670cdb1c164",
+        "lines": [
+          3642,
+          3690
+        ],
+        "path": "tests/test_pyqt6_ui.py",
+        "sha256": "914c2b0ff35d50f72e678e3ffeb823920c0052f7ca232e51d10e6cf30bc22b45",
+        "url": "https://github.com/mfat/tvhplayer/blob/610ae743916470366739d5542a9226807c09dc60/tests/test_pyqt6_ui.py#L3642-L3690"
+      },
+      "name": "test_recording_indicator_follows_task_refreshes",
+      "release": {
+        "blob": "f69372e8c2516b5f15384678e399bf42bfa4f1ad",
+        "lines": [
+          3783,
+          3831
+        ],
+        "path": "tests/test_pyqt6_ui.py",
+        "sha256": "914c2b0ff35d50f72e678e3ffeb823920c0052f7ca232e51d10e6cf30bc22b45",
+        "url": "https://github.com/mfat/tvhplayer/blob/f8efbeafea677fec7267e647336f0ade1651c6b1/tests/test_pyqt6_ui.py#L3783-L3831"
+      },
+      "status": "not_run"
+    },
+    "review": [
+      {
+        "after_sha256": "63d044ddfcddb918ab39328ddae2a4412a15b52f7d8abf7510533892bfaf35b5",
+        "before_sha256": "3e9bcacad691f6dc570e15499dd0de0f373ddd89f80f753106db26175e1e37b9",
+        "dependency": "tests/test_pyqt6_ui.py",
+        "state": "open"
+      },
+      {
+        "after_sha256": "2dc2699ab96f18939a4d9343f4562cf7a4e3aa37eb4604276a6747d7d5a4993b",
+        "before_sha256": "2ce542407e86b114cbd935db3953b6e42a82527a8d50e4807f67de9f2ed7b91a",
+        "dependency": "tvhplayer/a11y.py",
+        "state": "open"
+      },
+      {
+        "after_sha256": "79ed5e492ca20da922887d45a92c2feb416eebffd14924b53b0db83e21ad9d57",
+        "before_sha256": "e514f747cf7f4b1f74d99ed51f34a121ea3c21152783e380b83eb00be0e9d834",
+        "dependency": "tvhplayer/tvhplayer.py",
+        "state": "open"
+      }
+    ],
+    "limits": "Current public release metadata and exact selected lines. No runtime result, packaging claim or exclusion of equivalent code."
+  },
+  "next": "3C",
+  "presentation_update": {
+    "reason": "Space the file review list and avoid reading step numbers twice. All JSON evidence and the 27 archived files stay identical.",
+    "expected_files": {
+      "catalog.json": "7d7aa3674ae55f0ada4333d5f359800505c5a9819d12e4dae23f80e3a1975101",
+      "compare.html": "4527042ba475dd54d2377d7d7fe083686353dc562b0743dd045c3e97891c8a71",
+      "compare.json": "75887b2201bd7a8e3e3af2a07d175fac880d9db3ab157997095db518e5b99ea3",
+      "index.html": "4fda6fb27826158e0df93065e6a526596435e5171c42bfc7b9e1a7c3ece77007",
+      "trace.json": "ef9d0b29aa5f34f9695b2e5180599fbfb5ced8c24f8b67dc65c54e3f172c4dd5"
+    }
+  }
+}
