@@ -198,6 +198,8 @@ jobs:
     timeout-minutes: 25
     outputs:
       publication: ${{ steps.fingerprints.outputs.publication }}
+      source: ${{ steps.fingerprints.outputs.source }}
+      behavior: ${{ steps.fingerprints.outputs.behavior }}
     permissions:
       contents: read
     steps:
@@ -231,6 +233,12 @@ jobs:
         env:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
         run: python3 -m portal refresh
+      - name: Build the source-only standalone publication
+        env:
+          PORTAL_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B -m portal projects build --registry data/projects --fetch --out "$RUNNER_TEMP/source-site" --actions
+      - name: Replay the source-only publication
+        run: python3 -B -m portal projects check --registry data/projects --site "$RUNNER_TEMP/source-site" --replay --actions
       - name: Build reports from the repository registry
         env:
           PORTAL_GITHUB_TOKEN: ${{ github.token }}
@@ -239,13 +247,20 @@ jobs:
         run: python3 -B -m portal projects check --site "$RUNNER_TEMP/repository-site" --registry data/projects --paths data/paths --replay --with-behavior
       - name: Compare visible source paths with the downloadable records
         run: python3 -B -S -m tools.check_paths --site "$RUNNER_TEMP/repository-site"
+      - name: Rehearse rejected publications and restore both sites on private loopback servers
+        run: |
+          python3 -B -S -m tools.recovery_drill --actions --source "$RUNNER_TEMP/source-site" \
+            --behavior "$RUNNER_TEMP/repository-site" --out "$RUNNER_TEMP/recovery.json"
       - name: Inventory pinned releases and current branches, then build the combined site
         env:
           DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
           GENERATED_CASES: ${{ needs.probes.outputs.matrix }}
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
-        run: python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes --with-releases --projects "$RUNNER_TEMP/repository-site"
+        run: |
+          python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes \
+            --with-releases --projects "$RUNNER_TEMP/repository-site" --recovery-source "$RUNNER_TEMP/source-site" \
+            --recovery-report "$RUNNER_TEMP/recovery.json"
       - name: Check the generated site
         run: python3 -m portal verify --site public --trust --published
       - name: Check every retained release manifest against this deployment
@@ -258,10 +273,14 @@ jobs:
         id: fingerprints
         working-directory: public
         run: |
+          for mode in source behavior; do
+            digest=$(sha256sum "recovery/$mode/SHA256SUMS" | cut -d ' ' -f1)
+            echo "$mode=$digest" | tee -a "$GITHUB_OUTPUT"
+          done
           {
             echo 'publication<<END_HASHES'
             shopt -s nullglob
-            sha256sum releases/compare.html releases/compare.json releases/trace.json releases/index.html releases/catalog.json releases/versions/*/* verification/index.html verification/report.json projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/path.html projects/*/path.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json projects/*/answer-*.json projects/*/answer-*.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
+            sha256sum recovery/index.html recovery/report.json releases/compare.html releases/compare.json releases/trace.json releases/index.html releases/catalog.json releases/versions/*/* verification/index.html verification/report.json projects/index.html projects/catalog.json projects/*/index.html projects/*/report.json projects/*/agent.json projects/*/path.html projects/*/path.json projects/*/behavior.json projects/*/behavior.html projects/*/behavior-*.request.json projects/*/behavior-*.reply.json projects/*/answer-*.json projects/*/answer-*.html desktop/index.html desktop/report.json automatic/index.html automatic/report.json agents/index.html agents/*.json index.html catalog.json snapshot.json sshpilot/trust.md flickterm/trust.md architecture/index.html architecture/inventory.json architecture/evidence.json architecture/probes.json investigations/index.html investigations/report.json investigations/generated.html investigations/generated.json history/index.html history/catalog.json history/tests/*.json
             echo 'END_HASHES'
           } >> "$GITHUB_OUTPUT"
       - name: Upload only the verified site
@@ -275,6 +294,8 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       pages: write
       id-token: write
@@ -338,6 +359,73 @@ jobs:
           done
           echo "::error::The public files could not be verified after deployment."
           exit 1
+
+  verify-standalone:
+    name: Check and retain the ${{ matrix.mode }} publication
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [source, behavior]
+    needs: [build, deploy]
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out this run's verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download and check every public file against the pre-deployment digest
+        env:
+          BASE: ${{ needs.deploy.outputs.url }}
+          MODE: ${{ matrix.mode }}
+          EXPECTED: ${{ needs.build.outputs[matrix.mode] }}
+        run: |
+          mkdir retained
+          python3 -B -S -m portal.deployed --base "${BASE%/}/recovery/$MODE/" --expected "$EXPECTED" --attempts 6 \
+            --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --out retained/receipt.json --keep retained/site
+          sha256sum retained/receipt.json
+      - name: Retain only a fully verified publication
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: retained
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  check-recovery:
+    name: Restore both retained artifacts after download
+    needs: [build, verify-standalone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Check out this run's verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download only this attempt's verified copies
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: verified-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/artifacts
+      - name: Recover both sites without fetching sources or regenerating evidence
+        env:
+          SOURCE: ${{ needs.build.outputs.source }}
+          BEHAVIOR: ${{ needs.build.outputs.behavior }}
+        run: |
+          set -euo pipefail
+          for mode in source behavior; do
+            key=${mode^^}
+            artifact="$RUNNER_TEMP/artifacts/verified-$mode-$GITHUB_RUN_ATTEMPT"
+            python3 -B -S -m portal.recovery --artifact "$artifact" --expected "${!key}" --out "$RUNNER_TEMP/$mode"
+            (cd "$RUNNER_TEMP/$mode" && sha256sum --strict --check SHA256SUMS)
+          done
 
   replay-answers:
     name: Reproduce published answers from fresh release clones

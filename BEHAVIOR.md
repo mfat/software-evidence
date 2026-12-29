@@ -125,6 +125,8 @@ The run writes a report and exits nonzero if any expectation fails or a case err
 
 For standalone hosting follow [repository setup](PROJECTS.md) and choose [the opt-in workflow](examples/behavior-pages.yml). Commit registrations under `data/projects/` and adopted plans under `data/behavior/` with matching IDs. Other registered projects remain source-only. Each publication runs the approved tests twice in read-only jobs, once in reverse order. Both jobs must agree on all results, the plan, generator hash and workflow attempt. The site builder checks its generator hash against both jobs. Disagreement or missing execution blocks the build. Matching failures and errors appear in the public report. A passing deployment alone says nothing about the test outcomes.
 
+The last job checks every public file against the pre-upload digest. Keep the verified artifact and the digest for [manual recovery](RECOVERY.md).
+
 ## Scope and safeguards
 
 - Discovery reads Git blobs for the registered release. It never imports the application. It considers small top-level Python functions with a recognized signature and restricted syntax. It can miss candidates and suggest unsuitable ones. Use at most 32 selections per plan. C code, GUI interactions, application startup, real services and arbitrary custom test scripts are outside this version.

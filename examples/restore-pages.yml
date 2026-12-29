@@ -1,0 +1,120 @@
+name: Restore a verified repository site
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful publication run ID
+        required: true
+        type: string
+      attempt:
+        description: Verified attempt number in that run
+        required: true
+        type: string
+      manifest_sha256:
+        description: SHA-256 of SHA256SUMS from the original build log
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      manifest: ${{ steps.pin.outputs.manifest }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out this run's verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require one specific earlier run and digest
+        shell: bash
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          EXPECTED: ${{ inputs.manifest_sha256 }}
+        run: |
+          [[ "$RUN_ID" =~ ^[1-9][0-9]{0,17}$ && "$ATTEMPT" =~ ^[1-9][0-9]{0,8}$ && "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          test ! -e retained && test ! -L retained
+      - name: Download the selected publication
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-site-${{ inputs.attempt }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: retained
+      - name: Verify and stage only the original site
+        env:
+          EXPECTED: ${{ inputs.manifest_sha256 }}
+        run: python3 -B -S -m portal.recovery --artifact retained --expected "$EXPECTED" --out public
+      - name: Save the independent manifest digest before upload
+        id: pin
+        shell: bash
+        run: |
+          digest=$(sha256sum public/SHA256SUMS | cut -d ' ' -f1)
+          echo "manifest=$digest" | tee -a "$GITHUB_OUTPUT"
+      - name: Upload the verified site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the verified artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-live:
+    needs: [build, deploy]
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out this run's verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download and check every public file against the pre-deployment digest
+        env:
+          BASE: ${{ needs.deploy.outputs.url }}
+          EXPECTED: ${{ needs.build.outputs.manifest }}
+        run: |
+          mkdir retained
+          python3 -B -S -m portal.deployed --base "$BASE" --expected "$EXPECTED" --attempts 6 \
+            --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --out retained/receipt.json --keep retained/site
+          sha256sum retained/receipt.json
+      - name: Retain only a fully verified publication
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-site-${{ github.run_attempt }}
+          path: retained
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

@@ -20,7 +20,7 @@ def directory(reports, nested,tests,show_trials=False):
         name,tag=escape(p['name']),escape(p['tag'])
         latest=s['latest_tag']
         notice='' if latest==p['tag'] else (
-            ' · Latest release unknown' if not latest else ' · Latest release '+escape(latest))
+            ' · Latest release unknown' if not latest else ' · Latest release at last check '+escape(latest))
         changes=sum(map(len,report['changes'].values()))
         revision='local HEAD' if s['branch']=='HEAD' else escape(s['branch'])
         runtime=''
@@ -32,6 +32,7 @@ def directory(reports, nested,tests,show_trials=False):
         cards.append(f"""<article>
 <h2><a href="{key}/index.html">{name} <small>{tag}</small></a></h2>
 <div class="by">{p['repo']}{notice}</div>
+{project_page.freshness(report)}
 <dl><div><dt>Files read</dt><dd>{counts['read']:,}</dd></div>
 <div><dt>Detected calls</dt><dd>{counts['calls']:,}</dd></div>
 <div><dt>Source matches</dt><dd>{counts['matched']:,}</dd></div>
@@ -43,6 +44,7 @@ def directory(reports, nested,tests,show_trials=False):
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Repository reports · Software evidence</title><style>
+{project_page.FRESHNESS_CSS}
 *{{box-sizing:border-box}}body{{background:#f6f8f8;color:#1b3239;margin:0;font:16px/1.55 system-ui,sans-serif}}
 main,header{{width:min(920px,92%);margin:auto}}main{{padding:1rem 0 3rem}}header{{padding:1rem 0;border-bottom:1px solid #dae3e4;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}}
 a{{color:#08695f;font-weight:600;text-underline-offset:4px}}a:hover{{color:#143c77}}
@@ -96,7 +98,8 @@ def render(reports, *, nested=False, tests=None, show_trials=False):
             data.update(behavior_agent.public_files(tests[key]))
         data['index.html']=project_page.render(report,tests.get(key),answers)
         files.update({key+'/'+name:b for name,b in data.items()})
-        records[key]=dict(project=p, snapshot=report['snapshot'], counts=report['release']['counts'],
+        records[key]=dict(project=p, snapshot=report['snapshot'], current_freshness='unknown',
+                          counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
     files['index.html']=directory(reports,nested,tests,show_trials)
     files['catalog.json']=encode(dict(schema=FORMAT,projects=records))

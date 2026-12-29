@@ -3,7 +3,8 @@ from copy import deepcopy
 from html import escape
 from unittest import TestCase
 
-from portal import answer_page, behavior_page, project_page, project_scan, projects
+from portal import answer_page, behavior_page, project_page, project_scan, project_site, projects
+from portal.core import decode
 from tests.test_answer_page import example
 from tests.test_behavior_proposal_page import fixture
 from tests.test_project_page import Links, entry
@@ -57,6 +58,34 @@ class VerificationPage(TestCase):
         self.assertIn('Time unavailable',page)
         self.assertIn(escape(hostile),page)
         self.assertNotIn('script',Links(page).tags)
+
+    def test_static_source_freshness_in_directory_report_and_catalog(self):
+        source = self.source
+        local = projects.assemble(source['project'],source['snapshot'],source['release'],source['branch'])
+        for report in (source,local):
+            for nested in (False,True):
+                with self.subTest(nested=nested,hosted=bool(report['origin'])):
+                    site = project_site.render({'demo':report},nested=nested)
+                    entry = decode(site['catalog.json'])['projects']['demo']
+                    self.assertEqual(entry['current_freshness'],'unknown')
+                    self.assertEqual(entry['snapshot']['checked_at'],report['observed_at'])
+                    for path in ('index.html','demo/index.html'):
+                        html = site[path].decode()
+                        self.assertIn('Last successful source check · <time datetime="'+report['observed_at']+
+                                      '">2026-12-29 11:53:29 UTC</time>',html)
+                        self.assertIn('Current freshness unknown.',html)
+                        self.assertIn('cannot show whether a later refresh failed',html)
+                        links = Links(html).links
+                        self.assertNotIn('https://github.com/other/demo/actions',links)
+                        self.assertEqual('https://github.com/publisher/guide/actions' in links,
+                                         bool(report['origin']))
+
+    def test_source_freshness_rejects_invalid_time_or_publisher(self):
+        for change in (dict(observed_at='2026-12-30T11:53:29+00:00'),
+                       dict(origin=dict(self.source['origin'],repo='owner/"><img>')),
+                       dict(snapshot=dict(self.source['snapshot'],checked_at='"><img>'),observed_at='"><img>')):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                project_page.freshness(dict(self.source,**change))
 
     def test_reject_wrong_publisher_or_claimed_local_replay(self):
         for renderer,data in ((project_page,self.source),(behavior_page,fixture()),(answer_page,example())):

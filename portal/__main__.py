@@ -21,6 +21,8 @@ def main():
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
     make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
+    make.add_argument('--recovery-source', type=Path, help='Source-only site used in the recovery drill')
+    make.add_argument('--recovery-report', type=Path, help='Completed recovery drill JSON')
     make.add_argument('--with-releases', action='store_true', help='Include the checked data/releases archive')
     make.add_argument('--fetch-sources', action='store_true', help='Fetch exact source revisions on GitHub Actions')
     make.add_argument('--sshpilot', type=Path, help='Local clone for the architecture inventory')
@@ -68,6 +70,13 @@ def main():
                 from . import projects, project_site
                 repositories,behavior_tests=project_site.read_site(
                     args.projects,projects.registry(args.data/'projects'),with_tests=True)
+            recovery_data = None
+            if args.recovery_source or args.recovery_report:
+                require(args.recovery_source and args.recovery_report and behavior_tests,
+                        'Supply a recovery source site, report and projects with behavior results')
+                source, extra = project_site.read_site(args.recovery_source, with_tests=True)
+                require(not extra, 'Expected a source-only recovery site')
+                recovery_data = (source, read(args.recovery_report))
             profiles = read(args.profiles) if args.profiles else None
             require(not args.profiles or isinstance(profiles, dict), 'Expected a profile mapping')
             values, snapshot = load(args.data)
@@ -104,7 +113,7 @@ def main():
                         scans=scans, execution=execution, pilot=pilot, agent_inputs=agent_inputs, auto_history=auto_history,
                         generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                         behavior_tests=behavior_tests,verification_trials=verification_trials,
-                        with_releases=args.with_releases)
+                        with_releases=args.with_releases, recovery_data=recovery_data)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if not args.no_trust and profiles is None:
                 print('Demo TRUST.md only. Use --no-trust or --profiles before publishing.')
@@ -138,6 +147,8 @@ def main():
                             'Published trials differ from the read-only workers')
                     where=project_identity.origin()
                     project_identity.check_revision(where)
+                    require('recovery' in catalog and read(args.site/'recovery/report.json')['origin']==where,
+                            'Missing or mismatched standalone recovery drill')
                     require(all(r['origin']==where for r in actual.values()),'Wrong source workflow attempt')
                     measured=project_site.restore_tests(site_files,project_site.PREFIX)
                     trusted=behavior.hosted(projects.registry(DATA/'projects'),DATA/'behavior')

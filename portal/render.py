@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False, show_recovery=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -210,6 +210,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
             links += '<a class="item" href="releases/compare.html">'+icon('branch')+'Compare releases</a>'
         if show_releases:
             links += '<a class="item" href="releases/index.html">'+icon('layers')+'Release history rehearsal</a>'
+        if show_recovery:
+            links += '<a class="item" href="recovery/index.html">'+icon('test')+'Recovery drill</a>'
         if show_trials:
             links += '<a class="item" href="verification/index.html">'+icon('test')+'Verification trials</a>'
         if explorer:

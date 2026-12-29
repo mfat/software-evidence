@@ -7,14 +7,18 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from . import verification_page
+from . import project_identity, verification_page
 from .architecture import CATEGORIES, RULES
 from .core import DIGEST, OID, PROJECT, require
 from .project_agent import request
 
 HERE = Path(__file__).parent
 CHANGES = {'added': 'Added', 'modified': 'Modified', 'removed': 'Removed'}
-CSS = """
+FRESHNESS_CSS = """
+.freshness{margin:1rem 0;padding:.7rem 1rem;background:#fff6e5;border-radius:8px;color:#694211;font-size:.92rem}
+.freshness time{font-variant-numeric:tabular-nums}.freshness a{text-decoration:underline;text-underline-offset:3px}
+"""
+CSS = FRESHNESS_CSS + """
 body{overflow-wrap:anywhere}
 nav{flex-wrap:wrap;padding-block:1rem}
 a:hover{text-decoration:underline}
@@ -53,6 +57,21 @@ footer{display:flex;gap:.7rem 1.3rem;flex-wrap:wrap}
 .op .tags{justify-content:flex-start}
 }
 """
+
+
+def freshness(report):
+    """Only a successful refresh can replace this static snapshot."""
+    checked = project_identity.timestamp(report['snapshot']['checked_at'])
+    require(checked == report['observed_at'], 'Wrong snapshot time')
+    readable = checked.replace('T', ' ').replace('+00:00', ' UTC')
+    origin = report['origin']
+    project_identity.validate_origin(origin)
+    runs = ''
+    if origin:
+        runs = f' <a href="https://github.com/{e(origin["repo"])}/actions">Latest publisher runs</a>'
+    return (f'<div class="freshness">Last successful source check · <time datetime="{checked}">{readable}</time><br>'
+            '<strong>Current freshness unknown.</strong> This snapshot cannot show whether a later refresh failed.'
+            f'{runs}</div>')
 
 
 def _link(repo, commit, path):
@@ -149,7 +168,7 @@ def render(report,tests=None,answers=()):
     else:
         require(re.fullmatch(OID,snap['latest_commit']), 'Invalid latest release')
         current = (snap['latest_tag'],snap['latest_commit']) == (project['tag'],release)
-        status = (f'Latest GitHub release <a href="{root}/tree/{snap["latest_commit"]}">'
+        status = (f'Latest GitHub release at that check <a href="{root}/tree/{snap["latest_commit"]}">'
                   f'{e(snap["latest_tag"])}</a> · ' + ('Matches selected tag.' if current else
                   'Differs from the selected tag. This report keeps the original release pin.'))
     runtime=''
@@ -202,6 +221,7 @@ def render(report,tests=None,answers=()):
 <div class="revision"><a href="{root}">{repo}</a></div>
 <p class="intro">Explore where the code calls external services and system APIs.
 This scan runs no application tests and issues no TRUST.md declaration.</p>
+{freshness(report)}
 <p class="sub">Selected tag <a href="{root}/tree/{release}">{tag}</a> · {status}</p>{runtime}
 <details class="scope"><summary>Changes from release to {compared} · {stats}</summary>
 <p>These counts cover files in scope. A change to a file can leave individual calls untouched.</p>
