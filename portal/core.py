@@ -208,7 +208,8 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
                                pilot=pilot is not None, agents=agent_inputs is not None,
                                automatic=auto_history is not None, generated=generated_tests is not None,
                                desktop=desktop_tests is not None, repositories=repositories,
-                               show_trials=verification_trials is not None, show_releases=with_releases)
+                               show_trials=verification_trials is not None, show_releases=with_releases,
+                               show_comparison='comparison' in catalog.get('release_history', {}))
     for row, digest, raw in cards:
         key = row['project']
         files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,

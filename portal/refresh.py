@@ -18,7 +18,7 @@ _ADVISORIES = 'security-advisories?state=published&per_page=100&page='
 # Restrict both the host and endpoint, including when called outside refresh().
 _ALLOWED = re.compile(
     rf'(?:git/ref/tags/|branches/)[A-Za-z0-9._%+-]+|git/tags/{_OID}|'
-    rf'git/blobs/{_OID}|git/trees/{_OID}\?recursive=1|issues/[1-9][0-9]*|releases/latest|'
+    rf'git/blobs/{_OID}|git/trees/{_OID}\?recursive=1|issues/[1-9][0-9]*|releases/latest|releases\?per_page=100&page=(?:[1-9]|10)|'
     rf'{re.escape(_ADVISORIES)}[1-3]'
 )
 _ERRORS = (OSError, HTTPException, KeyError, TypeError, ValueError, RecursionError)

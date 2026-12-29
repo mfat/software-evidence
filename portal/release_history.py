@@ -182,7 +182,10 @@ def render(root):
     rows = [node[2] for node in chain]
     catalog = dict(schema=SCHEMA, entries=rows, project=rows[0]['project'], question=rows[0]['question'],
                    demo=rows[0]['demo'], missing=[tag for tag in tags if tag not in {r['tag'] for r in rows}])
-    files = {'index.html': release_page.index(catalog), 'catalog.json': encode(catalog)}
+    from . import release_changes
+    files = {}
+    release_changes.include(root, files, catalog)
+    files.update({'index.html': release_page.index(catalog), 'catalog.json': encode(catalog)})
     for key, _, _, payload in chain:
         files.update({f'versions/{key}/{name}': raw for name, raw in payload.items()})
     files['SHA256SUMS'] = inventory(files)
@@ -212,12 +215,18 @@ def check(files, saved):
 def publish(files, root):
     payload = render(root)
     files.update({'releases/' + name: raw for name, raw in payload.items()})
-    return dict(path='releases/catalog.json', sha256=sha(payload['catalog.json']),
-                page='releases/index.html', page_sha256=sha(payload['index.html']))
+    section = dict(path='releases/catalog.json', sha256=sha(payload['catalog.json']),
+                   page='releases/index.html', page_sha256=sha(payload['index.html']))
+    if 'compare.json' in payload:
+        section['comparison'] = dict(path='releases/compare.json', sha256=sha(payload['compare.json']),
+                                     page='releases/compare.html', page_sha256=sha(payload['compare.html']))
+    return section
 
 
 def parser(actions):
     commands = actions.add_parser('releases', help=__doc__).add_subparsers(dest='operation', required=True)
+    from . import release_changes
+    release_changes.parser(commands)
     add = commands.add_parser('capture', help='Preserve one verified question and its supporting files')
     add.add_argument('--site', type=Path, required=True)
     add.add_argument('--plan', type=Path, required=True)
@@ -237,6 +246,9 @@ def parser(actions):
 
 
 def main(args):
+    if args.operation in ('compare', 'trace', 'verify-trace'):
+        from . import release_changes
+        return release_changes.main(args)
     if args.operation == 'capture':
         print(capture(args.archive, args.site, read(args.plan), args.id, args.statement, demo=args.demo))
     elif args.operation == 'correct':

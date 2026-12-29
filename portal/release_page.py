@@ -101,6 +101,8 @@ def index(catalog):
         '<p>There is no archived evidence for this release.</p></article>'
         for tag in catalog['missing'])
     nav = f'<strong>{e(name)} · Release history</strong><a href="catalog.json">Catalog JSON</a>'
+    if 'comparison' in catalog:
+        nav += '<a href="compare.html">Compare releases</a>'
     return _page(name + ' · Release history', nav, f"""
 <p class="sub">{e(project['repo'])}</p><h1>{e(catalog['question'])}</h1>
 <p>Publisher statements appear newest first. Each test result describes the original example and control.

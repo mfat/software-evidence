@@ -186,7 +186,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -206,6 +206,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
                 if slug not in groups:
                     links += (f'<a class="item" href="projects/{slug}/index.html">'+icon('code')
                               +e(item['project']['name'])+' · Source report</a>')
+        if show_comparison:
+            links += '<a class="item" href="releases/compare.html">'+icon('branch')+'Compare releases</a>'
         if show_releases:
             links += '<a class="item" href="releases/index.html">'+icon('layers')+'Release history rehearsal</a>'
         if show_trials:
