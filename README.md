@@ -217,4 +217,9 @@ New releases and corrections are kept in the [publication archive](data/archive)
 
 - [portal/core.py](portal/core.py) validates inputs, builds files, computes hashes and reproduces the site. [portal/render.py](portal/render.py), [portal/style.css](portal/style.css) and [portal/reader.js](portal/reader.js) implement the offline reader.
 - [portal/git_objects.py](portal/git_objects.py) and [tools/capture.py](tools/capture.py) read local Git objects. [portal/refresh.py](portal/refresh.py) makes the optional public API requests. [portal/trust.py](portal/trust.py) generates and checks declarations.
-- No separate license has been selected for the original generator code. Keep the [third-party notices](THIRD-PARTY.md) with the bundled validator and source excerpts. Each publisher specifies the terms for their own declarations separately.
+
+## License
+
+The original software-evidence generator is available under the [MIT License](LICENSE).
+
+The bundled TRUST.md validator, schemas and application source excerpts retain their own licenses. Keep the [third-party notices](THIRD-PARTY.md) with those files. Publishers choose the license for each [TRUST.md declaration](TRUST-SUPPORT.md) separately.
