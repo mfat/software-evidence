@@ -1,5 +1,7 @@
 # Extending the evidence portal
 
+For product development, read [the v1 roadmap](ROADMAP.md) first. Follow its first open item unless the owner explicitly changes the priority or a regression needs attention. Start with the listed acceptance check. Record the tested revision, reproducible result, remaining gaps and next item there before claiming completion. Keep new ideas in the backlog. Expanding an individual app’s test count does not close a product milestone.
+
 For repository onboarding, start with [the portable reporting guide](PROJECTS.md). Use the registry and the public commands. Never add a project name or repository-specific API assumptions to the portable scanner. Reproduce an unrelated tagged Git fixture, keep unsupported calls visible and verify that target code never runs. Keep all source-only reports independent of the curated publisher declarations, application test drivers and hosted model jobs.
 
 For [agent-designed examples](BEHAVIOR.md#ask-any-agent-for-new-cases), keep the original release request and verify its digest. Accept only contrasting pairs of vocabulary IDs. Inspect the decoded draft and adopt it separately. Never interpret prose, a reply or a draft as permission to run code. Check that both hosted runs agree and that each public request and reply matches its hash.

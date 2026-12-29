@@ -2,6 +2,8 @@
 
 [Open the evidence site](https://mfat.github.io/software-evidence/) · [Machine-readable catalog](https://mfat.github.io/software-evidence/catalog.json) · [Publication guide](DEPLOY.md)
 
+**Public preview.** See the [v1 roadmap and release criteria](ROADMAP.md) for the supported scope, verified baseline and remaining work.
+
 ## Inspect a repository
 
 [Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)

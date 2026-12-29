@@ -1,0 +1,85 @@
+# Software evidence v1 roadmap
+
+**Decision on 29 December 2026 · Public preview. Hold the v1 announcement.**
+
+A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
+
+**Next work item · 1A.** Give TVHplayer’s stream path example a reproducible record in the portable report. Start with the acceptance test described below. Keep the existing release pins. No feature work is included in this planning update.
+
+## Release decision
+
+| Order | Required outcome | Status | Evidence needed to close |
+| --- | --- | --- | --- |
+| 1 | A reader can verify a specific answer | Next | One portable record reproduced from a clean clone, with negative tests |
+| 2 | A reader can follow data across files | Pending | Expected and observed paths for a fixed set of examples, including explicit gaps |
+| 3 | A maintainer can preserve and correct answers across releases | Pending | A two-release publication, a correction, stale data and a recovery drill |
+| 4 | Another project can use the product unaided | Pending | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
+| 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
+
+Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
+
+A deliberately failing application example can be a successful test of the portal. A perfectly reproduced application failure must still be displayed as a failure. A count of passing examples, a green deployment or the fraction of explained calls cannot decide the release.
+
+## Where we stand
+
+Baseline [4550784](https://github.com/mfat/software-evidence/tree/45507843226111bcadb1d081ad29e0eb0f4ba4a3) · [Publication 52455049397](https://github.com/mfat/software-evidence/actions/runs/52455049397) · [Repository reports](https://mfat.github.io/software-evidence/projects/)
+
+| Registered release | Files read | Detected calls | Calls with a specific source observation | Unresolved |
+| --- | ---: | ---: | ---: | ---: |
+| SSH Pilot v6.6.10 | 564 | 4,336 | 67 | 4,269 |
+| Flickterm v0.1.16 | 79 | 470 | 13 | 457 |
+| TVHplayer v4.9.1 | 106 | 357 | 9 | 348 |
+
+These are counts from the portable scanner at the recorded revisions. A source observation can explain just one argument. An unresolved call has no such observation. Neither category establishes what happened at runtime. The three projects share an owner.
+
+- **Portable today.** [Registration and replay](PROJECTS.md) work from configuration. The tool reads pinned Python and C source, compares a second revision, renders a static site and exports JSON. Readers can replay a report or an individual source call. The [agent interface](BEHAVIOR.md#ask-any-agent-for-new-cases) accepts bounded test suggestions. Approved Python functions run in isolated workers. Agents cannot grant themselves permission to run code.
+- **Demonstrated.** Two jobs produced identical [TVHplayer results](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html) for 94 cases on eight extracted functions. The 94 include 40 controls. Of the 94, 62 came from fixed templates and 32 from adopted proposals. The [deliberately incorrect fixture](tests/test_behavior_agent_flow.py) produced the expected control failure.
+- **Curated today.** SSH Pilot and Flickterm have six authored questions between them, 20 cited spans, selected architecture diagrams, release history, additional application checks and [unassessed TRUST.md exports](TRUST-SUPPORT.md). Registration alone does not create those records. Their diagrams use authored relationships. The [history archive](ARCHITECTURE.md#preserve-releases-and-corrections) preserves selected publications while daily inventories are rebuilt separately.
+- **Verified baseline.** All 365 generator tests passed from a clean tree. Two offline builds using the same publisher profiles and frozen inputs produced identical files. The local manifest digest was `37cd862a49dc2d1a00d3ba789e857873551fe125a4ff279514af98140d5ad47b`. The reference validator passed. Adding one newline to a copy of the catalog failed verification. The offline check ran no application tests. Separately, all 42 files listed by the hosted deployment matched its recorded hashes. All 17 files in the repository section regenerated from the published records. Both workers and the site are controlled by the same publisher.
+- **Still missing.** The generic source [report](portal/projects.py) lacks the generator revision needed for exact replay. The [standalone workflows](examples/) stop at deployment. Cross-file explanations, a release upgrade with retained portable reports and use outside the three reference apps still need demonstrations. The generator has no selected distribution license.
+
+## Scope for v1
+
+Support public GitHub repositories with a tagged release, a full Git commit and selected Python or C source. Use a CLI and a static Pages site. Offer source inspection in both languages, limited cross-file tracing and opt-in behavior tests for supported Python functions, and optional unassessed TRUST.md export from a configured publisher. C runtime tests and automatic C data-flow analysis are outside the portable v1 promise. Show existing curated checks separately.
+
+The product must work without a hosted AI account or a human security audit. Readers should always know who publishes the evidence. Distinguish observations, predictions, measurements and unsupported paths. Never imply application-wide safety, vulnerability discovery, independent audit or a match between source and an installed binary.
+
+## 1. Make individual answers reproducible
+
+- [ ] **1A · First deliverable.** Use the [stream path example](https://mfat.github.io/software-evidence/projects/tvhplayer/behavior.html#fn-db740e9efe2c383879c4) to answer “Does this function keep the query string when it returns a stream path?” Link the exact release, source span, a query-bearing case, its control, measured results and what callers might do elsewhere. Use one stable record ID in HTML, JSON and CLI output. Generate the same kind of record for an unrelated fixture without adding project names to the implementation.
+- [ ] **1B · Record identity and verdicts.** Include the generator revision or immutable local build identity, scanner and schema versions, project, tag, commit, source scope, test plan when present, environment and observation time. Report internal consistency, independently supplied digest, source replay, behavioral replay and expectation outcome separately. An unavailable check is explicit. Never silently substitute another release, platform or attempt.
+- [ ] **1C · Prove rejection.** Reproduce one good record from an independent clone. Change the file, tag, control, project, platform and generator identity one at a time. Check that each substitution is rejected or marked unavailable. Recompute internal hashes after an edit and confirm a separately retained digest still detects it. Show a matching replay of a failed expectation, a missing case and a run error in HTML, JSON and CLI output.
+
+**Start with a failing test** in the portable project tests. A clean checkout with only the report and the named application clone must identify which generator to obtain and which check to run. A stored result alone cannot satisfy the replay check. Reuse [the existing verifier](portal/project_cli.py) and [behavior runner](portal/behavior_cli.py). Do not increase the example count to close this row.
+
+## 2. Follow data across files, with explicit boundaries
+
+- [ ] **2A · Set the expected answers first.** Commit a versioned set of at least 12 small Python fixtures with four directly traceable paths, four lookalikes where data does not reach the indicated use, and four unsupported or ambiguous paths. Include a cross-module import, a returned value, reassignment, same-name functions and a dynamic callback. Document the supported subset before measuring it.
+- [ ] **2B · Reproduce the paths.** Match every expected result. Require correct, commit-pinned source lines for each supported step, zero invented links on the lookalikes and explicit stopping points on every ambiguous path. Two clean scans must agree. A source path never implies execution, disclosure or absence of other paths.
+- [ ] **2C · Test real reuse.** Demonstrate one cross-file route each in two registered Python projects without project-specific rules. Present how data enters, which functions receive it, what operation uses it and where inference ends. A reader and an agent must recover the same steps and limits. Changing a caller or helper must flag dependent explanations for review even when the last line stays unchanged.
+
+## 3. Preserve evidence across upgrades
+
+- [ ] **3A · Publish twice and correct once.** In a disposable nested Pages site, publish release A, then B, then correct a statement about B. Retrieve every immutable A and original B record, test definition, result and supporting link by its old URL. Compare bytes with a separately saved manifest. Show the correction and both versions. Keep a missing release visibly unavailable.
+- [ ] **3B · Explain change.** Compare releases by question and component. Show one already-public issue, the change addressing it, evidence of the first release containing the change and the regression check or its absence. A closed issue alone cannot prove a release contains a fix. A changed dependency opens a review item. Old observations retain their original date.
+- [ ] **3C · Fail safely.** Exercise an unavailable provider, moved tag, mismatched worker results and a changed public file. Confirm the last good publication stays recoverable. Show its last successful check and a visible stale or unknown state. Verify deployed bytes for both standalone workflows. Demonstrate restoring a known-good artifact and rechecking the original hashes after a bad deployment.
+
+## 4. Prove another project can adopt it
+
+- [ ] **4A · Fresh onboarding.** Use two established public projects outside the reference owner’s repositories, one Python and one C. Record the selection and pinned tags before the trial. Start with an empty registry and a clean checkout. Use documented commands and configuration only, without modifying either application, the generator or the scanner. Keep the trial on controlled staging and avoid implying upstream endorsement. Any required workaround becomes a product or documentation fix followed by a fresh trial.
+- [ ] **4B · Test the published result.** Publish both reports with no sample records or borrowed publisher details. From an independent checkout reproduce each complete report and at least one observation per project. Demonstrate an opt-in Python test with a contrasting control on an eligible project or a separate unrelated fixture. The C report must show the actual runtime scope. A default source scan must execute no target code.
+- [ ] **4C · Test the reader experience.** From a question page, reach its answer, exact source, test or explicit gap, release history and replay instructions within two links each. Check keyboard navigation, a 360-pixel viewport and JavaScript disabled. A separate agent using JSON and the CLI must identify the same revision, outcome and limitation for both trials. Record failures and retries. No private inputs or provider credentials may appear in public output or diagnostics.
+
+## 5. Decide whether to ship
+
+- [ ] **5A · Distribution and declarations.** Record the owner’s choice of license for the original generator and preserve third-party notices. Keep declaration licensing separate. Demonstrate optional export for a newly configured publisher. Pass both the pinned TRUST.md reference validator and local identity, URL and digest checks. Reject placeholders, altered records and unsupported formats. Publish no assessment or declaration by default.
+- [ ] **5B · Run a release rehearsal.** Freeze a candidate revision and dependency versions. From two clean environments rebuild the same frozen inputs, compare manifests and replay the earlier checks. Require successful push, scheduled and manual publications of that candidate, including post-deployment verification. Retain a manifest digest separately from the served site. Demonstrate that hostile text, synthetic secret markers in private fields and malformed paths cannot cause execution or unintended disclosure.
+- [ ] **5C · Write the release decision.** Publish a versioned checklist with commit, inputs, commands, results, failed attempts, limitations, URLs, digests and recovery instructions. Link each row above to its evidence. Require zero open defects that misstate a result, attribute evidence to the wrong revision, expose private data, execute unapproved code, lose history or prevent documented onboarding or replay. Record other known issues. Only then propose the release and its exact supported scope. The checklist does not publish a release or send an announcement.
+
+## How to keep this plan stable
+
+Work in order, one numbered item at a time. At handoff, update the relevant checkbox, evidence link, next item and unresolved blockers here. Keep passed rows closed unless new evidence invalidates them. If blocked, work on independent checks within the same row and document the blocker. Fix regressions affecting existing publications immediately. Record deliberate scope changes with their date and effect on the release decision. Do not lower a requirement after a failed test.
+
+The original acceptance scenarios remain useful. Rows 1 and 5 cover T01–T07, T11–T12 and T16. Rows 2 and 3 cover T08, T13–T14 and T18. Row 4 covers T15. For T09, T10 and T17, v1 supports empty assessments, provenance for the publisher, retained corrections and explicit rejection of unsupported declarations. Importing assessments, reconciling reviewers and migrating unknown extensions are deferred.
+
+**After v1.** Hosted URL-only onboarding, additional languages, general C flow tracing, broader runtime drivers, automatic generation of new executable test logic, signed external witnesses and branding remain separate decisions. Additional app-specific coverage belongs in this roadmap only when it demonstrates a missing reusable capability or fixes a regression. The product has no target percentage for “all code understood.”
