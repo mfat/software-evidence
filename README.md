@@ -8,7 +8,7 @@
 
 [Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)
 
-[Inspect the pip and Redis trials](https://mfat.github.io/software-evidence/onboarding/) · [Rebuild both reports and verify the Python control](evidence/4b/README.md)
+[Inspect the pip and Redis trials](https://mfat.github.io/software-evidence/onboarding/) · [Rebuild both reports and verify the Python control](evidence/4b/README.md) · [Repeat the reader and agent trials](evidence/4c/README.md)
 
 [Inspect the recovery drill](https://mfat.github.io/software-evidence/recovery/) · [Verify and restore a publication](RECOVERY.md)
 

@@ -1,0 +1,301 @@
+{
+  "agent_record_agreement": "match",
+  "agent_sha256": "f08f5b6de7b519d0c852063df91ab1f6280bd53a5a2349aae0b30258c63d2293",
+  "baseline": {
+    "findings": [
+      "Selected source details stayed closed at 360 and 1280 pixels with scripts disabled.",
+      "Neither selected source had its own question page. The paired answer had no release history link.",
+      "The two author requests selected different unresolved calls from the catalog observations.",
+      "Synthetic inputs appeared in duplicate-key and file diagnostics, a proposal output path, a Git error and a rejected registration."
+    ],
+    "manifest_sha256": "84234f51a7b58502de38b42443548b8b77339d1d6040601d49c5f7acec2d3160",
+    "revision": "57b4750d07d63a5c849c53f2743db5a0af2f35c6",
+    "run": 52542357612
+  },
+  "browser": {
+    "chromium": "149.0.7827.0",
+    "links": {
+      "answer": 0,
+      "gap": 0,
+      "history": 1,
+      "replay": 1,
+      "source": 1,
+      "tests": 1
+    },
+    "manifest_sha256": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+    "questions": [
+      "7e855548bff3053e0689502d086fa79cfef2b4626ce50649479b810843648bab",
+      "606858f2e470bb37e6d439f116db90119eb36d1e557ad3a359b19088df94bd67",
+      "4e6e79bbd8570ec8a1b218532f38e3e451fb69e33fa8b237914ce74168133a42"
+    ],
+    "runs": [
+      {
+        "javascript": false,
+        "tabs": [
+          {
+            "directory": 4,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          },
+          {
+            "directory": 6,
+            "history": 3,
+            "replay": 2,
+            "source": 6,
+            "tests": 9
+          },
+          {
+            "directory": 13,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          }
+        ],
+        "width": 360
+      },
+      {
+        "javascript": false,
+        "tabs": [
+          {
+            "directory": 4,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          },
+          {
+            "directory": 6,
+            "history": 3,
+            "replay": 2,
+            "source": 6,
+            "tests": 9
+          },
+          {
+            "directory": 13,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          }
+        ],
+        "width": 1280
+      },
+      {
+        "javascript": true,
+        "tabs": [
+          {
+            "directory": 4,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          },
+          {
+            "directory": 6,
+            "history": 3,
+            "replay": 2,
+            "source": 6,
+            "tests": 9
+          },
+          {
+            "directory": 13,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          }
+        ],
+        "width": 360
+      },
+      {
+        "javascript": true,
+        "tabs": [
+          {
+            "directory": 4,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          },
+          {
+            "directory": 6,
+            "history": 3,
+            "replay": 2,
+            "source": 6,
+            "tests": 9
+          },
+          {
+            "directory": 13,
+            "history": 3,
+            "replay": 2,
+            "source": 6
+          }
+        ],
+        "width": 1280
+      }
+    ]
+  },
+  "date": "2026-12-29",
+  "driver": "Playwright for Python 1.62.0",
+  "limits": [
+    "Automated Chromium navigation only. No human accessibility study.",
+    "Browser source destinations intercepted offline. The linked spans were read separately from GitHub at the three exact locations.",
+    "One tag per project. Historical evidence on these pages covers the same tag.",
+    "The agent replayed source and read the Python outcomes. Isolated workers ran the paired example. No C code ran."
+  ],
+  "origin": {
+    "attempt": 1,
+    "repo": "mfat/software-evidence",
+    "revision": "cffe613352bd26306d6fd0639f0631ba1773f6c0",
+    "run": 52545874377
+  },
+  "privacy": {
+    "files_screened": 19,
+    "result": "no marker or recognized credential detected",
+    "scope": "Trial publication and synthetic CLI cases. Public source metadata is visible. Pattern checks cannot detect every secret."
+  },
+  "publication": {
+    "base": "https://mfat.github.io/software-evidence/onboarding/",
+    "checked_at": "2026-12-29T14:57:11+00:00",
+    "files": {
+      "SHA256SUMS": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+      "catalog.json": "b1c69c3350ad81c2f761e6b0e0c24f29ecf371c1032c72079ec3367b8ef6eaf3",
+      "index.html": "a82d15ec9b71193b6a4265dc57940cc1d6ae199e7ed197f594e991836c99c4cf",
+      "pip/agent.json": "65df338fcbc1c4511b3e2c00a1e07c31bb1bdbb25f246115220260af708556a8",
+      "pip/answer-e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c.html": "bd09e6f13fd37c615a73cd99d7f6552f45db5af7d4ec9a11813dfad8730eed1e",
+      "pip/answer-e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c.json": "606858f2e470bb37e6d439f116db90119eb36d1e557ad3a359b19088df94bd67",
+      "pip/behavior-b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c.reply.json": "e49f592d4a127aec027bb4a7a503cfc5a06a4de4079b28cb324cdf729bcba1d3",
+      "pip/behavior-b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c.request.json": "b245c83a36351f31f15ab7aa65a40c3764acc94a83ba14ff4c65e36a971ff47c",
+      "pip/behavior.html": "8b19bf790934bc7df63e43f2f3a1fcc453516745eef4fd1a16ad1974ffd186ea",
+      "pip/behavior.json": "a818eac3e24b09b88367630f49e4c7be1b2a5c250c0d50a554ef5668d16a417e",
+      "pip/history.html": "4197a86dc266a45093e87165ca9e9f3fcb8d3fbe926de360ea4f0bfbc7c26a0f",
+      "pip/index.html": "b028954e58058f97bb89c7112c8d5b06c3fb2c59a0ead41c6086f2a585c7bf63",
+      "pip/question-3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83.html": "9c1ed4116bae1b39903c429a43aece90e9f52e57a31493a08df6f2be83903830",
+      "pip/report.json": "450e69d0f97edb63f19da57b9ff50874633759794e43eaa55afb877218bd0628",
+      "redis/agent.json": "f747fd8fc22cef7e0972688662247bafcf4a572832e4479bd0ffb53f6f3225a9",
+      "redis/history.html": "378f2a2008232dfc4db881a913f7ddc7aa2b0320de1c119805e8d93983af6d52",
+      "redis/index.html": "18ba4603e1a59021c5767a9bbb15a065ace61d7c029da4b12c6b57df6f4f78da",
+      "redis/question-8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723.html": "fb1d1c12c05948849fc189c7920acfe86d5f362b1ae76fc7130b839d32581cae",
+      "redis/report.json": "c42de64659f281b51d835e60a94e5aca42dc906012fe4848d9d7d9e95be26250"
+    },
+    "manifest_sha256": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+    "schema": "software-evidence/deployed/1"
+  },
+  "question_order": [
+    "pip source",
+    "pip paired examples",
+    "redis source"
+  ],
+  "replay_job": "https://github.com/mfat/software-evidence/actions/runs/52545874377/job/162578178157",
+  "retry": {
+    "changed": "Added direct questions and scoped history, opened selected calls, aligned the author packets and limited diagnostics.",
+    "environment": "Default browser unavailable. Playwright download failed with HTTP 403. Used Chromium from @sparticuz/chromium 149.0.0.",
+    "local_preview": "12/12 keyboard journeys passed. Intentionally broken gap, focus outline, layout and recipe were each rejected.",
+    "published": "12/12 keyboard journeys passed on the first 4C publication."
+  },
+  "schema": "software-evidence/reader-trial/1",
+  "snapshots": {
+    "pip": {
+      "branch": "main",
+      "checked_at": "2026-12-29T14:55:52+00:00",
+      "commit": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+      "latest_commit": null,
+      "latest_tag": null
+    },
+    "redis": {
+      "branch": "unstable",
+      "checked_at": "2026-12-29T14:55:54+00:00",
+      "commit": "3e14ddad960a2a723c627213a90282323c12d03a",
+      "latest_commit": "048c952b2e2625af56ed152431a18556804a322d",
+      "latest_tag": "8.12.2"
+    }
+  },
+  "workflow_replays": [
+    {
+      "answer_checks": {
+        "behavioral_replay": "match",
+        "expectation": "supported",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "answer_id": "e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c",
+      "answer_sha256": "606858f2e470bb37e6d439f116db90119eb36d1e557ad3a359b19088df94bd67",
+      "behavior_checks": {
+        "behavioral_replay": "match",
+        "expectation": "supported",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "behavior_sha256": "a818eac3e24b09b88367630f49e4c7be1b2a5c250c0d50a554ef5668d16a417e",
+      "branch": "031a26a7839ac24c63f0197bd01473f8b98ab400",
+      "call_id": "3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83",
+      "call_sha256": "7e855548bff3053e0689502d086fa79cfef2b4626ce50649479b810843648bab",
+      "checked_at": "2026-12-29T14:57:31+00:00",
+      "counts": {
+        "cases": 2,
+        "controls": 1,
+        "error": 0,
+        "fail": 0,
+        "functions": 1,
+        "pass": 2
+      },
+      "manifest_sha256": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+      "observation_checks": {
+        "behavioral_replay": "not_applicable",
+        "expectation": "not_applicable",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "origin": {
+        "attempt": 1,
+        "repo": "mfat/software-evidence",
+        "revision": "cffe613352bd26306d6fd0639f0631ba1773f6c0",
+        "run": 52545874377
+      },
+      "plan_sha256": "9e2917483357de1c290c320cad1aac9a415c97c0c9bdf4f93352288538662c9e",
+      "project": "pip",
+      "release": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+      "report_checks": {
+        "behavioral_replay": "not_applicable",
+        "expectation": "not_applicable",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "report_sha256": "450e69d0f97edb63f19da57b9ff50874633759794e43eaa55afb877218bd0628",
+      "rule": "py.process.shell-on",
+      "source_runtime": "not_run"
+    },
+    {
+      "branch": "3e14ddad960a2a723c627213a90282323c12d03a",
+      "call_id": "8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723",
+      "call_sha256": "4e6e79bbd8570ec8a1b218532f38e3e451fb69e33fa8b237914ce74168133a42",
+      "checked_at": "2026-12-29T14:57:37+00:00",
+      "manifest_sha256": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+      "observation_checks": {
+        "behavioral_replay": "not_applicable",
+        "expectation": "not_applicable",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "origin": {
+        "attempt": 1,
+        "repo": "mfat/software-evidence",
+        "revision": "cffe613352bd26306d6fd0639f0631ba1773f6c0",
+        "run": 52545874377
+      },
+      "project": "redis",
+      "release": "048c952b2e2625af56ed152431a18556804a322d",
+      "report_checks": {
+        "behavioral_replay": "not_applicable",
+        "expectation": "not_applicable",
+        "independent_digest": "match",
+        "internal_consistency": "match",
+        "source_replay": "match"
+      },
+      "report_sha256": "c42de64659f281b51d835e60a94e5aca42dc906012fe4848d9d7d9e95be26250",
+      "rule": "c.fopen.read",
+      "source_runtime": "not_run"
+    }
+  ]
+}

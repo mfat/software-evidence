@@ -4,7 +4,7 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 4C.** Test the pip and Redis reader journeys with a keyboard, a 360-pixel viewport and JavaScript disabled. Compare both results with a separate agent using JSON and the CLI.
+**Next work item · 5A.** Record the owner’s license choice, preserve notices and test optional declaration export for a newly configured publisher.
 
 ## Release decision
 
@@ -13,8 +13,8 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | 1 | A reader can verify a specific answer | Passed · [1C evidence](evidence/milestone-1c.json) | One portable record reproduced from a clean clone, with negative tests |
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
-| 4 | Another project can use the product unaided | [4A](evidence/milestone-4a.json) and [4B](evidence/milestone-4b.json) passed · 4C next | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
-| 5 | A release candidate is ready to distribute | Pending | A versioned release report with replay results, distribution terms and a recovery record |
+| 4 | Another project can use the product unaided | Passed · [4A](evidence/milestone-4a.json), [4B](evidence/milestone-4b.json), [4C](evidence/milestone-4c.json) | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
+| 5 | A release candidate is ready to distribute | 5A next | A versioned release report with replay results, distribution terms and a recovery record |
 
 Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
 
@@ -248,7 +248,7 @@ The combined publisher hosted both formats under separate paths and used the sta
 
 - [x] **4A · Fresh onboarding.** Use two established public projects outside the reference owner’s repositories, one Python and one C. Record the selection and pinned tags before the trial. Start with an empty registry and a clean checkout. Use documented commands and configuration only, without modifying either application, the generator or the scanner. Keep the trial on controlled staging and avoid implying upstream endorsement. Any required workaround becomes a product or documentation fix followed by a fresh trial.
 - [x] **4B · Test the published result.** Publish both reports with no sample records or borrowed publisher details. From an independent checkout reproduce each complete report and at least one observation per project. Demonstrate an opt-in Python test with a contrasting control on an eligible project or a separate unrelated fixture. The C report must show the actual runtime scope. A default source scan must execute no target code.
-- [ ] **4C · Test the reader experience.** From a question page, reach its answer, exact source, test or explicit gap, release history and replay instructions within two links each. Check keyboard navigation, a 360-pixel viewport and JavaScript disabled. A separate agent using JSON and the CLI must identify the same revision, outcome and limitation for both trials. Record failures and retries. No private inputs or provider credentials may appear in public output or diagnostics.
+- [x] **4C · Test the reader experience.** From a question page, reach its answer, exact source, test or explicit gap, release history and replay instructions within two links each. Check keyboard navigation, a 360-pixel viewport and JavaScript disabled. A separate agent using JSON and the CLI must identify the same revision, outcome and limitation for both trials. Record failures and retries. No private inputs or provider credentials may appear in public output or diagnostics.
 
 ### 4A evidence · 29 December 2026
 
@@ -282,7 +282,23 @@ The default scan reads Git objects without running application code. A [tagged f
 
 For a separate question, [two isolated workers](https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134189) ran the [approved pip plan](data/onboarding/behavior/pip.json) in [opposite orders](https://github.com/mfat/software-evidence/actions/runs/52541188623/job/162559134252) with identical receipts. The deployed behavior report and individual answer both reproduced. The helper returned true for `https://example.invalid` and false for `example.invalid`. This covers only those two inputs to one isolated function. It does not exercise the editor or install a package.
 
-Run `python3 -B -S -m unittest tests.test_onboarding_publication -v` for offline receipt checks. The dated site includes a generic custom-path hint on the answer page. The displayed command works with the supplied paths. The follow-up clarifies that the collection requires those paths. The live site refreshes, so use the dated reconstruction for historical hashes. The reader and independent agent checks remain open under 4C.
+Run `python3 -B -S -m unittest tests.test_onboarding_publication -v` for offline receipt checks. The dated site includes a generic custom-path hint on the answer page. The displayed command works with the supplied paths. The follow-up clarifies that the collection requires those paths. The live site refreshes, so use the dated reconstruction for historical hashes. The reader and independent agent checks follow in 4C.
+
+### 4C evidence · 29 December 2026
+
+[Tested revision cffe613](https://github.com/mfat/software-evidence/tree/cffe613352bd26306d6fd0639f0631ba1773f6c0) · [Publication](https://github.com/mfat/software-evidence/actions/runs/52545874377) · [Fresh replay](https://github.com/mfat/software-evidence/actions/runs/52545874377/job/162578178157) · [Dated receipt](evidence/milestone-4c.json) · [Independent agent](evidence/4c/agent.json) · [Repeat the trial](evidence/4c/README.md)
+
+On the [previous revision](https://github.com/mfat/software-evidence/tree/57b4750d07d63a5c849c53f2743db5a0af2f35c6), the selected details stayed closed without JavaScript, the answer lacked a history link and the agent requests selected different calls. Synthetic probes also surfaced private input and paths in error messages. We added direct question pages, aligned the requests, fixed the tested disclosures and screened the staged files before upload. The first browser installation failed with HTTP 403. The trial used a local Chromium 149 executable instead. The receipt records the failures and retries.
+
+All 19 served files matched the manifest retained before deployment. Chromium passed 12 keyboard journeys across three questions, two widths (360 and 1280 pixels) and both JavaScript settings. The answer, limitations and gaps were visible on the question page. Each source, test, release history and verification command took at most one link. Browser navigation checked the precise destination offline. A separate GitHub read confirmed all three source spans.
+
+| Live question | Outcome recovered by the browser and the independent JSON reader | Boundary |
+| --- | --- | --- |
+| [pip 26.3.1 · shell request](https://mfat.github.io/software-evidence/onboarding/pip/question-3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83.html) | The editor invocation specifies `shell=True`. | No runtime test of this call. |
+| [pip 26.3.1 · URL prefix](https://mfat.github.io/software-evidence/onboarding/pip/answer-e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c.html) | The isolated helper returned true for `https://example.invalid` and false for `example.invalid`. | Only two synthetic strings, with no installation or caller behavior covered. |
+| [Redis 8.12.2 · file access](https://mfat.github.io/software-evidence/onboarding/redis/question-8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723.html) | The configuration loader requests read access. | No compilation, C execution or evidence that the file opened. |
+
+The agent used only JSON and the CLI, replayed both release observations and read the reported Python outcomes. The workflow independently reran the approved pair. The [offline receipt tests](tests/test_reader_receipt.py) bind the three records to the browser and publication. Both histories cover one tag with an earlier measurement of that tag. No other release, browser, assistive technology or human study was tested here. The [privacy checks](tests/test_reader_privacy.py) cover synthetic markers and recognizable patterns, with no claim to detect every possible secret.
 
 ## 5. Decide whether to ship
 

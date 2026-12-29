@@ -46,6 +46,21 @@ In the combined reference site the default registry is also `data/projects/`. Co
 
 A refresh checks that the selected tag still resolves to the registered commit. It reports the observed default branch and latest published release separately. A newer release never silently replaces the original pin. To upgrade a tag, run `projects add` in a separate registry with the desired tag, inspect its report and review the configuration diff before replacing the published file. A moved tag or failed replay stops publication. The previous site may remain online. Check the observation time and workflow status.
 
+## Publish a source question
+
+In a standalone report, choose an entry in each project's `release.calls` with a nonempty `observation`. Save a JSON object mapping every registered project ID to the selected call's full `id`. The [two-project example](data/onboarding/observations.json) corresponds to the [trial registry](data/onboarding/projects/). To build a fresh source-only example, run the following commands.
+
+```sh
+python3 -B -S -m portal projects build --registry data/onboarding/projects \
+  --plans data/onboarding/behavior --observations data/onboarding/observations.json \
+  --fetch --out questions
+python3 -B -S -m portal projects check --site questions --registry data/onboarding/projects --replay
+```
+
+With this selection, the directory links to a static question page for each project. The report, its agent request and its replay command all identify the same release call. A missing, unresolved or foreign call stops the build. The example supplies the matching plan directory for the collection's checkout-relative paths. The default scan runs no application code. To include an executed example, follow [the opt-in instructions](BEHAVIOR.md).
+
+The history page lists questions for this tag. The trial also links to the retained publication when its project and call match. Use the [release archive](RELEASES.md) to preserve measurements across version changes. [Repeat the keyboard and agent checks](evidence/4c/README.md).
+
 ## Read the five checks
 
 The source report, behavior report and individual answers use version 2 records. Their HTML and JSON show what the publisher recorded. A reader can run `projects verify`, `behavior verify` or `projects verify-answer` to get a fresh JSON result. Each command prints a `verification` object, including when a check fails. Look at each field separately.

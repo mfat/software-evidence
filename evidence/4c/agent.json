@@ -1,0 +1,172 @@
+{
+  "attempts": {
+    "pip": 1,
+    "redis": 1
+  },
+  "json_files_checked": 9,
+  "limitations": "This was an offline check of the supplied publication. I read no HTML, directly inspected no target source and ran no target or worker. The CLI replayed source scans only. The paired result is published evidence. I did not replay it. Current freshness is unknown for both releases.",
+  "manifest_sha256": "ffd1434769db71c9cadbcd9b59e967df7db21462001fc0a3481ddfb4a37dbc6d",
+  "method": "I rebuilt SHA256SUMS from the receipt, adding the empty .nojekyll and excluding the manifest itself. The independent digest matched. I verified every JSON file and compared each selection with agent.json, the release report and the public CLI result. I checked the pip proposal and both outcomes against the published answer.",
+  "origin": {
+    "attempt": 1,
+    "repo": "mfat/software-evidence",
+    "revision": "cffe613352bd26306d6fd0639f0631ba1773f6c0",
+    "run": 52545874377
+  },
+  "projects": {
+    "pip": {
+      "answers": [
+        {
+          "answer": "It returned true for \"https://example.invalid\" and false for \"example.invalid\".",
+          "cases": [
+            {
+              "control": false,
+              "expected": "true",
+              "id": "pair-1",
+              "input": "\"https://example.invalid\"",
+              "outcome": "pass"
+            },
+            {
+              "control": true,
+              "expected": "false",
+              "id": "pair-1-control",
+              "input": "\"example.invalid\"",
+              "outcome": "pass"
+            }
+          ],
+          "id": "e8ef15029618289b3ae4510df1d00c23ee13eb3a81c525cb305adfbd3c15a66c",
+          "limit": "Only these two inputs and this isolated return value are covered. Callers may use or transform the result differently. Other inputs and the full application are outside this answer.",
+          "sha256": "606858f2e470bb37e6d439f116db90119eb36d1e557ad3a359b19088df94bd67",
+          "source": {
+            "blob": "d30c4be92f3a27b9034a4d2f65c9183a5cc2b59c",
+            "contract": "paired-examples",
+            "dependencies": [
+              "bool",
+              "str"
+            ],
+            "end": 134,
+            "function": "_is_url",
+            "line": 133,
+            "path": "src/pip/_internal/utils/pylock.py",
+            "sha256": "6c1d5ce45ceb16428181d293a262c60b533e4f1512050c921aae56af4941cd49",
+            "span_sha256": "2b7f70bdd266f939460852532920fa93b71f852b45ef9ab2edf982f988b40b85",
+            "url": "https://github.com/pypa/pip/blob/b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_internal/utils/pylock.py#L133-L134"
+          },
+          "status": "supported"
+        }
+      ],
+      "cli": {
+        "git": "match",
+        "publication_check": "match",
+        "registry": "match",
+        "runtime": "not_run",
+        "sha256": "450e69d0f97edb63f19da57b9ff50874633759794e43eaa55afb877218bd0628",
+        "verification": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        }
+      },
+      "finding": "ConfigurationCommand.open_in_editor passes shell=True to subprocess.check_call. The evidence leaves the command and any child process unknown. A separate _is_url test reports true for https://example.invalid and false for example.invalid. It says nothing about editor behavior.",
+      "project": {
+        "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+        "id": "pip",
+        "name": "pip",
+        "repo": "pypa/pip",
+        "roots": [
+          "src/pip/_internal"
+        ],
+        "tag": "26.3.1"
+      },
+      "runtime_scope": {
+        "c_compiled": false,
+        "c_executed": false,
+        "python_functions_selected": 1,
+        "release_languages": [
+          "python"
+        ],
+        "source_scan_executed_target": false
+      },
+      "source": {
+        "blob": "36689ec8d072927d698107da882c5f211e2796ec",
+        "category": "process",
+        "column": 13,
+        "end": 269,
+        "function": "ConfigurationCommand.open_in_editor",
+        "id": "3409c930b8c44de1ae81c4daeee9bf85b1c11ee20e35ae39e5eb546060b0ca83",
+        "language": "python",
+        "line": 269,
+        "observation": {
+          "claim": "The subprocess call explicitly passes shell=True.",
+          "id": "py.process.shell-on",
+          "limit": "The call alone cannot show the command contents, what the child runs or whether the process started.",
+          "method": "Inspect the shell keyword and confirm it is the literal True."
+        },
+        "path": "src/pip/_internal/commands/configuration.py",
+        "rule": "py.process",
+        "span_sha256": "17cf08429ebbc014fe296fe04447a6e17ff8e1957e7487e26c34d873ba758698",
+        "symbol": "subprocess.check_call"
+      }
+    },
+    "redis": {
+      "answers": [],
+      "cli": {
+        "git": "match",
+        "publication_check": "match",
+        "registry": "match",
+        "runtime": "not_run",
+        "sha256": "c42de64659f281b51d835e60a94e5aca42dc906012fe4848d9d7d9e95be26250",
+        "verification": {
+          "behavioral_replay": "not_applicable",
+          "expectation": "not_applicable",
+          "independent_digest": "match",
+          "internal_consistency": "match",
+          "source_replay": "match"
+        }
+      },
+      "finding": "In loadServerConfig, the literal fopen mode requests read access to an existing file under standard C semantics. The exact file, name resolution, execution and success are unknown. No C code was compiled or run and no paired behavior answer was published.",
+      "project": {
+        "commit": "048c952b2e2625af56ed152431a18556804a322d",
+        "id": "redis",
+        "name": "Redis",
+        "repo": "redis/redis",
+        "roots": [
+          "src"
+        ],
+        "tag": "8.12.2"
+      },
+      "runtime_scope": {
+        "c_compiled": false,
+        "c_executed": false,
+        "python_functions_selected": 0,
+        "release_languages": [
+          "c"
+        ],
+        "source_scan_executed_target": false
+      },
+      "source": {
+        "blob": "f89cee154d1dd69c06b50051db3c03833d3fa0c8",
+        "category": "file-read",
+        "column": 23,
+        "end": 867,
+        "function": "loadServerConfig",
+        "id": "8588e5bb5c11977acf6f22d203b2d2cab180871caa8809c1538c659ff3a19723",
+        "language": "c",
+        "line": 867,
+        "observation": {
+          "claim": "The literal mode passed to fopen requests read access to an existing file.",
+          "id": "c.fopen.read",
+          "limit": "This describes the standard C mode. The scanner does not resolve macros or shadowed names, identify the actual file or establish that the call ran or succeeded.",
+          "method": "Check that fopen has exactly two arguments and the second is \"r\" or \"rb\"."
+        },
+        "path": "src/config.c",
+        "rule": "c.open.read",
+        "span_sha256": "73d2c5b3ea78326d6b2a79d467d7e0cbcb38fde03c329a616d8fea635f55e25f",
+        "symbol": "fopen"
+      }
+    }
+  },
+  "retries": 0
+}
