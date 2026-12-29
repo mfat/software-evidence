@@ -334,7 +334,9 @@ The first trial takes a fresh observation. The [dated replay](evidence/replay_5a
 
 [Procedure](evidence/5b/README.md) · [Frozen manifest](evidence/5b/frozen.sha256) · [Validator dependencies](requirements-rehearsal.txt) · [Publication runs](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
 
-The candidate is the commit introducing this rehearsal. Keep it fixed until the three publication types and their post-deployment checks have run. The two offline builds must reproduce the same 80 entries, including release history. Each refreshed publication has its own pre-deployment digest. A rerun of a push cannot fill either of the other two slots. Leave 5B open until the results are recorded.
+The [first candidate](https://github.com/mfat/software-evidence/tree/055a5502a5b637152b644b81dce34b0b661bcc1f) passed its [push](https://github.com/mfat/software-evidence/actions/runs/52583133262). Its [manual publication](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518791) failed the combined check and skipped recovery. The [parallel comparison](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518608) saw five mismatches for `architecture/probes.json` before it matched. The combined verifier did not identify which file failed. It exhausted its three attempts in about 13 seconds.
+
+The revised candidate starts the full check after the live comparison, uses a distinct refresh ID and allows six complete attempts over a longer interval. The delayed-publication test requires a fresh complete pass. The permanent-mismatch test still fails closed. This change restarts the three-event rehearsal. Keep it fixed until the three publication types and their post-deployment checks have run. The two offline builds must reproduce the same 80 entries, including release history. Each refreshed publication has its own pre-deployment digest. A rerun of a push cannot fill either of the other two slots. Leave 5B open until the results are recorded.
 
 ## How to keep this plan stable
 

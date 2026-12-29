@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '23 4 * * *'
     # 5B rehearsal on 29 December 2026. Remove with the dated results.
-    - cron: '24 18 29 12 *'
+    - cron: '39 18 29 12 *'
   workflow_dispatch:
   workflow_run:
     workflows: ['Draft evidence for review']
@@ -447,7 +447,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [source, behavior]
-    needs: [build, deploy]
+    needs: [build, deploy, verify-live]
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -464,7 +464,7 @@ jobs:
         env:
           BASE: ${{ needs.deploy.outputs.url }}
           EXPECTED: ${{ needs.build.outputs.combined }}
-        run: python3 -B -S -m tools.check_combined --base "$BASE" --expected "$EXPECTED" --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+        run: python3 -B -S -m tools.check_combined --base "$BASE" --expected "$EXPECTED" --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-combined"
       - name: Download and check every public file against the pre-deployment digest
         env:
           BASE: ${{ needs.deploy.outputs.url }}

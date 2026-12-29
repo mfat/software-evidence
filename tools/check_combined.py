@@ -32,7 +32,7 @@ def inventory(raw, expected):
     return files
 
 
-def verify(base, expected, refresh, attempts=3):
+def verify(base, expected, refresh, attempts=6):
     base = deployed._directory(base)
     require(re.fullmatch(DIGEST, expected) and re.fullmatch(r'[A-Za-z0-9._-]{1,96}', refresh),
             'Expected a manifest pin and refresh ID')
@@ -61,7 +61,9 @@ def verify(base, expected, refresh, attempts=3):
         except deployed._Pending:
             if attempt == attempts:
                 raise ValueError('A public file is unavailable or differs from the build') from None
-            sleep(4 * attempt)
+            # Pages can serve a mixture of two deployments while caches converge.
+            # Discard the entire pass. The next request must start at the root pin.
+            sleep(10 * attempt)
 
 
 def main(argv=None):

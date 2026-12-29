@@ -1,6 +1,6 @@
 # Rehearse a software-evidence release
 
-The candidate is the exact Git commit under test. For the first rehearsal use the commit that added this guide. The source, generator, archived measurements, release pins, validator, schema, workflow action revisions and [Python wheel hashes](../../requirements-rehearsal.txt) travel together. Keep that commit on the default branch for all three [publication events](https://github.com/mfat/software-evidence/actions/workflows/pages.yml).
+The candidate is the exact Git commit under test. For this rehearsal use the revision that added the delayed-publication test. The first candidate stopped too soon during a manual deployment. The source, generator, archived measurements, release pins, validator, schema, workflow action revisions and [Python wheel hashes](../../requirements-rehearsal.txt) travel together. Keep that commit on the default branch for all three [publication events](https://github.com/mfat/software-evidence/actions/workflows/pages.yml).
 
 ## Reproduce the fixed output
 
@@ -36,7 +36,7 @@ The [input tests](../../tests/test_rehearsal_inputs.py) use a disposable tagged 
 1. Record the candidate SHA and the run ID and attempt for the push. Request a manual publication on that same main revision. Wait for a scheduled publication with that SHA. A retry retains its original event type. A follow-up from a separate workflow does not count as a scheduled publication.
 2. For each event, compare both frozen receipts. The [workflow](../../.github/workflows/pages.yml) blocks publication on disagreement. It also runs the earlier checks, including the isolated workers, source and path replay, release history, backup recovery, onboarding and the optional declaration trial. The dated 5A example runs from its original checkout.
 3. Save the build's `combined=` value before deployment. Download the separate `manifests-RUN-ATTEMPT` artifact while it is available. It contains the frozen inventory, wheel lock and live inventory. Retain the digests outside the site. Each publication can differ from the last, including when all source commits are identical.
-4. Require a successful deployment, the `COMBINED` receipt in the source verification job, the other live checks, both backup restorations and the two fresh replay jobs. The combined checker verifies the root inventory against the saved digest, checks four known empty build markers in the inventory and downloads all public entries. Its count includes the inventory itself. Never count a missing or failed check as a pass.
+4. Require a successful deployment, the `COMBINED` receipt in the source verification job, the other live checks, both backup restorations and the two fresh replay jobs. The combined checker verifies the root inventory against the saved digest, checks four known empty build markers in the inventory and downloads all public entries. Its count includes the inventory itself. Never count a missing or failed check as a pass. The combined check starts after the live comparison. If a file is unavailable or its digest differs, the verifier discards the pass and retries up to five times with increasing waits, starting at the root digest each time. Invalid inventories, redirects and size violations stop the check immediately.
 
 For a still-current deployment, supply the digest and run identifiers retained from the build.
 

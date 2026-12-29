@@ -59,9 +59,22 @@ class CombinedCheck(TestCase):
             combined.main(self.args)
         self.assertFalse(log.getvalue())
         self.assertEqual(str(caught.exception), 'Combined publication check failed.')
-        self.assertEqual(self.wait.call_count, 2)
-        for n in range(1, 4):
+        self.assertEqual([call.args[0] for call in self.wait.call_args_list], [10, 20, 30, 40, 50])
+        for n in range(1, 7):
             self.assertIn(BASE + f'SHA256SUMS?run=42-1-{n}', [c.args[0] for c in self.get.call_args_list])
+
+    def test_a_late_publication_requires_one_complete_pass_after_stale_files(self):
+        def serve(url, timeout):
+            if 'releases/archive.json?' in url and not url.endswith('-6'):
+                return response(url, b'previous publication')
+            return self.serve(url, timeout)
+
+        self.get.side_effect = serve
+        result = combined.verify(BASE, self.pin, '42-1-combined')
+        self.assertEqual(result, dict(manifest_sha256=self.pin, public_files=len(self.public)))
+        self.assertEqual(self.wait.call_count, 5)
+        last = [c.args[0] for c in self.get.call_args_list if c.args[0].endswith('-6')]
+        self.assertCountEqual(last, [BASE + name + '?run=42-1-combined-6' for name in self.public])
 
     def test_reject_untrusted_locations_redirects_and_excess_bytes(self):
         for base, refresh in [(BASE + '../', '42'), (BASE, '42&extra')]:

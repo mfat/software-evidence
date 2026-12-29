@@ -102,7 +102,7 @@ class RepositoryPages(TestCase):
         self.assertIn('sha256sum "recovery/$mode/SHA256SUMS"', build)
         self.assertIn('recovery/index.html recovery/report.json', build)
         self.assertIn('mode: [source, behavior]', check)
-        self.assertIn('needs: [build, deploy]', check)
+        self.assertIn('needs: [build, deploy, verify-live]', check)
         self.assertIn('EXPECTED: ${{ needs.build.outputs[matrix.mode] }}', check)
         self.assertIn('portal.deployed --base "${BASE%/}/recovery/$MODE/"', check)
         self.assertIn('needs: [build, verify-standalone]', restore)
