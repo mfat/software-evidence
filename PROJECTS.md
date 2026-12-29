@@ -107,6 +107,8 @@ The final command reads the HTML independently, checks it against each download 
 
 Each refresh compares the entire content of each involved Python module and package initializer. A modification, removal or unreadable file triggers `review_required` for the branch while preserving the original answer about the release. An unrelated edit within one of those files can trigger review. Code elsewhere, runtime import changes and third-party libraries are outside this comparison. An unchanged result applies only to the files listed.
 
+[Keep the original links across upgrades and corrections](RELEASES.md) with a separate release archive.
+
 ## Reproduce one answer
 
 [Does this function keep the query string when it returns a stream path?](https://mfat.github.io/software-evidence/projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html) · [Answer JSON](https://mfat.github.io/software-evidence/projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.json)

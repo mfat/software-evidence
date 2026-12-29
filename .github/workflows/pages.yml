@@ -363,3 +363,11 @@ jobs:
             pins+=(--manifest "$file")
           done
           python3 -B -S -m tools.check_release_urls --base https://mfat.github.io/software-evidence/releases/ "${pins[@]}" --refresh "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Check out the original measurement code for the two saved answers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 4b012cdab31b2194da982625900a7d0cb1fb9997
+          path: measurement-generator
+          persist-credentials: false
+      - name: Reproduce archived source and behavior with the original generator
+        run: python3 -B -S -m tools.replay_release_trial --generator measurement-generator
