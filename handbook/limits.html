@@ -1,0 +1,21 @@
+<p>When you share a result, name the release, the specific code or inputs checked and what you observed. A reader should be able to tell where the evidence ends.</p>
+
+<h2 id="source">What did the scanner see?</h2>
+<p>The scanner reads Python and C files in the selected paths at specific Git commits. Open <strong>View all files</strong> to check what it skipped. An empty report can mean there were no readable files in scope.</p>
+<ul>
+<li><strong>Source match</strong> means a rule recognized a detail in the code. A call may sit in a branch that never runs.</li>
+<li><strong>Unresolved</strong> means the scanner detected a call but couldn’t explain it with an available rule. A high count tells you where you may need to read more code.</li>
+<li><strong>No calls detected</strong> leaves indirect calls, unsupported languages and other unrecognized operations open.</li>
+</ul>
+
+<h2 id="paths">Did the operation happen?</h2>
+<p>In the <a href="../../projects/sshpilot/path.html">SSH Pilot download example</a>, the destination reaches the second argument of <code>os.replace</code>. The trace shows how the value moves through Python code. It cannot tell you whether a download ran, whether the file existed or whether the replacement succeeded.</p>
+<p>The <a href="https://github.com/mfat/software-evidence/blob/main/PYTHON-PATHS.md">Python tracer</a> follows selected calls and arguments. When it stops at an unsupported condition, the result is <code>unresolved</code>. Only <code>does_not_reach</code> reports a negative result for that specific question.</p>
+
+<h2 id="tests">What passed?</h2>
+<p><a href="../behavior/">Behavior tests</a> exercise selected Python functions in isolation. A pass covers the tested inputs and expected results. The portable scanner doesn’t compile or run C. A matching replay can reproduce a failed prediction or an execution error.</p>
+<p>An <a href="../agents/">agent’s proposal</a> is a prediction until a reviewed test runs. A successful publishing job can include a correctly reported failure.</p>
+
+<h2 id="trust">Who stands behind the result?</h2>
+<p>Two workers run by one publisher can agree. They still share the same publisher. The optional <a href="https://github.com/mfat/software-evidence/blob/main/TRUST-SUPPORT.md">TRUST.md declaration</a> identifies the publisher and leaves assessments empty.</p>
+<aside><strong>When writing a review</strong><p>Link the exact answer and its limits. These checks cannot certify application safety, establish that an installed binary matches the source or replace an independent audit.</p></aside>

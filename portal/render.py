@@ -183,7 +183,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
     </div></article>'''
 
 
-def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False, show_recovery=False, show_onboarding=False, show_history=False):
+def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilot=False, agents=False, automatic=False, generated=False, desktop=False, repositories=None, show_trials=False, show_releases=False, show_comparison=False, show_recovery=False, show_onboarding=False, show_history=False, show_guide=False):
     sidebar = ''
     groups = {}
     articles = []
@@ -197,6 +197,8 @@ def page(cards, snapshot, declarations, mode, single=False, explorer=False, pilo
         articles.append(render_card(r,digest,raw,snapshot[key],declarations.get(key),mode,single))
     if not single:
         links = ''
+        if show_guide:
+            links += '<a class="item" href="guide/index.html">'+icon('repo')+'Documentation</a>'
         if repositories:
             links += '<a class="item" href="projects/index.html">'+icon('layers')+'Repository reports</a>'
             for slug, item in sorted(repositories.items()):

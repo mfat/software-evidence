@@ -144,7 +144,7 @@ def _archive_publisher(projects, profiles):
                     for k, p in profiles.items()))
 
 
-def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None):
+def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None, with_guide=False):
     from .render import page
     validate(data, snapshot)
     projects = data['projects']
@@ -227,13 +227,17 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
     if with_releases:
         from . import release_history
         catalog['release_history'] = release_history.publish(files, DATA / 'releases')
+    if with_guide:
+        import handbook
+        files.update(handbook.render())
+        catalog['guide'] = 'guide/index.html'
     files['catalog.json'] = encode(catalog)
     files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
                                pilot=pilot is not None, agents=agent_inputs is not None,
                                automatic=auto_history is not None, generated=generated_tests is not None,
                                desktop=desktop_tests is not None, repositories=repositories,
                                show_trials=verification_trials is not None, show_releases=with_releases,
-                               show_history='history' in catalog,
+                               show_history='history' in catalog, show_guide=with_guide,
                                show_recovery=recovery_data is not None, show_onboarding=onboarding_site is not None,
                                show_comparison='comparison' in catalog.get('release_history', {}))
     for row, digest, raw in cards:
@@ -262,9 +266,9 @@ def _read_tree(root, schema=FORMAT):
     return files
 
 
-def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None):
+def build(root, data, snapshot, profiles=None, no_trust=False, scans=None, execution=None, pilot=None, agent_inputs=None, auto_history=None, generated_tests=None, desktop_tests=None, repositories=None, behavior_tests=None, verification_trials=None, with_releases=False, recovery_data=None, onboarding_site=None, with_guide=False):
     """Only replace a previous generated site with an intact manifest."""
-    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials, with_releases, recovery_data, onboarding_site)
+    files = compile_files(data, snapshot, profiles, no_trust, scans, execution, pilot, agent_inputs, auto_history, generated_tests, desktop_tests, repositories, behavior_tests, verification_trials, with_releases, recovery_data, onboarding_site, with_guide)
     return write_tree(root,files,FORMAT)
 
 
@@ -401,7 +405,7 @@ def verify(root, expected=None, *, trust=False, profiles=None, project=None, git
                                 generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                                 behavior_tests=behavior_tests,verification_trials=verification_trials,
                                 with_releases='release_history' in catalog, recovery_data=recovery_data,
-                                onboarding_site=onboarding_site)
+                                onboarding_site=onboarding_site, with_guide='guide' in catalog)
     require(files == regenerated, 'Output does not reproduce from the indexed records with this generator')
     rows = data['entries']
     report = dict(questions=len(rows), spans=sum(len(r['sources']) for r in rows),

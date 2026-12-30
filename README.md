@@ -1,8 +1,10 @@
 # Software evidence
 
-[Open the evidence site](https://mfat.github.io/software-evidence/) · [Machine-readable catalog](https://mfat.github.io/software-evidence/catalog.json) · [Publication guide](DEPLOY.md)
+[Documentation](https://mfat.github.io/software-evidence/guide/) · [Open the evidence site](https://mfat.github.io/software-evidence/) · [Machine-readable catalog](https://mfat.github.io/software-evidence/catalog.json) · [Publication guide](DEPLOY.md)
 
 **Public preview.** See the [v1 roadmap and release criteria](ROADMAP.md) for the supported scope, verified baseline and remaining work.
+
+New here? [Read a real report](https://mfat.github.io/software-evidence/guide/reports/) in the browser or [build your first report](https://mfat.github.io/software-evidence/guide/start/) with Python and Git. The [CLI reference](https://mfat.github.io/software-evidence/guide/cli/) and [troubleshooting guide](https://mfat.github.io/software-evidence/guide/troubleshooting/) cover the next steps.
 
 ## Inspect a repository
 
@@ -110,6 +112,8 @@ python3 -m portal build
 python3 -m portal verify
 python3 -m unittest discover -v
 ```
+
+To include the [documentation](handbook/) locally, run `python3 -m portal build --with-guide` and open `dist/guide/index.html`. Search and navigation work locally. Links to published reports and GitHub need an internet connection.
 
 These commands build a local copy without declarations. To publish a declaration for your own repository, [configure a publisher](TRUST-SUPPORT.md#create-a-publisher-profile) and verify the output with the same trusted settings. For the full build and the reference validator, see [DEPLOY.md](DEPLOY.md). The generator only replaces an existing output folder if its manifest is intact. For a fresh build after a manual edit to generated files, pass `--out preview` and use `--site preview` with the verifier.
 

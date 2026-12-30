@@ -348,6 +348,12 @@ All three runs passed on attempt 1. All six clean rebuilds agreed on 80 frozen f
 
 Run `python3 -B -S -m evidence.replay_5b` from the checkout containing the [three records](evidence/milestone-5b.json). It reports 199 public files per event and no pending events. This checks consistency of the saved evidence. All runs share the same publisher. The [procedure](evidence/5b/README.md) explains how to check the candidate independently. The regular daily publication remains at 04:23 UTC. The temporary rehearsal schedule has been removed.
 
+### Documentation before 5C · 30 December 2026
+
+The project owner requested a [unified guide](https://mfat.github.io/software-evidence/guide/) before the release decision. It covers a first source report, the limits of a result, replay, tests, agents, publication and recovery. The [publication workflow](.github/workflows/pages.yml) builds the guide with the site and checks its files against the manifest. The [guide tests](tests/test_handbook.py) check navigation and reject a modified page even after its checksum is updated.
+
+To repeat the local check, run `python3 -m portal build --with-guide` followed by `python3 -m portal verify`. Open `dist/guide/index.html`. The earlier [5B record](evidence/milestone-5b.json) applies to its original candidate. This change adds a build option and changes the generator identity. Use the exact generator named on each report. In 5C, check the revision proposed for distribution against the dated evidence before making a release decision.
+
 ## How to keep this plan stable
 
 Work in order, one numbered item at a time. At handoff, update the relevant checkbox, evidence link, next item and unresolved blockers here. Keep passed rows closed unless new evidence invalidates them. If blocked, work on independent checks within the same row and document the blocker. Fix regressions affecting existing publications immediately. Record deliberate scope changes with their date and effect on the release decision. Do not lower a requirement after a failed test.

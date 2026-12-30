@@ -1,0 +1,28 @@
+<p>Build a searchable report for TVHplayer v4.9.1 and check it against Git. You’ll read the player’s source without installing or running it.</p>
+<h2 id="setup">Get the tools</h2>
+<p>Use <strong>Python 3.12</strong> and <strong>Git</strong> in a terminal. The source scanner uses the Python standard library. You can leave Docker and AI services out of this walkthrough.</p>
+<pre><code>git clone https://github.com/mfat/software-evidence.git
+cd software-evidence
+python3 --version</code></pre>
+<p>Run the remaining commands in this directory. The examples use a POSIX shell. If your Python 3.12 command is <code>python3.12</code>, use that name throughout.</p>
+<h2 id="build">Build your first report</h2>
+<p>Clone the example into a sibling folder. The scanner reads Git objects, so you can skip checking out the application files.</p>
+<pre><code>git clone --no-checkout https://github.com/mfat/tvhplayer.git \
+  ../tvhplayer
+python3 -m portal projects add mfat/tvhplayer --name TVHplayer \
+  --tag v4.9.1 --root tvhplayer --git ../tvhplayer \
+  --registry my-projects --out preview-site</code></pre>
+<p>Open <code>preview-site/index.html</code> in your browser and select TVHplayer. The report compares the tag with the clone’s current revision. Your copy of <code>my-projects/tvhplayer.json</code> records the release, full commit and source directory.</p>
+<aside><strong>Check your result</strong><p>For the selected release, look for commit <code>5818ee7</code>, 106 files and 357 calls. The scanner explains a detail about 9 calls. The other 348 are unresolved. The branch counts can change as the project develops.</p></aside>
+<h2 id="check">Repeat the scan</h2>
+<p>Run a second pass against the same Git objects. This time the clone path follows the project ID and an equals sign.</p>
+<pre><code>python3 -m portal projects check --registry my-projects \
+  --site preview-site --replay --git tvhplayer=../tvhplayer</code></pre>
+<p>Look for <code>"site": "match"</code> and <code>"git": "match"</code>. The saved files agree with the registration and the scanner reproduced the report. To see what a runtime check adds, <a href="../reports/#example">compare two stream URLs</a> in the published example.</p>
+<h2 id="your-repository">Try your own repository</h2>
+<p>Replace <code>OWNER/REPO</code>, <code>TAG</code> and <code>src</code> with a public GitHub project, a release tag and a directory containing Python or C. Without <code>--git</code>, the tool fetches source and metadata from GitHub.</p>
+<pre><code>python3 -m portal projects add OWNER/REPO --tag TAG \
+  --root src --registry own-projects --out own-site
+python3 -m portal projects check --registry own-projects \
+  --site own-site --replay</code></pre>
+<p>Repeat <code>--root</code> to include more paths. If the project already exists, reuse its registration with <a href="../cli/#projects"><code>projects build</code></a>. Use a fresh output directory when adding a new project.</p>

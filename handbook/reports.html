@@ -1,0 +1,31 @@
+<p>Does TVHplayer keep the query string when it extracts the path from a stream URL? You can check this example in your browser, even if you’ve never installed the player.</p>
+
+<h2 id="release">Find the right version</h2>
+<p>Open the <a href="../../projects/tvhplayer/">TVHplayer report</a>. Look for <strong>Selected tag</strong> and confirm that it says <code>v4.9.1</code>. The tag links to a specific Git commit. The default branch may have changed since that release.</p>
+<p>Under <strong>Inspect calls</strong>, expand a row to see the source lines and the rule that picked it up. A source match can explain a single argument. An unresolved call needs more context. Neither tells you what the function returned.</p>
+
+<h2 id="example">Compare two inputs</h2>
+<p>Under <strong>Answers you can reproduce</strong>, open the <a href="../../projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html">stream path answer</a>. The runner called <a href="https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/playback_status.py#L155-L157"><code>stream_path</code> at lines 155–157</a> with two synthetic URLs. Here are the relevant parts.</p>
+<table>
+<thead><tr><th scope="col">Case</th><th scope="col">URL ending</th><th scope="col">Returned path</th></tr></thead>
+<tbody>
+<tr><th scope="row">Example</th><td><code>/feed/sample.m3u8?mode=test#part</code></td><td><code>/feed/sample.m3u8</code></td></tr>
+<tr><th scope="row">Control</th><td><code>/live</code></td><td><code>/live</code></td></tr>
+</tbody>
+</table>
+<p>The first result left out the query and fragment. The control checks that a different path produces a different result. A function that always returned the first path would fail the control.</p>
+<aside><strong>What you can say</strong><p>In these two cases the function returned just the path. The test never opened a stream or checked whether another part of the player logged the original URL.</p></aside>
+
+<h2 id="checks">Read the five checks</h2>
+<p>Scroll to <strong>Verify this answer</strong>. The saved record shows the publisher’s results. When you <a href="../verify/">run your own replay</a>, you get fresh results for the comparisons you requested.</p>
+<table>
+<thead><tr><th scope="col">Check</th><th scope="col">Question it answers</th></tr></thead>
+<tbody>
+<tr><th scope="row">Internal consistency</th><td>Can the tool reconstruct the record from its data and the approved plan?</td></tr>
+<tr><th scope="row">Independent digest</th><td>Do the exact file bytes match the SHA-256 hash you supplied separately?</td></tr>
+<tr><th scope="row">Source replay</th><td>Does the cited source match your Git copy?</td></tr>
+<tr><th scope="row">Behavioral replay</th><td>Did a fresh run reproduce the recorded outcomes?</td></tr>
+<tr><th scope="row">Expectation</th><td>Did both highlighted cases return the predicted values and types?</td></tr>
+</tbody>
+</table>
+<p><strong>Not run</strong> means a check hasn’t taken place. <strong>Not supplied</strong> means there was no separate hash to compare. For a source-only report, runtime checks are <strong>Not applicable</strong>.</p>

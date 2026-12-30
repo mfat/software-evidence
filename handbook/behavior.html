@@ -1,0 +1,32 @@
+<p>Does TVHplayer recognize <code>HTTPS://example.invalid/</code> as a web address? What about an FTP address? Run ten small examples against one Python function from v4.9.1, then repeat them in reverse order.</p>
+
+<h2 id="plan">Generate a plan for one function</h2>
+<p>Use Python 3.12 and Git from the generator root after the <a href="../start/">quick start</a>. These commands use the registration in <code>my-projects/tvhplayer.json</code>. If you already have a sibling clone containing the tag, skip the clone command. Choose fresh filenames for each attempt.</p>
+<pre><code>git clone --branch v4.9.1 --single-branch https://github.com/mfat/tvhplayer.git ../tvhplayer</code></pre>
+<pre><code>python3 -m portal behavior plan --project tvhplayer \
+  --registry my-projects --git ../tvhplayer \
+  --only tvhplayer/core/guide_feeds.py:is_web_address \
+  --out proposed.json</code></pre>
+<p>Planning reads the tagged source without running it. Open <code>proposed.json</code> alongside <a href="https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/guide_feeds.py#L65-L66">the two lines under test</a>. Check the release, selected function, inputs and expectations.</p>
+<ul>
+<li>Six cases expect <code>true</code> for HTTP or HTTPS, including uppercase prefixes and surrounding whitespace.</li>
+<li>Four controls expect <code>false</code> for empty text, a local path, FTP and a prefix buried inside a string. These catch a function that always returns <code>true</code>.</li>
+</ul>
+
+<h2 id="run">Approve and run the plan</h2>
+<aside><strong>This step executes release code.</strong><p>Review the plan and <a href="https://github.com/mfat/software-evidence/blob/main/portal/behavior_worker.py">worker</a> first. Use Docker on a disposable Linux x86-64 machine. The host may download the pinned image. The container has no network access.</p></aside>
+<p>If you accept the expectations, copy the plan into a new directory under the project ID. This leaves the published plan untouched.</p>
+<pre><code>mkdir reviewed
+cp proposed.json reviewed/tvhplayer.json
+python3 -m portal behavior run --project tvhplayer \
+  --registry my-projects --git ../tvhplayer \
+  --plans reviewed --out measured.json</code></pre>
+
+<p>Check for ten cases, including four controls. If a case fails or errors, the runner writes its results to <code>measured.json</code> and returns a nonzero exit code. Keep the report for replay.</p>
+
+<h2 id="replay">Repeat the measurement</h2>
+<pre><code>python3 -m portal behavior verify --project tvhplayer \
+  --registry my-projects --git ../tvhplayer \
+  --plans reviewed --report measured.json</code></pre>
+<p>Look for <code>behavioral_replay</code> equal to <code>match</code>. Then read <code>counts</code>. A failure means the result differed from the prediction. An error leaves the answer unknown. Both can reproduce exactly.</p>
+<p>This checks prefix recognition only. It cannot tell you whether TVHplayer contacts a server. Compare your ten cases with the wider <a href="../../projects/tvhplayer/behavior.html">published suite</a> or <a href="https://github.com/mfat/software-evidence/blob/main/BEHAVIOR.md#add-another-project">plan a test for your own project</a>.</p>

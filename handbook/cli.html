@@ -1,0 +1,81 @@
+<p>Run these commands from the root of the Software evidence checkout with Python 3.12 and Git. Append <code>--help</code> at any level to see the options your checkout supports. For a first run, follow the <a href="../start/">quick start</a>.</p>
+
+<h2 id="help">Find a command</h2>
+<pre><code>python3 -m portal --help
+python3 -m portal projects --help
+python3 -m portal projects verify --help</code></pre>
+<p>Use <code>projects</code> for a repository you register, <code>behavior</code> for Python function tests and <code>releases</code> for a question you track over time. The top-level <code>build</code> and <code>verify</code> commands work with the curated evidence site. To preview the documentation locally, run <code>python3 -m portal build --with-guide</code> and open <code>dist/guide/index.html</code>.</p>
+
+<h2 id="projects">Register, build and check</h2>
+<p>This example registers one release, builds a local site and repeats the source scans against GitHub. Use fresh directories to keep the example separate from the quick start.</p>
+<pre><code>python3 -m portal projects add mfat/tvhplayer --tag v4.9.1 \
+  --root tvhplayer --registry cli-projects
+python3 -m portal projects build --registry cli-projects \
+  --fetch --out cli-site
+python3 -m portal projects check --registry cli-projects \
+  --site cli-site --replay</code></pre>
+<p>Open <code>cli-site/index.html</code> to <a href="../reports/">read the reports</a>. Registering and scanning read Git objects without importing the application.</p>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Required inputs and options</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>projects add</code></th><td>Give the GitHub name <code>OWNER/REPO</code>. The default is the latest published release. Pass <code>--tag TAG</code> to select a tag, <code>--id ID</code> for a unique project key and <code>--name NAME</code> for display. Repeat <code>--root PATH</code> to narrow the scan. Add <code>--out DIR</code> for a preview of this project alone in a new directory.</td></tr>
+<tr><th scope="row"><code>projects build</code></th><td>Supply <code>--out DIR</code> and either <code>--fetch</code> or one <code>--git ID=PATH</code> per registered project. Use <code>--observations FILE</code> to highlight one observed release call per project.</td></tr>
+<tr><th scope="row"><code>projects check</code></th><td>Supply <code>--site DIR</code>. This checks the saved files against the registry. Add <code>--replay</code> to repeat source scans. Use <code>--expected HASH</code> to check the SHA-256 of the site's <code>SHA256SUMS</code> file.</td></tr>
+</tbody>
+</table>
+<p>All three accept <code>--registry DIR</code>, defaulting to <code>data/projects</code>. For offline registration use <code>--git ../tvhplayer --tag v4.9.1</code> on <code>add</code>. For the build and the check with <code>--replay</code>, use <code>--git tvhplayer=../tvhplayer</code> instead of fetching. The comparison revision in a local build is the clone’s HEAD.</p>
+<p>For optional publication features, supply the same <code>--paths DIR</code> for Python questions or <code>--profiles FILE</code> for publisher declarations on both build and check. To include local measurements, build with <code>--plans DIR --local-results DIR</code>. In GitHub Actions, <code>--actions</code> records or checks the publishing attempt and <code>--with-behavior</code> checks both <code>behavior actions</code> jobs. Use the <a href="../publish/">workflow examples</a> for these options.</p>
+
+<h2 id="verify">Replay one download</h2>
+<p>Use the original JSON bytes, a trusted checkout of the generator revision named in the record and a local application clone containing the required tag and commits. Every command below needs <code>--project ID --git PATH --report FILE</code>.</p>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it checks</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>projects verify</code></th><td>Replay both revisions in <code>report.json</code>, or add <code>--id CALL_ID</code> for one full call ID. Add <code>--registry DIR</code> to require your own registration.</td></tr>
+<tr><th scope="row"><code>projects verify-path</code></th><td>Replay a Python path in <code>path.json</code> against your registration and question. Use <code>--paths DIR</code> to replace <code>data/paths</code>.</td></tr>
+<tr><th scope="row"><code>projects verify-answer</code></th><td>Supply an answer JSON file and <code>--id ANSWER_ID</code>. Runs the selected function’s approved cases in Docker. Optional <code>--html FILE</code> saves a receipt to a new file.</td></tr>
+<tr><th scope="row"><code>behavior verify</code></th><td>Replay every approved case for the project in Docker and compare with <code>behavior.json</code>.</td></tr>
+</tbody>
+</table>
+<p>For example, after saving TVHplayer’s source report as <code>report.json</code> and cloning the project beside the generator, run</p>
+<pre><code>python3 -m portal projects verify --project tvhplayer \
+  --git ../tvhplayer --report report.json --registry data/projects</code></pre>
+<p>All four accept <code>--expected HASH</code> for an independently saved SHA-256 of the individual JSON file and <code>--publication OWNER/REPO@RUN.ATTEMPT</code> for the publisher’s workflow identity. Each ID identifies a call or answer. The file digest identifies the exact download. <a href="../verify/">Interpret a replay result</a>.</p>
+
+<h2 id="trace">Trace a Python argument</h2>
+<p>Try this example in a full clone of Software evidence. It asks whether the input filename reaches the first argument of <code>open</code>.</p>
+<pre><code>python3 -m portal projects trace --git . --repo mfat/software-evidence \
+  --commit 94f8b151cf61fbe8ef7050c7c0d786c25289e2e4 \
+  --root fixtures/python-paths/v1/04 --query examples/path-question.json</code></pre>
+<p>Look for <code>answer.result</code> equal to <code>reaches</code>. Only <code>--root</code> is optional here. It defaults to the repository root. The <a href="https://github.com/mfat/software-evidence/blob/main/PYTHON-PATHS.md">query format</a> uses one-based lines and columns and zero-based argument positions.</p>
+
+<h2 id="agents">Prepare an agent request</h2>
+<p>Choose the kind of question before creating a packet. Use fresh output files. Neither exchange runs the proposed test.</p>
+<ul>
+<li><strong>Source observation.</strong> Use <code>projects request --report FILE --out REQUEST</code> with an optional <code>--id CALL_ID</code>. Check the reply with <code>projects proposal --report FILE --request REQUEST --response REPLY --out DRAFT</code>. The <a href="../agents/">draft is a suggestion for review</a>.</li>
+<li><strong>Paired behavior examples.</strong> Use <code>behavior request --target PATH:FUNCTION --out REQUEST</code>, then <code>behavior propose --request REQUEST --reply REPLY --out DRAFT</code>. Both also require <code>--project ID --git PATH</code>. Review the <a href="https://github.com/mfat/software-evidence/blob/main/BEHAVIOR.md#ask-any-agent-for-new-cases">decoded examples and controls</a> before adoption.</li>
+</ul>
+
+<h2 id="behavior">Plan and run Python tests</h2>
+<p>Use <code>--project ID --git PATH</code> for each local behavior command. Override the default registration directory with <code>--registry DIR</code>. For an existing TVHplayer clone, list compatible functions without executing them.</p>
+<pre><code>python3 -m portal behavior candidates --project tvhplayer --git ../tvhplayer</code></pre>
+<ul>
+<li><code>behavior plan --out FILE</code> discovers built-in templates. Repeat <code>--only PATH:FUNCTION</code> to narrow the selection or <code>--proposal DRAFT</code> to include reviewed pairs. Use <code>--examples-only</code> to omit built-in templates.</li>
+<li><code>behavior run --out FILE</code> executes an adopted plan and writes the measurements. Add <code>--reverse</code> to reverse the order. Use <code>behavior verify</code> to compare a saved run.</li>
+</ul>
+<aside><p>Review the <a href="../behavior/">plan and runner</a> before execution. Run and replay require Docker on disposable Linux x86-64. The trusted plan lives at <code>data/behavior/ID.json</code> by default. Use <code>--plans DIR</code> on run, verify and verify-answer to select another approved directory.</p></aside>
+
+<h2 id="releases">Keep a question across releases</h2>
+<p>Compare two archived observations without running target code. The included example reports <code>pair.outcomes</code> as <code>same</code> for the recorded cases.</p>
+<pre><code>python3 -m portal releases compare --archive data/releases \
+  --before v4.9.0 --after v4.9.1</code></pre>
+<p>Choose a separate <code>--archive DIR</code> for each question. <code>releases capture</code> requires <code>--site DIR --plan FILE --id ANSWER_ID --statement TEXT</code>. Save its publication ID for <code>releases correct --target PUBLICATION_ID --statement TEXT --reason TEXT</code>. Corrections preserve measurements.</p>
+<p>Use <code>releases build --out DIR</code> with the same archive. Add <code>--retain FILE</code> to save a manifest outside the output and repeat <code>--check FILE</code> on subsequent builds. The <a href="https://github.com/mfat/software-evidence/blob/main/RELEASES.md">release history guide</a> covers public issue tracing and permanent links.</p>
+
+<h2 id="recovery">Check or restore a published site</h2>
+<p>For a standalone site, use the separate modules below. Supply the original digest of <code>SHA256SUMS</code> in both cases. A restore needs the retained site files and receipt. See the <a href="https://github.com/mfat/software-evidence/blob/main/RECOVERY.md">backup and recovery procedure</a>.</p>
+<pre><code>python3 -m portal.deployed --help
+python3 -m portal.recovery --help</code></pre>
+
+<h2 id="results">Read the exit status</h2>
+<p>For replay commands, exit 0 means the requested comparisons agreed. A reproduced failure can still have <code>expectation</code> equal to <code>failed</code>. <code>behavior run</code> exits nonzero for failed expectations or case errors. A trace can succeed and return <code>unresolved</code>. Read the <a href="../limits/">limits of each result</a> before drawing a conclusion.</p>

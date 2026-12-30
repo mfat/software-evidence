@@ -1,0 +1,30 @@
+<p>Repeat the <a href="../reports/#example">TVHplayer stream path test</a> on your own machine. You’ll compare the published results with a fresh run of the same function, then save a receipt you can read offline.</p>
+
+<h2 id="prepare">Prepare the two repositories</h2>
+<p>Use Git, Python 3.12 and Docker on a disposable x86-64 Linux machine. Docker may need to download the pinned image. This step runs selected application code. For a check that only reads Git, use the <a href="#source-only">source replay</a> below.</p>
+<ol>
+<li>Open the <a href="../../projects/tvhplayer/answer-0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1.html#verify">answer’s verification instructions</a>. Confirm the linked GitHub run and generator commit against a source you trust.</li>
+<li>Use a clean copy of <a href="https://github.com/mfat/software-evidence">Software Evidence</a> at that exact commit. Review the TVHplayer test plan and runner there. Save the original <strong>Download answer JSON</strong> file in the repository root, keeping its name and contents unchanged.</li>
+<li>Put a trusted <a href="https://github.com/mfat/tvhplayer/tree/5818ee75733b5bfac6067703a5ca33d0771932ba">TVHplayer clone</a> containing tag <code>v4.9.1</code> beside the generator at <code>../tvhplayer</code>.</li>
+</ol>
+
+<h2 id="run">Replay the answer</h2>
+<p>Run this from the generator root. Choose a new receipt filename if <code>receipt.html</code> already exists.</p>
+<pre><code>id=0a20d6dd78411447295ea24f4f2413c46fdb84a13a88d0221ed091f83942cff1
+python3 -m portal projects verify-answer --project tvhplayer \
+  --git ../tvhplayer --report "answer-$id.json" --id "$id" \
+  --html receipt.html</code></pre>
+<p>The verifier checks the tag, source and plan, then runs the approved cases for this function in reverse order. Open <code>receipt.html</code> or read the JSON printed in your terminal.</p>
+
+<h2 id="results">Interpret the result</h2>
+<ul>
+<li><strong>Exit 0</strong> means the requested comparisons agreed. Look for <code>behavioral_replay</code> equal to <code>match</code> and <code>expectation</code> equal to <code>supported</code>. A repeatable failure still says <code>failed</code>.</li>
+<li><strong>Exit 1</strong> means verification stopped or failed. Check <code>reason</code>. For <code>unavailable</code>, check the required tools and Git objects. For a mismatch, keep the original file and compare the release, generator and run before trying again.</li>
+</ul>
+<aside><strong>Keep a separate hash</strong><p>The same answer ID can appear in several runs. Add <code>--expected HASH</code> with a SHA-256 obtained independently to detect changes to the file. A mismatch alone can’t tell you whether you downloaded a newer measurement or someone edited the record.</p></aside>
+
+<h2 id="source-only">Verify source without Docker</h2>
+<p>Save <a href="../../projects/tvhplayer/report.json">report.json</a> in the generator root. Match the report’s generator, operating system, architecture and Python version. Your TVHplayer clone needs the tag and both recorded commits.</p>
+<pre><code>python3 -m portal projects verify --project tvhplayer \
+  --git ../tvhplayer --report report.json --registry data/projects</code></pre>
+<p>Look for <code>source_replay</code> equal to <code>match</code>. This checks both source inventories without executing the player.</p>

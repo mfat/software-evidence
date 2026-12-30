@@ -1,0 +1,24 @@
+<p>Publish your own repository reports on GitHub Pages. Start with a source-only report, check what visitors actually receive, and keep a copy you can restore.</p>
+
+<h2 id="preview">Preview the whole registry</h2>
+<p>From the generator root, use the registry from the <a href="../start/">quick start</a> and a fresh output directory. These commands fetch public Git data and repeat the source scans.</p>
+<pre><code>python3 -m portal projects build --registry my-projects \
+  --fetch --out site
+python3 -m portal projects check --registry my-projects \
+  --site site --replay</code></pre>
+<p>Look for <code>site</code> and <code>git</code> to read <code>match</code>. Open <code>site/index.html</code> and check each repository, tag, commit and included path before sharing.</p>
+
+<h2 id="pages">Set up one Pages publisher</h2>
+<ol>
+<li>In your own fork of <a href="https://github.com/mfat/software-evidence">Software evidence</a>, put the chosen registration files from <code>my-projects/</code> in <code>data/projects/</code>. Omit unwanted sample registrations.</li>
+<li>Replace your fork’s <code>.github/workflows/pages.yml</code> with <a href="https://github.com/mfat/software-evidence/blob/main/examples/repository-pages.yml">the source-only workflow</a>. For optional <a href="../behavior/">reviewed tests</a>, use <a href="https://github.com/mfat/software-evidence/blob/main/examples/behavior-pages.yml">the behavior workflow</a> instead and keep only approved plans in <code>data/behavior/</code>.</li>
+<li>For recovery, also copy <a href="https://github.com/mfat/software-evidence/blob/main/examples/restore-pages.yml">restore-pages.yml</a> into <code>.github/workflows/</code>. Choose <strong>GitHub Actions</strong> as the Pages source. Enable workflows in the fork and commit the changes to its default branch.</li>
+</ol>
+
+<h2 id="backup">Keep a verified copy</h2>
+<p>In the build log, save the <code>manifest=</code> digest outside the site with the generator commit, run ID and attempt number. After deployment, wait for <code>verify-live</code> to download and check every listed public file.</p>
+<p>Download the resulting <code>verified-site-ATTEMPT</code> artifact before it expires. The workflow requests 30 days. Preserve <code>site/</code>, including hidden files, and <code>receipt.json</code>. A digest alone cannot restore lost files.</p>
+
+<h2 id="restore">Restore a known good publication</h2>
+<p>A failed live check can leave a bad copy online. Investigate the failing path first. To roll back, open <strong>Actions → Restore a verified repository site → Run workflow</strong>. Choose the default branch and supply the earlier successful run ID, attempt and saved manifest digest. Confirm the restored site passes the live check.</p>
+<p>See the <a href="https://github.com/mfat/software-evidence/blob/main/RECOVERY.md#restore-the-standalone-site">offline restore commands</a> and the <a href="../../recovery/">recovery drill</a>.</p>

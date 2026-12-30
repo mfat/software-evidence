@@ -1,0 +1,22 @@
+<p>Start with the command that stopped. Keep the original report, its digest and the error message while you investigate. A failed replay can mean a missing input, a changed file or a different result.</p>
+<h2 id="setup">Python can’t find the portal module</h2>
+<p>Run the commands inside the cloned <code>software-evidence</code> folder. You should see the <code>portal/</code> directory and <code>PROJECTS.md</code> there. Check your interpreter and the available commands.</p>
+<pre><code>python3 --version
+python3 -m portal projects --help</code></pre>
+<h2 id="registry">The project or preview already exists</h2>
+<p><code>projects add</code> creates a registration once. To refresh an existing project, check the saved tag and paths, then rebuild. For the clone in the <a href="../start/">quick start</a>, use a new preview directory.</p>
+<pre><code>python3 -m portal projects build --registry my-projects \
+  --git tvhplayer=../tvhplayer --out refreshed-site</code></pre>
+<p>A registry with multiple projects needs one <code>--git ID=PATH</code> per project. Use <code>--fetch</code> to read them all from GitHub instead.</p>
+<h2 id="tag">Git can’t find a release</h2>
+<p>Check the exact spelling of the tag, including any leading <code>v</code>. If there’s no latest GitHub release, supply an explicit tag. A shallow or single-branch clone may lack the tag or the branch commit used for a published report.</p>
+<pre><code>git -C ../tvhplayer rev-parse 'v4.9.1^{commit}'</code></pre>
+<p>Compare the full result with the registered commit. If they differ, investigate whether the tag moved. Keep the pin unchanged until you know why.</p>
+<h2 id="checks">A check is missing or fails</h2>
+<ul>
+<li><strong>Git says <code>not_run</code>.</strong> A basic site check validates the saved publication. Add <code>--replay</code> to repeat the source scans.</li>
+<li><strong>The digest differs.</strong> Check that you have the original JSON file, including its whitespace. A site digest covers <code>SHA256SUMS</code>. An answer digest covers that one JSON file.</li>
+<li><strong>The generator differs.</strong> Match the linked generator commit and the recorded platform and Python version. Use the original registration and approved plan for that publication.</li>
+<li><strong>Behavior replay is unavailable.</strong> Confirm the disposable Linux x86-64 machine has Docker and access to the pinned image. You can still <a href="../verify/#source-only">check the source</a> separately.</li>
+</ul>
+<p>If a failure persists, compare the <a href="../reports/#checks">five checks</a> and <a href="https://github.com/mfat/software-evidence/issues">report an issue</a> with the command, version and a small public example. Remove credentials, private paths and personal data first.</p>

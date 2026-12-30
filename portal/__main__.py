@@ -21,6 +21,7 @@ def main():
     make = actions.add_parser('build', help='Compile a static site without contacting GitHub')
     make.add_argument('--out', type=Path, default=Path('dist'))
     make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
+    make.add_argument('--with-guide', action='store_true', help='Include the documentation website')
     make.add_argument('--onboarding', type=Path, help='Include the separate independent onboarding site')
     make.add_argument('--recovery-source', type=Path, help='Source-only site used in the recovery drill')
     make.add_argument('--recovery-report', type=Path, help='Completed recovery drill JSON')
@@ -120,7 +121,7 @@ def main():
                         generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                         behavior_tests=behavior_tests,verification_trials=verification_trials,
                         with_releases=args.with_releases, recovery_data=recovery_data,
-                        onboarding_site=onboarding_site)
+                        onboarding_site=onboarding_site, with_guide=args.with_guide)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if profiles is None:
                 print('Declarations omitted. Supply --profiles to export TRUST.md.')
@@ -154,6 +155,7 @@ def main():
                     from .probe_runner import validate as validate_results
                     site_files,catalog,data,_,_=unpack_site(args.site)
                     from . import projects, project_site
+                    require('guide' in catalog, 'Missing documentation')
                     require('release_history' in catalog, 'Missing release history')
                     require('repositories' in catalog,'Missing registered repositories')
                     actual=project_site.restore(site_files,project_site.PREFIX)

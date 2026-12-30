@@ -324,7 +324,7 @@ jobs:
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
         run: |
           python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes \
-            --with-releases --projects "$RUNNER_TEMP/repository-site" --recovery-source "$RUNNER_TEMP/source-site" \
+            --with-releases --with-guide --projects "$RUNNER_TEMP/repository-site" --recovery-source "$RUNNER_TEMP/source-site" \
             --recovery-report "$RUNNER_TEMP/recovery.json" --onboarding "$RUNNER_TEMP/onboarding"
       - name: Check the generated site
         env:
