@@ -13,7 +13,14 @@ class RehearsalRecord(TestCase):
 
     def test_saved_inventories(self):
         result = replay(self.record)
-        self.assertEqual(result['public_files']['push'], 199)
+        self.assertEqual(result['public_files'], {'push': 199, 'workflow_dispatch': 199, 'schedule': 199})
+        self.assertEqual(result['pending'], [])
+        self.assertEqual(result['status'], 'passed')
+
+    def test_missing_schedule_cannot_pass(self):
+        del self.runs['schedule']
+        with self.assertRaisesRegex(ValueError, 'pending'):
+            replay(self.record)
 
     def test_push_alone_is_incomplete(self):
         self.record.update(publications={'push': self.push},

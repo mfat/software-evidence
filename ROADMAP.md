@@ -1,10 +1,10 @@
 # Software evidence v1 roadmap
 
-**Decision on 29 December 2026 · Public preview. Hold the v1 announcement.**
+**Decision on 30 December 2026 · Public preview. Hold the v1 announcement.**
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 5B.** [Rehearse this candidate](evidence/5b/README.md) and collect a verified scheduled publication at the same commit.
+**Next work item · 5C.** Write the release decision for [the rehearsed candidate](evidence/milestone-5b.json) and review open defects.
 
 ## Release decision
 
@@ -14,7 +14,7 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 | 2 | A reader can follow data across files | Passed · [2C evidence](evidence/milestone-2c.json) | Expected and observed paths for a fixed set of examples, including explicit gaps |
 | 3 | A maintainer can preserve and correct answers across releases | Passed · [3A](evidence/milestone-3a.json), [3B](evidence/milestone-3b.json), [3C](evidence/milestone-3c.json) | A two-release publication, a correction, stale data and a recovery drill |
 | 4 | Another project can use the product unaided | Passed · [4A](evidence/milestone-4a.json), [4B](evidence/milestone-4b.json), [4C](evidence/milestone-4c.json) | Two unrelated repositories onboarded from the guide, plus reader and agent checks |
-| 5 | A release candidate is ready to distribute | [5A](evidence/milestone-5a.json) passed · [5B rehearsal](evidence/5b/README.md) in progress | A versioned release report with replay results, distribution terms and a recovery record |
+| 5 | A release candidate is ready to distribute | [5A](evidence/milestone-5a.json) passed · [5B](evidence/milestone-5b.json) passed · 5C pending | A versioned release report with replay results, distribution terms and a recovery record |
 
 Announce **v1 complete for the scope below** only after all five rows pass on the release candidate. A row passes when every listed check has a dated result, the tested revision, a reproducible command or workflow and a durable link to its evidence. Missing, skipped, inconclusive or contradictory evidence keeps the affected row open. A change that invalidates earlier evidence reopens that row. The first open row determines the next work.
 
@@ -305,7 +305,7 @@ The agent used only JSON and the CLI, replayed both release observations and rea
 ## 5. Decide whether to ship
 
 - [x] **5A · Distribution and declarations.** Record the owner’s choice of license for the original generator and preserve third-party notices. Keep declaration licensing separate. Demonstrate optional export for a newly configured publisher. Pass both the pinned TRUST.md reference validator and local identity, URL and digest checks. Reject placeholders, altered records and unsupported formats. Publish no assessment or declaration by default.
-- [ ] **5B · Run a release rehearsal.** Freeze a candidate revision and dependency versions. From two clean environments rebuild the same frozen inputs, compare manifests and replay the earlier checks. Require successful push, scheduled and manual publications of that candidate, including post-deployment verification. Retain a manifest digest separately from the served site. Demonstrate that hostile text, synthetic secret markers in private fields and malformed paths cannot cause execution or unintended disclosure.
+- [x] **5B · Run a release rehearsal.** Freeze a candidate revision and dependency versions. From two clean environments rebuild the same frozen inputs, compare manifests and replay the earlier checks. Require successful push, scheduled and manual publications of that candidate, including post-deployment verification. Retain a manifest digest separately from the served site. Demonstrate that hostile text, synthetic secret markers in private fields and malformed paths cannot cause execution or unintended disclosure.
 - [ ] **5C · Write the release decision.** Publish a versioned checklist with commit, inputs, commands, results, failed attempts, limitations, URLs, digests and recovery instructions. Link each row above to its evidence. Require zero open defects that misstate a result, attribute evidence to the wrong revision, expose private data, execute unapproved code, lose history or prevent documented onboarding or replay. Record other known issues. Only then propose the release and its exact supported scope. The checklist does not publish a release or send an announcement.
 
 ### 5A evidence · 29 December 2026
@@ -328,21 +328,25 @@ python3 -B -m tools.declaration_trial
 python3 -B -m evidence.replay_5a
 ```
 
-The first trial takes a fresh observation. The [dated replay](evidence/replay_5a.py) rebuilds a separate positive example from both Git commits using the saved observation time and environment metadata. All eight file hashes matched, including the manifest digest `c3a178ad9b6a1f8c03ef8658c710105869329587a07c208289fb7a2007e39447`. These checks establish consistency with supplied inputs. They cannot authenticate a publisher, prove that a policy was followed or assess application safety. Stages 5B and 5C remain open.
+The first trial takes a fresh observation. The [dated replay](evidence/replay_5a.py) rebuilds a separate positive example from both Git commits using the saved observation time and environment metadata. All eight file hashes matched, including the manifest digest `c3a178ad9b6a1f8c03ef8658c710105869329587a07c208289fb7a2007e39447`. These checks establish consistency with supplied inputs. They cannot authenticate a publisher, prove that a policy was followed or assess application safety.
 
-### 5B rehearsal · 29 December 2026
+### 5B rehearsal · 29–30 December 2026
 
 [Procedure](evidence/5b/README.md) · [Frozen manifest](evidence/5b/frozen.sha256) · [Validator dependencies](requirements-rehearsal.txt) · [Publication runs](https://github.com/mfat/software-evidence/actions/workflows/pages.yml)
 
 The [first candidate](https://github.com/mfat/software-evidence/tree/055a5502a5b637152b644b81dce34b0b661bcc1f) passed its [push](https://github.com/mfat/software-evidence/actions/runs/52583133262). Its [manual publication](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518791) failed the combined check and skipped recovery. The [parallel comparison](https://github.com/mfat/software-evidence/actions/runs/52584430428/job/162712518608) saw five mismatches for `architecture/probes.json` before it matched. The combined verifier did not identify which file failed. It exhausted its three attempts in about 13 seconds.
 
-The revised candidate starts the full check after the live comparison, uses a distinct refresh ID and allows six complete attempts over a longer interval. The delayed-publication test requires a fresh complete pass. The permanent-mismatch test still fails closed. This change restarts the three-event rehearsal. Keep it fixed until the three publication types and their post-deployment checks have run. The two offline builds must reproduce the same 80 entries, including release history. Each refreshed publication has its own pre-deployment digest. A rerun of a push cannot fill either of the other two slots. Leave 5B open until the results are recorded.
+The revised candidate starts the full check after the live comparison, uses a distinct refresh ID and allows six complete attempts over a longer interval. The delayed-publication test requires a fresh complete pass. The permanent-mismatch test still fails closed. We restarted all three events at [29534e2](https://github.com/mfat/software-evidence/tree/29534e24cb97bf4729f04ea1b369956edd3ead50).
 
-The revised candidate `29534e24cb97bf4729f04ea1b369956edd3ead50` passed all 15 jobs on both [push #70](https://github.com/mfat/software-evidence/actions/runs/52585956182) and [manual #71](https://github.com/mfat/software-evidence/actions/runs/52589973999). Each ran on attempt 1. All four clean rebuilds agreed on 80 frozen files. Both downloaded archives matched their upload digests, the committed wheel lock and the frozen inventory. Each live check matched its own pre-deployment inventory across 199 public files. Both fresh replays and recovery passed in each run. All 577 candidate tests passed locally with the locked dependencies. The local frozen rebuild, path trials, declaration trial and dated 5A replay also passed.
+| Event | Live verification date (UTC) | Jobs passed | Public files checked | Retained inventory |
+| --- | --- | --- | --- | --- |
+| [Push #70](https://github.com/mfat/software-evidence/actions/runs/52585956182) | 29 December | 15/15 | 199 | [Push](evidence/5b/push.sha256) |
+| [Manual #71](https://github.com/mfat/software-evidence/actions/runs/52589973999) | 29 December | 15/15 | 199 | [Manual](evidence/5b/workflow_dispatch.sha256) |
+| [Scheduled #72](https://github.com/mfat/software-evidence/actions/runs/52640814421) | 30 December | 15/15 | 199 | [Scheduled](evidence/5b/schedule.sha256) |
 
-[Run records](evidence/milestone-5b.json) · [Push inventory](evidence/5b/push.sha256) · [Manual inventory](evidence/5b/workflow_dispatch.sha256)
+All three runs passed on attempt 1. All six clean rebuilds agreed on 80 frozen files. Each downloaded archive matched its upload digest, the committed wheel lock and the frozen inventory. Each live check matched its own pre-deployment inventory. Both fresh replays and recovery passed in every run. All 577 candidate tests passed locally with the locked dependencies. The local frozen rebuild, path trials, declaration trial and dated 5A replay also passed.
 
-Keep 5B open until a scheduled publication passes on this same commit. The 18:39 UTC rehearsal entry had produced no visible scheduled run as of 18:58 UTC on 29 December. The regular daily entry is 04:23 UTC. Leave main unchanged until verification.
+Run `python3 -B -S -m evidence.replay_5b` from the checkout containing the [three records](evidence/milestone-5b.json). It reports 199 public files per event and no pending events. This checks consistency of the saved evidence. All runs share the same publisher. The [procedure](evidence/5b/README.md) explains how to check the candidate independently. The regular daily publication remains at 04:23 UTC. The temporary rehearsal schedule has been removed.
 
 ## How to keep this plan stable
 

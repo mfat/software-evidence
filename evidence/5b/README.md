@@ -1,6 +1,6 @@
 # Rehearse a software-evidence release
 
-The candidate is the exact Git commit under test. For this rehearsal use the revision that added the delayed-publication test. The first candidate stopped too soon during a manual deployment. The source, generator, archived measurements, release pins, validator, schema, workflow action revisions and [Python wheel hashes](../../requirements-rehearsal.txt) travel together. Keep that commit on the default branch for all three [publication events](https://github.com/mfat/software-evidence/actions/workflows/pages.yml).
+[Candidate 29534e2](https://github.com/mfat/software-evidence/tree/29534e24cb97bf4729f04ea1b369956edd3ead50) passed all three publications on 29–30 December 2026. See the [saved records](../milestone-5b.json). For the original offline build, check out that commit. For receipt verification, use the checkout containing the saved records. In a new rehearsal, keep the candidate on the default branch for all three publication events.
 
 ## Reproduce the fixed output
 
@@ -49,7 +49,7 @@ All runners share the same publisher. The hosted runner OS, Git, Docker and nati
 
 ## Check the retained receipts offline
 
-From the repository root on the evidence branch, run
+From the repository root in the checkout with all three records, run
 
 ```sh
 python3 -B -S -m evidence.replay_5b
