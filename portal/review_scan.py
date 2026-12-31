@@ -97,6 +97,77 @@ def _event(call):
     return signal, _name(control) or 'dynamic', _name(callback) or 'dynamic'
 
 
+class _Bindings(ast.NodeVisitor):
+    """Conservative bindings in one lexical scope, including later writes."""
+
+    def __init__(self, node):
+        self.blocked = set()
+        self.imports = {}
+        self.direct = set(node.body)
+        self.nested = set()
+        for stmt in node.body:
+            self.visit(stmt)
+        self.blocked.update(self.nested & self.imports.keys())
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.blocked.add(node.id)
+
+    def visit_FunctionDef(self, node):
+        self.nested.add(node.name)
+        if node not in self.direct:
+            self.blocked.add(node.name)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_ClassDef(self, node):
+        self.blocked.add(node.name)
+
+    def visit_Import(self, node):
+        self.blocked.update(a.asname or a.name.split('.')[0] for a in node.names)
+
+    def visit_ImportFrom(self, node):
+        for alias in node.names:
+            key = alias.asname or alias.name
+            if (node not in self.direct or node.level or not node.module or '.' in node.module
+                    or key in self.imports or key == '*'):
+                self.blocked.add(key)
+            else:
+                self.imports[key] = (node.module + '.py', alias.name, node.lineno)
+
+    def visit_Global(self, node):
+        self.blocked.update(node.names)
+
+    visit_Nonlocal = visit_Global
+
+    def visit_ExceptHandler(self, node):
+        if node.name:
+            self.blocked.add(node.name)
+        self.generic_visit(node)
+
+    def visit_MatchAs(self, node):
+        if node.name:
+            self.blocked.add(node.name)
+        self.generic_visit(node)
+
+    visit_MatchStar = visit_MatchAs
+
+    def visit_MatchMapping(self, node):
+        if node.rest:
+            self.blocked.add(node.rest)
+        self.generic_visit(node)
+
+    def visit_Call(self, node):
+        if _name(node.func) in ('exec', 'globals', 'locals', 'vars'):
+            self.blocked.add('*')
+        self.generic_visit(node)
+
+
+def event_id(commit, event):
+    return 'event-v1-' + sha(encode([commit, event['path'], event['line'], event['span'],
+                                   event['signal'], event['control'], event['callback'], event['target']]))
+
+
 class _Python(ast.NodeVisitor):
     """Record lexical call sites. A nested definition is its own body."""
 
@@ -105,6 +176,16 @@ class _Python(ast.NodeVisitor):
         self.functions, self.events, self.refs, self.skips = [], [], [], []
         self.scope, self.current, self.skipped = [], None, False
         self.shadowed = {}
+        self.imports = {}
+        self.closures = {}
+        self.invalid_receivers = {}
+
+    def visit_Module(self, node):
+        if not self.test:
+            bindings = _Bindings(node)
+            self.shadowed[id(None)] = bindings.blocked
+            self.imports[id(None)] = bindings.imports
+        self.generic_visit(node)
 
     def _scope(self, node, function):
         prior, skipped = self.current, self.skipped
@@ -132,6 +213,16 @@ class _Python(ast.NodeVisitor):
                     for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
                     if arg
                 }
+                bindings = _Bindings(node)
+                parent = id(prior)
+                key = id(self.current)
+                self.invalid_receivers[key] = (bindings.blocked | bindings.imports.keys()
+                                               | bindings.nested) & {'self', 'cls'}
+                self.shadowed[key].update(bindings.blocked | self.shadowed.get(parent, set()))
+                self.shadowed[key].update(self.closures.get(parent, set()))
+                self.closures[key] = self.closures.get(parent, set()) | bindings.nested
+                self.imports[key] = {**self.imports.get(parent, {}), **bindings.imports}
+                self.current['spans'] = []
                 body = node.body
                 if ast.get_docstring(node, clean=False) is not None:
                     body = body[1:]
@@ -168,10 +259,18 @@ class _Python(ast.NodeVisitor):
             if self.current and symbol != 'dynamic':
                 self.refs.append((symbol.split('.')[-1], node.lineno, self.current['name'], self.skipped))
         else:
+            span = [node.col_offset, node.end_lineno, node.end_col_offset]
             event = _event(node)
+            if event and any(isinstance(arg, ast.Lambda) and isinstance(arg.body, ast.Call)
+                             and isinstance(arg.body.func, ast.Name)
+                             and arg.body.func.id in {p.arg for p in (*arg.args.posonlyargs,
+                                                                      *arg.args.args, *arg.args.kwonlyargs)}
+                             for arg in node.args):
+                event = (*event[:2], 'dynamic')
             if event:
-                self.events.append((node.lineno, *event, self.current))
+                self.events.append((node.lineno, *event, self.current, span))
             if self.current:
+                self.current['spans'].append(span)
                 self.current['calls'].append([node.lineno, symbol, None])
         self.generic_visit(node)
 
@@ -187,6 +286,17 @@ def _c(path, text, test):
         return bisect_right(lines, tokens[i][1])
 
     stack, pairs, depth, fn = [], {}, 0, None
+    closing = {}
+
+    def column(i):
+        return len(text[lines[line(i) - 1]:tokens[i][1]].encode())
+
+    for i, word in enumerate(words):
+        if word == '(':
+            stack.append(i)
+        elif word == ')' and stack:
+            closing[stack.pop()] = i
+    stack.clear()
     for i, word in enumerate(words):
         if word == '(':
             stack.append(i)
@@ -197,7 +307,7 @@ def _c(path, text, test):
                 name = c_inventory._scope(words, i - 1, pairs)
                 if name and i - 1 in pairs:
                     start = pairs[i - 1] - 1
-                    fn = {'path': path, 'name': name, 'line': line(start), 'calls': []}
+                    fn = {'path': path, 'name': name, 'line': line(start), 'calls': [], 'spans': []}
                     begin = i
             depth += 1
         elif word == '}':
@@ -219,6 +329,9 @@ def _c(path, text, test):
             if test:
                 result.refs.append((word, line(i), fn['name'], False))
                 continue
+            end = closing.get(i + 1)
+            span = [column(i), line(end), column(end) + 1] if end is not None else None
+            fn['spans'].append(span)
             member = words[i - 1] in ('.', '->')
             fn['calls'].append([line(i), 'dynamic' if member else word, None])
             if word in ('g_signal_connect', 'g_signal_connect_object', 'g_signal_connect_swapped'):
@@ -238,7 +351,7 @@ def _c(path, text, test):
                     and words[j + 5].isidentifier()
                 ):
                     callback = words[j + 5]
-                result.events.append((line(i), signal, ''.join(words[i + 2 : j]), callback, fn))
+                result.events.append((line(i), signal, ''.join(words[i + 2 : j]), callback, fn, span))
     return result
 
 
@@ -258,16 +371,27 @@ def _parse(path, raw, test=False):
         return
 
 
-def _link(functions, events, start, unit):
-    """Link only unambiguous same-file spellings. No project-wide name guessing."""
+def _link(functions, events, start, unit, exports=None):
+    """Link local spellings and selected direct imports. Never guess by project-wide name."""
     definitions = defaultdict(list)
     for i, fn in enumerate(unit.functions, start):
         definitions[fn['name']].append(i)
 
-    def target(symbol, caller):
-        if symbol == 'dynamic' or symbol in unit.shadowed.get(id(caller), ()):
+    def target(symbol, caller, line):
+        blocked = unit.shadowed.get(id(caller), ())
+        if '*' in blocked or symbol in blocked:
+            return
+        imported = unit.imports.get(id(caller), {}).get(symbol)
+        if imported:
+            path, name, declared = imported
+            if exports and declared < line and path != unit.path:
+                return exports.get((path, name))
+            return
+        if symbol == 'dynamic':
             return
         if symbol.startswith(('self.', 'cls.')) and caller:
+            if symbol.split('.')[0] in unit.invalid_receivers.get(id(caller), ()):
+                return
             prefix = caller['name'].rpartition('.')[0]
             if not prefix:
                 return
@@ -281,9 +405,9 @@ def _link(functions, events, start, unit):
 
     for fn in unit.functions:
         for call in fn['calls']:
-            call[2] = target(call[1], fn)
+            call[2] = target(call[1], fn, call[0])
         functions.append(fn)
-    for line, signal, control, symbol, caller in unit.events:
+    for line, signal, control, symbol, caller, span in unit.events:
         events.append(
             {
                 'path': unit.path,
@@ -291,7 +415,8 @@ def _link(functions, events, start, unit):
                 'signal': signal,
                 'control': control,
                 'callback': symbol,
-                'target': target(symbol, caller),
+                'target': target(symbol, caller, line),
+                'span': span,
             }
         )
 
@@ -302,6 +427,8 @@ def scan(root, report):
     functions, events, tests, manifests, skipped, markers = [], [], [], [], [], []
     groups, references, lengths = defaultdict(list), defaultdict(list), {}
     names = set()
+    units, exports = [], {}
+    offset = 0
     for path, _, raw, reason in inventory_git.selected_files(
         root, release['commit'], (), selected.__contains__
     ):
@@ -310,7 +437,20 @@ def scan(root, report):
             skipped.append(path)
             continue
         lengths[path] = raw.count(b'\n') + int(not raw.endswith(b'\n'))
-        _link(functions, events, len(functions), unit)
+        units.append(unit)
+        blocked = unit.shadowed.get(id(None), ())
+        if ('/' not in path and path.endswith('.py') and '*' not in blocked
+                and path[:-3] + '/__init__.py' not in selected):
+            for i, fn in enumerate(unit.functions, offset):
+                name = fn['name']
+                if '.' not in name and name not in blocked:
+                    key = (path, name)
+                    exports[key] = None if key in exports else i
+        offset += len(unit.functions)
+    for unit in units:
+        _link(functions, events, len(functions), unit, exports)
+    for event in events:
+        event['id'] = event_id(release['commit'], event)
     for i, fn in enumerate(functions):
         names.add(fn['name'].split('.')[-1])
         if 'body' in fn:

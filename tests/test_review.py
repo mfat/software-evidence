@@ -336,3 +336,114 @@ class Panel:
         self.assertEqual(review.profiles({'example-client': self.pin}, core.DATA / 'projects', None), {})
         with self.assertRaises(ValueError):
             review.profiles({'example-client': self.pin}, self.registry, core.DATA / 'reviews')
+
+    def test_exact_controls_and_imports_through_replay(self):
+        self.prepare()
+        (self.clone / 'bindings.py').write_text('''def send(): pass
+def bind(widget):
+    from missing import send
+    widget.connect("clicked", send)
+    send()
+def wire(a, b):
+    a.connect("clicked", send); b.connect("clicked", send)
+def imported(widget):
+    from other import deliver as send
+    widget.connect("clicked", send)
+    send()
+''')
+        (self.clone / 'other.py').write_text('def deliver(): pass\n')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'control fixture')
+        self.git('tag', 'v4')
+        self.add[self.add.index('v3')] = 'v4'
+        self.registry = self.base / 'new-registry'
+        self.report = self.base / 'new-site' / self.report.relative_to(self.site)
+        self.site = self.base / 'new-site'
+        self.add[self.add.index('--registry') + 1] = self.registry
+        self.cli(*self.add, '--out', self.site)
+        report = core.read(self.report)
+        index = report['review']
+        events = index['events'][:4]
+        ids = {fn['name']: i for i, fn in enumerate(index['functions'])}
+        self.assertEqual([e['target'] for e in events], [None, ids['send'], ids['send'], ids['deliver']])
+        self.assertIsNone(index['functions'][ids['bind']]['calls'][-1][2])
+        self.assertEqual(index['functions'][ids['imported']]['calls'][-1][2], ids['deliver'])
+        self.assertNotEqual(events[1]['span'], events[2]['span'])
+        policy = self.base / 'controls'
+        policy.mkdir()
+        feature = dict(title='First', criteria=['Send'], steps=[['bindings.py', 'wire', 7, 'First']])
+        pin = report['project']
+        spec = dict(repo=pin['repo'], commit=pin['commit'], goal='Controls', features=[feature], decisions=[])
+        target = policy / 'example-client.json'
+        args = ['--registry', self.registry, '--git', 'example-client=' + str(self.clone), '--reviews', policy]
+        for exact in (False, True):
+            if exact:
+                feature['event_refs'] = {'0': events[1]['id']}
+            target.write_bytes(core.encode(spec))
+            self.cli('build', *args, '--out', self.site)
+            self.cli('check', *args, '--site', self.site, '--replay')
+            result = core.read(self.report)['review']
+            self.assertEqual(result['ambiguous'], [] if exact else [1, 2])
+            self.assertEqual(1 in result['unassigned'], not exact)
+            self.assertIn(2, result['unassigned'])
+        for bad in (events[0]['id'], events[1]['id'] + '0'):
+            feature['event_refs'] = {'0': bad}
+            target.write_bytes(core.encode(spec))
+            self.cli('build', *args, '--out', self.site, fail=True)
+        self.assertFalse(self.marker.exists())
+
+    def test_scope_and_occurrence_controls(self):
+        from portal import review_scan
+        unit = review_scan._parse('example.py', b'''def send(): pass
+def outer():
+    import client as send
+    def inner():
+        send()
+def replaced():
+    send()
+    send = unknown
+def direct():
+    send(); send()
+def unrelated():
+    database.connect("localhost", send)
+def indirect():
+    global send
+    send()
+''')
+        functions, events = [], []
+        review_scan._link(functions, events, 0, unit)
+        self.assertFalse(events)
+        by_name = {f['name']: f for f in functions}
+        for name in ('outer.inner', 'replaced', 'indirect'):
+            self.assertIsNone(by_name[name]['calls'][0][2])
+        self.assertEqual(by_name['direct']['spans'], [[4, 10, 10], [12, 10, 18]])
+        unit = review_scan._parse('example.c', 'void f(void) { /* é */ a(); b(\n 1); }'.encode())
+        self.assertEqual(unit.functions[0]['spans'], [[24, 1, 27], [29, 2, 3]])
+
+    def test_unstable_bindings_do_not_fall_back_to_local_spelling(self):
+        from portal import review_scan
+        for source in (
+            'from plugin import *\nbutton.clicked.connect(send)',
+            'def wire():\n    exec(code)\n    button.clicked.connect(send)',
+            'def wire():\n    import plugin as send\n    button.clicked.connect(send)',
+            'def wire():\n    button.clicked.connect(lambda send: send())',
+            'def outer(send):\n    def inner():\n        nonlocal send\n        button.clicked.connect(send)',
+            'class A:\n    def send(self): pass\n    def wire(self):\n        self = other\n        button.clicked.connect(self.send)',
+        ):
+            with self.subTest(source=source):
+                unit = review_scan._parse('example.py', ('def send(): pass\n' + source).encode())
+                functions, events = [], []
+                review_scan._link(functions, events, 0, unit)
+                self.assertEqual([e['target'] for e in events], [None])
+
+    def test_event_identity_binds_revision_span_and_target(self):
+        from portal import review_scan
+        self.prepare()
+        event = self.data['events'][0]
+        commit = self.pin['commit']
+        for field, value in (('target', None), ('span', [0, event['line'], 1]), ('callback', 'other')):
+            self.assertNotEqual(review_scan.event_id(commit, {**event, field: value}), event['id'])
+        self.assertNotEqual(review_scan.event_id('0' * 40, event), event['id'])
+        event['target'] = None
+        self.report.write_bytes(core.encode(self.saved))
+        self.cli(*self.verify, fail=True)

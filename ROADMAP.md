@@ -4,7 +4,28 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · review coverage.** Verify one complete interaction with a negative control as specified in [the review guide](REVIEW.md#what-to-verify-next). The owner requested a review workflow before the release decision. Keep 5C open and reassess the candidate after this scope change.
+**Next work item · Phase 2, review coverage.** Verify one complete interaction with a negative control as specified in [the review guide](REVIEW.md#what-to-verify-next). The owner requested a review workflow before the release decision. Keep 5C open and reassess the candidate after this scope change.
+
+### Deterministic discovery · 31 December 2026
+
+[Implementation plan and acceptance checks](Software-Evidence-Implementation-Plan.md) · [Frozen control sample](REVIEW.md#registration-benchmark-v1)
+
+- [x] 1. Repair attribution and freeze the benchmark. See the run below.
+- [ ] 2. Verify a real single-file SFTP upload, denied write and disconnected arrow. Correlate UI, handler, operation and destination bytes within each run.
+- [ ] 3. Build the common graph and replay stable occurrences, ownership and gaps.
+- [ ] 4. Expand cross-file bindings and entry-point adapters.
+- [ ] 5. Generate forward routes and reverse operation lookups.
+- [ ] 6. Expose both directions and unresolved boundaries in the offline reader.
+- [ ] 7. Discover structural components and evaluate optional clustering.
+- [ ] 8. Expand value tracing, external job evidence and isolated observations.
+
+Keep 5C open. Pull job completion evidence forward for the release assessment and repeat the hosted rehearsal. Later graph and clustering research remains separate from the current release decision.
+
+#### Phase 1 record
+
+Base [d082af1](https://github.com/mfat/software-evidence/tree/d082af1ded502153c0e04e63591aad7f6ef02acf), tested generator SHA-256 `97628b3cf5122e1a23ba73af4fbc996865e7f96bd21567599ec690e78f1f5029`. The [public CLI regressions](tests/test_review.py) cover local imports and multiple controls on one line. Review/2 drafts identify individual occurrences. [Benchmark replay](tools/benchmark_controls.py) on the six pinned files matched the original sample exactly, with 10 correct target links, 4 unresolved, 20 missed and no wrong or extra links detected.
+
+Follow [the reproduction commands](REVIEW.md#replay-and-acceptance-checks) with each generator in a separate checkout. All 603 unit tests and 12 offline Chromium checks passed at 360 and 1280 pixels with scripting enabled and disabled. The three release reports passed full source replay and privacy screening under both versions. The original manifest was `aee9cbf764cd27d5865c53670059d7c8761fa5e7b4b94d1eb4d0b96cf91e410c` and review/2 produced `cee2db9178b53535ef55dede08fed14b45129e9f7d645108f457351dac70ed11`. SSH Pilot now has 207 unresolved registrations out of 649, up from 174. Conservative binding rules can lose links to conditionally defined handlers. Measure those before relaxing the rules. Flickterm and TVHplayer remain at 4 and 72 unresolved. Application workflows remain unverified.
 
 ### Review preview · 31 December 2026
 

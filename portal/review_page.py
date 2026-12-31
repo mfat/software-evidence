@@ -274,7 +274,7 @@ def render(report, tests=None):
 <div id="detail" hidden tabindex="-1"></div></section>
 <section id="workflows"><h2>How does each workflow work?</h2>
 <p>No workflow run is inferred from a handler call, line hit or passing helper test.</p>{_features(base, index, measured)}
-<p>{len(index['unassigned']):,} detected control locations have no matching workflow step. Multiple controls can serve the same feature.</p>
+<p>{len(index['unassigned']):,} detected control locations have no matching workflow step. {len(index['legacy'])} unique locations matched legacy steps by line. {len(index['ambiguous'])} ambiguous controls remain unassigned. Select the exact control to create a draft.</p>
 <button type="button" id="gaps" hidden>Review unassigned controls</button>
 <details id="editor" hidden><summary>Edit a project profile locally</summary>
 <div class="body"><p>Changes stay in this tab until you save a draft. Review the exported file and rebuild the site to apply it.

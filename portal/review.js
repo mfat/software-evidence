@@ -103,7 +103,7 @@
         li.append(link(ev.control+" · "+ev.signal+" · L"+ev.line,"#event-"+j)));
     }
     detail.append(make("h3","Which calls appear in this function?"));
-    detail.append(make("p","Listed by source line. Conditions, loops and nested expressions affect execution order. Links suggest same-file definitions. Unresolved calls need manual inspection."));
+    detail.append(make("p","Listed by source line. Conditions, loops and nested expressions affect execution order. Links suggest local definitions or direct imports. Unresolved calls need manual inspection."));
     const ordered = [...fn.calls].sort((a,b) => a[0]-b[0]);
     if (!ordered.length) detail.append(make("p","No indexed calls in this body."));
     listRows(detail, ordered, (li,[line,name,to]) => {
@@ -141,7 +141,7 @@
     const addButton = make("button","Add to a local workflow draft");
     addButton.addEventListener("click", () => {
       const name = ev.control + " · " + ev.signal;
-      edit({title:name,criteria:[],steps:[
+      edit({title:name,criteria:[],event_refs:{"0":ev.id},steps:[
         [ev.path,start.name,ev.line,"Register the control callback."],
         [target.path,target.name,target.line,"Candidate handler. Check the receiver and choose a body line."]
       ]});
@@ -200,7 +200,7 @@
     detail.replaceChildren(link("↑ Back to search", "#browse"));
     if (type === "event") {
       const ev = events[i];
-      detail.append(make("h3",ev.control+" · "+ev.signal+" → "+ev.callback),source(ev.path,ev.line));
+      detail.append(make("h3",ev.control+" · "+ev.signal+" → "+ev.callback),source(ev.path,ev.line), make("code", ev.id));
       if (ev.target === null) {
         detail.append(make("p","Unresolved callback. Inspect this registration before assigning a handler.","notice"));
       } else {

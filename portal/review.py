@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import review_artifacts, review_scan
 from .core import DATA, OID, encode, read, require
 
-SCHEMA = 'software-evidence/review/1'
+SCHEMA = 'software-evidence/review/2'
 SHELLS = {
     'os.system',
     'os.popen',
@@ -63,7 +63,9 @@ def _profile(spec, p):
     )
     for f in spec['features']:
         require(
-            f.keys() == {'title', 'criteria', 'steps'}
+            f.keys() - {'event_refs'} == {'title', 'criteria', 'steps'}
+            and type(f.get('event_refs', {})) is dict
+            and all(type(k) is str and _text(v) for k, v in f.get('event_refs', {}).items())
             and _text(f['title'])
             and type(f['criteria']) is list
             and f['criteria']
@@ -135,18 +137,36 @@ def _derive(report, index, profile):
             status = 'Required call missing'
         decisions.append({'status': status, 'hits': matches, 'files': len(paths)})
     # A binding needs its own anchor. A different button using the same handler can still be missing.
-    mapped = {
-        (path, line) for feature in profile.get('features', []) for path, _, line, _ in feature['steps']
-    }
-    unassigned = [
-        i for i, event in enumerate(index['events']) if (event['path'], event['line']) not in mapped
-    ]
+    anchors = defaultdict(list)
+    for i, event in enumerate(index['events']):
+        anchors[event['path'], event['line']].append(i)
+    mapped, legacy, ambiguous = set(), set(), set()
+    for feature in profile.get('features', []):
+        refs = feature.get('event_refs')
+        if refs is not None:
+            require(refs.keys() <= {str(i) for i in range(len(feature['steps']))},
+                    'Unknown event step')
+        for step, (path, _, line, _) in enumerate(feature['steps']):
+            choices = anchors[path, line]
+            if refs is not None:
+                if str(step) in refs:
+                    hits = [i for i in choices if index['events'][i]['id'] == refs[str(step)]]
+                    require(len(hits) == 1, 'Stale or mismatched event reference')
+                    mapped.update(hits)
+            elif len(choices) == 1:
+                legacy.update(choices)
+                mapped.update(choices)
+            else:
+                ambiguous.update(choices)
+    unassigned = sorted(set(range(len(index['events']))) - mapped)
     return {
         'areas': dict(areas),
         'findings': findings,
         'decisions': decisions,
         'routes': routes,
         'unassigned': unassigned,
+        'legacy': sorted(legacy),
+        'ambiguous': sorted(ambiguous - mapped),
     }
 
 
@@ -178,7 +198,7 @@ def validate(report, index):
             'findings',
             'decisions',
             'routes',
-            'unassigned',
+            'unassigned', 'legacy', 'ambiguous',
             'test_changes',
             'lengths',
         },
@@ -200,7 +220,17 @@ def validate(report, index):
         return type(i) is int and 0 <= i < len(rows)
 
     def target(i, path):
-        return i is None or (valid(i, functions) and functions[i]['path'] == path)
+        return i is None or (valid(i, functions) and (
+            functions[i]['path'] == path or (
+                path.endswith('.py') and functions[i]['path'].endswith('.py')
+                and '/' not in functions[i]['path'] and '.' not in functions[i]['name'])))
+
+    def span_ok(path, line, span):
+        if span is None:
+            return path.endswith(('.c', '.h'))
+        return (type(span) is list and len(span) == 3 and all(type(x) is int for x in span)
+                and span[0] >= 0 and line <= span[1] <= lengths[path]
+                and span[2] > (span[0] if line == span[1] else 0))
 
     changes = index['test_changes']
     require(
@@ -228,6 +258,9 @@ def validate(report, index):
             and type(fn['line']) is type(fn['end']) is int
             and 0 < fn['line'] <= fn['end'] <= lengths[fn['path']]
             and isinstance(fn['name'], str)
+            and len(fn['spans']) == len(fn['calls'])
+            and all(span_ok(fn['path'], call[0], span)
+                    for call, span in zip(fn['calls'], fn['spans']))
             and all(
                 type(line) is int
                 and fn['line'] <= line <= fn['end']
@@ -237,11 +270,16 @@ def validate(report, index):
             ),
             'Invalid review definition',
         )
+    seen = set()
     for ev in index['events']:
+        require(ev['id'] == review_scan.event_id(report['release']['commit'], ev)
+                and ev['id'] not in seen, 'Invalid event identity')
+        seen.add(ev['id'])
         require(
             ev['path'] in paths
             and type(ev['line']) is int
             and 0 < ev['line'] <= lengths[ev['path']]
+            and span_ok(ev['path'], ev['line'], ev['span'])
             and ev['signal'] in review_scan.EVENTS | {'action'}
             and target(ev['target'], ev['path']),
             'Invalid UI binding',

@@ -28,8 +28,8 @@ A useful control would deliberately disconnect the button while leaving the hand
 | View | Evidence and limits |
 | --- | --- |
 | Workflows | The editable profile supplies intent, criteria, step descriptions and order. Each step must resolve to a unique named definition containing its line in the pinned release. This checks locations. The causal relationship, actual execution and correctness of the prose still require review. |
-| Controls and functions | Python AST and C tokens expose definitions and selected GTK, GLib and Qt registrations, including some lambdas and action helpers. Follow same-file candidate calls one at a time. Source order can differ from execution order. Dynamic dispatch, aliases, inheritance, generated code, inactive branches, macros and nested callbacks can produce omissions or false links. |
-| Outside workflows | A registration line lacks a matching profile step. This can reveal missing criteria. A single line may create many controls. A feature can have many entry points or none of the supported signals. |
+| Controls and functions | Python AST and C tokens expose definitions and selected GTK, GLib and Qt registrations, including some lambdas and action helpers. Follow local candidate calls and simple direct imports from top-level Python files one at a time. Source order can differ from execution order. Dynamic dispatch, aliases, inheritance, generated code, inactive branches, macros and nested callbacks can produce omissions or false links. |
+| Outside workflows | A registration lacks a matching exact reference or unique legacy step. This can reveal missing criteria. A single line may create many controls. A feature can have many entry points or none of the supported signals. |
 | Test evidence | Test bodies contain a call with the same final identifier. These are leads. Receiver type and assertions require inspection. No matching name leaves execution unknown. Isolated behavior results require the validated release file, function and span. Failures and errors remain visible. |
 | Risks | Inspect explicit shell requests, command string APIs, supplied SARIF locations and grouped system operations. Review actual inputs, authorization, error handling and downstream effects. Dependency files point to follow-up work on origins, licensing and vulnerabilities. No score or clean bill of health is issued. |
 | Design | A rule checks a required or forbidden call spelling in one file, directory or the selected roots. A match cannot prove architectural compliance. Unread or absent scope is incomplete. A forbidden hit remains visible even in an incomplete scope. |
@@ -106,3 +106,26 @@ The last command is a development check with Playwright and Chromium. Use `--chr
 3. Ingest dependency and scanner job completion records alongside results. Keep unavailable tools, partial runs, suppressed findings and confirmed issues distinct. Rehearse the expanded publication before a release decision.
 
 The [GitHub review guide](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code) informed the questions about behavior, intent, quality, dependencies and missing tests. The product's evidence comes from the named inputs for each revision.
+
+## Exact control references in review/2
+
+A feature can include an optional `event_refs` object. Keys are zero-based step indices as decimal strings. The value is the full `event-v1-` identifier displayed for that registration. The draft editor supplies this field for new controls. Only explicitly named events count for that feature when this object is present. The validator checks the step location and recomputes identifiers from the release commit, source location, registration and candidate target. Run Git replay to verify the source itself. Refresh references after changing the revision or target index.
+
+Legacy features omit this field. A step at a unique registration line counts as a legacy match. If multiple registrations share the line, all stay outside workflows until individually selected. Counts appear above the workflow editor. Use the original generator to replay review/1 archives, including [d082af1](https://github.com/mfat/software-evidence/tree/d082af1ded502153c0e04e63591aad7f6ef02acf) for the initial preview.
+
+Call spans parallel the call list, and event spans are on individual records. Each span holds the zero-based start byte column, one-based end line and exclusive end byte column in normalized UTF-8. An unmatched C parenthesis may yield a null span. A direct absolute Python import from an indexed root module is a candidate only. Installed modules, runtime search paths and re-exports remain outside this check.
+
+## Registration benchmark v1
+
+Run `python3 -m tools.benchmark_controls .. > sample.json` with sibling Git clones named sshpilot, tvhplayer and flickterm containing the pinned objects. Compare using `diff -u evidence/control-sample-v1.json sample.json`. [The sample](tools/benchmark_controls.py) fixes the development and held-out files and the expected local handler names. It includes every explicit registration site in those six files, even lifecycle and settings signals outside the current vocabulary. Each sampled site occupies a distinct starting line. Repeated runtime instances count once. Synthetic tests separately check shared-line registrations.
+
+| Framework | Split | Expected | Correct local link | Unresolved | Missed | Wrong links | Extra |
+|---|---|---:|---:|---:|---:|---:|---:|
+| GTK | Development | 6 | 1 | 2 | 3 | 0 | 0 |
+| GTK | Held out | 6 | 2 | 0 | 4 | 0 | 0 |
+| Qt | Development | 4 | 0 | 0 | 4 | 0 | 0 |
+| Qt | Held out | 4 | 2 | 2 | 0 | 0 | 0 |
+| C GLib | Development | 6 | 3 | 0 | 3 | 0 | 0 |
+| C GLib | Held out | 8 | 2 | 0 | 6 | 0 | 0 |
+
+[Recorded results](evidence/control-sample-v1.json) match the pre-change baseline. The scanner detected 14 of 34 registrations. The sample is small and deliberately includes unsupported signals. It cannot establish project-wide accuracy. Do not tune against the held-out files. Freeze a new independent sample if those files inform new rules.
