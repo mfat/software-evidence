@@ -12,7 +12,9 @@ The [Phase 12 guide](PHASE12.md) explains the entry kinds and scope counts. In g
 
 See [Phase 13](PHASE13.md) for typed transport operations, property access, async wrappers and branch restrictions. The semantic excluded list records caller, callee, call index inside the callee and guard line. An unavailable C grammar leaves the original candidate traversal in place.
 
-The review/8 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+See [Phase 14](PHASE14.md) for recovery lines, possible providers, inherited handlers and local method classifications. Install the optional TypeScript checker only in the trusted scanner checkout with `npm ci --prefix portal/compiler --ignore-scripts --no-audit --no-fund`. Match compiler availability on replay. The reader reports compiler status. Build-specific Clang results remain separate from candidate coverage.
+
+The review/9 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|

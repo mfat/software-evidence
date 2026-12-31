@@ -1,6 +1,7 @@
 """Public declarations, event handlers and bounded Python class linearization."""
 
 import ast
+from collections import defaultdict
 from functools import lru_cache
 
 from .review_values import dotted
@@ -108,9 +109,23 @@ def public(p, tree, models, resolve, lookup, entries):
             idx = lookup(path, k)
             if idx is not None:
                 entries.append(['public API', p, line, k, idx])
-    for cls, bases in classes.items():
+
+    def parents(path, cls, trail=()):
+        if (path, cls) in trail or len(trail) >= 12:
+            return
+        bases = models[path][3].get(cls, ())
         for base in bases:
-            parent = imported(models[p], base)
+            parent = imported(models[path], base)
+            if parent:
+                yield parent
+            target = resolve(path, base)
+            if target and target[0] in models and len(bases) == 1:
+                yield from parents(*target, (*trail, (path, cls)))
+
+    for cls in classes:
+        for parent in sorted(set(parents(p, cls))):
+            if parent in ('asyncio.StreamReaderProtocol', 'asyncio.protocols.Protocol'):
+                parent = 'asyncio.Protocol'
             methods = {
                 'asyncio.Protocol': {
                     'connection_made',
@@ -219,14 +234,19 @@ def c_callbacks(path, text, tokens, words, lookup, entries):
 
 def prototypes(words):
     start = depth = 0
+    linkage = []
     for i, tok in enumerate(words):
+        if tok == '{':
+            linkage.append(words[max(0, i - 2) : i] == ['extern', '"C"'])
+        elif tok == '}' and linkage:
+            linkage.pop()
         depth += int(tok == '{') - int(tok == '}')
         if tok in (';', '{', '}'):
             seq = words[start:i]
             start = i + 1
             if (
                 tok == ';'
-                and depth == 0
+                and (depth == 0 or all(linkage))
                 and len(seq) >= 4
                 and seq[-1] == ')'
                 and '(' in seq
@@ -235,3 +255,83 @@ def prototypes(words):
                 j = seq.index('(')
                 if j >= 2 and seq[j - 1].isidentifier():
                     yield seq[j - 1]
+
+
+def prefix_callbacks(path, model, local_nodes, lookup, entries):
+    """Match a self-method registry only when code also invokes its lookup."""
+    registries = defaultdict(list)
+    uses = set()
+    for qual, fn in model[4].items():
+        if qual.count('.') != 1:
+            continue
+        cls = qual.split('.')[0]
+        parts = list(local_nodes(fn))
+        shadow = {a.arg for a in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs}
+        shadow.update(n.id for n in parts if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+        if {'dir', 'getattr'} & (shadow | model[0].keys() | model[2] | model[4].keys()):
+            continue
+        for n in parts:
+            if not isinstance(n, (ast.Assign, ast.AnnAssign)):
+                continue
+            if isinstance(n, ast.Assign) and len(n.targets) != 1:
+                continue
+            target = dotted(n.targets[0] if isinstance(n, ast.Assign) else n.target)
+            val = n.value
+            if target.startswith('self.'):
+                registries[cls, target].append(val)
+            if (
+                isinstance(val, ast.Call)
+                and dotted(val.func).startswith('self.')
+                and dotted(val.func).endswith('.get')
+                and target
+                and any(
+                    isinstance(c, ast.Call) and dotted(c.func) == target and c.lineno > n.lineno
+                    for c in parts
+                )
+                and sum(
+                    isinstance(c, ast.Name) and c.id == target and isinstance(c.ctx, ast.Store)
+                    for c in parts
+                )
+                == 1
+            ):
+                uses.add((cls, dotted(val.func)[:-4]))
+    for (cls, attr), rows in registries.items():
+        if len(rows) != 1 or (cls, attr) not in uses:
+            continue
+        comp = rows[0]
+        if not isinstance(comp, ast.DictComp) or len(comp.generators) != 1:
+            continue
+        gen = comp.generators[0]
+        if not isinstance(gen.target, ast.Name) or len(gen.ifs) != 1:
+            continue
+        name = gen.target.id
+        if not (
+            isinstance(gen.iter, ast.Call)
+            and dotted(gen.iter.func) == 'dir'
+            and list(map(dotted, gen.iter.args)) == ['self']
+        ):
+            continue
+        check = gen.ifs[0]
+        if not (
+            isinstance(check, ast.Call)
+            and dotted(check.func) == name + '.startswith'
+            and len(check.args) == 1
+            and isinstance(check.args[0], ast.Constant)
+        ):
+            continue
+        prefix = check.args[0].value
+        if not isinstance(prefix, str) or not prefix.isidentifier():
+            continue
+        if not (
+            isinstance(comp.value, ast.Call)
+            and dotted(comp.value.func) == 'getattr'
+            and list(map(dotted, comp.value.args)) == ['self', name]
+        ):
+            continue
+        if not any(isinstance(x, ast.Name) and x.id == name for x in ast.walk(comp.key)):
+            continue
+        for key in sorted(model[4]):
+            if key.count('.') == 1 and key.startswith(cls + '.' + prefix):
+                idx = lookup(path, key)
+                if idx is not None:
+                    entries.append(['method registry', path, comp.lineno, key, idx])

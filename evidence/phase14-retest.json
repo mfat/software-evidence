@@ -1,0 +1,820 @@
+{
+  "aiosmtpd": {
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "commit": "f40ac96bfa6a77b593492939049729f46d141767",
+    "files": 26,
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 1,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 123,
+    "covered": 52,
+    "scope": {
+      "example": [
+        9,
+        9
+      ],
+      "first-party candidate": [
+        11,
+        109
+      ],
+      "test": [
+        5,
+        5
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 109,
+    "first_party_covered": 47,
+    "sample": [
+      [
+        "aiosmtpd/smtp.py",
+        1433,
+        "self._reader.readuntil",
+        120,
+        [
+          "method registry",
+          "aiosmtpd/smtp.py",
+          439,
+          "SMTP.smtp_DATA"
+        ],
+        [
+          [
+            "aiosmtpd/smtp.py",
+            1408,
+            "SMTP.smtp_DATA"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/proxy_protocol.py",
+        533,
+        "logging.getLogger().debug",
+        29,
+        [
+          "server handler",
+          "aiosmtpd/smtp.py",
+          495,
+          "SMTP.connection_made"
+        ],
+        [
+          [
+            "aiosmtpd/smtp.py",
+            495,
+            "SMTP.connection_made"
+          ],
+          [
+            "aiosmtpd/smtp.py",
+            613,
+            "SMTP._handle_client"
+          ],
+          [
+            "aiosmtpd/proxy_protocol.py",
+            521,
+            "get_proxy"
+          ]
+        ],
+        [
+          526,
+          620
+        ]
+      ],
+      [
+        "aiosmtpd/smtp.py",
+        1434,
+        "logging.getLogger().debug",
+        65,
+        [
+          "method registry",
+          "aiosmtpd/smtp.py",
+          439,
+          "SMTP.smtp_DATA"
+        ],
+        [
+          [
+            "aiosmtpd/smtp.py",
+            1408,
+            "SMTP.smtp_DATA"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/smtp.py",
+        523,
+        "logging.getLogger().info",
+        38,
+        [
+          "server handler",
+          "aiosmtpd/smtp.py",
+          495,
+          "SMTP.connection_made"
+        ],
+        [
+          [
+            "aiosmtpd/smtp.py",
+            495,
+            "SMTP.connection_made"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/smtp.py",
+        547,
+        "logging.getLogger().info",
+        40,
+        [
+          "server handler",
+          "aiosmtpd/smtp.py",
+          545,
+          "SMTP.eof_received"
+        ],
+        [
+          [
+            "aiosmtpd/smtp.py",
+            545,
+            "SMTP.eof_received"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "click": {
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+    "files": 42,
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 1,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 50,
+    "covered": 33,
+    "scope": {
+      "example": [
+        25,
+        6
+      ],
+      "first-party candidate": [
+        16,
+        44
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 44,
+    "first_party_covered": 33,
+    "sample": [
+      [
+        "src/click/_termui_impl.py",
+        380,
+        "os.system",
+        13,
+        [
+          "public API",
+          "src/click/__init__.py",
+          42,
+          "echo_via_pager"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            251,
+            "echo_via_pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            360,
+            "pager"
+          ]
+        ],
+        [
+          280
+        ]
+      ],
+      [
+        "src/click/_termui_impl.py",
+        499,
+        "os.system",
+        23,
+        [
+          "public API",
+          "src/click/__init__.py",
+          43,
+          "edit"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            637,
+            "edit"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            503,
+            "Editor.edit_file"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            489,
+            "Editor.get_editor"
+          ]
+        ],
+        [
+          679,
+          506
+        ]
+      ],
+      [
+        "src/click/core.py",
+        1397,
+        "formatter.write_text",
+        38,
+        [
+          "public API",
+          "src/click/__init__.py",
+          9,
+          "Command.format_epilog"
+        ],
+        [
+          [
+            "src/click/core.py",
+            1390,
+            "Command.format_epilog"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/click/_termui_impl.py",
+        591,
+        "open",
+        29,
+        [
+          "public API",
+          "src/click/__init__.py",
+          45,
+          "launch"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            683,
+            "launch"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            573,
+            "open_url"
+          ]
+        ],
+        [
+          709
+        ]
+      ],
+      [
+        "src/click/_termui_impl.py",
+        407,
+        "os.environ.get",
+        17,
+        [
+          "public API",
+          "src/click/__init__.py",
+          42,
+          "echo_via_pager"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            251,
+            "echo_via_pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            360,
+            "pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            395,
+            "_pipepager"
+          ]
+        ],
+        [
+          280,
+          375
+        ]
+      ]
+    ]
+  },
+  "make-dir": {
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "commit": "6d029fe1f75f1a02fcdd7a67f34eadf0941a424f",
+    "files": 3,
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 1,
+    "covered": 1,
+    "scope": {
+      "first-party candidate": [
+        3,
+        1
+      ]
+    },
+    "first_party": 1,
+    "first_party_covered": 1,
+    "sample": [
+      [
+        "index.js",
+        114,
+        "fs.mkdirSync",
+        0,
+        [
+          "module API",
+          "index.js",
+          107,
+          "sync"
+        ],
+        [
+          [
+            "index.js",
+            107,
+            "sync"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "mongoose": {
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "commit": "6bb40e6ec96f95bfd36a816b430ea2726fac9d05",
+    "files": 2553,
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 2,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.6
+    },
+    "results": [
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 121,
+    "covered": 42,
+    "scope": {
+      "dependency candidate": [
+        639,
+        18
+      ],
+      "example": [
+        1771,
+        23
+      ],
+      "first-party candidate": [
+        141,
+        80
+      ],
+      "generated candidate": [
+        1,
+        0
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 80,
+    "first_party_covered": 29,
+    "sample": [
+      [
+        "src/sock.c",
+        610,
+        "connect",
+        96,
+        [
+          "C header API",
+          "src/sock.c",
+          645,
+          "mg_wakeup_init"
+        ],
+        [
+          [
+            "src/sock.c",
+            645,
+            "mg_wakeup_init"
+          ],
+          [
+            "src/sock.c",
+            593,
+            "mg_socketpair"
+          ]
+        ],
+        [
+          651
+        ]
+      ],
+      [
+        "mongoose.c",
+        14902,
+        "fread",
+        67,
+        [
+          "C header API",
+          "mongoose.c",
+          14892,
+          "mg_random"
+        ],
+        [
+          [
+            "mongoose.c",
+            14892,
+            "mg_random"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/sock.c",
+        124,
+        "sendto",
+        80,
+        [
+          "C header API",
+          "src/sock.c",
+          119,
+          "mg_io_send"
+        ],
+        [
+          [
+            "src/sock.c",
+            119,
+            "mg_io_send"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/util.c",
+        23,
+        "fread",
+        108,
+        [
+          "C header API",
+          "src/util.c",
+          13,
+          "mg_random"
+        ],
+        [
+          [
+            "src/util.c",
+            13,
+            "mg_random"
+          ]
+        ],
+        []
+      ],
+      [
+        "mongoose.c",
+        7811,
+        "connect",
+        54,
+        [
+          "C header API",
+          "mongoose.c",
+          7847,
+          "mg_wakeup_init"
+        ],
+        [
+          [
+            "mongoose.c",
+            7847,
+            "mg_wakeup_init"
+          ],
+          [
+            "mongoose.c",
+            7795,
+            "mg_socketpair"
+          ]
+        ],
+        [
+          7853
+        ]
+      ]
+    ]
+  },
+  "path-scurry": {
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "commit": "766c9b06aacef86b43c9999cabc5eb824b5958d6",
+    "files": 2,
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 2,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.6
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 8,
+    "covered": 8,
+    "scope": {
+      "first-party candidate": [
+        2,
+        8
+      ]
+    },
+    "first_party": 8,
+    "first_party_covered": 8,
+    "sample": [
+      [
+        "src/index.ts",
+        1247,
+        "fs.promises.readdir",
+        5,
+        [
+          "module API",
+          "src/index.ts",
+          1224,
+          "PathBase.readdir"
+        ],
+        [
+          [
+            "src/index.ts",
+            1224,
+            "PathBase.readdir"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/index.ts",
+        865,
+        "fs.promises.readlink",
+        0,
+        [
+          "module API",
+          "src/index.ts",
+          850,
+          "PathBase.readlink"
+        ],
+        [
+          [
+            "src/index.ts",
+            850,
+            "PathBase.readlink"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/index.ts",
+        894,
+        "fs.readlinkSync",
+        1,
+        [
+          "module API",
+          "src/index.ts",
+          879,
+          "PathBase.readlinkSync"
+        ],
+        [
+          [
+            "src/index.ts",
+            879,
+            "PathBase.readlinkSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/index.ts",
+        1085,
+        "fs.lstatSync",
+        3,
+        [
+          "module API",
+          "src/index.ts",
+          1082,
+          "PathBase.lstatSync"
+        ],
+        [
+          [
+            "src/index.ts",
+            1082,
+            "PathBase.lstatSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/index.ts",
+        1280,
+        "fs.readdirSync",
+        6,
+        [
+          "module API",
+          "src/index.ts",
+          1266,
+          "PathBase.readdirSync"
+        ],
+        [
+          [
+            "src/index.ts",
+            1266,
+            "PathBase.readdirSync"
+          ]
+        ],
+        []
+      ]
+    ]
+  }
+}

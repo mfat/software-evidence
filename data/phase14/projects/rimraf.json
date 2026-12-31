@@ -1,0 +1,10 @@
+{
+  "id": "rimraf",
+  "repo": "isaacs/rimraf",
+  "name": "rimraf",
+  "tag": "v6.0.1",
+  "commit": "21560c7cdb46c039fccfd3f5fb4218946489881a",
+  "roots": [
+    "."
+  ]
+}

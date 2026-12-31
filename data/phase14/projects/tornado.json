@@ -1,0 +1,10 @@
+{
+  "id": "tornado",
+  "repo": "tornadoweb/tornado",
+  "name": "tornado",
+  "tag": "v6.4.2",
+  "commit": "a5ecfab15e52202a46d34638aad93cddca86d87b",
+  "roots": [
+    "."
+  ]
+}

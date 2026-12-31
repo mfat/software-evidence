@@ -106,8 +106,8 @@ def c_registrations(path, text, tokens, words, lookup, entries):
                     register(k, words[k + 3], 'GAction registration')
 
 
-def helper_receivers(functions, events, models, scopes, method, meta):
-    """Propagate a lexical self through direct positional calls to module helpers."""
+def helper_receivers(functions, events, models, scopes, method, meta, resolve):
+    """Propagate consistent receivers across positional and keyword helper calls."""
     params = {}
     for i in scopes:
         fn = functions[i]
@@ -133,10 +133,23 @@ def helper_receivers(functions, events, models, scopes, method, meta):
                 src = None
                 if (
                     call
-                    and slot < len(call.args)
                     and not any(isinstance(v, ast.Starred) for v in call.args)
+                    and all(kw.arg for kw in call.keywords)
                 ):
-                    value = call.args[slot]
+                    value = (
+                        call.args[slot]
+                        if slot < len(call.args)
+                        else next((kw.value for kw in call.keywords if kw.arg == arg), None)
+                    )
+                    if isinstance(value, ast.Call):
+                        name = dotted(value.func)
+                        base = name.split('.')[0]
+                        if base not in args | writes.keys() | declared.keys() | local.keys():
+                            dest = resolve(fn['path'], name)
+                            if dest and dest[0] in models and dest[1] in models[dest[0]][3]:
+                                src = dest
+                    if isinstance(value, ast.Name) and value.id in types and types[value.id][0] < line:
+                        src = types[value.id][1]
                     if (
                         isinstance(value, ast.Name)
                         and value.id not in writes
@@ -156,7 +169,7 @@ def helper_receivers(functions, events, models, scopes, method, meta):
                             )
                         ):
                             src = (fn['path'], cls)
-                        elif value.id in params.get(i, ()):
+                        elif src is None and value.id in params.get(i, ()):
                             src = (i, value.id)
                 sources[k, arg].append(src)
     known = {}

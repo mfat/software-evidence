@@ -14,5 +14,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m pip install --only-binary=:all: -r requirements-parsers.txt
+      - run: npm ci --prefix portal/compiler --ignore-scripts --no-audit --no-fund
       - name: Check adapter separation, unrelated repository replay and sample integrity
-        run: python3 -m unittest -v tests.test_phase13 tests.test_phase12 tests.test_generalization tests.test_benchmark tests.test_project_scan
+        run: python3 -m unittest -v tests.test_phase14 tests.test_phase13 tests.test_phase12 tests.test_generalization tests.test_benchmark tests.test_project_scan
+      - name: Exercise filtered compilation records in an isolated fixture
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/llvm" -r requirements-clang.txt
+          PYTHONPATH="$RUNNER_TEMP/llvm" python3 -m unittest tests.test_phase14.Portable.test_real_compilation_database

@@ -1,0 +1,185 @@
+{
+  "flask": {
+    "commit": "c12a5d874c5a014495eb2db8a73f40037bc813ac",
+    "snapshot": "4c0842e3cfde35062f0052fb089e3af64802756deeac1558131474432d28f350",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "entries": 95,
+    "unresolved_entries": 0,
+    "effects": 23,
+    "with_trigger": 20,
+    "unattributed": 3,
+    "paths": 37,
+    "limited": 0,
+    "directories": 8,
+    "suggestions": 1,
+    "cycles": 2,
+    "html_bytes": 293056,
+    "repo": "pallets/flask",
+    "tag": "3.0.3",
+    "files": 35,
+    "skipped": 0,
+    "frameworks": [
+      "Click",
+      "Flask"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 23,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "libuv": {
+    "commit": "e9f29cb984231524e3931aa0ae2c5dae1a32884e",
+    "snapshot": "fe79f144878706e5e366a5b99d2a2d5364374df75eb35ddd91a4e906d7108087",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "entries": 252,
+    "unresolved_entries": 3,
+    "effects": 306,
+    "with_trigger": 101,
+    "unattributed": 205,
+    "paths": 175,
+    "limited": 0,
+    "directories": 37,
+    "suggestions": 4,
+    "cycles": 6,
+    "html_bytes": 1255816,
+    "repo": "libuv/libuv",
+    "tag": "v1.48.0",
+    "files": 156,
+    "skipped": 0,
+    "frameworks": [
+      "POSIX threads",
+      "libuv"
+    ],
+    "wrappers": 13,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 306,
+      "gained": 7,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "node-fs-extra": {
+    "commit": "5d4bf0b1b9886a2842949aded25c8a16b5d39452",
+    "snapshot": "f3d7d977e5c147972e979e78df46dfd38ddf771e97f5a2456252f6b67a7e8a3b",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "entries": 35,
+    "unresolved_entries": 0,
+    "effects": 266,
+    "with_trigger": 0,
+    "unattributed": 266,
+    "paths": 0,
+    "limited": 0,
+    "directories": 26,
+    "suggestions": 0,
+    "cycles": 2,
+    "html_bytes": 816076,
+    "repo": "jprichardson/node-fs-extra",
+    "tag": "11.2.0",
+    "files": 107,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 4,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 266,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "rimraf": {
+    "commit": "21560c7cdb46c039fccfd3f5fb4218946489881a",
+    "snapshot": "5c28a57a973e93f380a0ac5f65dd740fbf2c9c3a1fddcd5e08fde6dca5b7cb75",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "entries": 36,
+    "unresolved_entries": 0,
+    "effects": 4,
+    "with_trigger": 1,
+    "unattributed": 3,
+    "paths": 1,
+    "limited": 0,
+    "directories": 5,
+    "suggestions": 0,
+    "cycles": 6,
+    "html_bytes": 109009,
+    "repo": "isaacs/rimraf",
+    "tag": "v6.0.1",
+    "files": 27,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 2,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 4,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "tornado": {
+    "commit": "a5ecfab15e52202a46d34638aad93cddca86d87b",
+    "snapshot": "09991d2a847df350214af27e17fccdf34bd0e962bfa1abb3957b4ad1e8a3fc0a",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18",
+    "entries": 59,
+    "unresolved_entries": 16,
+    "effects": 90,
+    "with_trigger": 16,
+    "unattributed": 74,
+    "paths": 29,
+    "limited": 0,
+    "directories": 19,
+    "suggestions": 2,
+    "cycles": 7,
+    "html_bytes": 748832,
+    "repo": "tornadoweb/tornado",
+    "tag": "v6.4.2",
+    "files": 59,
+    "skipped": 0,
+    "frameworks": [
+      "Click"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 90,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  }
+}

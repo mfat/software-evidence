@@ -1,6 +1,6 @@
 # Review a release
 
-See [review/8 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/8. See [portable analysis and independent measurements](PHASE13.md).
+See [review/9 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/9. See [portable analysis and independent measurements](PHASE14.md).
 
 Start with a concrete question. Open the repository directory and choose **Review features and tests**. Search for a control, method or file. No account or model is needed. The downloaded pages work offline. Links to GitHub need a network connection.
 

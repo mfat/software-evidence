@@ -180,6 +180,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Implementation and fresh measurements](PHASE13.md). Distinguish accessors, follow imported async wrappers, constrain literal branches, recognize typed transports and classify standalone tests and tooling. Compare the same labels and sampled witnesses on both versions. Preserve missed sites and failed parses in the results.
 
+### Phase 14 · Compiler evidence and callbacks
+
+[Research, implementation and evaluation](PHASE14.md). Validate partial parses with TypeScript, consume restricted Clang compilation records, follow inherited and registered handlers, identify injected providers and separate local methods from file effects. Keep build-specific results separate and measure public paths independently of candidate coverage.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

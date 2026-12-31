@@ -1,0 +1,106 @@
+{
+  "flask": {
+    "sha256": "4d683fdbddd8b125b85a15df2afabbc13169c363ab3905c1ed85196649838589",
+    "reviews": [
+      [
+        22,
+        true,
+        "The exported configuration loader opens the file and compiles the content at 212."
+      ],
+      [
+        17,
+        true,
+        "The run method calls the helper at 586 and the helper reads the environment at 42."
+      ],
+      [
+        4,
+        true,
+        "The run method tests the CLI environment at 574."
+      ],
+      [
+        12,
+        true,
+        "The configuration loader reads the requested environment variable at 114."
+      ],
+      [
+        19,
+        true,
+        "The shell command decorator at 981 leads to evaluating a startup file if configured."
+      ]
+    ]
+  },
+  "libuv": {
+    "sha256": "b02754fc56e6c9408d094ea432dee47b153f5c3c4652b711a6bd5d821b3bca4f",
+    "reviews": [
+      [
+        291,
+        true,
+        "Windows initialization looks up a symbol in a dynamic module at 95. This is a module lookup, not evidence of a third-party plugin."
+      ],
+      [
+        95,
+        true,
+        "Unix receive wrapper uses recvmsg at 724 on a supported build branch."
+      ],
+      [
+        274,
+        true,
+        "The Windows export path can listen on an already bound server when the socket is not listening."
+      ],
+      [
+        254,
+        true,
+        "The Windows stdio helper delegates at 423. A debug-only handle state failure writes to stderr at 320, a stream in this vocabulary."
+      ],
+      [
+        258,
+        true,
+        "The non-IPC branch at 1862 delegates to the pipe writer with a blocking WriteFile path."
+      ]
+    ]
+  },
+  "node-fs-extra": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  },
+  "rimraf": {
+    "sha256": "1b346ebc5f3148112820c873ad15a18e9bd7595be1a93feb4c3bd007a13198e8",
+    "reviews": [
+      [
+        3,
+        true,
+        "The exported wrapper calls the imported alias rdSync for fs.readdirSync at 19."
+      ]
+    ]
+  },
+  "tornado": {
+    "sha256": "dfe7e96e08488f8ab98c2d819c579177527b0de76e6478823cb098b16510a742",
+    "reviews": [
+      [
+        38,
+        true,
+        "Main guard invokes main. A file argument takes the run_path branch."
+      ],
+      [
+        28,
+        true,
+        "The bootstrap utility can launch the setup command if the installer is absent. Maintenance code misclassified as first-party."
+      ],
+      [
+        27,
+        true,
+        "The bootstrap loop may invoke the installer for a missing executable. Maintenance code misclassified as first-party."
+      ],
+      [
+        25,
+        true,
+        "The bootstrap downloads a missing cache entry at 63 and opens the destination at 49. Maintenance code misclassified as first-party."
+      ],
+      [
+        37,
+        true,
+        "The module option selects dynamic execution at 308."
+      ]
+    ]
+  }
+}

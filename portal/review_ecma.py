@@ -84,8 +84,41 @@ def scan(path, source, unit=None):
 
         grammar = js.language()
     root = Parser(Language(grammar)).parse(source.encode()).root_node
+    typed = {}
+    if path.endswith(('.ts', '.tsx', '.mts', '.cts')):
+        from .review_typescript import inspect
+
+        info = inspect(source, '.' + path.rsplit('.', 1)[-1])
+        if info and info['clean']:
+            typed = {
+                (line, col): (name, kind) for line, col, name, kind in info['calls'] if name in API
+            }
+        elif root.has_error:
+            raise SyntaxError()
+        if unit:
+            unit.compiler = (
+                'syntax confirmed'
+                if info and info['clean']
+                else 'compiler unavailable'
+                if info is None
+                else 'compiler syntax disagreement'
+            )
     if root.has_error:
-        raise SyntaxError()
+        # Keep the original offsets. Accept only inserted punctuation on a
+        # syntactically valid compiler input, never a skipped ERROR subtree.
+        stack = [root]
+        repairs = []
+        while stack:
+            part = stack.pop()
+            if part.is_error or (part.is_missing and part.type not in (',', ';')):
+                raise SyntaxError()
+            if part.is_missing:
+                repairs.append(part.start_point.row + 1)
+            stack.extend(x for x in part.children if x.has_error)
+        if not repairs or not path.endswith(('.ts', '.tsx', '.mts', '.cts')):
+            raise SyntaxError()
+        if unit:
+            unit.repairs = sorted(set(repairs))
     aliases = {}
     exports = set()
     bindings = Counter()
@@ -223,7 +256,7 @@ def scan(path, source, unit=None):
         line, col = n.start_point
         if n.type == 'export_statement':
             public = True
-        if n.type in ('class_declaration', 'class'):
+        if n.type in ('class_declaration', 'abstract_class_declaration', 'class'):
             cls = value(field(n, 'name')) or 'DefaultClass'
             public = public or cls in exports
         if n.type in funcs:
@@ -302,7 +335,11 @@ def scan(path, source, unit=None):
             if spelling.startswith('this.#'):
                 spelling = 'this._private_' + spelling[6:]
             callee = field(n, 'function')
-            canonical = wrapped(callee) or canonical_name(callee)
+            canonical = typed.get((line, col), (None,))[0] or wrapped(callee) or canonical_name(callee)
+            if unit and (line, col) in typed:
+                if not hasattr(unit, 'signature_sites'):
+                    unit.signature_sites = []
+                unit.signature_sites.append([line + 1, col, canonical, typed[line, col][1]])
             if canonical in API:
                 category, rule = API[canonical]
                 rows.append(

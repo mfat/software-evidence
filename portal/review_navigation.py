@@ -37,6 +37,25 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    if meta.get('typescript'):
+        rows = []
+        for path, status, repairs, sites in meta['typescript']:
+            rows.append(
+                '<li>'
+                + source(path, 1)
+                + ' · '
+                + esc(status)
+                + f' · {len(sites)} Node candidates'
+                + ''.join(' · ' + source(path, n, kind + ' ' + api) for n, _, api, kind in sites)
+                + (
+                    ' · partial Tree-sitter recovery at '
+                    + ', '.join(source(path, n, 'L' + str(n)) for n in repairs)
+                    if repairs
+                    else ''
+                )
+                + '</li>'
+            )
+        out.append(panel('compiler', 'TypeScript compiler evidence', '<ul>' + ''.join(rows) + '</ul>'))
     if meta.get('c_guards') is False:
         out.append('<p>Optional C branch analysis unavailable.</p>')
     if meta.get('excluded'):
@@ -156,6 +175,8 @@ def navigation(index, source):
     unknown = []
     for i, (_, path, line, name, category, owner, site, value) in enumerate(effects):
         body = source(path, line) + ' · ' + esc(scope['files'][path])
+        if category == 'local method (effect unknown)':
+            body += '<p>The inventory matched a file API by spelling. The resolved local method needs separate review.</p>'
         if owner is None:
             body += '<p>Unknown owner, including module code or unmatched spans.</p>'
         else:

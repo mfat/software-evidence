@@ -11,7 +11,8 @@ from . import inventory_git
 from .core import BASE, DATA, PROJECT, OID, encode, require, sha
 
 SCANNER = 'software-evidence/scanner/1'
-SCAN_FILES = ('inventory_git.py','projects.py','project_scan.py','language_adapters.py','review_ecma.py','py_inventory.py',
+COMPILER_FILES=('compiler/analyze.cjs','compiler/package-lock.json','compiler/package.json')
+SCAN_FILES = (*COMPILER_FILES,'review_typescript.py','inventory_git.py','projects.py','project_scan.py','language_adapters.py','review_ecma.py','py_inventory.py',
               'py_facts.py','c_inventory.py','c_facts.py')
 
 
@@ -36,7 +37,7 @@ def _digest(names):
 
 
 def generator_digest():
-    return _digest(f.name for f in (BASE/'portal').glob('*.py'))
+    return _digest([*COMPILER_FILES, *(f.name for f in (BASE/'portal').glob('*.py'))])
 
 
 def validate_origin(where):

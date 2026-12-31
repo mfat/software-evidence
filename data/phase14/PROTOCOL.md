@@ -1,0 +1,5 @@
+# Phase 14 independent source audit
+
+Use the five tags and default roots under projects, without profiles. Freeze the generator and parser versions before reading target sources. Trace five positive and three negative entry-to-site pairs per project before either scan, including indirect calls where available. Include unrecognized operations and unsolved entry types. Record the entry definition path, line and qualified name, operation path, line and final member, then expected reachability. Missing and ambiguous positive sites are misses. Use the same labels on both revisions.
+
+Report the full inventory and first-party candidate counts, churn on shared operations, pooled pair precision and recall and per-release scores. Leave empty denominators undefined. Audit up to five first-party reached operations per release per revision using the existing tools.flow_benchmark shortest path and compact JSON hash ordering. Review each unique witness in source, including branch restrictions. Count ambiguous cases against audited precision. Retire this cohort after inspection. Results measure source candidates only.

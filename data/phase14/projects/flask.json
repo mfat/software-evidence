@@ -1,0 +1,10 @@
+{
+  "id": "flask",
+  "repo": "pallets/flask",
+  "name": "flask",
+  "tag": "3.0.3",
+  "commit": "c12a5d874c5a014495eb2db8a73f40037bc813ac",
+  "roots": [
+    "."
+  ]
+}

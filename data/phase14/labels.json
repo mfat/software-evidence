@@ -1,0 +1,52 @@
+{
+  "flask": {"commit": "c12a5d874c5a014495eb2db8a73f40037bc813ac", "pairs": [
+    ["src/flask/app.py", 322, "Flask.open_resource", "src/flask/app.py", 347, "open", true],
+    ["src/flask/app.py", 349, "Flask.open_instance_resource", "src/flask/app.py", 359, "open", true],
+    ["src/flask/config.py", 102, "Config.from_envvar", "src/flask/config.py", 211, "open", true],
+    ["src/flask/config.py", 259, "Config.from_file", "src/flask/config.py", 296, "open", true],
+    ["src/flask/blueprints.py", 104, "Blueprint.open_resource", "src/flask/blueprints.py", 129, "open", true],
+    ["src/flask/app.py", 322, "Flask.open_resource", "src/flask/app.py", 359, "open", false],
+    ["src/flask/app.py", 349, "Flask.open_instance_resource", "src/flask/app.py", 347, "open", false],
+    ["src/flask/config.py", 102, "Config.from_envvar", "src/flask/config.py", 296, "open", false]
+  ]},
+  "libuv": {"commit": "e9f29cb984231524e3931aa0ae2c5dae1a32884e", "pairs": [
+    ["src/uv-common.c", 324, "uv_tcp_bind", "src/unix/tcp.c", 190, "bind", true],
+    ["src/uv-common.c", 394, "uv_tcp_connect", "src/unix/tcp.c", 304, "connect", true],
+    ["src/unix/stream.c", 601, "uv_listen", "src/unix/tcp.c", 434, "listen", true],
+    ["src/unix/tcp.c", 562, "uv_tcp_nodelay", "src/unix/tcp.c", 449, "setsockopt", true],
+    ["src/unix/tcp.c", 612, "uv_socketpair", "src/unix/tcp.c", 622, "socketpair", true],
+    ["src/uv-common.c", 324, "uv_tcp_bind", "src/unix/tcp.c", 304, "connect", false],
+    ["src/uv-common.c", 394, "uv_tcp_connect", "src/unix/tcp.c", 434, "listen", false],
+    ["src/unix/tcp.c", 612, "uv_socketpair", "src/unix/tcp.c", 190, "bind", false]
+  ]},
+  "node-fs-extra": {"commit": "5d4bf0b1b9886a2842949aded25c8a16b5d39452", "pairs": [
+    ["lib/output-file/index.js", 9, "outputFile", "lib/output-file/index.js", 16, "writeFile", true],
+    ["lib/output-file/index.js", 19, "outputFileSync", "lib/output-file/index.js", 25, "writeFileSync", true],
+    ["lib/output-file/index.js", 19, "outputFileSync", "lib/mkdirs/make-dir.js", 23, "mkdirSync", true],
+    ["lib/empty/index.js", 20, "emptyDirSync", "lib/empty/index.js", 23, "readdirSync", true],
+    ["lib/empty/index.js", 20, "emptyDirSync", "lib/mkdirs/make-dir.js", 23, "mkdirSync", true],
+    ["lib/output-file/index.js", 9, "outputFile", "lib/output-file/index.js", 25, "writeFileSync", false],
+    ["lib/output-file/index.js", 19, "outputFileSync", "lib/output-file/index.js", 16, "writeFile", false],
+    ["lib/empty/index.js", 20, "emptyDirSync", "lib/output-file/index.js", 25, "writeFileSync", false]
+  ]},
+  "rimraf": {"commit": "21560c7cdb46c039fccfd3f5fb4218946489881a", "pairs": [
+    ["src/fs.ts", 18, "readdirSync", "src/fs.ts", 19, "readdirSync", true],
+    ["src/readdir-or-error.ts", 7, "readdirOrErrorSync", "src/fs.ts", 19, "readdirSync", true],
+    ["src/readdir-or-error.ts", 5, "readdirOrError", "src/fs.ts", 45, "readdir", true],
+    ["src/rimraf-native.ts", 5, "rimrafNative", "src/fs.ts", 59, "rm", true],
+    ["src/rimraf-posix.ts", 18, "rimrafPosix", "src/fs.ts", 74, "lstat", true],
+    ["src/fs.ts", 18, "readdirSync", "src/fs.ts", 59, "rm", false],
+    ["src/rimraf-native.ts", 5, "rimrafNative", "src/fs.ts", 45, "readdir", false],
+    ["src/readdir-or-error.ts", 7, "readdirOrErrorSync", "src/fs.ts", 45, "readdir", false]
+  ]},
+  "tornado": {"commit": "a5ecfab15e52202a46d34638aad93cddca86d87b", "pairs": [
+    ["tornado/netutil.py", 56, "bind_sockets", "tornado/netutil.py", 128, "socket", true],
+    ["tornado/tcpserver.py", 159, "TCPServer.listen", "tornado/netutil.py", 162, "bind", true],
+    ["tornado/tcpserver.py", 212, "TCPServer.bind", "tornado/netutil.py", 185, "listen", true],
+    ["tornado/netutil.py", 192, "bind_unix_socket", "tornado/netutil.py", 221, "bind", true],
+    ["tornado/netutil.py", 287, "is_valid_ip", "tornado/netutil.py", 297, "getaddrinfo", true],
+    ["tornado/netutil.py", 56, "bind_sockets", "tornado/netutil.py", 221, "bind", false],
+    ["tornado/netutil.py", 192, "bind_unix_socket", "tornado/netutil.py", 162, "bind", false],
+    ["tornado/netutil.py", 287, "is_valid_ip", "tornado/netutil.py", 185, "listen", false]
+  ]}
+}

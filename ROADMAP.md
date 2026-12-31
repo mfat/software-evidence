@@ -30,7 +30,8 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 11. Implement [eight portability priorities](PHASE11.md), enforce the architecture boundary in CI and publish an independent five-repository benchmark.
 - [x] 12. Implement [six discovery and evaluation priorities](PHASE12.md). On five new releases, 114/171 operations had a trigger. The scanner recovered 18/25 expected flows and 23/24 sampled paths had source support.
 - [x] 13. [Implement and evaluate five fixes](PHASE13.md) for accessors, async wrappers, conditional paths, transports and scope. Prior labels improved to 25/25. Fresh recall stayed at 6/25 with 10/11 sampled predictions supported. Attribution dropped from 57/283 to 57/295.
-- [ ] Next prioritize parser recovery with explicit partial evidence, build-aware C definitions, inherited and dynamically registered callbacks, injected receivers and type-aware operation classification. Check on a new frozen cohort.
+- [x] 14. [Reuse compiler evidence](PHASE14.md) for partial parsing, C build contexts, callbacks, receiver injection and operation classification. Fresh coverage rose from 131/689 to 138/689 through internal header candidates. Recall stayed at 6/25 with 6/6 pair precision. Previous cohort recall reached 15/25.
+- [ ] Next resolve cross-file JavaScript and TypeScript wrappers in a restricted compiler host, distinguish public C entries from internal declarations across build configurations and track inherited server entry points. Measure missing sites and entries on another frozen cohort.
 
 #### Review/6 evidence
 

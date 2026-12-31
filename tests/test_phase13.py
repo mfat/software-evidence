@@ -133,6 +133,10 @@ void maybe(char *src){ send_it(ctx,src); }
 
 
 class Holdout(TestCase):
+    phase = 'phase13'
+    audit = 'audit.json'
+    previous = ('projects', 'phase12/projects', 'evaluation/projects')
+
     def test_pins_and_scoring(self):
         import hashlib
         from collections import Counter
@@ -142,7 +146,7 @@ class Holdout(TestCase):
         from tools.flow_benchmark import aggregate, metrics
 
         root = Path(__file__).resolve().parents[1]
-        data = root / 'data/phase13'
+        data = root / 'data' / self.phase
         evidence = root / 'evidence'
         labels = read(data / 'labels.json')
         self.assertEqual(
@@ -151,15 +155,15 @@ class Holdout(TestCase):
         )
         earlier = {
             read(p)['repo'].lower()
-            for folder in ('projects', 'phase12/projects', 'evaluation/projects')
+            for folder in self.previous
             for p in (root / 'data' / folder).glob('*.json')
         }
         for mode in ('old', 'hold'):
-            rows = read(evidence / f'phase13-{mode}.json')
+            rows = read(evidence / f'{self.phase}-{mode}.json')
             self.assertEqual(rows.keys(), labels.keys())
             self.assertEqual(
-                aggregate(rows, read(data / 'audit.json')),
-                read(evidence / f'phase13-{mode}-pooled.json'),
+                aggregate(rows, read(data / self.audit.format(mode=mode))),
+                read(evidence / f'{self.phase}-{mode}-pooled.json'),
             )
             for name, r in rows.items():
                 pin = read(data / 'projects' / f'{name}.json')

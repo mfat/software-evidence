@@ -1,0 +1,10 @@
+{
+  "id": "libuv",
+  "repo": "libuv/libuv",
+  "name": "libuv",
+  "tag": "v1.48.0",
+  "commit": "e9f29cb984231524e3931aa0ae2c5dae1a32884e",
+  "roots": [
+    "."
+  ]
+}

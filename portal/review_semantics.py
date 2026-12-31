@@ -138,6 +138,11 @@ def enrich(units, functions, events, facts, roots, contracts):
     sources = {}
     meta = {'edges': [], 'external': [], 'ipc': [], 'deferred': [], 'unsupported': []}
     facts['semantic'] = meta
+    meta['typescript'] = [
+        [u.path, u.compiler, getattr(u, 'repairs', []), getattr(u, 'signature_sites', [])]
+        for u, _ in units
+        if hasattr(u, 'compiler')
+    ]
     for u, _ in units:
         p = u.path
         text = '\n'.join(u.lines)
@@ -188,6 +193,7 @@ def enrich(units, functions, events, facts, roots, contracts):
     for path, model_info in models.items():
         review_transport.collect(path, model_info, local_nodes, facts.setdefault('extra', []))
         review_public.public(path, ast.parse(sources[path]), models, resolve, lookup, facts['entries'])
+        review_public.prefix_callbacks(path, model_info, local_nodes, lookup, facts['entries'])
 
     receivers = defaultdict(set)
     scopes = {}
@@ -405,7 +411,7 @@ def enrich(units, functions, events, facts, roots, contracts):
                     facts['entries'].append(
                         ['scheduled callback', p, line, functions[dest]['name'], dest]
                     )
-    review_dispatch.helper_receivers(functions, events, models, scopes, method, meta)
+    review_dispatch.helper_receivers(functions, events, models, scopes, method, meta, resolve)
     c_edges(sources, functions, facts, lookup)
     review_constraints.analyze(sources, functions, models, scopes, meta)
     for spec in contracts:
@@ -477,19 +483,27 @@ def c_edges(sources, functions, facts, lookup):
         prefix = re.split(r'\b' + re.escape(f['name']) + r'\s*\(', prefix)[0]
         if not re.search(r'\bstatic\b', prefix.split('}')[-1].split(';')[-1]):
             exports[f['name']].append(i)
+    by_header = defaultdict(list)
+    for symbol, defs in exports.items():
+        for idx in defs:
+            for header in includes[functions[idx]['path']]:
+                if symbol in declarations.get(header, ()):
+                    by_header[header, symbol].append(idx)
     for i, f in enumerate(functions):
         p = f['path']
         if p not in includes:
             continue
-        if exports.get(f['name']) == [i] and any(
-            f['name'] in declarations.get(h, ()) for h in includes[p]
-        ):
+        if {idx for h in includes[p] for idx in by_header.get((h, f['name']), ())} == {i}:
             facts['entries'].append(['C header API', p, f['line'], f['name'], i])
         for j, row in enumerate(f['calls']):
             _, symbol, target = row
-            if target is not None or len(exports.get(symbol, ())) != 1:
+            if target is not None:
                 continue
-            dst = exports[symbol][0]
+            dst = unique(idx for h in includes[p] for idx in by_header.get((h, symbol), ()))
+            if dst is None:
+                dst = unique(exports.get(symbol, ()))
+            if dst is None:
+                continue
             other = functions[dst]['path']
             shared = includes[p] & includes[other]
             if p != other and any(symbol in headers.get(h, ()) for h in shared):

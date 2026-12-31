@@ -1,0 +1,10 @@
+{
+  "id": "node-fs-extra",
+  "repo": "jprichardson/node-fs-extra",
+  "name": "node-fs-extra",
+  "tag": "11.2.0",
+  "commit": "5d4bf0b1b9886a2842949aded25c8a16b5d39452",
+  "roots": [
+    "."
+  ]
+}
