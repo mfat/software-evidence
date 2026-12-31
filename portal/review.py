@@ -4,10 +4,10 @@ import re
 from collections import defaultdict
 
 from . import review_artifacts, review_graph, review_scan
-from .language_adapters import adapter
 from .core import DATA, OID, encode, read, require
+from .language_adapters import adapter
 
-SCHEMA = 'software-evidence/review/7'
+SCHEMA = 'software-evidence/review/8'
 SHELLS = {
     'os.system',
     'os.popen',
@@ -236,9 +236,7 @@ def validate(report, index):
         return type(i) is int and 0 <= i < len(rows)
 
     def target(i, path):
-        return i is None or (
-            valid(i, functions) and adapter(functions[i]['path']) == adapter(path)
-        )
+        return i is None or (valid(i, functions) and adapter(functions[i]['path']) == adapter(path))
 
     def span_ok(path, line, span):
         if span is None:

@@ -1,0 +1,10 @@
+{
+  "id": "mongoose",
+  "repo": "cesanta/mongoose",
+  "name": "mongoose",
+  "tag": "7.14",
+  "commit": "6bb40e6ec96f95bfd36a816b430ea2726fac9d05",
+  "roots": [
+    "."
+  ]
+}

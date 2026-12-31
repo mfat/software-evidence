@@ -172,6 +172,8 @@ def enrich(units, functions, events, facts, roots, contracts):
             matches.add((target, member or attr))
         return unique(matches)
 
+    from . import review_constraints, review_transport
+
     order = review_public.linearizer(models, resolve)
 
     def method(cls, name):
@@ -183,7 +185,8 @@ def enrich(units, functions, events, facts, roots, contracts):
             if (path, base + '.' + name) in ids:
                 return lookup(path, base + '.' + name)
 
-    for path in models:
+    for path, model_info in models.items():
+        review_transport.collect(path, model_info, local_nodes, facts.setdefault('extra', []))
         review_public.public(path, ast.parse(sources[path]), models, resolve, lookup, facts['entries'])
 
     receivers = defaultdict(set)
@@ -404,6 +407,7 @@ def enrich(units, functions, events, facts, roots, contracts):
                     )
     review_dispatch.helper_receivers(functions, events, models, scopes, method, meta)
     c_edges(sources, functions, facts, lookup)
+    review_constraints.analyze(sources, functions, models, scopes, meta)
     for spec in contracts:
         ipc(spec, functions, sources, lookup, meta)
 

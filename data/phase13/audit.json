@@ -1,0 +1,80 @@
+{
+  "aiosmtpd": {
+    "sha256": "e088b528a379b503a4e1a36dab7470f8c73831a09097d0d689cb37aba8bad83a",
+    "reviews": [
+      [
+        16,
+        true,
+        "__main__ invokes main. The debug call follows loop termination."
+      ],
+      [
+        12,
+        true,
+        "Debug call before create_server."
+      ],
+      [
+        15,
+        true,
+        "Debug call before running the loop."
+      ],
+      [
+        14,
+        true,
+        "Info call after server creation."
+      ],
+      [
+        11,
+        true,
+        "main at 218 calls parseargs, which imports the handler module at 175."
+      ]
+    ]
+  },
+  "click": {
+    "sha256": "d852a1f262bc23234157514bd7d60675e1f2d5f117719873550cea5189af115d",
+    "reviews": [
+      [
+        13,
+        true,
+        "echo_via_pager passes control to pager at 280. The terminal fallback can test for less with os.system."
+      ],
+      [
+        23,
+        true,
+        "edit at 679 calls edit_file which searches for an editor at 506. Possible without a configured editor."
+      ],
+      [
+        38,
+        false,
+        "The call exists, but formatter.write_text is labeled file-write. HelpFormatter writes to a memory buffer in formatting.py at 133–135 and 194–208."
+      ],
+      [
+        29,
+        true,
+        "launch delegates at 709 to open_url. The macOS branch opens the null device."
+      ],
+      [
+        17,
+        true,
+        "A configured less pager can select _pipepager at 375 and read LESS at 407."
+      ]
+    ]
+  },
+  "make-dir": {
+    "sha256": "956fb6c188da435db0be80c47898d73ca8b7e7253fcf1302bd59a4b3597b112b",
+    "reviews": [
+      [
+        0,
+        true,
+        "The exported synchronous function calls fs.mkdirSync when the native recursive implementation is selected."
+      ]
+    ]
+  },
+  "mongoose": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  },
+  "path-scurry": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  }
+}

@@ -25,9 +25,14 @@ def classify(path):
     if parts & {'example', 'examples', 'sample', 'samples', 'demo', 'demos', 'tutorials', 'docs'}:
         return 'example'
     if parts & {'tests', 'test', '__tests__', 'fixtures', 'testing'} or re.search(
-        r'(^test_|[._-](test|spec)\.)', base
+        r'(^tests?[._-]|^spec[._-]|[._-](test|spec)\.)', base
     ):
         return 'test'
+    if re.fullmatch(
+        r'(?:\.(?:eslint|prettier|babel|stylelint)rc|(?:eslint|prettier|babel|jest|vitest|webpack|rollup|vite|postcss|tailwind|playwright)\.config|gulpfile|gruntfile|noxfile|conftest)\.(?:[cm]?[jt]s|py)',
+        base,
+    ):
+        return 'utility'
     if parts & {
         'tools',
         'scripts',

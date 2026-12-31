@@ -1,0 +1,50 @@
+{
+  "flickterm": {
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "snapshot": "b7b20e87a4add9af586a6653027f15f89fabcc70ea0818fa0250cfb30d69ce34",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 441,
+    "unresolved_entries": 6,
+    "effects": 415,
+    "with_trigger": 287,
+    "unattributed": 128,
+    "paths": 798,
+    "limited": 0,
+    "directories": 3,
+    "suggestions": 3,
+    "cycles": 10,
+    "html_bytes": 1676755
+  },
+  "sshpilot": {
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "snapshot": "58e8be35403edc5890cbc2dd0e24f5caa887774a9c2baa3bdb57ba7d4effc332",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 3208,
+    "unresolved_entries": 527,
+    "effects": 4857,
+    "with_trigger": 2408,
+    "unattributed": 2449,
+    "paths": 5776,
+    "limited": 0,
+    "directories": 55,
+    "suggestions": 17,
+    "cycles": 48,
+    "html_bytes": 21763630
+  },
+  "tvhplayer": {
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "snapshot": "6efb619827030db3220337a6d906e1b5c16423ba64b1a334c54632a1ed8b9387",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 799,
+    "unresolved_entries": 125,
+    "effects": 404,
+    "with_trigger": 150,
+    "unattributed": 254,
+    "paths": 388,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 2,
+    "cycles": 5,
+    "html_bytes": 3469996
+  }
+}

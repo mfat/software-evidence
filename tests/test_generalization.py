@@ -23,7 +23,13 @@ class Independence(TestCase):
             'secret_storage.password_spec',
         }
         names.update(
-            p['repo'].lower() for directory in ('data/projects', 'data/evaluation/projects', 'data/phase12/projects')
+            p['repo'].lower()
+            for directory in (
+                'data/projects',
+                'data/evaluation/projects',
+                'data/phase12/projects',
+                'data/phase13/projects',
+            )
             for p in projects.registry(portal.parent / directory).values()
         )
         files = set(portal.glob('review*.*')) | set(portal.glob('project*.py'))

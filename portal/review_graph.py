@@ -9,7 +9,7 @@ from .review_components import suggest
 from .review_flows import cycles, routes, walk
 from .review_gaps import classify
 
-SETTINGS = {'adapter': 'source-v5', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v6', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):
@@ -172,6 +172,14 @@ def build(report, index, profile, authored):
                 category,
                 byte_positions[path, line, col],
             )
+    excluded = meta.get('excluded', [])
+    require(
+        all(
+            site(owner, j) and type(line) is int and line > 0 and owner in adjacency.get(caller, ())
+            for caller, owner, j, line in excluded
+        ),
+        'Invalid branch restriction',
+    )
     forward, reverse = routes(
         entries,
         adjacency,
@@ -180,6 +188,9 @@ def build(report, index, profile, authored):
         SETTINGS['depth'],
         SETTINGS['nodes'],
         SETTINGS['witnesses'],
+        excluded=excluded,
+        fn=fn,
+        sites=[e[6] for e in effects],
     )
     require(
         len(set(ids)) == len(ids) and len({row[0] for row in effects}) == len(effects),
@@ -265,7 +276,7 @@ def build(report, index, profile, authored):
     for part in groups.values():
         for key in ('out', 'incoming', 'shared'):
             part[key] = sorted(part[key])
-    reasons = classify(fn, index['events'], entries, effects, reverse, external)
+    reasons = classify(fn, index['events'], entries, effects, reverse, external, excluded)
     return {
         'scope': review_scope.summary(scope, fn, entries, effects, forward),
         'frameworks': frameworks.summary(facts['frameworks'], index['manifests']),

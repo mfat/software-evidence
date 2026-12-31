@@ -19,8 +19,9 @@ def explain(report):
         graph['effects'],
         graph['reverse'],
         review['facts']['semantic']['external'],
+        review['facts']['semantic'].get('excluded', []),
     )
-    if graph['settings']['adapter'] in ('source-v3', 'source-v4', 'source-v5'):
+    if graph['settings']['adapter'] in ('source-v3', 'source-v4', 'source-v5', 'source-v6'):
         require(reasons == graph['reasons'], 'Gap labels differ')
     groups = defaultdict(list)
     for i, label in enumerate(reasons):

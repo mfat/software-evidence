@@ -176,6 +176,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Implemented and evaluated](PHASE12.md). Separate source roles, discover public APIs, handle server and loop callbacks, resolve additional method dispatch, add Tree-sitter JavaScript and TypeScript, and score independent positive and negative entry-to-operation pairs. Track missed sites and audit predicted paths for feasibility. Preserve previously unseen cohorts as regression inputs.
 
+### Phase 13 · Conditional paths and receiver evidence
+
+[Implementation and fresh measurements](PHASE13.md). Distinguish accessors, follow imported async wrappers, constrain literal branches, recognize typed transports and classify standalone tests and tooling. Compare the same labels and sampled witnesses on both versions. Preserve missed sites and failed parses in the results.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

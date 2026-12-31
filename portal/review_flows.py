@@ -56,7 +56,38 @@ def walk(start, adj, depth, limit):
     return paths, partial
 
 
-def routes(entries, adj, owners, gaps, depth=16, limit=1024, budget=50000):
+def guarded_walk(start, adj, depth, limit, rules, fn):
+    # Revisit a definition only for distinct restrictions on the incoming edge.
+    paths = {(start, frozenset()): [start]}
+    todo = deque(paths)
+    partial = False
+    while todo:
+        node, blocked = todo.popleft()
+        path = paths[node, blocked]
+        targets = adj.get(node, ())
+        if blocked:
+            targets = {
+                t for j, (_, _, t) in enumerate(fn[node]['calls']) if t is not None and j not in blocked
+            }
+        for target in sorted(targets):
+            key = (target, rules.get((node, target), frozenset()))
+            if key in paths:
+                continue
+            if len(path) > depth or len(paths) >= limit:
+                partial = True
+                continue
+            paths[key] = path + [target]
+            todo.append(key)
+    return paths, partial
+
+
+def routes(
+    entries, adj, owners, gaps, depth=16, limit=1024, budget=50000, *, excluded=(), fn=(), sites=()
+):
+    rules = defaultdict(set)
+    for caller, owner, site, _ in excluded:
+        rules[caller, owner].add(site)
+    rules = {key: frozenset(v) for key, v in rules.items()}
     effects, reverse = defaultdict(list), [[] for _ in owners]
     for i, owner in enumerate(owners):
         if owner is not None:
@@ -66,11 +97,19 @@ def routes(entries, adj, owners, gaps, depth=16, limit=1024, budget=50000):
         start = entry[-1]
         hits, missing, partial = [], [], False
         if start is not None:
-            paths, partial = walk(start, adj, depth, limit)
-            for node, path in paths.items():
-                if gaps.get(node):
+            if rules:
+                paths, partial = guarded_walk(start, adj, depth, limit, rules, fn)
+            else:
+                plain, partial = walk(start, adj, depth, limit)
+                paths = {(n, ()): p for n, p in plain.items()}
+            seen = set()
+            for (node, blocked), path in paths.items():
+                if gaps.get(node) and node not in missing:
                     missing.append(node)
                 for effect in effects[node]:
+                    if effect in seen or blocked and sites[effect] in blocked:
+                        continue
+                    seen.add(effect)
                     if not budget:
                         partial = True
                         break

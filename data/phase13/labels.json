@@ -1,0 +1,52 @@
+{
+  "aiosmtpd": {"commit": "f40ac96bfa6a77b593492939049729f46d141767", "pairs": [
+    ["aiosmtpd/main.py", 217, "main", "aiosmtpd/main.py", 280, "info", true],
+    ["aiosmtpd/smtp.py", 495, "SMTP.connection_made", "aiosmtpd/smtp.py", 523, "info", true],
+    ["aiosmtpd/smtp.py", 495, "SMTP.connection_made", "aiosmtpd/smtp.py", 615, "info", true],
+    ["aiosmtpd/smtp.py", 888, "SMTP.smtp_NOOP", "aiosmtpd/smtp.py", 597, "write", true],
+    ["aiosmtpd/smtp.py", 893, "SMTP.smtp_QUIT", "aiosmtpd/smtp.py", 902, "close", true],
+    ["aiosmtpd/smtp.py", 888, "SMTP.smtp_NOOP", "aiosmtpd/smtp.py", 902, "close", false],
+    ["aiosmtpd/smtp.py", 528, "SMTP.connection_lost", "aiosmtpd/smtp.py", 523, "info", false],
+    ["aiosmtpd/smtp.py", 893, "SMTP.smtp_QUIT", "aiosmtpd/main.py", 280, "info", false]
+  ]},
+  "click": {"commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097", "pairs": [
+    ["src/click/utils.py", 355, "open_file", "src/click/_compat.py", 368, "open", true],
+    ["src/click/utils.py", 355, "open_file", "src/click/_compat.py", 434, "open", true],
+    ["src/click/termui.py", 637, "edit", "src/click/_termui_impl.py", 514, "Popen", true],
+    ["src/click/termui.py", 683, "launch", "src/click/_termui_impl.py", 620, "Popen", true],
+    ["src/click/utils.py", 219, "echo", "src/click/utils.py", 318, "write", true],
+    ["src/click/utils.py", 219, "echo", "src/click/_compat.py", 434, "open", false],
+    ["src/click/termui.py", 637, "edit", "src/click/_termui_impl.py", 620, "Popen", false],
+    ["src/click/termui.py", 683, "launch", "src/click/_termui_impl.py", 514, "Popen", false]
+  ]},
+  "make-dir": {"commit": "6d029fe1f75f1a02fcdd7a67f34eadf0941a424f", "pairs": [
+    ["index.js", 47, "makeDir", "index.js", 57, "mkdir", true],
+    ["index.js", 47, "makeDir", "index.js", 90, "stat", true],
+    ["index.js", 107, "sync", "index.js", 114, "mkdirSync", true],
+    ["index.js", 107, "sync", "index.js", 124, "mkdirSync", true],
+    ["index.js", 107, "sync", "index.js", 144, "statSync", true],
+    ["index.js", 47, "makeDir", "index.js", 114, "mkdirSync", false],
+    ["index.js", 107, "sync", "index.js", 57, "mkdir", false],
+    ["index.js", 47, "makeDir", "index.js", 144, "statSync", false]
+  ]},
+  "mongoose": {"commit": "6bb40e6ec96f95bfd36a816b430ea2726fac9d05", "pairs": [
+    ["mongoose.c", 3341, "mg_http_listen", "mongoose.c", 7424, "bind", true],
+    ["mongoose.c", 4800, "mg_listen", "mongoose.c", 7395, "socket", true],
+    ["mongoose.c", 7869, "mg_wakeup", "mongoose.c", 7875, "send", true],
+    ["mongoose.c", 14892, "mg_random", "mongoose.c", 14900, "fopen", true],
+    ["mongoose.c", 14911, "mg_random_str", "mongoose.c", 14902, "fread", true],
+    ["mongoose.c", 14911, "mg_random_str", "mongoose.c", 7875, "send", false],
+    ["mongoose.c", 7869, "mg_wakeup", "mongoose.c", 7424, "bind", false],
+    ["mongoose.c", 14892, "mg_random", "mongoose.c", 7395, "socket", false]
+  ]},
+  "path-scurry": {"commit": "766c9b06aacef86b43c9999cabc5eb824b5958d6", "pairs": [
+    ["src/index.ts", 879, "PathBase.readlinkSync", "src/index.ts", 894, "readlinkSync", true],
+    ["src/index.ts", 1068, "PathBase.lstat", "src/index.ts", 1071, "lstat", true],
+    ["src/index.ts", 1266, "PathBase.readdirSync", "src/index.ts", 1280, "readdirSync", true],
+    ["src/index.ts", 1340, "PathBase.realpathSync", "src/index.ts", 1344, "realpathSync", true],
+    ["src/index.ts", 1936, "PathScurryBase.lstatSync", "src/index.ts", 1085, "lstatSync", true],
+    ["src/index.ts", 1068, "PathBase.lstat", "src/index.ts", 1280, "readdirSync", false],
+    ["src/index.ts", 1340, "PathBase.realpathSync", "src/index.ts", 1071, "lstat", false],
+    ["src/index.ts", 1266, "PathBase.readdirSync", "src/index.ts", 894, "readlinkSync", false]
+  ]}
+}

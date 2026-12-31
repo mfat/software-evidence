@@ -1,0 +1,598 @@
+{
+  "aiosmtpd": {
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "commit": "f40ac96bfa6a77b593492939049729f46d141767",
+    "files": 26,
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 123,
+    "covered": 12,
+    "scope": {
+      "example": [
+        9,
+        9
+      ],
+      "first-party candidate": [
+        11,
+        109
+      ],
+      "test": [
+        5,
+        5
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 109,
+    "first_party_covered": 7,
+    "sample": [
+      [
+        "aiosmtpd/main.py",
+        291,
+        "logging.getLogger().debug",
+        16,
+        [
+          "main guard",
+          "aiosmtpd/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "aiosmtpd/main.py",
+            217,
+            "main"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/main.py",
+        270,
+        "logging.getLogger().debug",
+        12,
+        [
+          "main guard",
+          "aiosmtpd/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "aiosmtpd/main.py",
+            217,
+            "main"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/main.py",
+        287,
+        "logging.getLogger().debug",
+        15,
+        [
+          "main guard",
+          "aiosmtpd/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "aiosmtpd/main.py",
+            217,
+            "main"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/main.py",
+        280,
+        "logging.getLogger().info",
+        14,
+        [
+          "main guard",
+          "aiosmtpd/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "aiosmtpd/main.py",
+            217,
+            "main"
+          ]
+        ],
+        []
+      ],
+      [
+        "aiosmtpd/main.py",
+        175,
+        "importlib.import_module",
+        11,
+        [
+          "main guard",
+          "aiosmtpd/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "aiosmtpd/main.py",
+            217,
+            "main"
+          ],
+          [
+            "aiosmtpd/main.py",
+            170,
+            "parseargs"
+          ]
+        ],
+        [
+          218
+        ]
+      ]
+    ]
+  },
+  "click": {
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+    "files": 42,
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 1,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 50,
+    "covered": 33,
+    "scope": {
+      "example": [
+        25,
+        6
+      ],
+      "first-party candidate": [
+        16,
+        44
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 44,
+    "first_party_covered": 33,
+    "sample": [
+      [
+        "src/click/_termui_impl.py",
+        380,
+        "os.system",
+        13,
+        [
+          "public API",
+          "src/click/__init__.py",
+          42,
+          "echo_via_pager"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            251,
+            "echo_via_pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            360,
+            "pager"
+          ]
+        ],
+        [
+          280
+        ]
+      ],
+      [
+        "src/click/_termui_impl.py",
+        499,
+        "os.system",
+        23,
+        [
+          "public API",
+          "src/click/__init__.py",
+          43,
+          "edit"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            637,
+            "edit"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            503,
+            "Editor.edit_file"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            489,
+            "Editor.get_editor"
+          ]
+        ],
+        [
+          679,
+          506
+        ]
+      ],
+      [
+        "src/click/core.py",
+        1397,
+        "formatter.write_text",
+        38,
+        [
+          "public API",
+          "src/click/__init__.py",
+          9,
+          "Command.format_epilog"
+        ],
+        [
+          [
+            "src/click/core.py",
+            1390,
+            "Command.format_epilog"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/click/_termui_impl.py",
+        591,
+        "open",
+        29,
+        [
+          "public API",
+          "src/click/__init__.py",
+          45,
+          "launch"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            683,
+            "launch"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            573,
+            "open_url"
+          ]
+        ],
+        [
+          709
+        ]
+      ],
+      [
+        "src/click/_termui_impl.py",
+        407,
+        "os.environ.get",
+        17,
+        [
+          "public API",
+          "src/click/__init__.py",
+          42,
+          "echo_via_pager"
+        ],
+        [
+          [
+            "src/click/termui.py",
+            251,
+            "echo_via_pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            360,
+            "pager"
+          ],
+          [
+            "src/click/_termui_impl.py",
+            395,
+            "_pipepager"
+          ]
+        ],
+        [
+          280,
+          375
+        ]
+      ]
+    ]
+  },
+  "make-dir": {
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "commit": "6d029fe1f75f1a02fcdd7a67f34eadf0941a424f",
+    "files": 3,
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 1,
+    "covered": 1,
+    "scope": {
+      "first-party candidate": [
+        3,
+        1
+      ]
+    },
+    "first_party": 1,
+    "first_party_covered": 1,
+    "sample": [
+      [
+        "index.js",
+        114,
+        "fs.mkdirSync",
+        0,
+        [
+          "module API",
+          "index.js",
+          107,
+          "sync"
+        ],
+        [
+          [
+            "index.js",
+            107,
+            "sync"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "mongoose": {
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "commit": "6bb40e6ec96f95bfd36a816b430ea2726fac9d05",
+    "files": 2553,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 121,
+    "covered": 11,
+    "scope": {
+      "dependency candidate": [
+        639,
+        18
+      ],
+      "example": [
+        1771,
+        23
+      ],
+      "first-party candidate": [
+        141,
+        80
+      ],
+      "generated candidate": [
+        1,
+        0
+      ],
+      "utility": [
+        1,
+        0
+      ]
+    },
+    "first_party": 80,
+    "first_party_covered": 0,
+    "sample": []
+  },
+  "path-scurry": {
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "commit": "766c9b06aacef86b43c9999cabc5eb824b5958d6",
+    "files": 2,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ]
+    ],
+    "operations": 0,
+    "covered": 0,
+    "scope": {
+      "first-party candidate": [
+        2,
+        0
+      ]
+    },
+    "first_party": 0,
+    "first_party_covered": 0,
+    "sample": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "aiosmtpd",
+  "repo": "aio-libs/aiosmtpd",
+  "name": "aiosmtpd",
+  "tag": "v1.4.6",
+  "commit": "f40ac96bfa6a77b593492939049729f46d141767",
+  "roots": [
+    "."
+  ]
+}

@@ -37,6 +37,30 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    if meta.get('c_guards') is False:
+        out.append('<p>Optional C branch analysis unavailable.</p>')
+    if meta.get('excluded'):
+        rows = []
+        for caller, owner, j, line in meta['excluded']:
+            f, g = functions[caller], functions[owner]
+            rows.append(
+                '<li>'
+                + source(f['path'], f['line'], f['name'])
+                + ' → '
+                + source(g['path'], line, 'condition')
+                + ' excludes '
+                + source(g['path'], g['calls'][j][0], g['calls'][j][1])
+                + '</li>'
+            )
+        out.append(
+            panel(
+                'restrictions',
+                'Candidate branch exclusions · ' + str(len(rows)),
+                '<p>Simple literal arguments and direct writes only. Aliasing, macros or other side effects may change the result.</p><ul>'
+                + ''.join(rows)
+                + '</ul>',
+            )
+        )
     if graph['frameworks']:
         out.append('<h3>Framework and runtime evidence</h3><ul>')
         for label, record in sorted(graph['frameworks'].items()):

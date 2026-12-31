@@ -593,9 +593,17 @@ def _link(functions, events, start, unit, exports=None):
     """Link local spellings and selected direct imports. Never guess by project-wide name."""
     definitions = defaultdict(list)
     for i, fn in enumerate(unit.functions, start):
-        definitions[fn['name']].append(i)
+        if 'accessor' in fn:
+            cls, _, prop = fn['name'].rpartition('.')
+            definitions[cls + '.' + fn['accessor'] + ':' + prop].append(i)
+
+        else:
+            definitions[fn['name']].append(i)
 
     def target(symbol, caller, line):
+        if caller and symbol.startswith(('this.get:', 'this.set:')):
+            hits = definitions.get(caller['name'].rpartition('.')[0] + symbol[4:], [])
+            return hits[0] if len(hits) == 1 else None
         blocked = unit.shadowed.get(id(caller), ())
         root = symbol.split('.')[0]
         instance = unit.instances.get(id(caller), {}).get(root)
@@ -624,6 +632,10 @@ def _link(functions, events, start, unit, exports=None):
         return match[0] if len(match) == 1 else None
 
     for kind, symbol, line in unit.roots:
+        if kind == 'module API' and isinstance(symbol, tuple):
+            label, offset = symbol
+            unit.entries.append([kind, unit.path, line, label, start + offset])
+            continue
         unit.entries.append(
             [
                 kind,

@@ -7,12 +7,12 @@ FACTS = {}
 API = {}
 for category, modules in {
     'file-read': {
-        'fs': 'readFile readFileSync createReadStream readdir readdirSync stat statSync existsSync read readSync'
+        'fs': 'readFile readFileSync createReadStream readdir readdirSync stat statSync existsSync read readSync realpath realpathSync lstat lstatSync readlink readlinkSync access accessSync'
     },
     'file-write': {
         'fs': 'writeFile writeFileSync appendFile appendFileSync createWriteStream unlink unlinkSync mkdir mkdirSync rename renameSync write writeSync chmod chmodSync chown chownSync fsync fsyncSync rm rmSync'
     },
-    'file-open': {'fs': 'open openSync'},
+    'file-open': {'fs': 'open openSync close closeSync'},
     'network': {
         'http': 'get request createServer',
         'https': 'get request createServer',
@@ -23,7 +23,24 @@ for category, modules in {
     for mod, members in modules.items():
         for member in members.split():
             API[f'{mod}.{member}'] = (category, 'node.' + category)
-            if mod == 'fs' and not member.endswith('Sync'):
+            if mod == 'fs' and member in [
+                'readFile',
+                'readdir',
+                'stat',
+                'lstat',
+                'realpath',
+                'readlink',
+                'access',
+                'writeFile',
+                'appendFile',
+                'unlink',
+                'mkdir',
+                'rename',
+                'chmod',
+                'chown',
+                'rm',
+                'open',
+            ]:
                 API['fs.promises.' + member] = API['fs.' + member]
 RULES = {rule: category for category, rule in API.values()}
 IDENT = r'[a-zA-Z_$][a-zA-Z0-9_$]*'
@@ -75,7 +92,43 @@ def scan(path, source, unit=None):
 
     def module(n):
         name = value(n)[1:-1].removeprefix('node:').replace('fs/promises', 'fs.promises')
-        return name if name in ('fs', 'fs.promises', 'http', 'https', 'net', 'child_process') else ''
+        return (
+            name
+            if name in ('util', 'fs', 'fs.promises', 'http', 'https', 'net', 'child_process')
+            else ''
+        )
+
+    def required(n):
+        if not n:
+            return ''
+        if n.type == 'member_expression':
+            obj = field(n, 'object')
+            if obj.type == 'call_expression':
+                base = required(obj)
+                if base:
+                    return base + '.' + value(field(n, 'property'))
+        if n.type == 'call_expression' and value(field(n, 'function')) == 'require':
+            args = field(n, 'arguments').named_children
+            if len(args) == 1 and args[0].type == 'string':
+                return module(args[0])
+        return ''
+
+    def canonical_name(n):
+        root, sep, rest = value(n).partition('.')
+        if root in aliases and root not in blocked and not bindings[value(n)] > 1:
+            return aliases[root] + sep + rest
+        return ''
+
+    def wrapped(n):
+        if not n or n.type != 'call_expression':
+            return ''
+        args = field(n, 'arguments').named_children
+        if len(args) != 1 or canonical_name(field(n, 'function')) != 'util.promisify':
+            return ''
+        target = canonical_name(args[0])
+        if target in API and not target.endswith('Sync') and not target.startswith('fs.promises.'):
+            return target
+        return ''
 
     def bind(n, mod):
         if not n:
@@ -114,14 +167,10 @@ def scan(path, source, unit=None):
             bind(field(n, 'parameter'), '')
         elif n.type == 'variable_declarator':
             arg = field(n, 'value')
-            mod = ''
-            if arg and arg.type == 'call_expression' and value(field(arg, 'function')) == 'require':
-                args = field(arg, 'arguments').named_children
-                if len(args) == 1 and args[0].type == 'string':
-                    mod = module(args[0])
-            if n.parent.parent.type not in ('program', 'export_statement'):
-                mod = ''
-            bind(field(n, 'name'), mod)
+            bind(
+                field(n, 'name'),
+                required(arg) if n.parent.parent.type in ('program', 'export_statement') else '',
+            )
         elif n.type in ('assignment_expression', 'augmented_assignment_expression'):
             left = value(field(n, 'left'))
             bindings[left] += 1
@@ -147,6 +196,26 @@ def scan(path, source, unit=None):
     blocked = {k for k, v in bindings.items() if v > 1}
     if bindings['require']:
         aliases.clear()
+    accessors = set()
+    for node in nodes(root):
+        if (
+            node.type == 'variable_declarator'
+            and node.parent.type == 'lexical_declaration'
+            and node.parent.parent.type in ('program', 'export_statement')
+            and node.parent.children[0].type == 'const'
+        ):
+            name = value(field(node, 'name'))
+            api = wrapped(field(node, 'value'))
+            if api and bindings[name] == 1 and valid(name):
+                aliases[name] = api
+        if node.type == 'method_definition' and node.parent.parent.type in (
+            'class_declaration',
+            'class',
+        ):
+            for child in node.children:
+                if child.type in ('get', 'set'):
+                    cls = value(field(node.parent.parent, 'name')) or 'DefaultClass'
+                    accessors.add((cls, value(field(node, 'name')), child.type))
     rows = []
     lines = source.split('\n')
 
@@ -190,18 +259,50 @@ def scan(path, source, unit=None):
                 'calls': [],
                 'spans': [],
             }
+            if n.type == 'method_definition':
+                for child in n.children:
+                    if child.type in ('get', 'set'):
+                        fn['accessor'] = child.type
             if unit:
                 unit.functions.append(fn)
                 unit.shadowed[id(fn)] = blocked
                 if public and valid(key):
-                    unit.roots.append(('module API', key, line + 1))
+                    if 'accessor' in fn:
+                        unit.roots.append(('module API', (key, len(unit.functions) - 1), line + 1))
+                    else:
+                        unit.roots.append(('module API', key, line + 1))
             public = False
+        if (
+            unit
+            and fn
+            and n.type == 'member_expression'
+            and cls
+            and fn['name'].startswith(cls + '.')
+            and fn['name'].count('.') == 1
+            and value(field(n, 'object')) == 'this'
+        ):
+            prop = value(field(n, 'property'))
+            parent = n.parent
+            left = field(parent, 'left') == n
+            modes = ['get']
+            if parent.type == 'assignment_expression' and left:
+                modes = ['set']
+            elif parent.type == 'update_expression' or (
+                parent.type == 'augmented_assignment_expression' and left
+            ):
+                modes = ['get', 'set']
+            elif parent.type == 'unary_expression' and parent.children[0].type == 'delete':
+                modes = []
+            for mode in modes:
+                if (cls, prop, mode) in accessors and valid(prop):
+                    fn['calls'].append([line + 1, 'this.' + mode + ':' + prop, None])
+                    fn['spans'].append([col, n.end_point.row + 1, n.end_point.column])
         if n.type == 'call_expression':
             spelling = value(field(n, 'function'))
             if spelling.startswith('this.#'):
                 spelling = 'this._private_' + spelling[6:]
-            rootname, dot, member = spelling.partition('.')
-            canonical = aliases.get(rootname, '') + dot + member if bindings[rootname] == 1 else ''
+            callee = field(n, 'function')
+            canonical = wrapped(callee) or canonical_name(callee)
             if canonical in API:
                 category, rule = API[canonical]
                 rows.append(
@@ -241,6 +342,8 @@ def scan(path, source, unit=None):
                     if cb.type in funcs or cb.type == 'identifier' and bindings[name] == 1:
                         unit.roots.append(('event callback', name, line + 1))
         for child in n.named_children:
+            if n.type == 'call_expression' and child == field(n, 'function') and wrapped(child):
+                continue
             visit(child, fn, cls, public)
 
     visit(root)

@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 
-def classify(functions, events, entries, effects, reverse, external=()):
+def classify(functions, events, entries, effects, reverse, external=(), excluded=()):
     external = set(map(tuple, external))
     incoming = set()
     spellings = set()
@@ -29,7 +29,11 @@ def classify(functions, events, entries, effects, reverse, external=()):
             reached.add(node)
             todo.extend(adjacency[node] - reached)
 
-    def reason(owner):
+    restricted = {(owner, site) for caller, owner, site, _ in excluded if caller in reached}
+
+    def reason(owner, site):
+        if (owner, site) in restricted:
+            return 'conditional site excluded on candidate paths'
         if owner is None:
             return 'no unique call owner'
         if owner in reached:
@@ -44,6 +48,6 @@ def classify(functions, events, entries, effects, reverse, external=()):
         return 'no indexed caller or name match'
 
     return [
-        'attributed' if links else reason(effect[5])
+        'attributed' if links else reason(effect[5], effect[6] if len(effect) > 6 else None)
         for effect, links in zip(effects, reverse, strict=True)
     ]

@@ -1,0 +1,183 @@
+{
+  "aiosmtpd": {
+    "commit": "f40ac96bfa6a77b593492939049729f46d141767",
+    "snapshot": "127669285e190f1dcde0eec3f79cfcc0166dbb0f5898b7b623e0f85fe79bb58d",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 22,
+    "unresolved_entries": 14,
+    "effects": 123,
+    "with_trigger": 12,
+    "unattributed": 111,
+    "paths": 29,
+    "limited": 0,
+    "directories": 8,
+    "suggestions": 0,
+    "cycles": 1,
+    "html_bytes": 234413,
+    "repo": "aio-libs/aiosmtpd",
+    "tag": "v1.4.6",
+    "files": 26,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 111,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 12,
+      "added_attributed": 0
+    }
+  },
+  "click": {
+    "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+    "snapshot": "822704464c50dc341326f2cd9ea807ff768961706f2997a963f07ddde8d815dc",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 199,
+    "unresolved_entries": 0,
+    "effects": 50,
+    "with_trigger": 33,
+    "unattributed": 17,
+    "paths": 58,
+    "limited": 0,
+    "directories": 15,
+    "suggestions": 1,
+    "cycles": 1,
+    "html_bytes": 463439,
+    "repo": "pallets/click",
+    "tag": "8.1.7",
+    "files": 42,
+    "skipped": 0,
+    "frameworks": [
+      "Click"
+    ],
+    "wrappers": 2,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 50,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "make-dir": {
+    "commit": "6d029fe1f75f1a02fcdd7a67f34eadf0941a424f",
+    "snapshot": "df7d3b9e68aaaca062f2357aced8357c13c7dad36b9b9bc162c396937ed03379",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 2,
+    "unresolved_entries": 0,
+    "effects": 1,
+    "with_trigger": 1,
+    "unattributed": 0,
+    "paths": 1,
+    "limited": 0,
+    "directories": 1,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 29629,
+    "repo": "sindresorhus/make-dir",
+    "tag": "v3.1.0",
+    "files": 3,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 1,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "mongoose": {
+    "commit": "6bb40e6ec96f95bfd36a816b430ea2726fac9d05",
+    "snapshot": "07260f5eb49df198e90a647439a1a07975c9a35e381f924b20423595ff2c885b",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 389,
+    "unresolved_entries": 4,
+    "effects": 121,
+    "with_trigger": 11,
+    "unattributed": 110,
+    "paths": 11,
+    "limited": 0,
+    "directories": 337,
+    "suggestions": 4,
+    "cycles": 27,
+    "html_bytes": 12099235,
+    "repo": "cesanta/mongoose",
+    "tag": "7.14",
+    "files": 2553,
+    "skipped": 409,
+    "frameworks": [
+      "POSIX threads"
+    ],
+    "wrappers": 13,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 121,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "path-scurry": {
+    "commit": "766c9b06aacef86b43c9999cabc5eb824b5958d6",
+    "snapshot": "9962e37e7e16c89a85c024d1947cd6492f999b387e536b7e8c8d8fa8900894cc",
+    "generator": "98f40259297534acb77d8f4c1e67dc38084f7f55da09a53e7b646a45bd45f210",
+    "entries": 0,
+    "unresolved_entries": 0,
+    "effects": 0,
+    "with_trigger": 0,
+    "unattributed": 0,
+    "paths": 0,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 25321,
+    "repo": "isaacs/path-scurry",
+    "tag": "v1.11.1",
+    "files": 2,
+    "skipped": 1,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 0,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  }
+}

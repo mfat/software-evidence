@@ -1,0 +1,10 @@
+{
+  "id": "path-scurry",
+  "repo": "isaacs/path-scurry",
+  "name": "path-scurry",
+  "tag": "v1.11.1",
+  "commit": "766c9b06aacef86b43c9999cabc5eb824b5958d6",
+  "roots": [
+    "."
+  ]
+}
