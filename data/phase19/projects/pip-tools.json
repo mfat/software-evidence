@@ -1,0 +1,10 @@
+{
+  "id": "pip-tools",
+  "repo": "jazzband/pip-tools",
+  "name": "pip-tools",
+  "tag": "7.4.1",
+  "commit": "60ebdf5d1625cb63d0b94326035e0aa209659f4d",
+  "roots": [
+    "."
+  ]
+}

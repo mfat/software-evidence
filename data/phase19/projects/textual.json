@@ -1,0 +1,10 @@
+{
+  "id": "textual",
+  "repo": "Textualize/textual",
+  "name": "textual",
+  "tag": "v0.89.1",
+  "commit": "1bef6755b7b3f513e7d79609db687e56b6466416",
+  "roots": [
+    "."
+  ]
+}

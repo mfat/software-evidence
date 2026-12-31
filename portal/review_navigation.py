@@ -37,6 +37,13 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    access = meta.get("python_access", {}).get("inferred", {})
+    if access:
+        counts = Counter(access.values())
+        out.append(f'<h3>Can callers reach these Python definitions?</h3><p>Of {len(access)} inferred starts, '
+                   f'{counts["explicit"]} also have export or registration evidence, {counts["layout"]} have only package layout evidence '
+                   f'and {counts["unconfirmed"]} lack either. None proves successful import or execution. '
+                   'Use the wheel check to confirm distribution contents.</p>')
     if meta.get('jedi'):
         worker=meta['jedi']
         out.append(f'<p>Jedi factory inference · {esc(worker["status"])} · {worker["queries"]} receiver queries · {worker["omitted"]} omitted · {worker["linked"]} candidate links</p>')
@@ -132,6 +139,8 @@ def navigation(index, source):
         else:
             f = functions[target]
             body += ' → ' + source(f['path'], f['line'], f['name'])
+        if kind in ("typed API candidate","documented API candidate") and str(target) in access:
+            body += '<p>External access evidence · ' + esc(access[str(target)]) + '</p>'
         if result['truncated']:
             body += '<p>Incomplete traversal. A depth, node or witness limit was reached.</p>'
         for effect, route in result['hits']:

@@ -1,0 +1,196 @@
+{
+  "bandit": {
+    "sha256": "bc3045b37b0b5a7fe3b1962a150f86c5064f880d276a97a86b6580549f83e9d4",
+    "reviews": [
+      [
+        53,
+        true,
+        "Main constructs BanditConfig, whose initializer can log a configuration error."
+      ]
+    ]
+  },
+  "check-manifest": {
+    "sha256": "358680ff6a76a485dcab73a514f149862cf42815292ed789fbcf06415bbb87d3",
+    "reviews": [
+      [
+        28,
+        true,
+        "The check can append to the manifest."
+      ]
+    ]
+  },
+  "datasette": {
+    "sha256": "240a31824c67788688d83e2e75d31b9e43a49f2947ded9853ed80e68ca662b3b",
+    "reviews": [
+      [
+        0,
+        false,
+        "Rejected. The caller passes no config_dir. The default is None and the target read requires a truthy config_dir."
+      ]
+    ]
+  },
+  "jupyter-client": {
+    "sha256": "62ccf3e386cce482cfa892ee28eacb0a6be9555cf632ddb4603341c09c0c7b70",
+    "reviews": [
+      [
+        46,
+        true,
+        "The re-exported restarter logs while polling."
+      ]
+    ]
+  },
+  "jupyter-core": {
+    "sha256": "bf54f2e2f06b539a56f6dfea3a5f73fcf061bb852dc6e0a771d2b7fc7ff94f40",
+    "reviews": [
+      [
+        10,
+        true,
+        "The command invokes _execvp and that helper uses shutil.which for path lookup."
+      ]
+    ]
+  },
+  "nbconvert": {
+    "sha256": "126e52d3928c24a1de3c6922084f2452f8cb0494357c1d2bd9c917f2722e335c",
+    "reviews": [
+      [
+        98,
+        true,
+        "The exported preprocessor calls a subprocess for conversion."
+      ]
+    ]
+  },
+  "nbformat": {
+    "sha256": "e532ce9a4a7182eca6d5046dc8c57739a968ddc4531f8b38c8872bd905232337",
+    "reviews": [
+      [
+        14,
+        true,
+        "Signing can log a missing notebook."
+      ]
+    ]
+  },
+  "pip-tools": {
+    "sha256": "7835214cb622268d7d44d9fafb5b8b24746183aee29f745cde4f78007a82efad",
+    "reviews": [
+      [
+        21,
+        true,
+        "Resolver directly logs."
+      ]
+    ]
+  },
+  "pluggy": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  },
+  "pycodestyle": {
+    "sha256": "bd2d63afd8343f6923717aee442fa90f30b174fd79e7c2a1351a547cc394fd6e",
+    "reviews": [
+      [
+        4,
+        true,
+        "Style checks can inspect directory metadata."
+      ]
+    ]
+  },
+  "pydocstyle": {
+    "sha256": "bc8d918ea3c47fdf46b86aa17930cd30cde3d6c42e3bec100eebf1b825404a80",
+    "reviews": [
+      [
+        27,
+        true,
+        "The exported parser logs a definition."
+      ]
+    ]
+  },
+  "pyflakes": {
+    "sha256": "f107dd073a2824e56b8712d2fea22379fd9d5353aa2bf5e4108514aa55f49d9d",
+    "reviews": [
+      [
+        0,
+        true,
+        "The exported check opens the named file in binary read mode."
+      ]
+    ]
+  },
+  "pyperf": {
+    "sha256": "70790c6142cd785de4449367050db9a84d8b8761eac32e110ceafc3ebda2a532",
+    "reviews": [
+      [
+        13,
+        true,
+        "The process timer delegates to benchmark and profile merging, which checks for a destination file when profiling."
+      ]
+    ]
+  },
+  "pytest-xdist": {
+    "sha256": "5ea7c1a93139e8949f850b3d5bdd67d2fbc47fe3c535abf9d71979f1537981d7",
+    "reviews": [
+      [
+        1,
+        true,
+        "The checker can unlink a compiled file."
+      ]
+    ]
+  },
+  "readme-renderer": {
+    "sha256": "13d8b929d0619838c4351b88d9f66909b4f21ebbf2b63b251c2f5f67aa7af427",
+    "reviews": [
+      [
+        0,
+        true,
+        "Main opens a file by path."
+      ]
+    ]
+  },
+  "requests-html": {
+    "sha256": "3e417b0ec2f385cf2f2c4a9e7013fc06b434923dfef361238de4f34e81fa16f8",
+    "reviews": [
+      [
+        0,
+        true,
+        "The async session schedules futures. This is task scheduling, not child-process creation."
+      ]
+    ]
+  },
+  "rich": {
+    "sha256": "1ec45aeacf9689c542d283d15ee97a6f6e0975f089cbd5e797c68b69252869d9",
+    "reviews": [
+      [
+        29,
+        true,
+        "Report reads environment variables."
+      ]
+    ]
+  },
+  "sqlite-utils": {
+    "sha256": "819f32e1c81e9d1768df8734ebe160efd4098558cb94e9766f753a6b011288fc",
+    "reviews": [
+      [
+        4,
+        true,
+        "The install command runs a module via runpy."
+      ]
+    ]
+  },
+  "textual": {
+    "sha256": "117f9a31f646e5060e7e7217ca02619a4e0acea68addde0524f4ccaabbbf9205",
+    "reviews": [
+      [
+        54,
+        true,
+        "A thread registration names the file delivery callback which can log failures."
+      ]
+    ]
+  },
+  "tqdm": {
+    "sha256": "2aaef6a91c101fc81bdbb5bc8c514909440d7e7dfe0545de29c24722439d2593",
+    "reviews": [
+      [
+        27,
+        true,
+        "The exported main function logs argument details."
+      ]
+    ]
+  }
+}

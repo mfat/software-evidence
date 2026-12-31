@@ -1,0 +1,10 @@
+{
+  "id": "pyflakes",
+  "repo": "PyCQA/pyflakes",
+  "name": "pyflakes",
+  "tag": "3.2.0",
+  "commit": "881ed2f00255cb247577adad59d4f05122a5f87a",
+  "roots": [
+    "."
+  ]
+}

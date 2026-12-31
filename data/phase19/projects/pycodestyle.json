@@ -1,0 +1,10 @@
+{
+  "id": "pycodestyle",
+  "repo": "PyCQA/pycodestyle",
+  "name": "pycodestyle",
+  "tag": "2.12.1",
+  "commit": "5cff01b3a8ea81961483b7ff885df66db6b44e4e",
+  "roots": [
+    "."
+  ]
+}

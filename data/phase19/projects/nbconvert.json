@@ -1,0 +1,10 @@
+{
+  "id": "nbconvert",
+  "repo": "jupyter/nbconvert",
+  "name": "nbconvert",
+  "tag": "v7.16.4",
+  "commit": "d6dc8a57adb1c2ac17090c6382f011eb682d1261",
+  "roots": [
+    "."
+  ]
+}

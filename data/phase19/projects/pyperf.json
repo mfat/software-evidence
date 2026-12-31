@@ -1,0 +1,10 @@
+{
+  "id": "pyperf",
+  "repo": "psf/pyperf",
+  "name": "pyperf",
+  "tag": "2.8.1",
+  "commit": "c58426688e1a28b2519695a3869b98dc51f3a69d",
+  "roots": [
+    "."
+  ]
+}

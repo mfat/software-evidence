@@ -1,0 +1,722 @@
+{
+ "bandit": {
+  "definitions": 260,
+  "files": 67,
+  "skipped": [],
+  "routes": [
+   [
+    "bandit.blacklists",
+    "calls",
+    "bandit.blacklists.calls",
+    "gen_blacklist"
+   ],
+   [
+    "bandit.blacklists",
+    "imports",
+    "bandit.blacklists.imports",
+    "gen_blacklist"
+   ],
+   [
+    "bandit.formatters",
+    "csv",
+    "bandit.formatters.csv",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "custom",
+    "bandit.formatters.custom",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "html",
+    "bandit.formatters.html",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "json",
+    "bandit.formatters.json",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "sarif",
+    "bandit.formatters.sarif",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "screen",
+    "bandit.formatters.screen",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "txt",
+    "bandit.formatters.text",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "xml",
+    "bandit.formatters.xml",
+    "report"
+   ],
+   [
+    "bandit.formatters",
+    "yaml",
+    "bandit.formatters.yaml",
+    "report"
+   ],
+   [
+    "bandit.plugins",
+    "any_other_function_with_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "any_other_function_with_shell_equals_true"
+   ],
+   [
+    "bandit.plugins",
+    "assert_used",
+    "bandit.plugins.asserts",
+    "assert_used"
+   ],
+   [
+    "bandit.plugins",
+    "django_extra_used",
+    "bandit.plugins.django_sql_injection",
+    "django_extra_used"
+   ],
+   [
+    "bandit.plugins",
+    "django_mark_safe",
+    "bandit.plugins.django_xss",
+    "django_mark_safe"
+   ],
+   [
+    "bandit.plugins",
+    "django_rawsql_used",
+    "bandit.plugins.django_sql_injection",
+    "django_rawsql_used"
+   ],
+   [
+    "bandit.plugins",
+    "exec_used",
+    "bandit.plugins.exec",
+    "exec_used"
+   ],
+   [
+    "bandit.plugins",
+    "flask_debug_true",
+    "bandit.plugins.app_debug",
+    "flask_debug_true"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_bind_all_interfaces",
+    "bandit.plugins.general_bind_all_interfaces",
+    "hardcoded_bind_all_interfaces"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_default",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_default"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_funcarg",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_funcarg"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_string",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_string"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_sql_expressions",
+    "bandit.plugins.injection_sql",
+    "hardcoded_sql_expressions"
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_tmp_directory",
+    "bandit.plugins.general_hardcoded_tmp",
+    "hardcoded_tmp_directory"
+   ],
+   [
+    "bandit.plugins",
+    "hashlib_insecure_functions",
+    "bandit.plugins.hashlib_insecure_functions",
+    "hashlib"
+   ],
+   [
+    "bandit.plugins",
+    "jinja2_autoescape_false",
+    "bandit.plugins.jinja2_templates",
+    "jinja2_autoescape_false"
+   ],
+   [
+    "bandit.plugins",
+    "linux_commands_wildcard_injection",
+    "bandit.plugins.injection_wildcard",
+    "linux_commands_wildcard_injection"
+   ],
+   [
+    "bandit.plugins",
+    "logging_config_insecure_listen",
+    "bandit.plugins.logging_config_insecure_listen",
+    "logging_config_insecure_listen"
+   ],
+   [
+    "bandit.plugins",
+    "paramiko_calls",
+    "bandit.plugins.injection_paramiko",
+    "paramiko_calls"
+   ],
+   [
+    "bandit.plugins",
+    "pytorch_load_save",
+    "bandit.plugins.pytorch_load_save",
+    "pytorch_load_save"
+   ],
+   [
+    "bandit.plugins",
+    "request_with_no_cert_validation",
+    "bandit.plugins.crypto_request_no_cert_validation",
+    "request_with_no_cert_validation"
+   ],
+   [
+    "bandit.plugins",
+    "request_without_timeout",
+    "bandit.plugins.request_without_timeout",
+    "request_without_timeout"
+   ],
+   [
+    "bandit.plugins",
+    "set_bad_file_permissions",
+    "bandit.plugins.general_bad_file_permissions",
+    "set_bad_file_permissions"
+   ],
+   [
+    "bandit.plugins",
+    "snmp_insecure_version",
+    "bandit.plugins.snmp_security_check",
+    "snmp_insecure_version_check"
+   ],
+   [
+    "bandit.plugins",
+    "snmp_weak_cryptography",
+    "bandit.plugins.snmp_security_check",
+    "snmp_crypto_check"
+   ],
+   [
+    "bandit.plugins",
+    "ssh_no_host_key_verification",
+    "bandit.plugins.ssh_no_host_key_verification",
+    "ssh_no_host_key_verification"
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_bad_defaults",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_bad_defaults"
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_bad_version",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_bad_version"
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_no_version",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_no_version"
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_a_shell",
+    "bandit.plugins.injection_shell",
+    "start_process_with_a_shell"
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_no_shell",
+    "bandit.plugins.injection_shell",
+    "start_process_with_no_shell"
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_partial_path",
+    "bandit.plugins.injection_shell",
+    "start_process_with_partial_path"
+   ],
+   [
+    "bandit.plugins",
+    "subprocess_popen_with_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "subprocess_popen_with_shell_equals_true"
+   ],
+   [
+    "bandit.plugins",
+    "subprocess_without_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "subprocess_without_shell_equals_true"
+   ],
+   [
+    "bandit.plugins",
+    "tarfile_unsafe_members",
+    "bandit.plugins.tarfile_unsafe_members",
+    "tarfile_unsafe_members"
+   ],
+   [
+    "bandit.plugins",
+    "trojansource",
+    "bandit.plugins.trojansource",
+    "trojansource"
+   ],
+   [
+    "bandit.plugins",
+    "try_except_continue",
+    "bandit.plugins.try_except_continue",
+    "try_except_continue"
+   ],
+   [
+    "bandit.plugins",
+    "try_except_pass",
+    "bandit.plugins.try_except_pass",
+    "try_except_pass"
+   ],
+   [
+    "bandit.plugins",
+    "use_of_mako_templates",
+    "bandit.plugins.mako_templates",
+    "use_of_mako_templates"
+   ],
+   [
+    "bandit.plugins",
+    "weak_cryptographic_key",
+    "bandit.plugins.weak_cryptographic_key",
+    "weak_cryptographic_key"
+   ],
+   [
+    "bandit.plugins",
+    "yaml_load",
+    "bandit.plugins.yaml_load",
+    "yaml_load"
+   ],
+   [
+    "console_scripts",
+    "bandit",
+    "bandit.cli.main",
+    "main"
+   ],
+   [
+    "console_scripts",
+    "bandit-baseline",
+    "bandit.cli.baseline",
+    "main"
+   ],
+   [
+    "console_scripts",
+    "bandit-config-generator",
+    "bandit.cli.config_generator",
+    "main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "972d13c12d78711405c5d4a3153894bebc18530f60da727ffc9daf3eebadea57"
+ },
+ "check-manifest": {
+  "definitions": 67,
+  "files": 1,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "check-manifest",
+    "check_manifest",
+    "main"
+   ],
+   [
+    "zest.releaser.prereleaser.before",
+    "check-manifest",
+    "check_manifest",
+    "zest_releaser_check"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "94613f38cdcbf9794bea959b29b654aee99f86a0ae9387351ed28c59ff93959c"
+ },
+ "datasette": {
+  "definitions": 1105,
+  "files": 110,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "datasette",
+    "datasette.cli",
+    "cli"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "ea48117e1efc0cb3e5f54b8b3242b23eb75033d33a871fadaa42ff74156af571"
+ },
+ "jupyter-client": {
+  "definitions": 465,
+  "files": 38,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "jupyter-kernel",
+    "jupyter_client.kernelapp",
+    "main"
+   ],
+   [
+    "console_scripts",
+    "jupyter-kernelspec",
+    "jupyter_client.kernelspecapp",
+    "KernelSpecApp.launch_instance"
+   ],
+   [
+    "console_scripts",
+    "jupyter-run",
+    "jupyter_client.runapp",
+    "RunApp.launch_instance"
+   ],
+   [
+    "jupyter_client.kernel_provisioners",
+    "local-provisioner",
+    "jupyter_client.provisioning",
+    "LocalProvisioner"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "20cf868d8f6099e8a9a0099f4fc1781c9c5bbf37b7eff0258e8281a076b46248"
+ },
+ "jupyter-core": {
+  "definitions": 71,
+  "files": 10,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "jupyter",
+    "jupyter_core.command",
+    "main"
+   ],
+   [
+    "console_scripts",
+    "jupyter-migrate",
+    "jupyter_core.migrate",
+    "main"
+   ],
+   [
+    "console_scripts",
+    "jupyter-troubleshoot",
+    "jupyter_core.troubleshoot",
+    "main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "6238b8732b1b900d2d1f8e67d7a2aac12ef8ebaafd15916a4254b8bf64891175"
+ },
+ "nbconvert": {
+  "definitions": 279,
+  "files": 72,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "jupyter-dejavu",
+    "nbconvert.nbconvertapp",
+    "dejavu_main"
+   ],
+   [
+    "console_scripts",
+    "jupyter-nbconvert",
+    "nbconvert.nbconvertapp",
+    "main"
+   ],
+   [
+    "nbconvert.exporters",
+    "asciidoc",
+    "nbconvert.exporters",
+    "ASCIIDocExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "custom",
+    "nbconvert.exporters",
+    "TemplateExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "html",
+    "nbconvert.exporters",
+    "HTMLExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "latex",
+    "nbconvert.exporters",
+    "LatexExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "markdown",
+    "nbconvert.exporters",
+    "MarkdownExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "notebook",
+    "nbconvert.exporters",
+    "NotebookExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "pdf",
+    "nbconvert.exporters",
+    "PDFExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "python",
+    "nbconvert.exporters",
+    "PythonExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "qtpdf",
+    "nbconvert.exporters",
+    "QtPDFExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "qtpng",
+    "nbconvert.exporters",
+    "QtPNGExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "rst",
+    "nbconvert.exporters",
+    "RSTExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "script",
+    "nbconvert.exporters",
+    "ScriptExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "slides",
+    "nbconvert.exporters",
+    "SlidesExporter"
+   ],
+   [
+    "nbconvert.exporters",
+    "webpdf",
+    "nbconvert.exporters",
+    "WebPDFExporter"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "a591611c31d62f20f0187bca1aea0c42dbff264d5e49dbfa2aec269a9a0fbab6"
+ },
+ "nbformat": {
+  "definitions": 226,
+  "files": 40,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "jupyter-trust",
+    "nbformat.sign",
+    "TrustNotebookApp.launch_instance"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "399a6b54057433d8fbed97f47435a12f4356f622380d076cdbbfa478250489df"
+ },
+ "pip-tools": {
+  "definitions": 167,
+  "files": 22,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "pip-compile",
+    "piptools.scripts.compile",
+    "cli"
+   ],
+   [
+    "console_scripts",
+    "pip-sync",
+    "piptools.scripts.sync",
+    "cli"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "a5d013893bec5b1f76688d41d7b0baa1c4c91b2a29c7e601648cfe7ced2ef049"
+ },
+ "pluggy": {
+  "definitions": 79,
+  "files": 8,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 0,
+  "sha256": "62d642a38653658a2515ceafa0ddafdefad12d60b561dc8ee0daa441a71e0599"
+ },
+ "pycodestyle": {
+  "definitions": 86,
+  "files": 1,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "pycodestyle",
+    "pycodestyle",
+    "_main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "43145a67e7e31469c4820669effa8a80dc7fab5df12cead3e13f23b08dd843f3"
+ },
+ "pydocstyle": {
+  "definitions": 148,
+  "files": 10,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "pydocstyle",
+    "pydocstyle.cli",
+    "main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "ccd9f80c7c19b3ebdbbaea07b4f1129ace06f755661453d24122237f6b3fcf3e"
+ },
+ "pyflakes": {
+  "definitions": 693,
+  "files": 21,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "pyflakes",
+    "pyflakes.api",
+    "main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "3776e5006e4637d192c65c94dcfd0bc2183a77aa382e56cb73a94877d54762c8"
+ },
+ "pyperf": {
+  "definitions": 684,
+  "files": 35,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "pyperf",
+    "pyperf.__main__",
+    "main"
+   ],
+   [
+    "pyperf.hook",
+    "_test_hook",
+    "pyperf._hooks",
+    "_test_hook"
+   ],
+   [
+    "pyperf.hook",
+    "pystats",
+    "pyperf._hooks",
+    "pystats"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "165279336bebcb664b8f524a82026a825352b6df79eeeb585894cd8e94d73a3b"
+ },
+ "pytest-xdist": {
+  "definitions": 216,
+  "files": 18,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 2,
+  "sha256": "fabbd9f9a1f63d1a5ae3c66fe003daf7012c539dc4f9f7a1b9231e8308dc3b45"
+ },
+ "readme-renderer": {
+  "definitions": 7,
+  "files": 6,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 0,
+  "sha256": "ae167e653da20cfde9ff33a255ffe0c140b9ddfca19f580539724ea1fbdf5e60"
+ },
+ "requests-html": {
+  "definitions": 46,
+  "files": 1,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 0,
+  "sha256": "e4e3b7b75b4e2824e47a1621f2ff6474979e508ccc0d665945a07d2816f4ecf7"
+ },
+ "rich": {
+  "definitions": 810,
+  "files": 78,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 0,
+  "sha256": "d3d45dca59098c9d6687ee45235edc142677ff37f4236370d2c0550c1d8d3e8d"
+ },
+ "sqlite-utils": {
+  "definitions": 224,
+  "files": 8,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "sqlite-utils",
+    "sqlite_utils.cli",
+    "cli"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "a553fa38b20e9403d1ba42828ef4c52ee6d26358eeaf19cd88dccb6e1a6d7d93"
+ },
+ "textual": {
+  "definitions": 3095,
+  "files": 232,
+  "skipped": [],
+  "routes": [],
+  "unsupported": 0,
+  "sha256": "56ba960ce3785ca616aab006c90675d3780f657d7dbf8342499e5c9d500f56e4"
+ },
+ "tqdm": {
+  "definitions": 202,
+  "files": 32,
+  "skipped": [],
+  "routes": [
+   [
+    "console_scripts",
+    "tqdm",
+    "tqdm.cli",
+    "main"
+   ]
+  ],
+  "unsupported": 0,
+  "sha256": "39c7f46364e919257b47c433f3179233a9462d9e33ed89acf25968aa7517e511"
+ }
+}

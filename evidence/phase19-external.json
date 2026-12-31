@@ -1,0 +1,345 @@
+{
+ "bandit": {
+  "commit": "8fd258abbac759d62863779f946d6a88e8eabb0f",
+  "counts": {
+   "published definition": 73,
+   "published registration": 32
+  },
+  "strong_inferred_only": 99,
+  "filtered_paths": {
+   "TP": 14,
+   "FP": 0,
+   "FN": 15,
+   "TN": 1,
+   "precision": 1.0,
+   "recall": 0.4827586206896552
+  },
+  "covered": 99,
+  "first_party_covered": 99
+ },
+ "check-manifest": {
+  "commit": "b3fb3e3c5aacdd62bb574fc849352b8363b31b0b",
+  "counts": {
+   "published definition": 32,
+   "published registration": 1
+  },
+  "strong_inferred_only": 25,
+  "filtered_paths": {
+   "TP": 8,
+   "FP": 0,
+   "FN": 78,
+   "TN": 10,
+   "precision": 1.0,
+   "recall": 0.09302325581395349
+  },
+  "covered": 33,
+  "first_party_covered": 25
+ },
+ "datasette": {
+  "commit": "b9bcd6b6aefe77539abf10c073c1f6666f464e01",
+  "counts": {
+   "published definition": 50,
+   "published registration": 1
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 21,
+   "FP": 0,
+   "FN": 24,
+   "TN": 15,
+   "precision": 1.0,
+   "recall": 0.4666666666666667
+  },
+  "covered": 33,
+  "first_party_covered": 3
+ },
+ "jupyter-client": {
+  "commit": "3b1a9fe4014fb91e97e06682ca2cc3627760d7dd",
+  "counts": {
+   "published definition": 264
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 11,
+   "FP": 0,
+   "FN": 26,
+   "TN": 15,
+   "precision": 1.0,
+   "recall": 0.2972972972972973
+  },
+  "covered": 41,
+  "first_party_covered": 41
+ },
+ "jupyter-core": {
+  "commit": "18cc67e2f32d32ae3cebc6725251a597a4971851",
+  "counts": {
+   "consumer call": 4,
+   "published definition": 36,
+   "published registration": 2
+  },
+  "strong_inferred_only": 24,
+  "filtered_paths": {
+   "TP": 12,
+   "FP": 0,
+   "FN": 29,
+   "TN": 9,
+   "precision": 1.0,
+   "recall": 0.2926829268292683
+  },
+  "covered": 24,
+  "first_party_covered": 24
+ },
+ "nbconvert": {
+  "commit": "d6dc8a57adb1c2ac17090c6382f011eb682d1261",
+  "counts": {
+   "published definition": 105,
+   "unconfirmed": 1
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 43,
+   "FP": 0,
+   "FN": 22,
+   "TN": 1,
+   "precision": 1.0,
+   "recall": 0.6615384615384615
+  },
+  "covered": 68,
+  "first_party_covered": 58
+ },
+ "nbformat": {
+  "commit": "60b6151fedcbdc9f137fb2d223eeb10c935a8378",
+  "counts": {
+   "published definition": 139
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 2,
+   "FP": 0,
+   "FN": 0,
+   "TN": 1,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "covered": 4,
+  "first_party_covered": 4
+ },
+ "pip-tools": {
+  "commit": "60ebdf5d1625cb63d0b94326035e0aa209659f4d",
+  "counts": {
+   "published definition": 97
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 4,
+   "FP": 0,
+   "FN": 14,
+   "TN": 7,
+   "precision": 1.0,
+   "recall": 0.2222222222222222
+  },
+  "covered": 13,
+  "first_party_covered": 13
+ },
+ "pluggy": {
+  "commit": "f8aa4a009716a7994f2f6c1947d9fa69feccbdd5",
+  "counts": {},
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "TN": 0,
+   "precision": null,
+   "recall": null
+  },
+  "covered": 0,
+  "first_party_covered": 0
+ },
+ "pycodestyle": {
+  "commit": "5cff01b3a8ea81961483b7ff885df66db6b44e4e",
+  "counts": {
+   "published definition": 73
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 9,
+   "TN": 1,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 6,
+  "first_party_covered": 6
+ },
+ "pydocstyle": {
+  "commit": "07f6707e2c5612960347f7c00125620457f490a7",
+  "counts": {
+   "published definition": 17
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 4,
+   "TN": 1,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 38,
+  "first_party_covered": 38
+ },
+ "pyflakes": {
+  "commit": "881ed2f00255cb247577adad59d4f05122a5f87a",
+  "counts": {
+   "published definition": 18
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 7,
+   "FP": 0,
+   "FN": 3,
+   "TN": 3,
+   "precision": 1.0,
+   "recall": 0.7
+  },
+  "covered": 4,
+  "first_party_covered": 4
+ },
+ "pyperf": {
+  "commit": "c58426688e1a28b2519695a3869b98dc51f3a69d",
+  "counts": {},
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 3,
+   "FP": 0,
+   "FN": 72,
+   "TN": 12,
+   "precision": 1.0,
+   "recall": 0.04
+  },
+  "covered": 8,
+  "first_party_covered": 7
+ },
+ "pytest-xdist": {
+  "commit": "4dd2978031eaf7017c84a1cc77667379a2b11c64",
+  "counts": {
+   "published definition": 174
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 7,
+   "TN": 0,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 0,
+  "first_party_covered": 0
+ },
+ "readme-renderer": {
+  "commit": "1d0497c37a6033d791c74e800590dcd0d34f6e08",
+  "counts": {
+   "published definition": 5
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 1,
+   "FP": 0,
+   "FN": 0,
+   "TN": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "covered": 2,
+  "first_party_covered": 2
+ },
+ "requests-html": {
+  "commit": "c561e9bc6914fefad65a803d11b55d301b2c8b3f",
+  "counts": {
+   "published definition": 22
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 5,
+   "TN": 0,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 0,
+  "first_party_covered": 0
+ },
+ "rich": {
+  "commit": "43d3b04725ab9731727fb1126e35980c62f32377",
+  "counts": {
+   "consumer call": 38,
+   "published definition": 346
+  },
+  "strong_inferred_only": 1,
+  "filtered_paths": {
+   "TP": 1,
+   "FP": 0,
+   "FN": 5,
+   "TN": 5,
+   "precision": 1.0,
+   "recall": 0.16666666666666666
+  },
+  "covered": 6,
+  "first_party_covered": 2
+ },
+ "sqlite-utils": {
+  "commit": "9d7da0606e98713896bbc9fc885a5b0cd54ac2fd",
+  "counts": {
+   "published definition": 159
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 37,
+   "TN": 4,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 7,
+  "first_party_covered": 7
+ },
+ "textual": {
+  "commit": "1bef6755b7b3f513e7d79609db687e56b6466416",
+  "counts": {
+   "published definition": 926
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 23,
+   "TN": 5,
+   "precision": null,
+   "recall": 0.0
+  },
+  "covered": 19,
+  "first_party_covered": 19
+ },
+ "tqdm": {
+  "commit": "0ed5d7f18fa3153834cbac0aa57e8092b217cc16",
+  "counts": {
+   "published definition": 7
+  },
+  "strong_inferred_only": 0,
+  "filtered_paths": {
+   "TP": 0,
+   "FP": 0,
+   "FN": 0,
+   "TN": 0,
+   "precision": null,
+   "recall": null
+  },
+  "covered": 19,
+  "first_party_covered": 7
+ }
+}

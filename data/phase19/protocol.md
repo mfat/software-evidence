@@ -1,0 +1,7 @@
+# Pre-scoring plan
+
+Twenty fresh release tags, full registry roots, one SHA-256-pinned pure Python wheel per matching distribution and version. Baseline 8c78b6a. Freeze generator and selection before opening the sources. No target code, installer or build hooks. No retuning on this cohort.
+
+1. For every unique typed or documented candidate, predict package presence from source layout or explicit evidence. Compare with same-module same-name definitions in the corresponding wheel using independent AST inspection. Count an absent path as a negative. Treat methods as member definitions. Include empty projects and show undefined ratios. Compare the naive accept-all policy and the stricter byte-identity check. No claim about runtime importability.
+2. Independently parse distribution command and plugin targets containing a module and attribute. Compare resolved source predictions on both versions by kind, name, module and attribute. Report skipped shapes and exact installed-file matches separately. Count missing targets as misses.
+3. Reuse Phase 18 sampling up to 500 positives and no-call and competing-operation controls. Lock Parso coordinates before scoring. Report operation coverage, first-party attribution, precision and recall and the effect of excluding inferred starts without exact wheel evidence. Report support for any registered-only coverage separately. No independent human adjudication assumed.

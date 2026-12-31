@@ -1,0 +1,3609 @@
+{
+  "bandit": {
+    "metrics": {
+      "TP": 27,
+      "FP": 0,
+      "FN": 2,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 0.9310344827586207
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 333,
+    "covered": 102,
+    "scope": {
+      "example": 223,
+      "first-party candidate": 105,
+      "test": 5
+    },
+    "first_party": 105,
+    "first_party_covered": 102,
+    "sample": [
+      [
+        "bandit/core/config.py",
+        66,
+        "logging.getLogger().error",
+        53,
+        [
+          "main guard",
+          "bandit/cli/main.py",
+          697,
+          "main"
+        ],
+        [
+          [
+            "bandit/cli/main.py",
+            134,
+            "main"
+          ],
+          [
+            "bandit/core/config.py",
+            26,
+            "BanditConfig.__init__"
+          ]
+        ],
+        [
+          597
+        ],
+        "logging"
+      ]
+    ],
+    "files": 160,
+    "only_documented": 16,
+    "unsupported": [
+      "bandit/__init__.py",
+      "bandit/core/__init__.py"
+    ],
+    "skipped": 4,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 19,
+      "indirect_TP": 8,
+      "negative_TN": 1
+    },
+    "commit": "8fd258abbac759d62863779f946d6a88e8eabb0f",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 333,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "check-manifest": {
+    "metrics": {
+      "TP": 23,
+      "FP": 0,
+      "FN": 63,
+      "TN": 10,
+      "precision": 1.0,
+      "recall": 0.26744186046511625
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 118,
+    "covered": 35,
+    "scope": {
+      "first-party candidate": 29,
+      "test": 86,
+      "utility": 3
+    },
+    "first_party": 29,
+    "first_party_covered": 27,
+    "sample": [
+      [
+        "check_manifest.py",
+        1008,
+        "open",
+        28,
+        [
+          "documented API candidate",
+          "check_manifest.py",
+          926,
+          "check_manifest"
+        ],
+        [
+          [
+            "check_manifest.py",
+            926,
+            "check_manifest"
+          ]
+        ],
+        [],
+        "file-write"
+      ]
+    ],
+    "files": 3,
+    "only_documented": 2,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 63,
+      "indirect_TP": 23,
+      "negative_TN": 10
+    },
+    "commit": "b3fb3e3c5aacdd62bb574fc849352b8363b31b0b",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 118,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "datasette": {
+    "metrics": {
+      "TP": 27,
+      "FP": 0,
+      "FN": 18,
+      "TN": 15,
+      "precision": 1.0,
+      "recall": 0.6
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 88,
+    "covered": 45,
+    "scope": {
+      "dependency candidate": 14,
+      "first-party candidate": 45,
+      "utility": 29
+    },
+    "first_party": 45,
+    "first_party_covered": 15,
+    "sample": [
+      [
+        "datasette/app.py",
+        234,
+        "config_dir.read_text",
+        0,
+        [
+          "documented API candidate",
+          "datasette/cli.py",
+          177,
+          "inspect"
+        ],
+        [
+          [
+            "datasette/cli.py",
+            177,
+            "inspect"
+          ],
+          [
+            "datasette/app.py",
+            193,
+            "Datasette.__init__"
+          ]
+        ],
+        [
+          184
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 112,
+    "only_documented": 12,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 16,
+      "direct_TP": 20,
+      "indirect_FN": 2,
+      "indirect_TP": 7,
+      "negative_TN": 15
+    },
+    "commit": "b9bcd6b6aefe77539abf10c073c1f6666f464e01",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 88,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "jupyter-client": {
+    "metrics": {
+      "TP": 25,
+      "FP": 0,
+      "FN": 12,
+      "TN": 15,
+      "precision": 1.0,
+      "recall": 0.6756756756756757
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 148,
+    "covered": 103,
+    "scope": {
+      "example": 4,
+      "first-party candidate": 144
+    },
+    "first_party": 144,
+    "first_party_covered": 103,
+    "sample": [
+      [
+        "jupyter_client/ioloop/restarter.py",
+        58,
+        "self.log.debug",
+        46,
+        [
+          "public API",
+          "jupyter_client/ioloop/__init__.py",
+          3,
+          "AsyncIOLoopKernelRestarter.poll"
+        ],
+        [
+          [
+            "jupyter_client/ioloop/restarter.py",
+            55,
+            "AsyncIOLoopKernelRestarter.poll"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 39,
+    "only_documented": 55,
+    "unsupported": [
+      "jupyter_client/__init__.py",
+      "jupyter_client/ssh/__init__.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 5,
+      "direct_TP": 21,
+      "indirect_FN": 7,
+      "indirect_TP": 4,
+      "negative_TN": 15
+    },
+    "commit": "3b1a9fe4014fb91e97e06682ca2cc3627760d7dd",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 148,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "jupyter-core": {
+    "metrics": {
+      "TP": 41,
+      "FP": 0,
+      "FN": 0,
+      "TN": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 67,
+    "covered": 56,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 64,
+      "utility": 2
+    },
+    "first_party": 64,
+    "first_party_covered": 56,
+    "sample": [
+      [
+        "jupyter_core/command.py",
+        120,
+        "shutil.which",
+        10,
+        [
+          "main guard",
+          "jupyter_core/command.py",
+          405,
+          "main"
+        ],
+        [
+          [
+            "jupyter_core/command.py",
+            224,
+            "main"
+          ],
+          [
+            "jupyter_core/command.py",
+            112,
+            "_execvp"
+          ]
+        ],
+        [
+          399
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 11,
+    "only_documented": 37,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 19,
+      "indirect_TP": 22,
+      "negative_TN": 9
+    },
+    "commit": "18cc67e2f32d32ae3cebc6725251a597a4971851",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 67,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "nbconvert": {
+    "metrics": {
+      "TP": 54,
+      "FP": 0,
+      "FN": 11,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 0.8307692307692308
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 132,
+    "covered": 90,
+    "scope": {
+      "example": 12,
+      "first-party candidate": 107,
+      "utility": 13
+    },
+    "first_party": 107,
+    "first_party_covered": 80,
+    "sample": [
+      [
+        "nbconvert/preprocessors/svg2pdf.py",
+        148,
+        "subprocess.call",
+        98,
+        [
+          "public API",
+          "nbconvert/preprocessors/__init__.py",
+          34,
+          "SVG2PDFPreprocessor.convert_figure"
+        ],
+        [
+          [
+            "nbconvert/preprocessors/svg2pdf.py",
+            125,
+            "SVG2PDFPreprocessor.convert_figure"
+          ]
+        ],
+        [],
+        "process"
+      ]
+    ],
+    "files": 78,
+    "only_documented": 22,
+    "unsupported": [
+      "nbconvert/utils/lexers.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 8,
+      "direct_TP": 34,
+      "indirect_FN": 3,
+      "indirect_TP": 20,
+      "negative_TN": 1
+    },
+    "commit": "d6dc8a57adb1c2ac17090c6382f011eb682d1261",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 132,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "nbformat": {
+    "metrics": {
+      "TP": 2,
+      "FP": 0,
+      "FN": 0,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 22,
+    "covered": 6,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 21
+    },
+    "first_party": 21,
+    "first_party_covered": 6,
+    "sample": [
+      [
+        "nbformat/sign.py",
+        606,
+        "self.log.error",
+        14,
+        [
+          "documented API candidate",
+          "nbformat/sign.py",
+          603,
+          "TrustNotebookApp.sign_notebook_file"
+        ],
+        [
+          [
+            "nbformat/sign.py",
+            603,
+            "TrustNotebookApp.sign_notebook_file"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 39,
+    "only_documented": 2,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 2,
+      "negative_TN": 1
+    },
+    "commit": "60b6151fedcbdc9f137fb2d223eeb10c935a8378",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 22,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pip-tools": {
+    "metrics": {
+      "TP": 18,
+      "FP": 0,
+      "FN": 0,
+      "TN": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 53,
+    "covered": 50,
+    "scope": {
+      "example": 2,
+      "first-party candidate": 51
+    },
+    "first_party": 51,
+    "first_party_covered": 50,
+    "sample": [
+      [
+        "piptools/resolver.py",
+        251,
+        ".logging.log.debug",
+        21,
+        [
+          "documented API candidate",
+          "piptools/resolver.py",
+          226,
+          "LegacyResolver.resolve"
+        ],
+        [
+          [
+            "piptools/resolver.py",
+            226,
+            "LegacyResolver.resolve"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 19,
+    "only_documented": 30,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 15,
+      "indirect_TP": 3,
+      "negative_TN": 7
+    },
+    "commit": "60ebdf5d1625cb63d0b94326035e0aa209659f4d",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 53,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pluggy": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 0,
+      "precision": null,
+      "recall": null
+    },
+    "results": [],
+    "operations": 0,
+    "covered": 0,
+    "scope": {},
+    "first_party": 0,
+    "first_party_covered": 0,
+    "sample": [],
+    "files": 27,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {},
+    "commit": "f8aa4a009716a7994f2f6c1947d9fa69feccbdd5",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 0,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pycodestyle": {
+    "metrics": {
+      "TP": 9,
+      "FP": 0,
+      "FN": 0,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 14,
+    "covered": 8,
+    "scope": {
+      "example": 4,
+      "first-party candidate": 10
+    },
+    "first_party": 10,
+    "first_party_covered": 8,
+    "sample": [
+      [
+        "pycodestyle.py",
+        2349,
+        "os.path.isdir",
+        4,
+        [
+          "documented API candidate",
+          "pycodestyle.py",
+          2340,
+          "StyleGuide.check_files"
+        ],
+        [
+          [
+            "pycodestyle.py",
+            2340,
+            "StyleGuide.check_files"
+          ]
+        ],
+        [],
+        "file-read"
+      ]
+    ],
+    "files": 44,
+    "only_documented": 2,
+    "unsupported": [],
+    "skipped": 8,
+    "breakdown": {
+      "direct_TP": 6,
+      "indirect_TP": 3,
+      "negative_TN": 1
+    },
+    "commit": "5cff01b3a8ea81961483b7ff885df66db6b44e4e",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 14,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pydocstyle": {
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 0,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 41,
+    "covered": 40,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 40
+    },
+    "first_party": 40,
+    "first_party_covered": 40,
+    "sample": [
+      [
+        "src/pydocstyle/parser.py",
+        673,
+        "self.log.debug",
+        27,
+        [
+          "public API",
+          "src/pydocstyle/parser.py",
+          15,
+          "Parser.parse_definition"
+        ],
+        [
+          [
+            "src/pydocstyle/parser.py",
+            668,
+            "Parser.parse_definition"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 12,
+    "only_documented": 2,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "indirect_TP": 1,
+      "negative_TN": 1
+    },
+    "commit": "07f6707e2c5612960347f7c00125620457f490a7",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 41,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pyflakes": {
+    "metrics": {
+      "TP": 7,
+      "FP": 0,
+      "FN": 3,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.7
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 9,
+    "covered": 4,
+    "scope": {
+      "first-party candidate": 7,
+      "utility": 2
+    },
+    "first_party": 7,
+    "first_party_covered": 4,
+    "sample": [
+      [
+        "pyflakes/api.py",
+        66,
+        "open",
+        0,
+        [
+          "declared public API",
+          "pyflakes/api.py",
+          13,
+          "checkPath"
+        ],
+        [
+          [
+            "pyflakes/api.py",
+            54,
+            "checkPath"
+          ]
+        ],
+        [],
+        "file-read"
+      ]
+    ],
+    "files": 7,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "direct_TP": 3,
+      "indirect_TP": 4,
+      "negative_TN": 3
+    },
+    "commit": "881ed2f00255cb247577adad59d4f05122a5f87a",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 9,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pyperf": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 72,
+      "TN": 12,
+      "precision": 1.0,
+      "recall": 0.04
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 56,
+    "covered": 8,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 55
+    },
+    "first_party": 55,
+    "first_party_covered": 7,
+    "sample": [
+      [
+        "pyperf/_process_time.py",
+        50,
+        "os.path.isfile",
+        13,
+        [
+          "main guard",
+          "pyperf/_process_time.py",
+          181,
+          "main"
+        ],
+        [
+          [
+            "pyperf/_process_time.py",
+            129,
+            "main"
+          ],
+          [
+            "pyperf/_process_time.py",
+            60,
+            "bench_process"
+          ],
+          [
+            "pyperf/_process_time.py",
+            45,
+            "merge_profile_stats_files"
+          ]
+        ],
+        [
+          169,
+          88
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 32,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 39,
+      "direct_TP": 1,
+      "indirect_FN": 33,
+      "indirect_TP": 2,
+      "negative_TN": 12
+    },
+    "commit": "c58426688e1a28b2519695a3869b98dc51f3a69d",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 56,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "pytest-xdist": {
+    "metrics": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 1,
+      "TN": 0,
+      "precision": 1.0,
+      "recall": 0.8571428571428571
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ]
+    ],
+    "operations": 48,
+    "covered": 7,
+    "scope": {
+      "first-party candidate": 10,
+      "test": 38
+    },
+    "first_party": 10,
+    "first_party_covered": 7,
+    "sample": [
+      [
+        "src/xdist/looponfail.py",
+        292,
+        "os.unlink",
+        1,
+        [
+          "typed API candidate",
+          "src/xdist/looponfail.py",
+          269,
+          "StatRecorder.check"
+        ],
+        [
+          [
+            "src/xdist/looponfail.py",
+            269,
+            "StatRecorder.check"
+          ]
+        ],
+        [],
+        "delete"
+      ]
+    ],
+    "files": 28,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 1,
+      "direct_TP": 4,
+      "indirect_TP": 2
+    },
+    "commit": "4dd2978031eaf7017c84a1cc77667379a2b11c64",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 48,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "readme-renderer": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 0,
+      "TN": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ]
+    ],
+    "operations": 2,
+    "covered": 2,
+    "scope": {
+      "first-party candidate": 2
+    },
+    "first_party": 2,
+    "first_party_covered": 2,
+    "sample": [
+      [
+        "readme_renderer/__main__.py",
+        44,
+        "pathlib.Path().open",
+        0,
+        [
+          "main guard",
+          "readme_renderer/__main__.py",
+          66,
+          "main"
+        ],
+        [
+          [
+            "readme_renderer/__main__.py",
+            11,
+            "main"
+          ]
+        ],
+        [],
+        "file-read"
+      ]
+    ],
+    "files": 6,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 1
+    },
+    "commit": "1d0497c37a6033d791c74e800590dcd0d34f6e08",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 2,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "requests-html": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ]
+    ],
+    "operations": 7,
+    "covered": 1,
+    "scope": {
+      "first-party candidate": 1,
+      "utility": 6
+    },
+    "first_party": 1,
+    "first_party_covered": 1,
+    "sample": [
+      [
+        "requests_html.py",
+        772,
+        "asyncio.ensure_future",
+        0,
+        [
+          "documented API candidate",
+          "requests_html.py",
+          767,
+          "AsyncHTMLSession.run"
+        ],
+        [
+          [
+            "requests_html.py",
+            767,
+            "AsyncHTMLSession.run"
+          ]
+        ],
+        [],
+        "process"
+      ]
+    ],
+    "files": 3,
+    "only_documented": 1,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 5
+    },
+    "commit": "c561e9bc6914fefad65a803d11b55d301b2c8b3f",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 7,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "rich": {
+    "metrics": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 61,
+    "covered": 15,
+    "scope": {
+      "example": 10,
+      "first-party candidate": 47,
+      "utility": 4
+    },
+    "first_party": 47,
+    "first_party_covered": 11,
+    "sample": [
+      [
+        "rich/diagnose.py",
+        30,
+        "os.getenv",
+        29,
+        [
+          "main guard",
+          "rich/diagnose.py",
+          37,
+          "report"
+        ],
+        [
+          [
+            "rich/diagnose.py",
+            10,
+            "report"
+          ]
+        ],
+        [],
+        "environment"
+      ]
+    ],
+    "files": 124,
+    "only_documented": 9,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 6,
+      "negative_TN": 5
+    },
+    "commit": "43d3b04725ab9731727fb1126e35980c62f32377",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 61,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "sqlite-utils": {
+    "metrics": {
+      "TP": 34,
+      "FP": 0,
+      "FN": 3,
+      "TN": 4,
+      "precision": 1.0,
+      "recall": 0.918918918918919
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 23,
+    "covered": 17,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 21,
+      "utility": 1
+    },
+    "first_party": 21,
+    "first_party_covered": 17,
+    "sample": [
+      [
+        "sqlite_utils/cli.py",
+        2867,
+        "runpy.run_module",
+        4,
+        [
+          "documented API candidate",
+          "sqlite_utils/cli.py",
+          2858,
+          "install"
+        ],
+        [
+          [
+            "sqlite_utils/cli.py",
+            2858,
+            "install"
+          ]
+        ],
+        [],
+        "plugin"
+      ]
+    ],
+    "files": 10,
+    "only_documented": 10,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 1,
+      "indirect_FN": 1,
+      "indirect_TP": 33,
+      "negative_TN": 4
+    },
+    "commit": "9d7da0606e98713896bbc9fc885a5b0cd54ac2fd",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 23,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "textual": {
+    "metrics": {
+      "TP": 19,
+      "FP": 0,
+      "FN": 4,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.8260869565217391
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 106,
+    "covered": 45,
+    "scope": {
+      "example": 10,
+      "first-party candidate": 96
+    },
+    "first_party": 96,
+    "first_party_covered": 45,
+    "sample": [
+      [
+        "src/textual/driver.py",
+        262,
+        "textual.log.error",
+        54,
+        [
+          "registration",
+          "src/textual/driver.py",
+          276,
+          "threading.Thread \u00b7 thread"
+        ],
+        [
+          [
+            "src/textual/driver.py",
+            242,
+            "Driver.deliver_binary.save_file_thread"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 546,
+    "only_documented": 19,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "direct_TP": 5,
+      "indirect_FN": 1,
+      "indirect_TP": 14,
+      "negative_TN": 5
+    },
+    "commit": "1bef6755b7b3f513e7d79609db687e56b6466416",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 106,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  },
+  "tqdm": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "TN": 0,
+      "precision": null,
+      "recall": null
+    },
+    "results": [],
+    "operations": 42,
+    "covered": 19,
+    "scope": {
+      "example": 14,
+      "first-party candidate": 16,
+      "utility": 12
+    },
+    "first_party": 16,
+    "first_party_covered": 7,
+    "sample": [
+      [
+        "tqdm/cli.py",
+        312,
+        "logging.getLogger().debug",
+        27,
+        [
+          "declared public API",
+          "tqdm/cli.py",
+          13,
+          "main"
+        ],
+        [
+          [
+            "tqdm/cli.py",
+            156,
+            "main"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 47,
+    "only_documented": 0,
+    "unsupported": [
+      "tqdm/_main.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_tqdm_gui.py",
+      "tqdm/_tqdm_notebook.py"
+    ],
+    "skipped": 0,
+    "breakdown": {},
+    "commit": "0ed5d7f18fa3153834cbac0aa57e8092b217cc16",
+    "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+    "change": {
+      "common": 42,
+      "gained": 0,
+      "lost": 0,
+      "added": 0,
+      "removed": 0
+    }
+  }
+}

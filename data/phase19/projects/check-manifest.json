@@ -1,0 +1,10 @@
+{
+  "id": "check-manifest",
+  "repo": "mgedmin/check-manifest",
+  "name": "check-manifest",
+  "tag": "0.50",
+  "commit": "b3fb3e3c5aacdd62bb574fc849352b8363b31b0b",
+  "roots": [
+    "."
+  ]
+}

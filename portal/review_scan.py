@@ -12,6 +12,7 @@ from . import (
     inventory_git,
     language_adapters,
     review_bindings,
+    review_access,
     review_values,
 )
 from .core import encode, sha
@@ -710,7 +711,8 @@ def scan(root, report, contracts=()):
             facts[key].extend([unit.path, *row] for row in getattr(unit, key))
         facts['imports'].extend(
             [unit.path, *row]
-            for row in sorted({v for table in unit.imports.values() for v in table.values()})
+            for row in sorted({v for table in unit.imports.values() for v in table.values()},
+                              key=lambda item: (item[0], item[1], item[2] or "", item[3]))
         )
         for fn in unit.functions:
             fn['columns'] = [
@@ -720,6 +722,7 @@ def scan(root, report, contracts=()):
     from .review_semantics import enrich
 
     enrich(units, functions, events, facts, roots, contracts)
+    packaging=[]
     del units
     for event in events:
         event['id'] = event_id(release['commit'], event)
@@ -729,9 +732,8 @@ def scan(root, report, contracts=()):
             groups[fn.pop('body')].append(i)
     for path, blob, raw, reason in inventory_git.selected_files(root, release['commit'], (), _extra):
         if path.rsplit('/', 1)[-1] in MANIFESTS:
-            if path.endswith('pyproject.toml') and not reason:
-                for kind, name, mod, symbol in review_bindings.scripts(raw):
-                    facts['entries'].append([kind, path, 1, name, exports.get((mod, symbol))])
+            if not reason and path.rsplit('/',1)[-1] in ('pyproject.toml','setup.py','setup.cfg'):
+                packaging.append((path,raw))
             packages = None if reason else review_bindings.dependencies(path, raw)
             manifests.append({'path': path, 'blob': blob, 'skip': reason, 'packages': packages})
             continue
@@ -744,6 +746,7 @@ def scan(root, report, contracts=()):
                 references[symbol].append([len(tests), line, name, disabled])
         markers.extend([len(tests), line, label] for line, label in unit.skips)
         tests.append({'path': path, 'blob': blob})
+    review_access.annotate(functions,facts,selected,packaging,exports)
     changes = {'added': [], 'removed': [], 'modified': []}
     head = report['snapshot']['commit']
     if head != release['commit']:

@@ -1,0 +1,10 @@
+{
+  "id": "sqlite-utils",
+  "repo": "simonw/sqlite-utils",
+  "name": "sqlite-utils",
+  "tag": "3.38",
+  "commit": "9d7da0606e98713896bbc9fc885a5b0cd54ac2fd",
+  "roots": [
+    "."
+  ]
+}

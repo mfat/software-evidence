@@ -1,0 +1,10 @@
+{
+  "id": "jupyter-client",
+  "repo": "jupyter/jupyter_client",
+  "name": "jupyter_client",
+  "tag": "v8.6.3",
+  "commit": "3b1a9fe4014fb91e97e06682ca2cc3627760d7dd",
+  "roots": [
+    "."
+  ]
+}

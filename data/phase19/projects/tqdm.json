@@ -1,0 +1,10 @@
+{
+  "id": "tqdm",
+  "repo": "tqdm/tqdm",
+  "name": "tqdm",
+  "tag": "v4.67.1",
+  "commit": "0ed5d7f18fa3153834cbac0aa57e8092b217cc16",
+  "roots": [
+    "."
+  ]
+}

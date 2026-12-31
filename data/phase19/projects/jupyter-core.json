@@ -1,0 +1,10 @@
+{
+  "id": "jupyter-core",
+  "repo": "jupyter/jupyter_core",
+  "name": "jupyter_core",
+  "tag": "v5.7.2",
+  "commit": "18cc67e2f32d32ae3cebc6725251a597a4971851",
+  "roots": [
+    "."
+  ]
+}

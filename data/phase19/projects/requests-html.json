@@ -1,0 +1,10 @@
+{
+  "id": "requests-html",
+  "repo": "psf/requests-html",
+  "name": "requests-html",
+  "tag": "v0.10.0",
+  "commit": "c561e9bc6914fefad65a803d11b55d301b2c8b3f",
+  "roots": [
+    "."
+  ]
+}

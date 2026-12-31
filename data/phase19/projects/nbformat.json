@@ -1,0 +1,10 @@
+{
+  "id": "nbformat",
+  "repo": "jupyter/nbformat",
+  "name": "nbformat",
+  "tag": "v5.10.4",
+  "commit": "60b6151fedcbdc9f137fb2d223eeb10c935a8378",
+  "roots": [
+    "."
+  ]
+}

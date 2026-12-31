@@ -1,0 +1,142 @@
+{
+  "bandit": {
+    "name": "bandit",
+    "version": "1.8.0",
+    "filename": "bandit-1.8.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/24/6b/a9f0574d05d63e7d8125cd02a52732adb6720a9b9f13c921386cb9cdb53e/bandit-1.8.0-py3-none-any.whl",
+    "sha256": "b1a61d829c0968aed625381e426aa378904b996529d048f8d908fa28f6b13e38"
+  },
+  "check-manifest": {
+    "name": "check-manifest",
+    "version": "0.50",
+    "filename": "check_manifest-0.50-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/71/55/92207fa9b92ac2ade5593b1280f804f2590a680b7fe96775eb26074eec6b/check_manifest-0.50-py3-none-any.whl",
+    "sha256": "6ab3e3aa72a008da3314b432f4c768c9647b4d6d8032f9e1a4672a572118e48c"
+  },
+  "datasette": {
+    "name": "datasette",
+    "version": "0.65.1",
+    "filename": "datasette-0.65.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/08/f7/fc15b9ddc7a2cafe546f0e2696d71940d7604a128e2f903e98238c3435f7/datasette-0.65.1-py3-none-any.whl",
+    "sha256": "ba7adf717ddcc24a2a8ac57890fffd384a2ebb909b342e4f731ba09eba764305"
+  },
+  "jupyter-client": {
+    "name": "jupyter-client",
+    "version": "8.6.3",
+    "filename": "jupyter_client-8.6.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/11/85/b0394e0b6fcccd2c1eeefc230978a6f8cb0c5df1e4cd3e7625735a0d7d1e/jupyter_client-8.6.3-py3-none-any.whl",
+    "sha256": "e8a19cc986cc45905ac3362915f410f3af85424b4c0905e94fa5f2cb08e8f23f"
+  },
+  "jupyter-core": {
+    "name": "jupyter-core",
+    "version": "5.7.2",
+    "filename": "jupyter_core-5.7.2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c9/fb/108ecd1fe961941959ad0ee4e12ee7b8b1477247f30b1fdfd83ceaf017f0/jupyter_core-5.7.2-py3-none-any.whl",
+    "sha256": "4f7315d2f6b4bcf2e3e7cb6e46772eba760ae459cd1f59d29eb57b0a01bd7409"
+  },
+  "nbconvert": {
+    "name": "nbconvert",
+    "version": "7.16.4",
+    "filename": "nbconvert-7.16.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/b8/bb/bb5b6a515d1584aa2fd89965b11db6632e4bdc69495a52374bcc36e56cfa/nbconvert-7.16.4-py3-none-any.whl",
+    "sha256": "05873c620fe520b6322bf8a5ad562692343fe3452abda5765c7a34b7d1aa3eb3"
+  },
+  "nbformat": {
+    "name": "nbformat",
+    "version": "5.10.4",
+    "filename": "nbformat-5.10.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/a9/82/0340caa499416c78e5d8f5f05947ae4bc3cba53c9f038ab6e9ed964e22f1/nbformat-5.10.4-py3-none-any.whl",
+    "sha256": "3b48d6c8fbca4b299bf3982ea7db1af21580e4fec269ad087b9e81588891200b"
+  },
+  "pip-tools": {
+    "name": "pip-tools",
+    "version": "7.4.1",
+    "filename": "pip_tools-7.4.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/0d/dc/38f4ce065e92c66f058ea7a368a9c5de4e702272b479c0992059f7693941/pip_tools-7.4.1-py3-none-any.whl",
+    "sha256": "4c690e5fbae2f21e87843e89c26191f0d9454f362d8acdbd695716493ec8b3a9"
+  },
+  "pluggy": {
+    "name": "pluggy",
+    "version": "1.5.0",
+    "filename": "pluggy-1.5.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/88/5f/e351af9a41f866ac3f1fac4ca0613908d9a41741cfcf2228f4ad853b697d/pluggy-1.5.0-py3-none-any.whl",
+    "sha256": "44e1ad92c8ca002de6377e165f3e0f1be63266ab4d554740532335b9d75ea669"
+  },
+  "pycodestyle": {
+    "name": "pycodestyle",
+    "version": "2.12.1",
+    "filename": "pycodestyle-2.12.1-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/3a/d8/a211b3f85e99a0daa2ddec96c949cac6824bd305b040571b82a03dd62636/pycodestyle-2.12.1-py2.py3-none-any.whl",
+    "sha256": "46f0fb92069a7c28ab7bb558f05bfc0110dac69a0cd23c61ea0040283a9d78b3"
+  },
+  "pydocstyle": {
+    "name": "pydocstyle",
+    "version": "6.3.0",
+    "filename": "pydocstyle-6.3.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/36/ea/99ddefac41971acad68f14114f38261c1f27dac0b3ec529824ebc739bdaa/pydocstyle-6.3.0-py3-none-any.whl",
+    "sha256": "118762d452a49d6b05e194ef344a55822987a462831ade91ec5c06fd2169d019"
+  },
+  "pyflakes": {
+    "name": "pyflakes",
+    "version": "3.2.0",
+    "filename": "pyflakes-3.2.0-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d4/d7/f1b7db88d8e4417c5d47adad627a93547f44bdc9028372dbd2313f34a855/pyflakes-3.2.0-py2.py3-none-any.whl",
+    "sha256": "84b5be138a2dfbb40689ca07e2152deb896a65c3a3e24c251c5c62489568074a"
+  },
+  "pyperf": {
+    "name": "pyperf",
+    "version": "2.8.1",
+    "filename": "pyperf-2.8.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/33/63/e99f5b8034ad4c9fc2d305c3ad96cf68f893c03f0880c17a2694067791c2/pyperf-2.8.1-py3-none-any.whl",
+    "sha256": "12a974a800a96568575be51d229b88e6b14197d02440afd98e908d80a42a1a44"
+  },
+  "pytest-xdist": {
+    "name": "pytest-xdist",
+    "version": "3.6.1",
+    "filename": "pytest_xdist-3.6.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/6d/82/1d96bf03ee4c0fdc3c0cbe61470070e659ca78dc0086fb88b66c185e2449/pytest_xdist-3.6.1-py3-none-any.whl",
+    "sha256": "9ed4adfb68a016610848639bb7e02c9352d5d9f03d04809919e2dafc3be4cca7"
+  },
+  "readme-renderer": {
+    "name": "readme-renderer",
+    "version": "44.0",
+    "filename": "readme_renderer-44.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/e1/67/921ec3024056483db83953ae8e48079ad62b92db7880013ca77632921dd0/readme_renderer-44.0-py3-none-any.whl",
+    "sha256": "2fbca89b81a08526aadf1357a8c2ae889ec05fb03f5da67f9769c9a592166151"
+  },
+  "requests-html": {
+    "name": "requests-html",
+    "version": "0.10.0",
+    "filename": "requests_html-0.10.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/24/bc/a4380f09bab3a776182578ce6b2771e57259d0d4dbce178205779abdc347/requests_html-0.10.0-py3-none-any.whl",
+    "sha256": "cb8a78cf829c4eca9d6233f28524f65dd2bfaafb4bdbbc407f0a0b8f487df6e2"
+  },
+  "rich": {
+    "name": "rich",
+    "version": "13.9.4",
+    "filename": "rich-13.9.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/19/71/39c7c0d87f8d4e6c020a393182060eaefeeae6c01dab6a84ec346f2567df/rich-13.9.4-py3-none-any.whl",
+    "sha256": "6049d5e6ec054bf2779ab3358186963bac2ea89175919d699e378b99738c2a90"
+  },
+  "sqlite-utils": {
+    "name": "sqlite-utils",
+    "version": "3.38",
+    "filename": "sqlite_utils-3.38-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/4d/eb/f8e8e827805f810838efff3311cccd2601238c5fa3fc35c1f878709e161b/sqlite_utils-3.38-py3-none-any.whl",
+    "sha256": "8a27441015c3b2ef475f555861f7a2592f73bc60d247af9803a11b65fc605bf9"
+  },
+  "textual": {
+    "name": "textual",
+    "version": "0.89.1",
+    "filename": "textual-0.89.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/8e/02/650adf160774a43c206011d23283d568d2dbcd43cf7b40dff0a880885b47/textual-0.89.1-py3-none-any.whl",
+    "sha256": "0a5d214df6e951b4a2c421e13d0b608482882471c1e34ea74a3631adede8054f"
+  },
+  "tqdm": {
+    "name": "tqdm",
+    "version": "4.67.1",
+    "filename": "tqdm-4.67.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d0/30/dc54f88dd4a2b5dc8a0279bdd7270e735851848b762aeb1c1184ed1f6b14/tqdm-4.67.1-py3-none-any.whl",
+    "sha256": "26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2"
+  }
+}

@@ -65,21 +65,9 @@ def main_guard(stmt):
 
 
 def scripts(raw):
-    try:
-        table = tomllib.loads(raw.decode()).get('project', {})
-        for section in ('scripts', 'gui-scripts', 'entry-points'):
-            groups = table.get(section, {})
-            for group in groups.values() if section == 'entry-points' else [groups]:
-                for name, value in group.items():
-                    if (
-                        isinstance(value, str)
-                        and re.fullmatch(r'[\w.]+:\w+', value)
-                        and re.fullmatch(r'[\w.-]{1,100}', name)
-                    ):
-                        mod, fn = value.split(':')
-                        yield (section, name, mod.replace('.', '/') + '.py', fn)
-    except (ValueError, AttributeError, RecursionError):
-        return
+    from .review_access import declarations, KINDS
+    for group,name,module_name,attr in sorted(declarations("pyproject.toml",raw)[0]):
+        yield KINDS.get(group,"entry-points"),name,module_name.replace(".","/")+".py",attr
 
 
 def exports(units, selected, roots):

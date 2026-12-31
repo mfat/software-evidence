@@ -18,6 +18,8 @@ See [Phase 14](PHASE14.md) for recovery lines, possible providers, inherited han
 
 [Phase 16](PHASE16.md) adds an optional Jedi worker for factory calls, framework entries and standard-library metadata operations. Install the trusted tools with `python3 -m pip install --only-binary=:all: -r requirements-python-analysis.txt`. Check the reader for inference status and omitted combinations. Replay with matching versions.
 
+[Phase 19](PHASE19.md) labels source evidence for inferred Python entries. To compare a replayed report to a locally supplied release wheel, use `python3 -m tools.python_wheel SITE/ID/report.json WHEEL --name NAME --version VERSION --sha256 SHA256`. For qualified calls between pinned distributions use `python3 -m tools.python_external_access SITE PINS.json WHEEL_DIRECTORY`. These optional checks do not install packages or establish runtime execution.
+
 [Phase 18](PHASE18.md) uses LibCST from requirements-python-analysis.txt for qualified Python operation sites. Typed API candidates are inferred review starts. To corroborate existing local call pairs after replay, install requirements-python-corroboration.txt in the trusted analysis environment and run `python3 -m tools.python_corroborate SITE CLONES`. The output is separate from the graph and contains report-local function and call indices.
 
 [Phase 17](PHASE17.md) compares static providers and probes runtime and GUI evidence separately. The comparison tools remain experimental.

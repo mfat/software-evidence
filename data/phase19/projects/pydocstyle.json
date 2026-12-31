@@ -1,0 +1,10 @@
+{
+  "id": "pydocstyle",
+  "repo": "PyCQA/pydocstyle",
+  "name": "pydocstyle",
+  "tag": "6.3.0",
+  "commit": "07f6707e2c5612960347f7c00125620457f490a7",
+  "roots": [
+    "."
+  ]
+}

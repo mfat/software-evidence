@@ -1,0 +1,10 @@
+{
+  "id": "bandit",
+  "repo": "PyCQA/bandit",
+  "name": "bandit",
+  "tag": "1.8.0",
+  "commit": "8fd258abbac759d62863779f946d6a88e8eabb0f",
+  "roots": [
+    "."
+  ]
+}

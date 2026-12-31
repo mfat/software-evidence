@@ -200,6 +200,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Implementation, benchmarks and replay](PHASE18.md) cover prior exclusions, LibCST operation discovery, optional Pyan3 checks, framework callbacks, typed candidates, source controls and external scoring. Licensed evaluations remain pending. Prioritize independent review of candidate starts before widening them.
 
+### Phase 19 · External access to Python definitions
+
+[Implementation and fresh measurements](PHASE19.md) distinguish source layout and registration hints from matching wheel files, published targets and qualified consumer calls. Use importlib.metadata on explicitly supplied metadata only. Preserve unconfirmed starts for review. Improve nested distribution boundaries and argument guards next.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

@@ -1,0 +1,10 @@
+{
+  "id": "readme-renderer",
+  "repo": "pypa/readme_renderer",
+  "name": "readme_renderer",
+  "tag": "44.0",
+  "commit": "1d0497c37a6033d791c74e800590dcd0d34f6e08",
+  "roots": [
+    "."
+  ]
+}

@@ -1,0 +1,571 @@
+{
+  "bandit": {
+    "common": 333,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 102,
+      "main guard": 86
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Flask decorator": 1,
+      "documented API candidate": 105,
+      "main guard": 5
+    },
+    "links": []
+  },
+  "check-manifest": {
+    "common": 118,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 27,
+      "entry-points": 25,
+      "framework override": 9,
+      "main guard": 25,
+      "scripts": 25
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 33,
+      "entry-points": 1,
+      "framework override": 10,
+      "main guard": 1,
+      "scripts": 1
+    },
+    "links": []
+  },
+  "datasette": {
+    "common": 88,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 36,
+      "public API": 30,
+      "registration": 3
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Click decorator": 1,
+      "declared public API": 2,
+      "documented API candidate": 51,
+      "main guard": 2,
+      "public API": 382,
+      "registration": 1
+    },
+    "links": []
+  },
+  "jupyter-client": {
+    "common": 148,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 20,
+      "documented API candidate": 74,
+      "framework override": 3,
+      "public API": 14,
+      "scheduled callback": 3,
+      "server handler": 4,
+      "typed API candidate": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 9,
+      "documented API candidate": 240,
+      "framework override": 3,
+      "main guard": 2,
+      "public API": 40,
+      "scheduled callback": 4,
+      "server handler": 1,
+      "typed API candidate": 24
+    },
+    "links": []
+  },
+  "jupyter-core": {
+    "common": 67,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 56,
+      "main guard": 19,
+      "scripts": 19,
+      "typed API candidate": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 41,
+      "main guard": 5,
+      "public API": 5,
+      "registration": 1,
+      "scheduled callback": 1,
+      "typed API candidate": 1
+    },
+    "links": []
+  },
+  "nbconvert": {
+    "common": 132,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 5,
+      "documented API candidate": 82,
+      "public API": 68
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 30,
+      "documented API candidate": 106,
+      "main guard": 1,
+      "public API": 167,
+      "registration": 1,
+      "server handler": 1
+    },
+    "links": []
+  },
+  "nbformat": {
+    "common": 22,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 4,
+      "documented API candidate": 6,
+      "public API": 3
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 21,
+      "documented API candidate": 139,
+      "main guard": 1,
+      "public API": 66
+    },
+    "links": []
+  },
+  "pip-tools": {
+    "common": 53,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 45,
+      "public API": 13,
+      "typed API candidate": 20
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Click decorator": 1,
+      "documented API candidate": 60,
+      "main guard": 1,
+      "public API": 26,
+      "typed API candidate": 37
+    },
+    "links": []
+  },
+  "pluggy": {
+    "common": 0,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {},
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "main guard": 1,
+      "public API": 42,
+      "scripts": 1
+    },
+    "links": []
+  },
+  "pycodestyle": {
+    "common": 14,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 8,
+      "main guard": 6,
+      "scripts": 6
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 73,
+      "main guard": 3
+    },
+    "links": []
+  },
+  "pydocstyle": {
+    "common": 41,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 16,
+      "documented API candidate": 14,
+      "main guard": 16,
+      "public API": 24,
+      "scripts": 16
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 2,
+      "documented API candidate": 17,
+      "main guard": 1,
+      "public API": 61
+    },
+    "links": []
+  },
+  "pyflakes": {
+    "common": 9,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 4,
+      "main guard": 4
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 5,
+      "documented API candidate": 18,
+      "main guard": 1
+    },
+    "links": []
+  },
+  "pyperf": {
+    "common": 56,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "framework override": 1,
+      "main guard": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "framework override": 2,
+      "main guard": 5
+    },
+    "links": []
+  },
+  "pytest-xdist": {
+    "common": 48,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 2,
+      "typed API candidate": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 74,
+      "public API": 68,
+      "typed API candidate": 100
+    },
+    "links": []
+  },
+  "readme-renderer": {
+    "common": 2,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "main guard": 2
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 1,
+      "main guard": 1,
+      "typed API candidate": 4
+    },
+    "links": []
+  },
+  "requests-html": {
+    "common": 7,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 1
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 21,
+      "typed API candidate": 1
+    },
+    "links": []
+  },
+  "rich": {
+    "common": 61,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 1,
+      "documented API candidate": 11,
+      "main guard": 4,
+      "scheduled callback": 2
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 6,
+      "documented API candidate": 341,
+      "framework override": 3,
+      "main guard": 263,
+      "registered callback": 1,
+      "scheduled callback": 1,
+      "typed API candidate": 43
+    },
+    "links": []
+  },
+  "sqlite-utils": {
+    "common": 23,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 17,
+      "public API": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Click decorator": 1,
+      "documented API candidate": 154,
+      "main guard": 1,
+      "public API": 43,
+      "typed API candidate": 5
+    },
+    "links": []
+  },
+  "textual": {
+    "common": 106,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 34,
+      "framework override": 2,
+      "public API": 2,
+      "registration": 15,
+      "scheduled callback": 1,
+      "typed API candidate": 9
+    },
+    "jedi": {
+      "linked": 2,
+      "omitted": 0,
+      "queries": 1,
+      "status": "ready"
+    },
+    "entries": {
+      "declared public API": 2,
+      "documented API candidate": 829,
+      "framework override": 4,
+      "main guard": 333,
+      "public API": 227,
+      "registration": 4,
+      "scheduled callback": 6,
+      "typed API candidate": 97
+    },
+    "links": [
+      [
+        "src/textual/css/_help_text.py",
+        183,
+        "dynamic",
+        "src/textual/css/_help_text.py",
+        41,
+        "ContextSpecificBullets.get_by_context"
+      ],
+      [
+        "src/textual/css/_help_text.py",
+        205,
+        "dynamic",
+        "src/textual/css/_help_text.py",
+        41,
+        "ContextSpecificBullets.get_by_context"
+      ]
+    ]
+  },
+  "tqdm": {
+    "common": 42,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 13,
+      "main guard": 6,
+      "public API": 13,
+      "scripts": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 21,
+      "documented API candidate": 7,
+      "framework override": 1,
+      "main guard": 17,
+      "public API": 150,
+      "scheduled callback": 1
+    },
+    "links": []
+  }
+}

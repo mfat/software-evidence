@@ -1,0 +1,10 @@
+{
+  "id": "pluggy",
+  "repo": "pytest-dev/pluggy",
+  "name": "pluggy",
+  "tag": "1.5.0",
+  "commit": "f8aa4a009716a7994f2f6c1947d9fa69feccbdd5",
+  "roots": [
+    "."
+  ]
+}

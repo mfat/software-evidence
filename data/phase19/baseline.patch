@@ -1,0 +1,14 @@
+diff --git a/portal/review_scan.py b/portal/review_scan.py
+index 02789a5..76629b7 100644
+--- a/portal/review_scan.py
++++ b/portal/review_scan.py
+@@ -710,7 +710,8 @@ def scan(root, report, contracts=()):
+             facts[key].extend([unit.path, *row] for row in getattr(unit, key))
+         facts['imports'].extend(
+             [unit.path, *row]
+-            for row in sorted({v for table in unit.imports.values() for v in table.values()})
++            for row in sorted({v for table in unit.imports.values() for v in table.values()},
++                              key=lambda item: (item[0], item[1], item[2] or "", item[3]))
+         )
+         for fn in unit.functions:
+             fn['columns'] = [

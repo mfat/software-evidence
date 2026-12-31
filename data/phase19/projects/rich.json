@@ -1,0 +1,10 @@
+{
+  "id": "rich",
+  "repo": "Textualize/rich",
+  "name": "rich",
+  "tag": "v13.9.4",
+  "commit": "43d3b04725ab9731727fb1126e35980c62f32377",
+  "roots": [
+    "."
+  ]
+}

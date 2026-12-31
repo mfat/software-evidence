@@ -1,0 +1,10 @@
+{
+  "id": "datasette",
+  "repo": "simonw/datasette",
+  "name": "datasette",
+  "tag": "0.65.1",
+  "commit": "b9bcd6b6aefe77539abf10c073c1f6666f464e01",
+  "roots": [
+    "."
+  ]
+}

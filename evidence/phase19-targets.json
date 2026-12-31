@@ -1,0 +1,934 @@
+{
+ "bandit": {
+  "commit": "8fd258abbac759d62863779f946d6a88e8eabb0f",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "b1a61d829c0968aed625381e426aa378904b996529d048f8d908fa28f6b13e38",
+  "omitted": 0,
+  "counts": {
+   "definition": 54
+  },
+  "targets": [
+   [
+    "bandit.blacklists",
+    "calls",
+    "bandit.blacklists.calls",
+    "gen_blacklist",
+    "definition",
+    0
+   ],
+   [
+    "bandit.blacklists",
+    "imports",
+    "bandit.blacklists.imports",
+    "gen_blacklist",
+    "definition",
+    1
+   ],
+   [
+    "bandit.formatters",
+    "csv",
+    "bandit.formatters.csv",
+    "report",
+    "definition",
+    156
+   ],
+   [
+    "bandit.formatters",
+    "custom",
+    "bandit.formatters.custom",
+    "report",
+    "definition",
+    158
+   ],
+   [
+    "bandit.formatters",
+    "html",
+    "bandit.formatters.html",
+    "report",
+    "definition",
+    160
+   ],
+   [
+    "bandit.formatters",
+    "json",
+    "bandit.formatters.json",
+    "report",
+    "definition",
+    161
+   ],
+   [
+    "bandit.formatters",
+    "sarif",
+    "bandit.formatters.sarif",
+    "report",
+    "definition",
+    162
+   ],
+   [
+    "bandit.formatters",
+    "screen",
+    "bandit.formatters.screen",
+    "report",
+    "definition",
+    177
+   ],
+   [
+    "bandit.formatters",
+    "txt",
+    "bandit.formatters.text",
+    "report",
+    "definition",
+    182
+   ],
+   [
+    "bandit.formatters",
+    "xml",
+    "bandit.formatters.xml",
+    "report",
+    "definition",
+    184
+   ],
+   [
+    "bandit.formatters",
+    "yaml",
+    "bandit.formatters.yaml",
+    "report",
+    "definition",
+    185
+   ],
+   [
+    "bandit.plugins",
+    "any_other_function_with_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "any_other_function_with_shell_equals_true",
+    "definition",
+    221
+   ],
+   [
+    "bandit.plugins",
+    "assert_used",
+    "bandit.plugins.asserts",
+    "assert_used",
+    "definition",
+    188
+   ],
+   [
+    "bandit.plugins",
+    "django_extra_used",
+    "bandit.plugins.django_sql_injection",
+    "django_extra_used",
+    "definition",
+    191
+   ],
+   [
+    "bandit.plugins",
+    "django_mark_safe",
+    "bandit.plugins.django_xss",
+    "django_mark_safe",
+    "definition",
+    200
+   ],
+   [
+    "bandit.plugins",
+    "django_rawsql_used",
+    "bandit.plugins.django_sql_injection",
+    "django_rawsql_used",
+    "definition",
+    192
+   ],
+   [
+    "bandit.plugins",
+    "exec_used",
+    "bandit.plugins.exec",
+    "exec_used",
+    "definition",
+    202
+   ],
+   [
+    "bandit.plugins",
+    "flask_debug_true",
+    "bandit.plugins.app_debug",
+    "flask_debug_true",
+    "definition",
+    186
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_bind_all_interfaces",
+    "bandit.plugins.general_bind_all_interfaces",
+    "hardcoded_bind_all_interfaces",
+    "definition",
+    205
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_default",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_default",
+    "definition",
+    209
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_funcarg",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_funcarg",
+    "definition",
+    208
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_password_string",
+    "bandit.plugins.general_hardcoded_password",
+    "hardcoded_password_string",
+    "definition",
+    207
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_sql_expressions",
+    "bandit.plugins.injection_sql",
+    "hardcoded_sql_expressions",
+    "definition",
+    227
+   ],
+   [
+    "bandit.plugins",
+    "hardcoded_tmp_directory",
+    "bandit.plugins.general_hardcoded_tmp",
+    "hardcoded_tmp_directory",
+    "definition",
+    211
+   ],
+   [
+    "bandit.plugins",
+    "hashlib_insecure_functions",
+    "bandit.plugins.hashlib_insecure_functions",
+    "hashlib",
+    "definition",
+    214
+   ],
+   [
+    "bandit.plugins",
+    "jinja2_autoescape_false",
+    "bandit.plugins.jinja2_templates",
+    "jinja2_autoescape_false",
+    "definition",
+    234
+   ],
+   [
+    "bandit.plugins",
+    "linux_commands_wildcard_injection",
+    "bandit.plugins.injection_wildcard",
+    "linux_commands_wildcard_injection",
+    "definition",
+    228
+   ],
+   [
+    "bandit.plugins",
+    "logging_config_insecure_listen",
+    "bandit.plugins.logging_config_insecure_listen",
+    "logging_config_insecure_listen",
+    "definition",
+    235
+   ],
+   [
+    "bandit.plugins",
+    "paramiko_calls",
+    "bandit.plugins.injection_paramiko",
+    "paramiko_calls",
+    "definition",
+    215
+   ],
+   [
+    "bandit.plugins",
+    "pytorch_load_save",
+    "bandit.plugins.pytorch_load_save",
+    "pytorch_load_save",
+    "definition",
+    237
+   ],
+   [
+    "bandit.plugins",
+    "request_with_no_cert_validation",
+    "bandit.plugins.crypto_request_no_cert_validation",
+    "request_with_no_cert_validation",
+    "definition",
+    189
+   ],
+   [
+    "bandit.plugins",
+    "request_without_timeout",
+    "bandit.plugins.request_without_timeout",
+    "request_without_timeout",
+    "definition",
+    238
+   ],
+   [
+    "bandit.plugins",
+    "set_bad_file_permissions",
+    "bandit.plugins.general_bad_file_permissions",
+    "set_bad_file_permissions",
+    "definition",
+    204
+   ],
+   [
+    "bandit.plugins",
+    "snmp_insecure_version",
+    "bandit.plugins.snmp_security_check",
+    "snmp_insecure_version_check",
+    "definition",
+    239
+   ],
+   [
+    "bandit.plugins",
+    "snmp_weak_cryptography",
+    "bandit.plugins.snmp_security_check",
+    "snmp_crypto_check",
+    "definition",
+    240
+   ],
+   [
+    "bandit.plugins",
+    "ssh_no_host_key_verification",
+    "bandit.plugins.ssh_no_host_key_verification",
+    "ssh_no_host_key_verification",
+    "definition",
+    241
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_bad_defaults",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_bad_defaults",
+    "definition",
+    232
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_bad_version",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_bad_version",
+    "definition",
+    231
+   ],
+   [
+    "bandit.plugins",
+    "ssl_with_no_version",
+    "bandit.plugins.insecure_ssl_tls",
+    "ssl_with_no_version",
+    "definition",
+    233
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_a_shell",
+    "bandit.plugins.injection_shell",
+    "start_process_with_a_shell",
+    "definition",
+    222
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_no_shell",
+    "bandit.plugins.injection_shell",
+    "start_process_with_no_shell",
+    "definition",
+    223
+   ],
+   [
+    "bandit.plugins",
+    "start_process_with_partial_path",
+    "bandit.plugins.injection_shell",
+    "start_process_with_partial_path",
+    "definition",
+    224
+   ],
+   [
+    "bandit.plugins",
+    "subprocess_popen_with_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "subprocess_popen_with_shell_equals_true",
+    "definition",
+    219
+   ],
+   [
+    "bandit.plugins",
+    "subprocess_without_shell_equals_true",
+    "bandit.plugins.injection_shell",
+    "subprocess_without_shell_equals_true",
+    "definition",
+    220
+   ],
+   [
+    "bandit.plugins",
+    "tarfile_unsafe_members",
+    "bandit.plugins.tarfile_unsafe_members",
+    "tarfile_unsafe_members",
+    "definition",
+    245
+   ],
+   [
+    "bandit.plugins",
+    "trojansource",
+    "bandit.plugins.trojansource",
+    "trojansource",
+    "definition",
+    246
+   ],
+   [
+    "bandit.plugins",
+    "try_except_continue",
+    "bandit.plugins.try_except_continue",
+    "try_except_continue",
+    "definition",
+    248
+   ],
+   [
+    "bandit.plugins",
+    "try_except_pass",
+    "bandit.plugins.try_except_pass",
+    "try_except_pass",
+    "definition",
+    250
+   ],
+   [
+    "bandit.plugins",
+    "use_of_mako_templates",
+    "bandit.plugins.mako_templates",
+    "use_of_mako_templates",
+    "definition",
+    236
+   ],
+   [
+    "bandit.plugins",
+    "weak_cryptographic_key",
+    "bandit.plugins.weak_cryptographic_key",
+    "weak_cryptographic_key",
+    "definition",
+    255
+   ],
+   [
+    "bandit.plugins",
+    "yaml_load",
+    "bandit.plugins.yaml_load",
+    "yaml_load",
+    "definition",
+    256
+   ],
+   [
+    "console_scripts",
+    "bandit",
+    "bandit.cli.main",
+    "main",
+    "definition",
+    18
+   ],
+   [
+    "console_scripts",
+    "bandit-baseline",
+    "bandit.cli.baseline",
+    "main",
+    "definition",
+    3
+   ],
+   [
+    "console_scripts",
+    "bandit-config-generator",
+    "bandit.cli.config_generator",
+    "main",
+    "definition",
+    10
+   ]
+  ]
+ },
+ "check-manifest": {
+  "commit": "b3fb3e3c5aacdd62bb574fc849352b8363b31b0b",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "6ab3e3aa72a008da3314b432f4c768c9647b4d6d8032f9e1a4672a572118e48c",
+  "omitted": 0,
+  "counts": {
+   "definition": 2
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "check-manifest",
+    "check_manifest",
+    "main",
+    "definition",
+    68
+   ],
+   [
+    "zest.releaser.prereleaser.before",
+    "check-manifest",
+    "check_manifest",
+    "zest_releaser_check",
+    "definition",
+    69
+   ]
+  ]
+ },
+ "datasette": {
+  "commit": "b9bcd6b6aefe77539abf10c073c1f6666f464e01",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "ba7adf717ddcc24a2a8ac57890fffd384a2ebb909b342e4f731ba09eba764305",
+  "omitted": 0,
+  "counts": {
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "datasette",
+    "datasette.cli",
+    "cli",
+    "definition",
+    80
+   ]
+  ]
+ },
+ "jupyter-client": {
+  "commit": "3b1a9fe4014fb91e97e06682ca2cc3627760d7dd",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "e8a19cc986cc45905ac3362915f410f3af85424b4c0905e94fa5f2cb08e8f23f",
+  "omitted": 0,
+  "counts": {
+   "unresolved": 4
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "jupyter-kernel",
+    "jupyter_client.kernelapp",
+    "main",
+    "unresolved",
+    null
+   ],
+   [
+    "console_scripts",
+    "jupyter-kernelspec",
+    "jupyter_client.kernelspecapp",
+    "KernelSpecApp.launch_instance",
+    "unresolved",
+    null
+   ],
+   [
+    "console_scripts",
+    "jupyter-run",
+    "jupyter_client.runapp",
+    "RunApp.launch_instance",
+    "unresolved",
+    null
+   ],
+   [
+    "jupyter_client.kernel_provisioners",
+    "local-provisioner",
+    "jupyter_client.provisioning",
+    "LocalProvisioner",
+    "unresolved",
+    null
+   ]
+  ]
+ },
+ "jupyter-core": {
+  "commit": "18cc67e2f32d32ae3cebc6725251a597a4971851",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "4f7315d2f6b4bcf2e3e7cb6e46772eba760ae459cd1f59d29eb57b0a01bd7409",
+  "omitted": 0,
+  "counts": {
+   "definition": 2,
+   "unresolved": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "jupyter",
+    "jupyter_core.command",
+    "main",
+    "definition",
+    31
+   ],
+   [
+    "console_scripts",
+    "jupyter-migrate",
+    "jupyter_core.migrate",
+    "main",
+    "unresolved",
+    null
+   ],
+   [
+    "console_scripts",
+    "jupyter-troubleshoot",
+    "jupyter_core.troubleshoot",
+    "main",
+    "definition",
+    74
+   ]
+  ]
+ },
+ "nbconvert": {
+  "commit": "d6dc8a57adb1c2ac17090c6382f011eb682d1261",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "05873c620fe520b6322bf8a5ad562692343fe3452abda5765c7a34b7d1aa3eb3",
+  "omitted": 0,
+  "counts": {
+   "unresolved": 16
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "jupyter-dejavu",
+    "nbconvert.nbconvertapp",
+    "dejavu_main",
+    "unresolved",
+    null
+   ],
+   [
+    "console_scripts",
+    "jupyter-nbconvert",
+    "nbconvert.nbconvertapp",
+    "main",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "asciidoc",
+    "nbconvert.exporters",
+    "ASCIIDocExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "custom",
+    "nbconvert.exporters",
+    "TemplateExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "html",
+    "nbconvert.exporters",
+    "HTMLExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "latex",
+    "nbconvert.exporters",
+    "LatexExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "markdown",
+    "nbconvert.exporters",
+    "MarkdownExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "notebook",
+    "nbconvert.exporters",
+    "NotebookExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "pdf",
+    "nbconvert.exporters",
+    "PDFExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "python",
+    "nbconvert.exporters",
+    "PythonExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "qtpdf",
+    "nbconvert.exporters",
+    "QtPDFExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "qtpng",
+    "nbconvert.exporters",
+    "QtPNGExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "rst",
+    "nbconvert.exporters",
+    "RSTExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "script",
+    "nbconvert.exporters",
+    "ScriptExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "slides",
+    "nbconvert.exporters",
+    "SlidesExporter",
+    "unresolved",
+    null
+   ],
+   [
+    "nbconvert.exporters",
+    "webpdf",
+    "nbconvert.exporters",
+    "WebPDFExporter",
+    "unresolved",
+    null
+   ]
+  ]
+ },
+ "nbformat": {
+  "commit": "60b6151fedcbdc9f137fb2d223eeb10c935a8378",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "3b48d6c8fbca4b299bf3982ea7db1af21580e4fec269ad087b9e81588891200b",
+  "omitted": 0,
+  "counts": {
+   "unresolved": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "jupyter-trust",
+    "nbformat.sign",
+    "TrustNotebookApp.launch_instance",
+    "unresolved",
+    null
+   ]
+  ]
+ },
+ "pip-tools": {
+  "commit": "60ebdf5d1625cb63d0b94326035e0aa209659f4d",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "4c690e5fbae2f21e87843e89c26191f0d9454f362d8acdbd695716493ec8b3a9",
+  "omitted": 0,
+  "counts": {
+   "no unique identical source": 2
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "pip-compile",
+    "piptools.scripts.compile",
+    "cli",
+    "no unique identical source",
+    null
+   ],
+   [
+    "console_scripts",
+    "pip-sync",
+    "piptools.scripts.sync",
+    "cli",
+    "no unique identical source",
+    null
+   ]
+  ]
+ },
+ "pluggy": {
+  "commit": "f8aa4a009716a7994f2f6c1947d9fa69feccbdd5",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "44e1ad92c8ca002de6377e165f3e0f1be63266ab4d554740532335b9d75ea669",
+  "omitted": 0,
+  "counts": {},
+  "targets": []
+ },
+ "pycodestyle": {
+  "commit": "5cff01b3a8ea81961483b7ff885df66db6b44e4e",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "46f0fb92069a7c28ab7bb558f05bfc0110dac69a0cd23c61ea0040283a9d78b3",
+  "omitted": 0,
+  "counts": {
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "pycodestyle",
+    "pycodestyle",
+    "_main",
+    "definition",
+    87
+   ]
+  ]
+ },
+ "pydocstyle": {
+  "commit": "07f6707e2c5612960347f7c00125620457f490a7",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "118762d452a49d6b05e194ef344a55822987a462831ade91ec5c06fd2169d019",
+  "omitted": 0,
+  "counts": {
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "pydocstyle",
+    "pydocstyle.cli",
+    "main",
+    "definition",
+    48
+   ]
+  ]
+ },
+ "pyflakes": {
+  "commit": "881ed2f00255cb247577adad59d4f05122a5f87a",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "84b5be138a2dfbb40689ca07e2152deb896a65c3a3e24c251c5c62489568074a",
+  "omitted": 0,
+  "counts": {
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "pyflakes",
+    "pyflakes.api",
+    "main",
+    "definition",
+    8
+   ]
+  ]
+ },
+ "pyperf": {
+  "commit": "c58426688e1a28b2519695a3869b98dc51f3a69d",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "12a974a800a96568575be51d229b88e6b14197d02440afd98e908d80a42a1a44",
+  "omitted": 0,
+  "counts": {
+   "class declaration": 2,
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "pyperf",
+    "pyperf.__main__",
+    "main",
+    "definition",
+    55
+   ],
+   [
+    "pyperf.hook",
+    "_test_hook",
+    "pyperf._hooks",
+    "_test_hook",
+    "class declaration",
+    null
+   ],
+   [
+    "pyperf.hook",
+    "pystats",
+    "pyperf._hooks",
+    "pystats",
+    "class declaration",
+    null
+   ]
+  ]
+ },
+ "pytest-xdist": {
+  "commit": "4dd2978031eaf7017c84a1cc77667379a2b11c64",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "9ed4adfb68a016610848639bb7e02c9352d5d9f03d04809919e2dafc3be4cca7",
+  "omitted": 2,
+  "counts": {},
+  "targets": []
+ },
+ "readme-renderer": {
+  "commit": "1d0497c37a6033d791c74e800590dcd0d34f6e08",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "2fbca89b81a08526aadf1357a8c2ae889ec05fb03f5da67f9769c9a592166151",
+  "omitted": 0,
+  "counts": {},
+  "targets": []
+ },
+ "requests-html": {
+  "commit": "c561e9bc6914fefad65a803d11b55d301b2c8b3f",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "cb8a78cf829c4eca9d6233f28524f65dd2bfaafb4bdbbc407f0a0b8f487df6e2",
+  "omitted": 0,
+  "counts": {},
+  "targets": []
+ },
+ "rich": {
+  "commit": "43d3b04725ab9731727fb1126e35980c62f32377",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "6049d5e6ec054bf2779ab3358186963bac2ea89175919d699e378b99738c2a90",
+  "omitted": 0,
+  "counts": {},
+  "targets": []
+ },
+ "sqlite-utils": {
+  "commit": "9d7da0606e98713896bbc9fc885a5b0cd54ac2fd",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "8a27441015c3b2ef475f555861f7a2592f73bc60d247af9803a11b65fc605bf9",
+  "omitted": 0,
+  "counts": {
+   "unresolved": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "sqlite-utils",
+    "sqlite_utils.cli",
+    "cli",
+    "unresolved",
+    null
+   ]
+  ]
+ },
+ "textual": {
+  "commit": "1bef6755b7b3f513e7d79609db687e56b6466416",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "0a5d214df6e951b4a2c421e13d0b608482882471c1e34ea74a3631adede8054f",
+  "omitted": 0,
+  "counts": {},
+  "targets": []
+ },
+ "tqdm": {
+  "commit": "0ed5d7f18fa3153834cbac0aa57e8092b217cc16",
+  "generator": "56916758926aafe67f6f6556d3aa71b15ebe3c1e31f7aa51e9e2fb88e14d74a8",
+  "wheel": "26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2",
+  "omitted": 0,
+  "counts": {
+   "definition": 1
+  },
+  "targets": [
+   [
+    "console_scripts",
+    "tqdm",
+    "tqdm.cli",
+    "main",
+    "definition",
+    50
+   ]
+  ]
+ }
+}
