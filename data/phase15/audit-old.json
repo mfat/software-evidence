@@ -1,0 +1,190 @@
+{
+  "aiohttp": {
+    "sha256": "102e7c0675f1e2dd616c301762c1e953e32fd2b55edc7d661bba007d75d75453",
+    "reviews": [
+      [
+        9,
+        true,
+        "Exported request auth checks netrc and warns on read failure."
+      ]
+    ]
+  },
+  "anyio": {
+    "sha256": "b754e78c8fb886a94e00c74a817270a904a3d40d0527a504bcbedc8bb7e4a421",
+    "reviews": [
+      [
+        38,
+        true,
+        "Exported Unix listener calls listen on a socket."
+      ]
+    ]
+  },
+  "black": {
+    "sha256": "7f4ea37aa966b048b01815d2ace7d86a4dc13030a31e7979cc97c029368d2d60",
+    "reviews": [
+      [
+        27,
+        true,
+        "Gallery maintenance CLI formats repositories via subprocess."
+      ]
+    ]
+  },
+  "build": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  },
+  "filelock": {
+    "sha256": "1a5f9350745eebfc288c44c268695a85bc87351e648e1b7796685a25a3408c66",
+    "reviews": [
+      [
+        2,
+        true,
+        "Exported lock acquire logs contention."
+      ]
+    ]
+  },
+  "gunicorn": {
+    "sha256": "1fb1fa5ce6bfb4bcd2fff082c8a2668af1e669cd7ae94d8110a4ce5e0ac8d1c7",
+    "reviews": [
+      [
+        115,
+        true,
+        "WSGI runner reaches arbiter start and socket error logging via inherited run."
+      ]
+    ]
+  },
+  "httpcore": {
+    "sha256": "7873b7d56cfa0a02ad93968dcf04dcb87861b47bbf2f431501d82c965e261de7",
+    "reviews": [
+      [
+        4,
+        true,
+        "Exported sync backend opens TCP connection."
+      ]
+    ]
+  },
+  "httpx": {
+    "sha256": "8f9a97049ffcb2527f4bbc17e7f8c4a9140b7e3336c498be74e5f4623433772d",
+    "reviews": [
+      [
+        0,
+        true,
+        "Client send delegates through auth and redirects to request logging."
+      ]
+    ]
+  },
+  "installer": {
+    "sha256": "339fbf3baafe94a3b65fb8a1364c8efebe57b8037f25a7e70960557dd9288513",
+    "reviews": [
+      [
+        3,
+        true,
+        "Exported executable helper calls chmod."
+      ]
+    ]
+  },
+  "jinja": {
+    "sha256": "202b50d0b2877da7530fa61a4cd900c7bda433dbc3121ce8f4e8840cbae320d9",
+    "reviews": [
+      [
+        4,
+        true,
+        "Bytecode dump cleanup deletes the temporary file."
+      ]
+    ]
+  },
+  "paramiko": {
+    "sha256": "546d2f02fcbfae948fc2c21baeae39537f9b025e7cc38a40b3fe01adcb7a84ad",
+    "reviews": [
+      [
+        56,
+        true,
+        "Exported key initializer reads the supplied filename."
+      ]
+    ]
+  },
+  "pipx": {
+    "sha256": "e3badb94b4bbfb528d3d9c5642dcbab87bc2e9fb8b5e7c1418ff598d269f7a14",
+    "reviews": [
+      [
+        28,
+        true,
+        "Install calls post-install checks and warns about PATH."
+      ]
+    ]
+  },
+  "platformdirs": {
+    "sha256": "bb6c43e82e0daaaa0f340cb0140d54b8631b83b4949f8af67294ce29d0663124",
+    "reviews": [
+      [
+        11,
+        true,
+        "Runtime directory getter reads XDG environment."
+      ]
+    ]
+  },
+  "psutil": {
+    "sha256": "0c66ef51864317cbd7a1fb3ff62a3c476e20c6f25e4b7ccbca130e0c78fe490e",
+    "reviews": [
+      [
+        1,
+        true,
+        "Workflow issue helper reads GitHub event JSON, outside product behavior."
+      ]
+    ]
+  },
+  "starlette": {
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": []
+  },
+  "trio": {
+    "sha256": "613bf730908e41c732d32586289e9e498d6f5b176e6f15126a865ca89456f495",
+    "reviews": [
+      [
+        195,
+        true,
+        "Type annotation maintenance CLI writes dump file."
+      ]
+    ]
+  },
+  "virtualenv": {
+    "sha256": "a4ce30245d367c6a251b1990c01dde6cd53c8003cc367b37df96872be7aff8a9",
+    "reviews": [
+      [
+        152,
+        true,
+        "Wheel maintenance task creates a temporary directory."
+      ]
+    ]
+  },
+  "watchdog": {
+    "sha256": "b1f792b52f9065be8f2e5aa97198aec6fa9d42fb6f1ce211d9f3f3e3846d4904",
+    "reviews": [
+      [
+        37,
+        true,
+        "Shell command event callback launches a process."
+      ]
+    ]
+  },
+  "werkzeug": {
+    "sha256": "14977510143b3b7f286c7a628e803ed31eef57b2fee926d0ecf064d2e1c2d150",
+    "reviews": [
+      [
+        48,
+        true,
+        "Rule compilation delegates to builder and compiles generated code."
+      ]
+    ]
+  },
+  "wheel": {
+    "sha256": "efc690b95ffe41c93c2cf5098fa92b8ef76a230f793952750ce7d1105b52af29",
+    "reviews": [
+      [
+        27,
+        true,
+        "Pack CLI delegates to pack which opens output for writing."
+      ]
+    ]
+  }
+}

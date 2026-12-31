@@ -135,6 +135,7 @@ def enrich(units, functions, events, facts, roots, contracts):
 
     modules = defaultdict(set)
     models = {}
+    direct_imports = {}
     sources = {}
     meta = {'edges': [], 'external': [], 'ipc': [], 'deferred': [], 'unsupported': []}
     facts['semantic'] = meta
@@ -149,12 +150,17 @@ def enrich(units, functions, events, facts, roots, contracts):
         sources[p] = text
         if not p.endswith('.py'):
             continue
-        for alias in {p, *(p[len(r) + 1 :] for r in roots if p.startswith(r + '/'))}:
+        for alias in {p, *(p[len(r) + 1 :] for r in (*roots, 'src') if p.startswith(r + '/'))}:
             modules[alias[:-3]].add(p)
             if alias.endswith('/__init__.py'):
                 modules[alias.removesuffix('/__init__.py')].add(p)
         try:
-            models[p] = model(p, ast.parse(text), symtable.symtable(text, p, 'exec'))
+            tree = ast.parse(text)
+            models[p] = model(p, tree, symtable.symtable(text, p, 'exec'))
+            direct_imports[p] = {
+                alias.asname or alias.name for stmt in tree.body if isinstance(stmt, ast.ImportFrom)
+                for alias in stmt.names
+            }
         except (SyntaxError, ValueError, RecursionError, KeyError):
             meta['unsupported'].append(p)
 
@@ -175,9 +181,29 @@ def enrich(units, functions, events, facts, roots, contracts):
             if not target:
                 return
             matches.add((target, member or attr))
-        return unique(matches)
+        dest = unique(matches)
+        # Follow static, unique re-exports only. Never import the package.
+        seen = set()
+        while dest and dest[0] in models:
+            path, key = dest
+            imports, _, invalid, defined, functions_in_module = models[path]
+            if key not in imports:
+                break
+            if (dest in seen or len(seen) >= 8 or key in invalid
+                    or key not in direct_imports[path] or '*' in imports
+                    or key in defined or key in functions_in_module):
+                return
+            seen.add(dest)
+            link = unique(imports[key])
+            if not link or not link[1]:
+                return
+            source = unique(modules.get(link[0], ()))
+            if not source:
+                return
+            dest = source, link[1]
+        return dest
 
-    from . import review_constraints, review_transport
+    from . import review_constraints, review_transport, review_python_api
 
     order = review_public.linearizer(models, resolve)
 
@@ -192,7 +218,9 @@ def enrich(units, functions, events, facts, roots, contracts):
 
     for path, model_info in models.items():
         review_transport.collect(path, model_info, local_nodes, facts.setdefault('extra', []))
-        review_public.public(path, ast.parse(sources[path]), models, resolve, lookup, facts['entries'])
+        tree = ast.parse(sources[path])
+        review_public.public(path, tree, models, resolve, lookup, facts['entries'])
+        review_python_api.documented(path, tree, lookup, facts['entries'])
         review_public.prefix_callbacks(path, model_info, local_nodes, lookup, facts['entries'])
 
     receivers = defaultdict(set)

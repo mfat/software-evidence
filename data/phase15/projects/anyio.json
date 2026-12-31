@@ -1,0 +1,10 @@
+{
+  "id": "anyio",
+  "repo": "agronholm/anyio",
+  "name": "anyio",
+  "tag": "4.7.0",
+  "commit": "c967f5c644b4e535af4cb230d9bcb8be06e2559f",
+  "roots": [
+    "."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "virtualenv",
+  "repo": "pypa/virtualenv",
+  "name": "virtualenv",
+  "tag": "20.28.0",
+  "commit": "bfc04e3616d66edc55a31b9627bc5ef35efdf62a",
+  "roots": [
+    "."
+  ]
+}

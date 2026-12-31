@@ -1,0 +1,10 @@
+{
+  "id": "wheel",
+  "repo": "pypa/wheel",
+  "name": "wheel",
+  "tag": "0.45.1",
+  "commit": "7855525de4093257e7bfb434877265e227356566",
+  "roots": [
+    "."
+  ]
+}

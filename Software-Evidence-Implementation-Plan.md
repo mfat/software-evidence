@@ -184,6 +184,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Research, implementation and evaluation](PHASE14.md). Validate partial parses with TypeScript, consume restricted Clang compilation records, follow inherited and registered handlers, identify injected providers and separate local methods from file effects. Keep build-specific results separate and measure public paths independently of candidate coverage.
 
+### Phase 15 · Python discovery
+
+[Implementation and evaluation](PHASE15.md). Separate documented candidates from exports, follow bounded re-exports and conventional source layouts, parse nullable transport annotations and validate source labels with Parso. Keep the 20 measured projects for regression only.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

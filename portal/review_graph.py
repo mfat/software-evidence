@@ -9,7 +9,7 @@ from .review_components import suggest
 from .review_flows import cycles, routes, walk
 from .review_gaps import classify
 
-SETTINGS = {'adapter': 'source-v7', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v8', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):

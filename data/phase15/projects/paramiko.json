@@ -1,0 +1,10 @@
+{
+  "id": "paramiko",
+  "repo": "paramiko/paramiko",
+  "name": "paramiko",
+  "tag": "3.5.0",
+  "commit": "23f92003898b060df0e2b8b1d889455264e63a3e",
+  "roots": [
+    "."
+  ]
+}

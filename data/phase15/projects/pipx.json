@@ -1,0 +1,10 @@
+{
+  "id": "pipx",
+  "repo": "pypa/pipx",
+  "name": "pipx",
+  "tag": "1.7.1",
+  "commit": "4462299fa391b7349074facc39c73767853c9d02",
+  "roots": [
+    "."
+  ]
+}

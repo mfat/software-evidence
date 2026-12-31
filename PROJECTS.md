@@ -12,7 +12,7 @@ The [release review guide](REVIEW.md) covers the searchable review page, editabl
 
 ## Evaluate independent repositories
 
-Use [the generic benchmark](PHASE11.md#reproduce) to run a registry of your own. Python and C work with the standard library. For JavaScript and TypeScript install the optional parsers with `python3 -m pip install --only-binary=:all: -r requirements-parsers.txt` before building and replaying. The same installation enables optional C branch filtering. Use the same wheels for replay. See the [flow benchmark](PHASE14.md). It collects selected framework evidence and candidate wrappers without loading application extensions. [The independent evaluation](PHASE11.md) documents current gaps in library and server coverage.
+Use [the generic benchmark](PHASE11.md#reproduce) to run a registry of your own. Python and C work with the standard library. For JavaScript and TypeScript install the optional parsers with `python3 -m pip install --only-binary=:all: -r requirements-parsers.txt` before building and replaying. The same installation enables optional C branch filtering. Use the same wheels for replay. See the [flow benchmark](PHASE14.md) and [Python holdout results](PHASE15.md). It collects selected framework evidence and candidate wrappers without loading application extensions. [The independent evaluation](PHASE11.md) documents current gaps in library and server coverage.
 
 ## Try one public repository
 

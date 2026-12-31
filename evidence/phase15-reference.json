@@ -1,0 +1,120 @@
+{
+  "flickterm": {
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "snapshot": "76ca58cda7d0de9674e5c4106676b25254104f6af0bfb87d2c54f6e7f30f15c5",
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "entries": 441,
+    "unresolved_entries": 6,
+    "effects": 415,
+    "with_trigger": 287,
+    "unattributed": 128,
+    "paths": 798,
+    "limited": 0,
+    "directories": 3,
+    "suggestions": 3,
+    "cycles": 10,
+    "html_bytes": 1676820,
+    "repo": "mfat/flickterm",
+    "tag": "v0.1.16",
+    "files": 79,
+    "skipped": 0,
+    "frameworks": [
+      "GIO",
+      "GLib",
+      "GObject",
+      "GTK",
+      "POSIX threads"
+    ],
+    "wrappers": 22,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 415,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "sshpilot": {
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "snapshot": "eeed8ff6fe2d0cec54a252720149c624b7d725e85effeead51f71bddfd27ac18",
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "entries": 6187,
+    "unresolved_entries": 527,
+    "effects": 4859,
+    "with_trigger": 3487,
+    "unattributed": 1372,
+    "paths": 17017,
+    "limited": 0,
+    "directories": 55,
+    "suggestions": 12,
+    "cycles": 48,
+    "html_bytes": 31565667,
+    "repo": "mfat/sshpilot",
+    "tag": "v6.6.10",
+    "files": 568,
+    "skipped": 0,
+    "frameworks": [
+      "GLib",
+      "GObject",
+      "GTK",
+      "argparse"
+    ],
+    "wrappers": 62,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 4856,
+      "gained": 1077,
+      "lost": 0,
+      "removed": 1,
+      "removed_attributed": 0,
+      "added": 3,
+      "added_attributed": 2
+    }
+  },
+  "tvhplayer": {
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "snapshot": "55a0f905eedafd0bb722afb7d43a5e0fcc37c610dfbc7d6fbec23d0f40bbdcaa",
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "entries": 1586,
+    "unresolved_entries": 125,
+    "effects": 404,
+    "with_trigger": 267,
+    "unattributed": 137,
+    "paths": 908,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 2,
+    "cycles": 5,
+    "html_bytes": 4421380,
+    "repo": "mfat/tvhplayer",
+    "tag": "v4.9.1",
+    "files": 106,
+    "skipped": 0,
+    "frameworks": [
+      "Qt"
+    ],
+    "wrappers": 4,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 404,
+      "gained": 117,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  }
+}

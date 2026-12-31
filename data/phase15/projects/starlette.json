@@ -1,0 +1,10 @@
+{
+  "id": "starlette",
+  "repo": "encode/starlette",
+  "name": "starlette",
+  "tag": "0.41.3",
+  "commit": "1a8efba9c802c0631c827ce431af9b0546e34ccd",
+  "roots": [
+    "."
+  ]
+}

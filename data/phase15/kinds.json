@@ -1,0 +1,155 @@
+{
+  "aiohttp": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "anyio": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "black": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "build": [
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "filelock": [
+    "indirect",
+    "indirect",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "gunicorn": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "httpcore": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "httpx": [
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "installer": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "jinja": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "paramiko": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "pipx": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "platformdirs": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "psutil": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "starlette": [
+    "indirect",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "trio": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "virtualenv": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "watchdog": [
+    "direct",
+    "direct",
+    "direct",
+    "negative",
+    "negative"
+  ],
+  "werkzeug": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "negative",
+    "negative"
+  ],
+  "wheel": [
+    "direct",
+    "direct",
+    "direct",
+    "indirect",
+    "indirect",
+    "negative",
+    "negative"
+  ]
+}

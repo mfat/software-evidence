@@ -1,0 +1,10 @@
+{
+  "id": "build",
+  "repo": "pypa/build",
+  "name": "build",
+  "tag": "1.2.2.post1",
+  "commit": "2f667024a90718da24c5bdfdb264944436adf82e",
+  "roots": [
+    "."
+  ]
+}

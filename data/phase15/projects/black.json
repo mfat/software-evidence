@@ -1,0 +1,10 @@
+{
+  "id": "black",
+  "repo": "psf/black",
+  "name": "black",
+  "tag": "24.10.0",
+  "commit": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+  "roots": [
+    "."
+  ]
+}

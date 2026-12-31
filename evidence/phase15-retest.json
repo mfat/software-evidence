@@ -1,0 +1,681 @@
+{
+  "flask": {
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "commit": "c12a5d874c5a014495eb2db8a73f40037bc813ac",
+    "files": 35,
+    "metrics": {
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 23,
+    "covered": 21,
+    "scope": {
+      "example": [
+        11,
+        2
+      ],
+      "first-party candidate": [
+        24,
+        21
+      ]
+    },
+    "first_party": 21,
+    "first_party_covered": 19,
+    "sample": [
+      [
+        "src/flask/config.py",
+        212,
+        "compile",
+        22,
+        [
+          "public API",
+          "src/flask/__init__.py",
+          8,
+          "Config.from_pyfile"
+        ],
+        [
+          [
+            "src/flask/config.py",
+            190,
+            "Config.from_pyfile"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/flask/helpers.py",
+        42,
+        "os.environ.get",
+        17,
+        [
+          "documented API candidate",
+          "src/flask/helpers.py",
+          35,
+          "get_load_dotenv"
+        ],
+        [
+          [
+            "src/flask/helpers.py",
+            35,
+            "get_load_dotenv"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/flask/app.py",
+        574,
+        "os.environ.get",
+        4,
+        [
+          "public API",
+          "src/flask/__init__.py",
+          6,
+          "Flask.run"
+        ],
+        [
+          [
+            "src/flask/app.py",
+            509,
+            "Flask.run"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/flask/config.py",
+        114,
+        "os.environ.get",
+        12,
+        [
+          "public API",
+          "src/flask/__init__.py",
+          8,
+          "Config.from_envvar"
+        ],
+        [
+          [
+            "src/flask/config.py",
+            102,
+            "Config.from_envvar"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/flask/cli.py",
+        1005,
+        "eval",
+        19,
+        [
+          "Click decorator",
+          "src/flask/cli.py",
+          981,
+          "shell_command"
+        ],
+        [
+          [
+            "src/flask/cli.py",
+            983,
+            "shell_command"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "libuv": {
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "commit": "e9f29cb984231524e3931aa0ae2c5dae1a32884e",
+    "files": 156,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 306,
+    "covered": 101,
+    "scope": {
+      "example": [
+        37,
+        77
+      ],
+      "first-party candidate": [
+        118,
+        228
+      ],
+      "utility": [
+        1,
+        1
+      ]
+    },
+    "first_party": 228,
+    "first_party_covered": 60,
+    "sample": [
+      [
+        "src/win/winapi.c",
+        95,
+        "GetProcAddress",
+        291,
+        [
+          "C header API",
+          "src/win/winapi.c",
+          51,
+          "uv__winapi_init"
+        ],
+        [
+          [
+            "src/win/winapi.c",
+            51,
+            "uv__winapi_init"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/unix/core.c",
+        724,
+        "recvmsg",
+        95,
+        [
+          "C header API",
+          "src/unix/core.c",
+          707,
+          "uv__recvmsg"
+        ],
+        [
+          [
+            "src/unix/core.c",
+            707,
+            "uv__recvmsg"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/win/tcp.c",
+        1250,
+        "listen",
+        274,
+        [
+          "C header API",
+          "src/win/tcp.c",
+          1233,
+          "uv__tcp_xfer_export"
+        ],
+        [
+          [
+            "src/win/tcp.c",
+            1233,
+            "uv__tcp_xfer_export"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/unix/tcp.c",
+        434,
+        "listen",
+        220,
+        [
+          "C header API",
+          "src/unix/tcp.c",
+          415,
+          "uv__tcp_listen"
+        ],
+        [
+          [
+            "src/unix/tcp.c",
+            415,
+            "uv__tcp_listen"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/win/pipe.c",
+        320,
+        "fprintf",
+        254,
+        [
+          "C header API",
+          "src/win/pipe.c",
+          389,
+          "uv__create_stdio_pipe_pair"
+        ],
+        [
+          [
+            "src/win/pipe.c",
+            389,
+            "uv__create_stdio_pipe_pair"
+          ],
+          [
+            "src/win/pipe.c",
+            249,
+            "uv__create_pipe_pair"
+          ]
+        ],
+        [
+          423
+        ]
+      ]
+    ]
+  },
+  "node-fs-extra": {
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "commit": "5d4bf0b1b9886a2842949aded25c8a16b5d39452",
+    "files": 107,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 266,
+    "covered": 0,
+    "scope": {
+      "first-party candidate": [
+        28,
+        0
+      ],
+      "test": [
+        79,
+        266
+      ]
+    },
+    "first_party": 0,
+    "first_party_covered": 0,
+    "sample": []
+  },
+  "rimraf": {
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "commit": "21560c7cdb46c039fccfd3f5fb4218946489881a",
+    "files": 27,
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 4,
+    "covered": 1,
+    "scope": {
+      "first-party candidate": [
+        20,
+        1
+      ],
+      "test": [
+        1,
+        0
+      ],
+      "utility": [
+        6,
+        3
+      ]
+    },
+    "first_party": 1,
+    "first_party_covered": 1,
+    "sample": [
+      [
+        "src/fs.ts",
+        19,
+        "fs.readdirSync",
+        3,
+        [
+          "module API",
+          "src/fs.ts",
+          18,
+          "readdirSync"
+        ],
+        [
+          [
+            "src/fs.ts",
+            18,
+            "readdirSync"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "tornado": {
+    "generator": "09ad76cb3114dd476dd93a79cf0937cfcaef04667cc7661b92f145258467d669",
+    "commit": "a5ecfab15e52202a46d34638aad93cddca86d87b",
+    "files": 59,
+    "metrics": {
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 90,
+    "covered": 36,
+    "scope": {
+      "example": [
+        16,
+        21
+      ],
+      "first-party candidate": [
+        37,
+        61
+      ],
+      "utility": [
+        6,
+        8
+      ]
+    },
+    "first_party": 61,
+    "first_party_covered": 33,
+    "sample": [
+      [
+        "tornado/iostream.py",
+        1181,
+        "self.socket.connect",
+        50,
+        [
+          "documented API candidate",
+          "tornado/iostream.py",
+          1130,
+          "IOStream.connect"
+        ],
+        [
+          [
+            "tornado/iostream.py",
+            1130,
+            "IOStream.connect"
+          ]
+        ],
+        []
+      ],
+      [
+        "tornado/util.py",
+        160,
+        "compile",
+        87,
+        [
+          "documented API candidate",
+          "tornado/options.py",
+          369,
+          "OptionParser.parse_config_file"
+        ],
+        [
+          [
+            "tornado/options.py",
+            369,
+            "OptionParser.parse_config_file"
+          ],
+          [
+            "tornado/util.py",
+            154,
+            "exec_in"
+          ]
+        ],
+        [
+          417
+        ]
+      ],
+      [
+        "tornado/http1connection.py",
+        647,
+        "self.stream.read_bytes",
+        45,
+        [
+          "documented API candidate",
+          "tornado/http1connection.py",
+          170,
+          "HTTP1Connection.read_response"
+        ],
+        [
+          [
+            "tornado/http1connection.py",
+            170,
+            "HTTP1Connection.read_response"
+          ],
+          [
+            "tornado/http1connection.py",
+            185,
+            "HTTP1Connection._read_message"
+          ],
+          [
+            "tornado/http1connection.py",
+            590,
+            "HTTP1Connection._read_body"
+          ],
+          [
+            "tornado/http1connection.py",
+            643,
+            "HTTP1Connection._read_fixed_body"
+          ]
+        ],
+        [
+          183,
+          257,
+          638
+        ]
+      ],
+      [
+        "tornado/netutil.py",
+        185,
+        "socket.socket().listen",
+        59,
+        [
+          "documented API candidate",
+          "tornado/netutil.py",
+          56,
+          "bind_sockets"
+        ],
+        [
+          [
+            "tornado/netutil.py",
+            56,
+            "bind_sockets"
+          ]
+        ],
+        []
+      ],
+      [
+        "tornado/testing.py",
+        78,
+        "os.environ.get",
+        75,
+        [
+          "documented API candidate",
+          "tornado/testing.py",
+          71,
+          "get_async_test_timeout"
+        ],
+        [
+          [
+            "tornado/testing.py",
+            71,
+            "get_async_test_timeout"
+          ]
+        ],
+        []
+      ]
+    ]
+  }
+}

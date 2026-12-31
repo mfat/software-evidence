@@ -1,0 +1,10 @@
+{
+  "id": "httpcore",
+  "repo": "encode/httpcore",
+  "name": "httpcore",
+  "tag": "1.0.7",
+  "commit": "a1735520e3826ccc861cdadf3e692abfbb19ac6a",
+  "roots": [
+    "."
+  ]
+}

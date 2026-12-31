@@ -1,0 +1,10 @@
+{
+  "id": "platformdirs",
+  "repo": "tox-dev/platformdirs",
+  "name": "platformdirs",
+  "tag": "4.3.6",
+  "commit": "bc0405cb9c9439e6923b2dc090f91ad5daaf7dec",
+  "roots": [
+    "."
+  ]
+}

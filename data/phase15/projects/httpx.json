@@ -1,0 +1,10 @@
+{
+  "id": "httpx",
+  "repo": "encode/httpx",
+  "name": "httpx",
+  "tag": "0.28.1",
+  "commit": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+  "roots": [
+    "."
+  ]
+}

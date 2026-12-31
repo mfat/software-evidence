@@ -27,7 +27,7 @@ def navigation(index, source):
     ]
     scope = graph['scope']
     out.append(
-        '<h3>Source scope</h3><p>Path-based estimates. All operations remain visible. Library APIs are possible entry points, with no evidence of execution.</p><ul>'
+        '<h3>Source scope</h3><p>Path-based estimates. All operations remain visible. Documented API candidates come from Python names and docstrings. Library APIs are possible entry points, with no evidence of execution.</p><ul>'
     )
     for group, (files, count) in scope['counts'].items():
         out.append(f'<li>{esc(group)} · {files} files · {count} operations</li>')

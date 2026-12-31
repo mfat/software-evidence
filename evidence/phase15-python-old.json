@@ -1,0 +1,1617 @@
+{
+  "aiohttp": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ]
+    ],
+    "operations": 57,
+    "covered": 33,
+    "scope": {
+      "example": 6,
+      "first-party candidate": 38,
+      "test": 3,
+      "utility": 10
+    },
+    "first_party": 38,
+    "first_party_covered": 27,
+    "sample": [
+      [
+        "aiohttp/helpers.py",
+        232,
+        ".log.client_logger.warning",
+        9,
+        [
+          "public API",
+          "aiohttp/client.py",
+          139,
+          "ClientRequest.update_auth"
+        ],
+        [
+          [
+            "aiohttp/client_reqrep.py",
+            564,
+            "ClientRequest.update_auth"
+          ],
+          [
+            "aiohttp/helpers.py",
+            194,
+            "netrc_from_env"
+          ]
+        ],
+        [
+          569
+        ],
+        "logging"
+      ]
+    ],
+    "files": 77,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 1,
+    "breakdown": {
+      "direct_FN": 3,
+      "indirect_FN": 1,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "8aaaba3ec798327ab5ab52c977fb7395b56c54a4",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "anyio": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 3,
+      "TN": 2,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 57,
+    "covered": 10,
+    "scope": {
+      "first-party candidate": 57
+    },
+    "first_party": 57,
+    "first_party_covered": 10,
+    "sample": [
+      [
+        "src/anyio/_core/_sockets.py",
+        377,
+        "raw_socket.listen",
+        38,
+        [
+          "public API",
+          "src/anyio/__init__.py",
+          34,
+          "create_unix_listener"
+        ],
+        [
+          [
+            "src/anyio/_core/_sockets.py",
+            352,
+            "create_unix_listener"
+          ]
+        ],
+        [],
+        "network"
+      ]
+    ],
+    "files": 39,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "negative_TN": 2
+    },
+    "commit": "c967f5c644b4e535af4cb230d9bcb8be06e2559f",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "black": {
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 1,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 61,
+    "covered": 28,
+    "scope": {
+      "example": 4,
+      "first-party candidate": 57
+    },
+    "first_party": 57,
+    "first_party_covered": 28,
+    "sample": [
+      [
+        "gallery/gallery.py",
+        217,
+        "subprocess.run",
+        27,
+        [
+          "main guard",
+          "gallery/gallery.py",
+          294,
+          "main"
+        ],
+        [
+          [
+            "gallery/gallery.py",
+            245,
+            "main"
+          ],
+          [
+            "gallery/gallery.py",
+            225,
+            "format_repos"
+          ],
+          [
+            "gallery/gallery.py",
+            198,
+            "format_repo_with_version"
+          ]
+        ],
+        [
+          290,
+          233
+        ],
+        "process"
+      ]
+    ],
+    "files": 50,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "indirect_FN": 1,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "build": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 2,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.3333333333333333
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 16,
+    "covered": 6,
+    "scope": {
+      "generated candidate": 16
+    },
+    "first_party": 0,
+    "first_party_covered": 0,
+    "sample": [],
+    "files": 14,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 1,
+      "indirect_FN": 1,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "2f667024a90718da24c5bdfdb264944436adf82e",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "filelock": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 2,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.3333333333333333
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 20,
+    "covered": 14,
+    "scope": {
+      "first-party candidate": 20
+    },
+    "first_party": 20,
+    "first_party_covered": 14,
+    "sample": [
+      [
+        "src/filelock/_api.py",
+        337,
+        "logging.getLogger().debug",
+        2,
+        [
+          "public API",
+          "src/filelock/__init__.py",
+          63,
+          "BaseFileLock.acquire"
+        ],
+        [
+          [
+            "src/filelock/_api.py",
+            271,
+            "BaseFileLock.acquire"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 9,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 1,
+      "indirect_FN": 2,
+      "negative_TN": 2
+    },
+    "commit": "c2c43e456b4369ecac8c932115e41b3addc5c3d6",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "gunicorn": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 4,
+      "TN": 2,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 204,
+    "covered": 67,
+    "scope": {
+      "example": 36,
+      "first-party candidate": 168
+    },
+    "first_party": 168,
+    "first_party_covered": 65,
+    "sample": [
+      [
+        "gunicorn/sock.py",
+        191,
+        "log.error",
+        115,
+        [
+          "main guard",
+          "gunicorn/__main__.py",
+          10,
+          "run"
+        ],
+        [
+          [
+            "gunicorn/app/wsgiapp.py",
+            60,
+            "run"
+          ],
+          [
+            "gunicorn/app/base.py",
+            201,
+            "Application.run"
+          ],
+          [
+            "gunicorn/app/base.py",
+            69,
+            "BaseApplication.run"
+          ],
+          [
+            "gunicorn/arbiter.py",
+            195,
+            "Arbiter.run"
+          ],
+          [
+            "gunicorn/arbiter.py",
+            119,
+            "Arbiter.start"
+          ],
+          [
+            "gunicorn/sock.py",
+            142,
+            "create_sockets"
+          ]
+        ],
+        [
+          66,
+          235,
+          71,
+          197,
+          154
+        ],
+        "logging"
+      ]
+    ],
+    "files": 77,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "indirect_FN": 1,
+      "negative_TN": 2
+    },
+    "commit": "411986d6191114dd1d1bbb9c72c948dbf0ef0425",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "httpcore": {
+    "metrics": {
+      "TP": 2,
+      "FP": 0,
+      "FN": 1,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.6666666666666666
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 11,
+    "covered": 3,
+    "scope": {
+      "first-party candidate": 11
+    },
+    "first_party": 11,
+    "first_party_covered": 3,
+    "sample": [
+      [
+        "httpcore/_backends/sync.py",
+        208,
+        "socket.create_connection",
+        4,
+        [
+          "public API",
+          "httpcore/__init__.py",
+          100,
+          "SyncBackend.connect_tcp"
+        ],
+        [
+          [
+            "httpcore/_backends/sync.py",
+            188,
+            "SyncBackend.connect_tcp"
+          ]
+        ],
+        [],
+        "network"
+      ]
+    ],
+    "files": 31,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 1,
+      "direct_TP": 2,
+      "negative_TN": 2
+    },
+    "commit": "a1735520e3826ccc861cdadf3e692abfbb19ac6a",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "httpx": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 4,
+    "covered": 4,
+    "scope": {
+      "first-party candidate": 4
+    },
+    "first_party": 4,
+    "first_party_covered": 4,
+    "sample": [
+      [
+        "httpx/_client.py",
+        1025,
+        "logging.getLogger().info",
+        0,
+        [
+          "public API",
+          "httpx/_client.py",
+          54,
+          "Client.send"
+        ],
+        [
+          [
+            "httpx/_client.py",
+            879,
+            "Client.send"
+          ],
+          [
+            "httpx/_client.py",
+            930,
+            "Client._send_handling_auth"
+          ],
+          [
+            "httpx/_client.py",
+            964,
+            "Client._send_handling_redirects"
+          ],
+          [
+            "httpx/_client.py",
+            1001,
+            "Client._send_single_request"
+          ]
+        ],
+        [
+          914,
+          942,
+          979
+        ],
+        "logging"
+      ]
+    ],
+    "files": 23,
+    "only_documented": 0,
+    "unsupported": [
+      "httpx/__init__.py",
+      "httpx/_transports/__init__.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 1,
+      "indirect_TP": 2,
+      "negative_TN": 2
+    },
+    "commit": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "installer": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 5,
+    "covered": 1,
+    "scope": {
+      "first-party candidate": 4,
+      "utility": 1
+    },
+    "first_party": 4,
+    "first_party_covered": 1,
+    "sample": [
+      [
+        "src/installer/utils.py",
+        261,
+        "os.chmod",
+        3,
+        [
+          "declared public API",
+          "src/installer/utils.py",
+          45,
+          "make_file_executable"
+        ],
+        [
+          [
+            "src/installer/utils.py",
+            259,
+            "make_file_executable"
+          ]
+        ],
+        [],
+        "file-write"
+      ]
+    ],
+    "files": 13,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 1,
+      "indirect_FN": 2,
+      "negative_TN": 2
+    },
+    "commit": "b1d39180f8548820d09ce992dfadff0a42242c48",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "jinja": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 26,
+    "covered": 21,
+    "scope": {
+      "first-party candidate": 26
+    },
+    "first_party": 26,
+    "first_party_covered": 21,
+    "sample": [
+      [
+        "src/jinja2/bccache.py",
+        294,
+        "os.remove",
+        4,
+        [
+          "public API",
+          "src/jinja2/__init__.py",
+          7,
+          "FileSystemBytecodeCache.dump_bytecode"
+        ],
+        [
+          [
+            "src/jinja2/bccache.py",
+            279,
+            "FileSystemBytecodeCache.dump_bytecode"
+          ],
+          [
+            "src/jinja2/bccache.py",
+            292,
+            "FileSystemBytecodeCache.dump_bytecode.remove_silent"
+          ]
+        ],
+        [
+          304
+        ],
+        "delete"
+      ]
+    ],
+    "files": 35,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "negative_TN": 2
+    },
+    "commit": "877f6e51be8e1765b06d911cfaa9033775f051d1",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "paramiko": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 4,
+      "TN": 2,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 113,
+    "covered": 54,
+    "scope": {
+      "example": 39,
+      "first-party candidate": 72,
+      "utility": 2
+    },
+    "first_party": 72,
+    "first_party_covered": 43,
+    "sample": [
+      [
+        "paramiko/ed25519key.py",
+        59,
+        "open",
+        56,
+        [
+          "public API",
+          "paramiko/__init__.py",
+          136,
+          "Ed25519Key.__init__"
+        ],
+        [
+          [
+            "paramiko/ed25519key.py",
+            44,
+            "Ed25519Key.__init__"
+          ]
+        ],
+        [],
+        "file-read"
+      ]
+    ],
+    "files": 60,
+    "only_documented": 0,
+    "unsupported": [
+      "sites/docs/conf.py",
+      "sites/www/conf.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "indirect_FN": 1,
+      "negative_TN": 2
+    },
+    "commit": "23f92003898b060df0e2b8b1d889455264e63a3e",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "pipx": {
+    "metrics": {
+      "TP": 2,
+      "FP": 0,
+      "FN": 2,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.5
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 189,
+    "covered": 159,
+    "scope": {
+      "first-party candidate": 181,
+      "utility": 8
+    },
+    "first_party": 181,
+    "first_party_covered": 159,
+    "sample": [
+      [
+        "src/pipx/commands/common.py",
+        474,
+        "logging.getLogger().warning",
+        28,
+        [
+          "public API",
+          "src/pipx/commands/__init__.py",
+          20,
+          "install"
+        ],
+        [
+          [
+            "src/pipx/commands/install.py",
+            20,
+            "install"
+          ],
+          [
+            "src/pipx/commands/common.py",
+            394,
+            "run_post_install_actions"
+          ],
+          [
+            "src/pipx/commands/common.py",
+            472,
+            "warn_if_not_on_path"
+          ]
+        ],
+        [
+          108,
+          468
+        ],
+        "logging"
+      ]
+    ],
+    "files": 38,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 1,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "4462299fa391b7349074facc39c73767853c9d02",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "platformdirs": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 17,
+    "covered": 7,
+    "scope": {
+      "first-party candidate": 17
+    },
+    "first_party": 17,
+    "first_party_covered": 7,
+    "sample": [
+      [
+        "src/platformdirs/unix.py",
+        174,
+        "os.environ.get",
+        11,
+        [
+          "public API",
+          "src/platformdirs/unix.py",
+          268,
+          "Unix.user_runtime_dir"
+        ],
+        [
+          [
+            "src/platformdirs/unix.py",
+            165,
+            "Unix.user_runtime_dir"
+          ]
+        ],
+        [],
+        "environment"
+      ]
+    ],
+    "files": 8,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "negative_TN": 2
+    },
+    "commit": "bc0405cb9c9439e6923b2dc090f91ad5daaf7dec",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "psutil": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 2,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.3333333333333333
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 54,
+    "covered": 2,
+    "scope": {
+      "example": 1,
+      "first-party candidate": 44,
+      "utility": 9
+    },
+    "first_party": 44,
+    "first_party_covered": 2,
+    "sample": [
+      [
+        ".github/workflows/issues.py",
+        163,
+        "open",
+        1,
+        [
+          "main guard",
+          ".github/workflows/issues.py",
+          352,
+          "main"
+        ],
+        [
+          [
+            ".github/workflows/issues.py",
+            330,
+            "main"
+          ],
+          [
+            ".github/workflows/issues.py",
+            168,
+            "is_event_new_issue"
+          ],
+          [
+            ".github/workflows/issues.py",
+            162,
+            "_get_event_data"
+          ]
+        ],
+        [
+          335,
+          169
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 13,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "58552f6aa9f7dfb964596e28519ad77b8374defd",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "starlette": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 3,
+      "TN": 2,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 1,
+    "covered": 0,
+    "scope": {
+      "first-party candidate": 1
+    },
+    "first_party": 1,
+    "first_party_covered": 0,
+    "sample": [],
+    "files": 35,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 1,
+      "indirect_FN": 2,
+      "negative_TN": 2
+    },
+    "commit": "1a8efba9c802c0631c827ce431af9b0546e34ccd",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "trio": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 206,
+    "covered": 16,
+    "scope": {
+      "example": 9,
+      "first-party candidate": 74,
+      "test": 123
+    },
+    "first_party": 74,
+    "first_party_covered": 15,
+    "sample": [
+      [
+        "src/trio/_tools/mypy_annotate.py",
+        121,
+        "open",
+        195,
+        [
+          "main guard",
+          "src/trio/_tools/mypy_annotate.py",
+          126,
+          "main"
+        ],
+        [
+          [
+            "src/trio/_tools/mypy_annotate.py",
+            85,
+            "main"
+          ]
+        ],
+        [],
+        "file-write"
+      ]
+    ],
+    "files": 155,
+    "only_documented": 0,
+    "unsupported": [
+      "src/trio/_core/_run.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "negative_TN": 2
+    },
+    "commit": "e5e17efe2066fde366b31872d876cc9b7e4a0581",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "virtualenv": {
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 161,
+    "covered": 129,
+    "scope": {
+      "example": 5,
+      "first-party candidate": 156
+    },
+    "first_party": 156,
+    "first_party_covered": 127,
+    "sample": [
+      [
+        "tasks/upgrade_wheels.py",
+        43,
+        "tempfile.TemporaryDirectory",
+        152,
+        [
+          "main guard",
+          "tasks/upgrade_wheels.py",
+          145,
+          "run"
+        ],
+        [
+          [
+            "tasks/upgrade_wheels.py",
+            41,
+            "run"
+          ]
+        ],
+        [],
+        "file-write"
+      ]
+    ],
+    "files": 98,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 3,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "bfc04e3616d66edc55a31b9627bc5ef35efdf62a",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "watchdog": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 2,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.3333333333333333
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 46,
+    "covered": 4,
+    "scope": {
+      "example": 2,
+      "first-party candidate": 38,
+      "utility": 6
+    },
+    "first_party": 38,
+    "first_party_covered": 2,
+    "sample": [
+      [
+        "src/watchdog/tricks/__init__.py",
+        131,
+        "subprocess.Popen",
+        37,
+        [
+          "public API",
+          "src/watchdog/tricks/__init__.py",
+          76,
+          "ShellCommandTrick.on_any_event"
+        ],
+        [
+          [
+            "src/watchdog/tricks/__init__.py",
+            101,
+            "ShellCommandTrick.on_any_event"
+          ]
+        ],
+        [],
+        "process"
+      ]
+    ],
+    "files": 31,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 2,
+      "direct_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "76c091dc8841de1d1a1cd6511bb509fe4f058de6",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "werkzeug": {
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 1,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.75
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 50,
+    "covered": 15,
+    "scope": {
+      "example": 10,
+      "first-party candidate": 39,
+      "test": 1
+    },
+    "first_party": 39,
+    "first_party_covered": 13,
+    "sample": [
+      [
+        "src/werkzeug/routing/rules.py",
+        837,
+        "compile",
+        48,
+        [
+          "public API",
+          "src/werkzeug/routing/__init__.py",
+          129,
+          "Rule.compile"
+        ],
+        [
+          [
+            "src/werkzeug/routing/rules.py",
+            699,
+            "Rule.compile"
+          ],
+          [
+            "src/werkzeug/routing/rules.py",
+            740,
+            "Rule._compile_builder"
+          ]
+        ],
+        [
+          729
+        ],
+        "dynamic"
+      ]
+    ],
+    "files": 106,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 1,
+      "direct_TP": 2,
+      "indirect_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "6389612fd1ee1bd93579eed5026e8fd471d04abd",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  },
+  "wheel": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 2,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 45,
+    "covered": 4,
+    "scope": {
+      "dependency candidate": 6,
+      "example": 1,
+      "first-party candidate": 38
+    },
+    "first_party": 38,
+    "first_party_covered": 4,
+    "sample": [
+      [
+        "src/wheel/cli/pack.py",
+        61,
+        "open",
+        27,
+        [
+          "public API",
+          "src/wheel/cli/__init__.py",
+          23,
+          "pack_f"
+        ],
+        [
+          [
+            "src/wheel/cli/__init__.py",
+            23,
+            "pack_f"
+          ],
+          [
+            "src/wheel/cli/pack.py",
+            15,
+            "pack"
+          ]
+        ],
+        [
+          26
+        ],
+        "file-write"
+      ]
+    ],
+    "files": 29,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "indirect_FN": 2,
+      "negative_TN": 2
+    },
+    "commit": "7855525de4093257e7bfb434877265e227356566",
+    "generator": "67461b72439189cfcecb2f6ed65efa2b62264de1fadffae634d2c5dd5109cf18"
+  }
+}

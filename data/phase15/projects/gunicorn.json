@@ -1,0 +1,10 @@
+{
+  "id": "gunicorn",
+  "repo": "benoitc/gunicorn",
+  "name": "gunicorn",
+  "tag": "23.0.0",
+  "commit": "411986d6191114dd1d1bbb9c72c948dbf0ef0425",
+  "roots": [
+    "."
+  ]
+}

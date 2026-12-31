@@ -1,0 +1,10 @@
+{
+  "id": "jinja",
+  "repo": "pallets/jinja",
+  "name": "jinja",
+  "tag": "3.1.5",
+  "commit": "877f6e51be8e1765b06d911cfaa9033775f051d1",
+  "roots": [
+    "."
+  ]
+}

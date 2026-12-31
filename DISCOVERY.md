@@ -14,7 +14,9 @@ See [Phase 13](PHASE13.md) for typed transport operations, property access, asyn
 
 See [Phase 14](PHASE14.md) for recovery lines, possible providers, inherited handlers and local method classifications. Install the optional TypeScript checker only in the trusted scanner checkout with `npm ci --prefix portal/compiler --ignore-scripts --no-audit --no-fund`. Match compiler availability on replay. The reader reports compiler status. Build-specific Clang results remain separate from candidate coverage.
 
-The review/9 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+[Phase 15](PHASE15.md) adds documented Python API candidates, conventional src imports, bounded re-exports and nullable protocol annotations. A documented method may be an internal helper. Inspect its callers before assuming it can be reached from a user action.
+
+The review/10 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|

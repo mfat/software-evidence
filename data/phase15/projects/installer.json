@@ -1,0 +1,10 @@
+{
+  "id": "installer",
+  "repo": "pypa/installer",
+  "name": "installer",
+  "tag": "0.7.0",
+  "commit": "b1d39180f8548820d09ce992dfadff0a42242c48",
+  "roots": [
+    "."
+  ]
+}

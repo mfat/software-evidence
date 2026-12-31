@@ -1,0 +1,10 @@
+{
+  "id": "trio",
+  "repo": "python-trio/trio",
+  "name": "trio",
+  "tag": "v0.28.0",
+  "commit": "e5e17efe2066fde366b31872d876cc9b7e4a0581",
+  "roots": [
+    "."
+  ]
+}
