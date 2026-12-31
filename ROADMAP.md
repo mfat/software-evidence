@@ -4,6 +4,8 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
+**Core release requirement · Generalization.** A reviewer must be able to analyze a previously unseen supported repository with the standard CLI and no application code changes, helper lists or authored workflows. Prove this with unrelated pinned repositories and publish the weak results as well as the strong ones. Separate application evidence from bundled dependencies and tooling. Reference-only scores cannot establish readiness. Keep testable [architecture constraints](AGENTS.md) in CI.
+
 **Next release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
 
 ### Deterministic discovery · 31 December 2026
@@ -24,6 +26,13 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 9. Implement the nine [bounded resolution priorities](PHASE9.md) and measure the same three releases.
 
 - [x] 10. [Classify attribution gaps and recover disconnected paths](PHASE10.md) on the same releases.
+
+- [x] 11. Implement [eight portability priorities](PHASE11.md), enforce the architecture boundary in CI and publish an independent five-repository benchmark.
+- [ ] Next measure first-party source separately, add declaration-backed library entry points and event-loop callbacks, and test against a fresh cohort. Require independent labels for missed as well as emitted links.
+
+#### Review/6 evidence
+
+Base [95c6c11](https://github.com/mfat/software-evidence/tree/95c6c11d1118790c0eb1c427cf89ae6195a24511). Generator SHA-256 `13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52`. The [five-repository run](PHASE11.md) went from 467 to 477 of 2,663 operations. Mean per-project coverage went from 9.33% to 9.44%. The same samples in both versions had 24 of 25 supported links and 15 of 15 supported paths. Bottle and Requests had zero paths. The original three-app run lost 103 project-specific matches from the portable inventory with no change to attribution on common operations. All 636 tests, eight source replays, both privacy checks and 32 offline browser checks passed locally. A repeat independent build produced identical benchmark JSON. The corpus is now regression data. Generalization remains an open release criterion, alongside 5C.
 
 #### Review/5 evidence
 

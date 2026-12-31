@@ -6,7 +6,7 @@ import subprocess
 
 from . import agent_behavior, case_plans, investigations, probe_runner
 from .core import BASE, encode, load, require, sha
-from .inventory_git import repositories, source_files
+from .curated_git import repositories, source_files
 
 SCHEMA = 'software-evidence/generated-tests/2'
 PATH = 'investigations/generated.json'

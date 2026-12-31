@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .core import BASE, OID, encode, load, require, sha
-from .inventory_git import repositories, source_files
+from .curated_git import repositories, source_files
 
 REPO = 'mfat/software-evidence'
 PINS = {

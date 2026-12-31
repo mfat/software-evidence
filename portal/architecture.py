@@ -5,9 +5,9 @@ import base64
 import hashlib
 import re
 
-from . import c_inventory, py_inventory, generated
+from . import curated_c as c_inventory, curated_py as py_inventory, generated
 from .core import DATA, OID, encode, read, require, sha
-from .inventory_git import repositories, source_files
+from .curated_git import repositories, source_files
 
 HERE = Path(__file__).parent
 RULES = {**py_inventory.RULES, **c_inventory.RULES}
@@ -247,7 +247,7 @@ def summarize(data, snapshot, inputs, plans):
                              notes=notes, flows=plan['flows'], release=release, branch=branch)
     return dict(schema='software-evidence/inventory/1', projects=projects, categories=CATEGORIES,
                 rules=RULES, scanner=sha(b''.join((HERE/f).read_bytes() for f in
-                ['py_inventory.py','c_inventory.py','inventory_git.py','architecture.py','py_facts.py','c_facts.py','generated.py'])))
+                ['py_inventory.py','c_inventory.py','inventory_git.py','architecture.py','py_facts.py','c_facts.py','generated.py','curated_git.py','curated_c.py','curated_py.py','curated_py_facts.py','curated_c_facts.py'])))
 
 
 def extract(report):

@@ -56,7 +56,7 @@ _register('socket', 'network', 'Uses a socket or network client, including local
     g_socket_client_connect_to_host g_socket_client_connect_to_host_async
     g_socket_client_connect_to_uri g_socket_client_connect_to_uri_async
     soup_session_send soup_session_send_async soup_session_send_and_read
-    soup_session_send_and_read_async curl_easy_perform flick_instance_forward flick_instance_listen
+    soup_session_send_and_read_async curl_easy_perform
 ''')
 _register('bus', 'network', 'Exchanges messages over D-Bus, including local desktop services.', '''
     g_bus_get g_bus_get_sync g_dbus_connection_call g_dbus_connection_call_sync
@@ -72,11 +72,11 @@ _register('launch', 'process', 'Starts a child process or asks a desktop service
     g_app_info_launch g_app_info_launch_default_for_uri g_app_info_launch_default_for_uri_async
     gtk_show_uri gtk_uri_launcher_launch gtk_file_launcher_launch
     gtk_ghostty_pty_spawn vte_terminal_spawn_async vte_terminal_spawn_sync
-    vte_terminal_spawn_with_fds_async flick_host_spawn
+    vte_terminal_spawn_with_fds_async
 ''')
 _register('process.control', 'process', 'Inspects process state or sends a signal to a process.', '''
     kill killpg g_subprocess_force_exit g_subprocess_send_signal TerminateProcess
-    flick_host_inspect flick_host_terminate flick_process_get_cwd flick_process_foreground
+
 ''')
 _register('secrets', 'credentials', 'Calls a credential prompt or password storage API.', '''
     getpass getpassphrase CredReadW CredWriteW CredDeleteW
@@ -85,29 +85,21 @@ _register('secrets', 'credentials', 'Calls a credential prompt or password stora
     secret_service_search secret_service_search_sync secret_item_get_secret
     g_mount_operation_set_password g_mount_operation_get_password
 ''')
-_register('askpass', 'credentials', 'Reads a named request field in the Windows askpass helper.', '')
 _register('extension', 'plugin', 'Configures, loads or dispatches to plugins or dynamic modules.', '''
     dlopen dlsym dlclose LoadLibraryW LoadLibraryA GetProcAddress g_module_open
     g_module_open_full g_module_symbol g_module_close peas_engine_enable_loader
     peas_engine_add_search_path peas_engine_prepend_search_path peas_engine_load_plugin
     peas_engine_unload_plugin peas_engine_rescan_plugins peas_engine_create_extension
-    peas_extension_set_new peas_extension_set_foreach flick_plugins_start
-    flick_plugins_attach flick_plugins_rescan flick_plugins_set_enabled
-    flick_plugins_guard_begin flick_plugins_guard_end flick_plugins_guard_reset flick_plugins_guard_tripped
-    flick_plugin_host_install flickterm_window_addin_load flickterm_window_addin_unload
-    flickterm_app_addin_load flickterm_app_addin_unload flickterm_app_addin_create_preferences
-    flickterm_window_addin_terminal_added flickterm_window_addin_terminal_removed
-    flickterm_window_addin_active_terminal_changed flickterm_window_addin_active_directory_changed
-    flickterm_window_addin_tab_closed
+    peas_extension_set_new peas_extension_set_foreach
 ''')
 _register('log', 'logging', 'Emits diagnostics or configures log handling.', '''
     g_log g_logv g_log_structured g_log_structured_standard g_debug g_info g_message
     g_warning g_critical g_error g_log_writer_default g_log_set_writer_func
-    g_printerr perror syslog openlog flick_diagnostics_events flick_diagnostics_start
+    g_printerr perror syslog openlog
 ''')
 _register('notify', 'logging', 'Builds or sends a user-visible desktop notification.', '''
     g_application_send_notification g_notification_new g_notification_set_body
-    notify_notification_show flick_application_notify
+    notify_notification_show
 ''')
 _register('clipboard', 'clipboard', 'Requests, copies or replaces clipboard data.', '''
     gdk_clipboard_read_async gdk_clipboard_read_text_async gdk_clipboard_read_texture_async
@@ -126,14 +118,14 @@ _register('environment', 'config', 'Reads or updates process or child environmen
 _register('settings', 'config', 'Reads, binds or changes app settings, profiles or shell integration.', '''
     g_settings_get g_settings_set g_settings_bind g_settings_bind_with_mapping
     g_settings_reset g_settings_get_user_value g_settings_apply g_settings_create_action
-    flick_profiles_load flick_profiles_save flick_shell_integration_apply flick_autostart_set
+
 ''' + ' '.join(f'g_settings_{verb}_{kind}' for verb in ('get', 'set') for kind in
                'boolean double enum flags int int64 string strv uint uint64 value'.split()))
 _register('pty', 'terminal', 'Opens a PTY or exchanges input, output or selections with a terminal.', '''
     openpty forkpty posix_openpt grantpt unlockpt tcsetattr
     gtk_ghostty_pty_open gtk_ghostty_pty_write gtk_ghostty_terminal_feed_data
     gtk_ghostty_terminal_paste_text gtk_ghostty_terminal_get_selected_text
-    flick_pane_send_input flick_pane_send_text vte_terminal_feed vte_terminal_feed_child
+      vte_terminal_feed vte_terminal_feed_child
     vte_terminal_paste_text vte_terminal_get_text vte_terminal_get_text_selected
 ''')
 
@@ -217,9 +209,8 @@ def _scope(words, i, parens):
     return None
 
 
-def scan(path: str, text: str) -> list[dict]:
+def scan(path: str, text: str, *, extension=None) -> list[dict]:
     """Return source-ordered matches with one-based lines and character columns."""
-    helper = path.rsplit('/', 1)[-1] == 'flickterm-askpass.c'
     tokens = list(_tokens(text))
     words = [t[0] for t in tokens]
     lines = [0] + [m.end() for m in re.finditer('\n', text)]
@@ -247,11 +238,8 @@ def scan(path: str, text: str) -> list[dict]:
             if symbol in ('sizeof', '_Alignof', 'typeof', '__typeof__', '__alignof__'):
                 ignore_until = ends[i + 1]
                 continue
-            askpass = (helper and symbol == 'variable' and words[i+2] == 'L' and
-                       i + 3 < len(words) and words[i+3] in {
-                           '"MFATFM_ASKPASS_TOKEN"', '"MFATFM_ASKPASS_CONTEXT"',
-                           '"MFATFM_ASKPASS_HINT"', '"SSH_ASKPASS_PROMPT"'})
-            if not askpass and symbol not in _CALLS and symbol not in _OPEN:
+            extra = extension(path, words, i) if extension else None
+            if not extra and symbol not in _CALLS and symbol not in _OPEN:
                 continue
             prev = words[i - 1]
             if prev in ('.', '->') or (prev.isidentifier() and prev not in ('return', 'else', 'do')):
@@ -259,7 +247,7 @@ def scan(path: str, text: str) -> list[dict]:
             if prev == '*' and i >= 2 and words[i-2] in ('FILE', 'void', 'char', 'GFile', 'gchar'):
                 continue
             close = ends[i + 1]
-            category, rule = ('credentials', 'c.askpass') if askpass else _classify(words, i, close)
+            category, rule = extra or _classify(words, i, close)
             offset = tokens[i][1]
             line = bisect_right(lines, offset)
             rows.append(dict(line=line, end=bisect_right(lines, tokens[close][1]),

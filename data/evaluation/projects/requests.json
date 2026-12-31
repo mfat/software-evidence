@@ -1,0 +1,10 @@
+{
+  "id": "requests",
+  "repo": "psf/requests",
+  "name": "requests",
+  "tag": "v2.32.3",
+  "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+  "roots": [
+    "."
+  ]
+}

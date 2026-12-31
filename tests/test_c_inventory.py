@@ -1,6 +1,6 @@
 """Small C source fixtures. No compiler, file I/O, target loading or network."""
 import unittest
-from portal.c_inventory import RULES, scan
+from portal.curated_c import RULES, scan
 
 
 class CInventoryTests(unittest.TestCase):

@@ -1,74 +1,18 @@
-"""Fixed call-site reference set from three pinned releases. None = no internal target."""
+"""Score supplied exact call-site cases for pinned releases. None = no internal target."""
 
 import json
 import sys
 from pathlib import Path
 
-CASES = {
-    'sshpilot': {
-        'src/sshpilot/actions.py': [
-            (560, 'SshCopyIdWindow', 'sshcopyid_window.py:SshCopyIdWindow.__init__')
-        ],
-        'src/sshpilot/main.py': [
-            (
-                325,
-                'self._update_accelerators_enabled_flag',
-                'main.py:SshPilotApplication._update_accelerators_enabled_flag',
-            ),
-            (
-                362,
-                'self._create_advanced_config_at_action',
-                'main.py:SshPilotApplication._create_advanced_config_at_action',
-            ),
-            (488, 'self.quit', 'main.py:SshPilotApplication.quit'),
-            (690, 'self._load_app_style', 'main.py:SshPilotApplication._load_app_style'),
-        ],
-        'src/sshpilot/window.py': [
-            (5867, 'SshCopyIdWindow', 'sshcopyid_window.py:SshCopyIdWindow.__init__'),
-            (6751, 'SshCopyIdWindow', 'sshcopyid_window.py:SshCopyIdWindow.__init__'),
-        ],
-        'src/sshpilot/sshcopyid_window.py': [(88, 'self.set_transient_for', None)],
-    },
-    'tvhplayer': {
-        'tvhplayer/tvhplayer.py': [
-            (8222, 'MediaInfoDialog', 'media_info.py:MediaInfoDialog.__init__'),
-            (8625, 'AboutDialog', 'about_dialog.py:AboutDialog.__init__'),
-            (11241, 'TVHeadendClient', 'tvhplayer.py:TVHeadendClient.__init__'),
-        ],
-        'tvhplayer/media_info.py': [
-            (50, 'self._finish', 'media_info.py:MediaInfoDialog._finish'),
-            (60, 'self._finish', 'media_info.py:MediaInfoDialog._finish'),
-            (63, 'self._cancel', 'media_info.py:MediaInfoDialog._cancel'),
-            (64, 'self.view.setPlainText', None),
-            (67, 'self._poll_timer.stop', None),
-        ],
-    },
-    'flickterm': {
-        'src/main.c': [
-            (11, 'flick_startup_mark', 'flick-application.c:flick_startup_mark'),
-            (12, 'flick_diagnostics_init', 'flick-diagnostics.c:flick_diagnostics_init'),
-            (13, 'flick_bundle_setup', 'flick-bundle.c:flick_bundle_setup'),
-            (15, 'flick_application_new', 'flick-application.c:flick_application_new'),
-            (17, 'g_application_run', None),
-            (
-                18,
-                'flick_application_get_exit_status',
-                'flick-application.c:flick_application_get_exit_status',
-            ),
-        ],
-        'src/flick-application.c': [
-            (913, 'flick_diagnostics_start', 'flick-diagnostics.c:flick_diagnostics_start'),
-            (925, 'gdk_display_get_default', None),
-        ],
-    },
-}
 
-
-def measure(site):
+def measure(site, labels=Path('data/benchmarks/calls.json')):
+    spec = json.loads(labels.read_bytes())
     result = {}
-    for project, files in CASES.items():
+    for project, files in spec['cases'].items():
+        if not project or Path(project).name != project or project in ('.', '..'):
+            raise ValueError('Invalid project')
         doc = json.loads((site / project / 'report.json').read_bytes())
-        pin = json.loads((Path('data/projects') / (project + '.json')).read_bytes())
+        pin = {'commit': spec['pins'][project]}
         if doc['release']['commit'] != pin['commit']:
             raise ValueError('Wrong release')
         review = doc['review']
@@ -99,7 +43,7 @@ def measure(site):
             'links': linked,
             'expected_links': positive,
             'precision': good / linked if linked else None,
-            'recall': good / positive,
+            'recall': good / positive if positive else None,
             'operations': len(graph['effects']),
             'attributed': sum(map(bool, graph['reverse'])),
             'sites': answers,
@@ -108,4 +52,4 @@ def measure(site):
 
 
 if __name__ == '__main__':
-    print(json.dumps(measure(Path(sys.argv[1])), indent=2))
+    print(json.dumps(measure(*map(Path, sys.argv[1:])), indent=2))

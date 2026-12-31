@@ -7,7 +7,7 @@ import sys
 
 from . import agent, agent_gate, agent_queue, automatic, automatic_archive, historical
 from .core import BASE, decode, encode, load, require, sha
-from .inventory_git import repositories, source_files
+from .curated_git import repositories, source_files
 
 ERRORS = agent.ERRORS + (IndexError, OverflowError, SyntaxError)
 

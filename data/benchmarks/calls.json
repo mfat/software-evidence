@@ -1,0 +1,151 @@
+{
+  "pins": {
+    "sshpilot": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "tvhplayer": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "flickterm": "c929f518856c4e64c796c62dd1f15f86a2a18e50"
+  },
+  "cases": {
+    "sshpilot": {
+      "src/sshpilot/actions.py": [
+        [
+          560,
+          "SshCopyIdWindow",
+          "sshcopyid_window.py:SshCopyIdWindow.__init__"
+        ]
+      ],
+      "src/sshpilot/main.py": [
+        [
+          325,
+          "self._update_accelerators_enabled_flag",
+          "main.py:SshPilotApplication._update_accelerators_enabled_flag"
+        ],
+        [
+          362,
+          "self._create_advanced_config_at_action",
+          "main.py:SshPilotApplication._create_advanced_config_at_action"
+        ],
+        [
+          488,
+          "self.quit",
+          "main.py:SshPilotApplication.quit"
+        ],
+        [
+          690,
+          "self._load_app_style",
+          "main.py:SshPilotApplication._load_app_style"
+        ]
+      ],
+      "src/sshpilot/window.py": [
+        [
+          5867,
+          "SshCopyIdWindow",
+          "sshcopyid_window.py:SshCopyIdWindow.__init__"
+        ],
+        [
+          6751,
+          "SshCopyIdWindow",
+          "sshcopyid_window.py:SshCopyIdWindow.__init__"
+        ]
+      ],
+      "src/sshpilot/sshcopyid_window.py": [
+        [
+          88,
+          "self.set_transient_for",
+          null
+        ]
+      ]
+    },
+    "tvhplayer": {
+      "tvhplayer/tvhplayer.py": [
+        [
+          8222,
+          "MediaInfoDialog",
+          "media_info.py:MediaInfoDialog.__init__"
+        ],
+        [
+          8625,
+          "AboutDialog",
+          "about_dialog.py:AboutDialog.__init__"
+        ],
+        [
+          11241,
+          "TVHeadendClient",
+          "tvhplayer.py:TVHeadendClient.__init__"
+        ]
+      ],
+      "tvhplayer/media_info.py": [
+        [
+          50,
+          "self._finish",
+          "media_info.py:MediaInfoDialog._finish"
+        ],
+        [
+          60,
+          "self._finish",
+          "media_info.py:MediaInfoDialog._finish"
+        ],
+        [
+          63,
+          "self._cancel",
+          "media_info.py:MediaInfoDialog._cancel"
+        ],
+        [
+          64,
+          "self.view.setPlainText",
+          null
+        ],
+        [
+          67,
+          "self._poll_timer.stop",
+          null
+        ]
+      ]
+    },
+    "flickterm": {
+      "src/main.c": [
+        [
+          11,
+          "flick_startup_mark",
+          "flick-application.c:flick_startup_mark"
+        ],
+        [
+          12,
+          "flick_diagnostics_init",
+          "flick-diagnostics.c:flick_diagnostics_init"
+        ],
+        [
+          13,
+          "flick_bundle_setup",
+          "flick-bundle.c:flick_bundle_setup"
+        ],
+        [
+          15,
+          "flick_application_new",
+          "flick-application.c:flick_application_new"
+        ],
+        [
+          17,
+          "g_application_run",
+          null
+        ],
+        [
+          18,
+          "flick_application_get_exit_status",
+          "flick-application.c:flick_application_get_exit_status"
+        ]
+      ],
+      "src/flick-application.c": [
+        [
+          913,
+          "flick_diagnostics_start",
+          "flick-diagnostics.c:flick_diagnostics_start"
+        ],
+        [
+          925,
+          "gdk_display_get_default",
+          null
+        ]
+      ]
+    }
+  }
+}

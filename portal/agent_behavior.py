@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from .core import BASE, sha, require
 from .case_plans import compile_flags, daily_drivers
-from .inventory_git import source_files
+from .curated_git import source_files
 
 
 # No path, line range, command or assertion is taken from a model or queue entry.

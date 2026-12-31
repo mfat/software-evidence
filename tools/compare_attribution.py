@@ -9,6 +9,7 @@ from pathlib import Path
 from portal.core import read, require
 
 from .attribution_gaps import explain
+from .benchmark import project_ids
 
 
 def compare(before, after):
@@ -72,7 +73,7 @@ if __name__ == '__main__':
         json.dumps(
             {
                 name: compare(*(read(Path(root) / name / 'report.json') for root in sys.argv[1:]))
-                for name in ('sshpilot', 'tvhplayer', 'flickterm')
+                for name in project_ids(*sys.argv[1:])
             },
             indent=2,
         )

@@ -8,12 +8,13 @@ from time import sleep
 from urllib.error import URLError
 
 from . import inventory_git as git, project_scan, refresh, project_identity as identity
+from .language_adapters import EXTENSIONS
 from .core import PROJECT, OID, encode, read, require, sha
 
 SCHEMA = 'software-evidence/project/2'
 EXCLUDE = {'test','tests','scripts','.venv','venv','node_modules','__pycache__'}
 REPO = r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?/[a-zA-Z0-9_.-]{1,100}'
-EXTENSIONS = ('.py','.c','.h')
+
 
 
 def _match(pattern, value):

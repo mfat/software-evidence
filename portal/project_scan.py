@@ -7,11 +7,11 @@ import hashlib
 import re
 import warnings
 
-from . import c_facts, c_inventory, py_facts, py_inventory
+from . import c_facts, c_inventory, py_inventory
+from .language_adapters import LANGUAGES, adapter
 from .core import DIGEST, OID, PROJECT, encode, require, sha
 
-_PARSERS = {'python': (py_inventory, py_facts), 'c': (c_inventory, c_facts)}
-_FACTS = {'python': py_facts.FACTS, 'c': {**c_facts.FACTS, **c_facts.FOPEN_FACTS}}
+_FACTS = {name: lang.facts for name, lang in LANGUAGES.items()}
 # Only use assertions that describe public APIs. A project with its own helper
 # of the same name as one in a reference application cannot inherit its claims.
 _SUBPROCESS = {'subprocess.' + name for name in ('run', 'Popen', 'call', 'check_call', 'check_output')}
@@ -68,9 +68,9 @@ def _matches(pattern, value):
 
 
 def _language(path):
-    require(isinstance(path,str) and path.endswith(('.py','.c','.h')) and path.isprintable()
+    require(isinstance(path,str) and adapter(path) is not None and path.isprintable()
             and not any(p in ('','.','..') for p in path.split('/')), 'Invalid source path')
-    return 'python' if path.endswith('.py') else 'c'
+    return adapter(path).name
 
 
 def _observation(language, row, fact):
@@ -98,14 +98,12 @@ def _parse(project, commit, file, source):
         file['skip'] = 'Unsupported carriage-return line endings'
         return []
     language = file['language']
-    inventory, checker = _PARSERS[language]
     try:
         text = source.decode('utf-8-sig')
         # Parser diagnostics can include private literals or arbitrary filenames.
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            rows = inventory.scan('<source>',text)
-            facts = checker.facts(text,rows,portable=True) if language=='c' else checker.facts(text,rows)
+            rows, facts = LANGUAGES[language].scan(text)
     except UnicodeDecodeError:
         file['skip'] = 'Cannot decode as UTF-8'
         return []
@@ -209,7 +207,7 @@ def validate(project, revision):
         require(spans.setdefault(span,row['span_sha256'])==row['span_sha256'],
                 'One source range has different digests')
         language, rule = row['language'], row['rule']
-        require(isinstance(rule,str) and rule in _PARSERS[language][0].RULES and rule in _CATEGORIES
+        require(isinstance(rule,str) and rule in LANGUAGES[language].inventory.RULES and rule in _CATEGORIES
                 and _CATEGORIES[rule]==row['category'] and _valid_names(row), 'Invalid source rule')
         position = _position(row)
         require(last is None or position>last, 'Duplicate or out-of-order source call')

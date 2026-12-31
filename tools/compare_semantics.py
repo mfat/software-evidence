@@ -7,6 +7,8 @@ from pathlib import Path
 
 from portal.core import read, require
 
+from .benchmark import project_ids
+
 
 def compare(before, after):
     require(before['release']['commit'] == after['release']['commit'], 'Different releases')
@@ -48,7 +50,7 @@ if __name__ == '__main__':
         json.dumps(
             {
                 project: compare(*(read(Path(root) / project / 'report.json') for root in sys.argv[1:]))
-                for project in ['sshpilot', 'flickterm', 'tvhplayer']
+                for project in project_ids(*sys.argv[1:])
             },
             indent=2,
         )

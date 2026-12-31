@@ -1,4 +1,4 @@
-"""Optional offline Chromium smoke check for the three reference review pages."""
+"""Optional offline Chromium smoke check for verified review sites."""
 
 import argparse
 from pathlib import Path
@@ -11,9 +11,22 @@ def exercise(page, site, project, script):
     errors = []
     page.on('pageerror', lambda _: errors.append('script'))
     page.on('console', lambda m: errors.append('console') if m.type == 'error' else None)
-    profile = core.read(core.DATA / 'reviews' / (project + '.json'))
+    report = core.read(site / project / 'report.json')
+    profile = report['review']['profile']
     page.goto((site / project / 'review.html').resolve().as_uri())
     fits(page)
+    if not profile.get('features'):
+        graph = report['review']['graph']
+        if graph.get('wrappers'):
+            page.locator('#wrappers > summary').click()
+            dest = page.locator('#wrappers a[href^="#op-"]').first.get_attribute('href')
+            check(page.locator(dest).count() == 1, 'wrapper destination missing')
+            fits(page)
+        if not any(graph['reverse']):
+            check(page.locator('#paths').count() == 1, 'missing fallback navigation')
+            check(not errors, 'browser errors')
+            return
+        return navigate(page, errors)
     visible(page, '.goal', profile['goal'])
     if script:
         page.fill('#query', profile['features'][0]['title'])
@@ -48,8 +61,12 @@ def exercise(page, site, project, script):
             'draft content differs',
         )
         visible(page, '.goal', profile['goal'])
+    navigate(page, errors)
+
+
+def navigate(page, errors):
     # Use actual links in both script modes, including nested collapsed details.
-    link = page.locator('#paths a[href^="#op-"]').first
+    link = page.locator('#paths details[id^="trigger-"] a[href^="#op-"]').first
     link.locator('xpath=ancestor::details[2]/summary').click()
     link.locator('xpath=ancestor::details[1]/summary').click()
     dest = link.get_attribute('href')
@@ -78,7 +95,7 @@ def main():
         browser = playwright.chromium.launch(executable_path=args.chromium)
         for width in (360, 1280):
             for script in (True, False):
-                for project in ('sshpilot', 'flickterm', 'tvhplayer'):
+                for project in sorted(reports):
                     check('review' in reports[project], 'missing review')
                     page = browser.new_page(
                         viewport={'width': width, 'height': 850},

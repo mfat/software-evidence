@@ -2,8 +2,8 @@
 from textwrap import dedent
 import unittest
 
-from portal.py_facts import FACTS, facts
-from portal.py_inventory import scan
+from portal.curated_py_facts import FACTS, facts
+from portal.curated_py import scan
 
 
 def checked(sample):

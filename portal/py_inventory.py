@@ -134,18 +134,7 @@ def _identify(call, symbol, aliases, field):
             k.arg == "repr" and isinstance(k.value, ast.Constant) and k.value.value is False
             for k in call.keywords):
         return "credentials", "py.secret.repr"
-    if method in {"store", "lookup", "delete"}:
-        spec = _name(call.args[0], aliases) if call.args else ""
-        if receiver in {"secret_manager", "get_secret_manager()", "secret_manager_factory()",
-                        "secret_store", "keyring"} or spec.endswith(
-                            ("password_spec()", "passphrase_spec()", "secret_spec()", "credential_spec()")):
-            return "credentials", "py.secret"
-    if (method.lstrip("_") in {"password_store", "passphrase_store", "password_lookup",
-            "passphrase_lookup", "profile_password_lookup", "lookup_connection_password",
-            "store_connection_password", "delete_connection_password", "store_passphrase",
-            "lookup_passphrase", "forget_passphrase", "set_session_connection_password",
-            "clear_session_connection_password"} or
-            (receiver == "secret" and method.startswith(("password_store", "password_lookup", "password_clear")))):
+    if receiver == "secret" and method.startswith(("password_store","password_lookup","password_clear")):
         return "credentials", "py.secret"
     if symbol in {"__import__", "builtins.__import__"} or method == "exec_module":
         return "plugin", "py.import"
@@ -162,14 +151,15 @@ def _identify(call, symbol, aliases, field):
                   "paste_text"} and receiver in {"terminal", "term", "vte", "terminal()", "vte_terminal"}:
         return "terminal", "py.terminal"
     if (method.lstrip("_") in {"load_config", "save_config", "read_config", "write_config",
-                              "load_settings", "save_settings", "write_ssh_config", "read_ssh_config"}
+                              "load_settings", "save_settings"}
             or (receiver in {"settings", "gsettings"} and method.startswith(("get_", "set_")))):
         return "config", "py.config"
     return None
 
 
 class _Inventory(ast.NodeVisitor):
-    def __init__(self, text):
+    def __init__(self, text, extension=None):
+        self.extension=extension
         self.lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         self.aliases = {}
         self.scope = []
@@ -242,6 +232,8 @@ class _Inventory(ast.NodeVisitor):
     def visit_Call(self, node):
         symbol = _name(node.func, self.aliases)
         rule = _identify(node, symbol, self.aliases, self.fields.get(node, "")) if symbol else None
+        if not rule and symbol and self.extension:
+            rule=self.extension(node,symbol,self.aliases)
         if rule:
             # Python's AST uses UTF-8 byte offsets. Readers expect character columns.
             prefix = self.lines[node.lineno - 1].encode("utf-8")[:node.col_offset]
@@ -252,9 +244,9 @@ class _Inventory(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def scan(path: str, text: str) -> list[dict]:
+def scan(path: str, text: str, *, extension=None) -> list[dict]:
     """Parse a Python file without importing it. Syntax errors propagate to the caller."""
     tree = ast.parse(text, filename=path)
-    visitor = _Inventory(text)
+    visitor = _Inventory(text,extension)
     visitor.visit(tree)
     return sorted(visitor.rows, key=lambda r: (r["line"], r["column"], r["end"], r["symbol"]))

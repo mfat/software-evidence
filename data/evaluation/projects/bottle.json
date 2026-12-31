@@ -1,0 +1,10 @@
+{
+  "id": "bottle",
+  "repo": "bottlepy/bottle",
+  "name": "bottle",
+  "tag": "0.13.2",
+  "commit": "ab49e0c22491f8acfcb02e4a7b8c648843268233",
+  "roots": [
+    "."
+  ]
+}

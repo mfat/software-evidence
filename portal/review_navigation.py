@@ -29,6 +29,29 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    if graph['frameworks']:
+        out.append('<h3>Framework and runtime evidence</h3><ul>')
+        for label, record in sorted(graph['frameworks'].items()):
+            refs = [source(path, line) for path, line in record['source'][:3]]
+            refs.extend(esc(path) for path in record['declarations'][:3])
+            out.append('<li>' + esc(label) + ' · ' + ', '.join(refs) + '</li>')
+        out.append('</ul>')
+    if graph['wrappers']:
+        rows = []
+        for i, k, path in graph['wrappers']:
+            chain = ' → '.join(
+                source(functions[j]['path'], functions[j]['line'], functions[j]['name']) for j in path
+            )
+            rows.append('<li>' + chain + ' → ' + jump('op-' + str(k), effects[k][3]) + '</li>')
+        out.append(
+            panel(
+                'wrappers',
+                'Possible single-call wrappers · ' + str(len(rows)),
+                '<p>Each step has one indexed call. Inspect control flow and arguments before assuming delegation.</p><ul>'
+                + ''.join(rows)
+                + '</ul>',
+            )
+        )
     counts = Counter(graph['reasons'])
     counts.pop('attributed', None)
     if counts:

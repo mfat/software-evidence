@@ -11,7 +11,7 @@ from . import inventory_git
 from .core import BASE, DATA, PROJECT, OID, encode, require, sha
 
 SCANNER = 'software-evidence/scanner/1'
-SCAN_FILES = ('inventory_git.py','projects.py','project_scan.py','py_inventory.py',
+SCAN_FILES = ('inventory_git.py','projects.py','project_scan.py','language_adapters.py','py_inventory.py',
               'py_facts.py','c_inventory.py','c_facts.py')
 
 

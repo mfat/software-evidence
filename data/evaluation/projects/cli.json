@@ -1,0 +1,10 @@
+{
+  "id": "cli",
+  "repo": "httpie/cli",
+  "name": "cli",
+  "tag": "3.2.4",
+  "commit": "2105caa49bae87c5809c274e407619a0de2639d1",
+  "roots": [
+    "."
+  ]
+}

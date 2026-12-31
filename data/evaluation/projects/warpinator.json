@@ -1,0 +1,10 @@
+{
+  "id": "warpinator",
+  "repo": "linuxmint/warpinator",
+  "name": "warpinator",
+  "tag": "1.8.6",
+  "commit": "34413b665559c96f8ccc4bff5856d180e02777f6",
+  "roots": [
+    "."
+  ]
+}

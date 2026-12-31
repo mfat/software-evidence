@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from . import generated, probe_runner
 from .core import BASE, DATA, DIGEST, PROJECT, encode, load, read, require, sha
-from .inventory_git import repositories, source_files
+from .curated_git import repositories, source_files
 
 # These are fixed local programs. No command, driver path or revision comes from a queue.
 SUITES = {
@@ -72,7 +72,7 @@ def covers(case, record):
 
 def reconstruct(key, commit, files):
     """Reconstruct each original source ID, including its Git blob and line digest."""
-    from . import c_inventory, py_inventory
+    from . import curated_c as c_inventory, curated_py as py_inventory
     scanner = py_inventory if key == 'sshpilot' else c_inventory
     found, lengths = {}, {}
     for path,(blob,raw) in files.items():

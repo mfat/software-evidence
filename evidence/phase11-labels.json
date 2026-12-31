@@ -1,0 +1,84 @@
+{
+  "bottle": {
+    "commit": "ab49e0c22491f8acfcb02e4a7b8c648843268233",
+    "sample_digest": "ad6cc4a603e742c04a0462404f9f71cd41dea61856ee741fff7227fb284dbaf9",
+    "links": [
+      "ambiguous",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "paths": [],
+    "note": "BaseTemplate.prepare raises NotImplementedError. Subclasses override it. The concrete receiver is unknown."
+  },
+  "cli": {
+    "commit": "2105caa49bae87c5809c274e407619a0de2639d1",
+    "sample_digest": "4125e740239a64e5a579f9b910e6051bc48e9e29b49594bf34dcff04096c6239",
+    "links": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "paths": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "note": "Only the update-warning witness is in the main package. The other four are build, documentation and auxiliary code."
+  },
+  "memcached": {
+    "commit": "1b3b8555734f9b7b8d979924c7f8d6cf82194ba8",
+    "sample_digest": "8e078c6ec5a5a2c40e1f410f78bdddd3fc5f313b0bb5017df369364c15adfd36",
+    "links": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "paths": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "note": "All five witnesses belong to timedrun or a vendor example. Claims are limited to the source, including conditional compilation."
+  },
+  "requests": {
+    "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+    "sample_digest": "605460663573b04bba52495bda0498076f34c718949f99793e3cccda5fa3b5c9",
+    "links": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "paths": []
+  },
+  "warpinator": {
+    "commit": "34413b665559c96f8ccc4bff5856d180e02777f6",
+    "sample_digest": "c305311afe07b774a59c1e25cdee7776cb38a05fec0f5ee305bef41dadf92233",
+    "links": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "paths": [
+      "supported",
+      "supported",
+      "supported",
+      "supported",
+      "supported"
+    ],
+    "note": "All sampled calls and paths are in the bundled dependency tree."
+  }
+}

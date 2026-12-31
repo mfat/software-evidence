@@ -58,7 +58,8 @@ keyring.set_password("svc","name","SYNTHETIC")
   flick_plugins_set_enabled(app, module, FALSE);
   socket(AF_INET, SOCK_DGRAM, 0);
 }"""))
-        self.assertEqual(report['counts']['unresolved'],7)
+        self.assertEqual(report['counts']['unresolved'],5)
+        self.assertFalse({'flick_plugins_set_enabled','self._password_lookup'} & {r['symbol'] for r in report['calls']})
         self.assertEqual([r['observation']['id'] for r in report['calls'] if r['observation']],
                          ['py.credentials.keyring-store'])
         self.assertNotIn(b'SYNTHETIC',encode(report))

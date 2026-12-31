@@ -3,7 +3,7 @@ from datetime import date
 
 from . import agent_claims, agent_page, agent_protocol, agent_queue, agent_tests, matrix
 from .core import DIGEST, decode, encode, require, sha
-from .inventory_git import repositories
+from .curated_git import repositories
 import re
 
 

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from portal import inventory_git as inv
+from portal import inventory_git as inv, curated_git
 
 
 @unittest.skipUnless(shutil.which("git"), "Git not installed")
@@ -45,8 +45,8 @@ class InventoryGit(unittest.TestCase):
 
     def test_local_order_scope_and_dirty_worktree(self):
         (self.root/"src/sshpilot/a.py").write_bytes(b"untracked edits")
-        with inv.repositories(self.data,self.snapshot,local=self.local) as roots:
-            files = list(inv.source_files(roots["sshpilot"],self.commit,"sshpilot"))
+        with curated_git.repositories(self.data,self.snapshot,local=self.local) as roots:
+            files = list(curated_git.source_files(roots["sshpilot"],self.commit,"sshpilot"))
         self.assertEqual([r[0] for r in files],[
             "run.py","src/sshpilot/a.py","src/sshpilot/bin.py","src/sshpilot/empty.py","src/sshpilot/sub/b.py"])
         self.assertEqual(files[1][2:],(b"print('a')\n",""))
@@ -57,16 +57,16 @@ class InventoryGit(unittest.TestCase):
 
     def test_limits_and_batches(self):
         with patch.object(inv,"_MAX_BYTES",13), patch.object(inv,"_BATCH_BYTES",1):
-            files=list(inv.source_files(self.root,self.commit,"sshpilot"))
+            files=list(curated_git.source_files(self.root,self.commit,"sshpilot"))
             self.assertEqual(files[0][3],"")
             self.assertIn("byte limit",files[1][3])
         with patch.object(inv,"_MAX_SIZE",4):
-            self.assertIn("file limit",next(inv.source_files(self.root,self.commit,"sshpilot"))[3])
+            self.assertIn("file limit",next(curated_git.source_files(self.root,self.commit,"sshpilot"))[3])
         with patch.object(inv,"_MAX_FILES",1):
-            self.assertIn("count limit",list(inv.source_files(self.root,self.commit,"sshpilot"))[1][3])
+            self.assertIn("count limit",list(curated_git.source_files(self.root,self.commit,"sshpilot"))[1][3])
 
     def test_c_scope_and_lfs(self):
-        files=list(inv.source_files(self.root,self.commit,"flickterm"))
+        files=list(curated_git.source_files(self.root,self.commit,"flickterm"))
         self.assertEqual([r[0] for r in files],["plugin-api/sub/api.h","src/flick.c","src/pointer.h"])
         self.assertEqual(files[-1][2:],(None,"Git LFS pointer"))
 
@@ -75,7 +75,7 @@ class InventoryGit(unittest.TestCase):
         (self.root/"src/sshpilot/link.py").symlink_to("a.py")
         self.git("add","--all")
         self.git("commit","-qm","symlink")
-        files=list(inv.source_files(self.root,self.git("rev-parse","HEAD"),"sshpilot"))
+        files=list(curated_git.source_files(self.root,self.git("rev-parse","HEAD"),"sshpilot"))
         link=next(f for f in files if f[0].endswith("link.py"))
         self.assertIsNone(link[2])
         self.assertIn("Non-regular",link[3])
@@ -83,13 +83,13 @@ class InventoryGit(unittest.TestCase):
     def test_reject_invalid_inputs_and_unknown_commits(self):
         for bad in ("HEAD","bad","-h","0"*40,self.git("rev-parse","HEAD:run.py")):
             with self.assertRaises(ValueError):
-                list(inv.source_files(self.root,bad,"sshpilot"))
+                list(curated_git.source_files(self.root,bad,"sshpilot"))
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"false"}):
             for options in ({},{"fetch":True},{"local":{}},{"local":self.local,"fetch":True}):
-                with self.assertRaises(ValueError), inv.repositories(self.data,self.snapshot,**options):
+                with self.assertRaises(ValueError), curated_git.repositories(self.data,self.snapshot,**options):
                     self.fail()
         self.snapshot["sshpilot"]["main_sha"]="1"*40
-        with self.assertRaises(ValueError), inv.repositories(self.data,self.snapshot,local=self.local):
+        with self.assertRaises(ValueError), curated_git.repositories(self.data,self.snapshot,local=self.local):
             self.fail()
 
     def test_fetch_only_fixed_sha_and_host(self):
@@ -97,7 +97,7 @@ class InventoryGit(unittest.TestCase):
         with patch.dict(os.environ,{"GITHUB_ACTIONS":"true","GITHUB_TOKEN":"unused"}), \
                 patch("portal.inventory_git.subprocess.run") as run:
             run.return_value.stdout=b"commit\n"
-            with inv.repositories(self.data,self.snapshot,fetch=True) as paths:
+            with curated_git.repositories(self.data,self.snapshot,fetch=True) as paths:
                 path=paths["sshpilot"]
                 self.assertTrue(path.is_dir())
             self.assertFalse(path.exists())
@@ -107,7 +107,7 @@ class InventoryGit(unittest.TestCase):
             self.assertNotIn("GITHUB_TOKEN",fetch.kwargs["env"])
             self.assertEqual(fetch.kwargs["env"]["GIT_ALLOW_PROTOCOL"],"https")
             self.data["projects"]["sshpilot"]["repo"]="untrusted/other"
-            with self.assertRaises(ValueError), inv.repositories(self.data,self.snapshot,fetch=True):
+            with self.assertRaises(ValueError), curated_git.repositories(self.data,self.snapshot,fetch=True):
                 self.fail()
 
     def test_corrupt_blob_fails(self):

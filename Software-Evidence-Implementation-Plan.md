@@ -168,6 +168,10 @@ Follow [the nine priorities and validation procedure](PHASE9.md). Compare unchan
 
 Use [the boundary classifier and comparison protocol](PHASE10.md) to partition every missing path, then prioritize disconnected callers and missing registration evidence. Add deterministic dispatch and argument analysis with ambiguity controls. Check the same operations across both snapshots, inspect new witnesses and compare unchanged reference samples. Keep unknown owners, limits and possible spelling matches explicit.
 
+### Phase 11 · Portable analysis by default
+
+[Implementation and independent results](PHASE11.md). Isolate sample rules, register trusted language adapters, infer frameworks from evidence and identify wrappers through their operations. Compare arbitrary registries without project branches. Reserve a diverse evaluation cohort, freeze scoring before inspection and enforce portability in CI. Generalization is a continuing acceptance requirement for every later phase.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

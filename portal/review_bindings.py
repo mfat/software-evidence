@@ -93,6 +93,11 @@ def exports(units, selected, roots):
         for root in roots:
             if path.startswith(root + '/'):
                 paths.add(path[len(root) + 1 :])
+        paths.update(
+            key.removesuffix('/__init__.py') + '.py'
+            for key in list(paths)
+            if key.endswith('/__init__.py') and key.removesuffix('/__init__.py') + '.py' not in selected
+        )
         if path[:-3] + '/__init__.py' in selected:
             continue
         for i, fn in enumerate(unit.functions, offset):

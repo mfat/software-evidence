@@ -146,6 +146,8 @@ def enrich(units, functions, events, facts, roots, contracts):
             continue
         for alias in {p, *(p[len(r) + 1 :] for r in roots if p.startswith(r + '/'))}:
             modules[alias[:-3]].add(p)
+            if alias.endswith('/__init__.py'):
+                modules[alias.removesuffix('/__init__.py')].add(p)
         try:
             models[p] = model(p, ast.parse(text), symtable.symtable(text, p, 'exec'))
         except (SyntaxError, ValueError, RecursionError, KeyError):

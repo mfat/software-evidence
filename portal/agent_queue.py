@@ -17,9 +17,9 @@ import tokenize
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
-from . import c_inventory, generated, py_inventory
+from . import curated_c as c_inventory, generated, curated_py as py_inventory
 from .core import DIGEST, FORMAT, OID, TAG, decode, encode, load, require, sha
-from .inventory_git import source_files
+from .curated_git import source_files
 from .refresh import _NoRedirect
 
 _BASE = 'https://mfat.github.io/software-evidence/'

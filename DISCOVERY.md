@@ -8,7 +8,7 @@ With scripting enabled, open a control in the search results, choose a candidate
 
 ## Reading the graph
 
-The review/5 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+The review/6 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|
@@ -18,6 +18,8 @@ The review/5 index reuses release files, functions, events, test references, rev
 | review.facts | Classes, import bindings, non-control triggers, extra operation patterns, control regions, branch edges and local argument origins. A null destination can mean exit or an unsupported boundary. |
 | review.events | Registration evidence. A link from a control to a handler is separate from the registration function's ordinary calls. |
 | review.graph.entries | Kind, path, line, label and candidate definition. Manifest links point to the file start. |
+| review.graph.frameworks | Selected imports and C includes with line anchors, plus dependency manifests. |
+| review.graph.wrappers | Candidate caller index, underlying operation index and definition chain. |
 | review.graph.effects | Operation ID, path, line, symbol, category, owner, call ordinal and optional first-argument hint. Original inventory rows come first. Additional patterns have separate IDs. |
 | review.graph.forward | One shortest witness per reachable operation, unresolved caller indices and truncation per trigger. Each hit pairs an operation index with a sequence of definition indices. |
 | review.graph.reverse | Trigger indices for each effect, built from exactly the same witnesses. See [gap reasons and dispatch rules](PHASE10.md) for missing owners, limits, disconnected callers and unresolved names. |
@@ -40,7 +42,7 @@ Use sibling clones containing the three registered commits and the matching tags
 ```bash
 python3 -m unittest discover
 python3 -m tools.benchmark_controls .. > sample.json
-diff -u evidence/control-sample-v5.json sample.json
+diff -u evidence/control-sample-v6.json sample.json
 args=(--paths data/paths --artifacts evidence/upload-verified
       --git sshpilot=../sshpilot --git flickterm=../flickterm --git tvhplayer=../tvhplayer)
 python3 -m portal projects build "${args[@]}" --out preview
@@ -73,6 +75,10 @@ The [scenario](probes/upload/scenario.py) uses a real pointer event on the appli
 The disconnected control intentionally fails the upload assertion. This verifies the component test can detect that break. It gives no credit for production daemon transport, full window initialization, login, conflict dialogs, asynchronous production error presentation or binary equivalence. The application is never run by source discovery. [Receipt checks](portal/workflow_receipts.py) reject wrong order, missing events, changed observations, mixed runs and changed identities. The environment digest covers kernel, architecture and selected executable hashes. It is not a complete software bill of materials.
 
 ## Current release measurements
+
+[Review/6](PHASE11.md) adds evidence for frameworks and candidate wrappers. See [independent results](evidence/phase11-after.json), [reference comparison](evidence/phase11-reference.json) and [gap indices](evidence/gaps-v6.json). Use the matching version for historical reports.
+
+## Historical review/5 results
 
 [Review/5](PHASE10.md) covers 2,477 of 5,779 candidate operations. See [measurements](evidence/discovery-v5.json) and [gap indices](evidence/gaps-v5.json). The reader groups missing paths by the first observable boundary.
 

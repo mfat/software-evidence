@@ -2,7 +2,7 @@
 
 import re
 
-from . import c_facts, py_facts, probe_runner
+from . import curated_c_facts as c_facts, curated_py_facts as py_facts, probe_runner
 from .core import DIGEST, OID, encode, require, sha
 
 TOPICS = {

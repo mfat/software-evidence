@@ -1,8 +1,20 @@
 # Extending the evidence portal
 
+## Core requirement · Generalization
+
+An unfamiliar supported repository must work through the public onboarding, analysis and replay commands without editing generator code, adding private API rules or preparing application-specific profiles. Apply this to implementation, review and release decisions. Keep reference projects as regression fixtures. Never optimize the default analyzer for their scores.
+
+- Keep portable code free of repository identities, sample paths, revision pins, application-specific symbols, custom workflow knowledge and privileged defaults. Isolate historical checks behind explicit curated imports. Never load adapters or build hooks from target trees.
+- Follow [the adapter boundaries](PHASE11.md). Prefer established deterministic tools. Add language support through trusted registration with source positions, negative controls and offline replay. Distinguish framework evidence, candidate wrappers, direct effects and runtime observations. Reject ambiguous attribution. Include an unrelated positive example, a misleading lookalike and a new-repository CLI check.
+- Freeze source scope, pins, sample method and generator digest before inspecting an independent run. Use [the generic benchmark](tools/benchmark.py) and [audit protocol](data/evaluation/PROTOCOL.md). Once inspected, move the cohort to regression status. Use fresh repositories for future independent claims. Never adjust rules on the evaluation set and reuse it as unseen.
+- Report pooled and per-repository results, operation churn, unresolved and skipped cases, empty denominators, bundled dependencies and auxiliary code. Check precision against independently reviewed targets. A missing path is unknown. A score increase from dropping operations is not a discovery gain.
+- Run tests.test_generalization, tests.test_benchmark and the full suite. Require the portability CI checks. Keep release rehearsal separate from evidence about generalization.
+
+## Existing evidence obligations
+
 For the [release review](REVIEW.md), use deterministic source and artifact checks first. Keep intended behavior in release-bound profiles. Preserve the distinction between test references, executed lines, observed behavior and a verified workflow. Exercise a misleading lookalike and a negative control for new inference rules. Keep optional model work separate from verification.
 
-Use the [implementation plan](Software-Evidence-Implementation-Plan.md) for phase details and [ROADMAP.md](ROADMAP.md) for current status. Keep discovery deterministic and source-only. Treat links as candidates. Preserve exact event occurrence references in review/5 drafts and require replay for source claims. Never silently assign ambiguous lines. Add positive and misleading examples for scope changes, including shadowing, and use public build/check replay for attribution regressions.
+Use the [implementation plan](Software-Evidence-Implementation-Plan.md) for phase details and [ROADMAP.md](ROADMAP.md) for current status. Keep discovery deterministic and source-only. Treat links as candidates. Preserve exact event occurrence references in review/6 drafts and require replay for source claims. Never silently assign ambiguous lines. Add positive and misleading examples for scope changes, including shadowing, and use public build/check replay for attribution regressions.
 
 For [Phase 9](PHASE9.md), preserve call spans and explicit IPC anchors. Never promote declarations to runtime edges. Check conflicting import alternatives, receiver writes and callback shadowing. Compare the pinned operations and both accuracy samples separately. Keep libclang optional and isolated from default discovery. Record compiler errors and unmatched sites.
 

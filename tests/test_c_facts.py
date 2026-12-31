@@ -1,8 +1,8 @@
 """Facts match selected inventory entries. The fixtures are never compiled."""
 import unittest
 
-from portal.c_facts import FACTS, facts
-from portal.c_inventory import scan
+from portal.curated_c_facts import FACTS, facts
+from portal.curated_c import scan
 
 
 class CFactTests(unittest.TestCase):

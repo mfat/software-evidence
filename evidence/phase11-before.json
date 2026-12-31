@@ -1,0 +1,872 @@
+{
+  "bottle": {
+    "commit": "ab49e0c22491f8acfcb02e4a7b8c648843268233",
+    "snapshot": "ed952ff7bacd8a0018187ae86e2cfdb8dc770b3088708ff52d5ff40c3aa3473e",
+    "generator": "08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567",
+    "entries": 2,
+    "unresolved_entries": 2,
+    "effects": 22,
+    "with_trigger": 0,
+    "unattributed": 22,
+    "paths": 0,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 1,
+    "cycles": 3,
+    "html_bytes": 172963,
+    "repo": "bottlepy/bottle",
+    "tag": "0.13.2",
+    "files": 3,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [
+        [
+          "bottle.py",
+          4081,
+          "self.prepare",
+          10,
+          [
+            "bottle.py",
+            4112,
+            "BaseTemplate.prepare"
+          ],
+          334
+        ],
+        [
+          "bottle.py",
+          438,
+          "self._compile",
+          16,
+          [
+            "bottle.py",
+            440,
+            "Router._compile"
+          ],
+          26
+        ],
+        [
+          "bottle.py",
+          1409,
+          "MultipartError",
+          9,
+          [
+            "bottle.py",
+            3219,
+            "MultipartError.__init__"
+          ],
+          102
+        ],
+        [
+          "bottle.py",
+          837,
+          "self.reset",
+          7,
+          [
+            "bottle.py",
+            840,
+            "Bottle.reset"
+          ],
+          57
+        ],
+        [
+          "bottle.py",
+          1095,
+          "self._cast",
+          34,
+          [
+            "bottle.py",
+            1027,
+            "Bottle._cast"
+          ],
+          75
+        ]
+      ],
+      "paths": []
+    }
+  },
+  "cli": {
+    "commit": "2105caa49bae87c5809c274e407619a0de2639d1",
+    "snapshot": "131cd9f4a529bf52ed750d8a94bf81cc9e07cfb95dde0b0e6294a35bb5ceb321",
+    "generator": "08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567",
+    "entries": 14,
+    "unresolved_entries": 3,
+    "effects": 59,
+    "with_trigger": 12,
+    "unattributed": 47,
+    "paths": 14,
+    "limited": 0,
+    "directories": 17,
+    "suggestions": 1,
+    "cycles": 2,
+    "html_bytes": 267952,
+    "repo": "httpie/cli",
+    "tag": "3.2.4",
+    "files": 85,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [
+        [
+          "httpie/output/streams.py",
+          191,
+          "self.formatting.format_headers",
+          1,
+          [
+            "httpie/output/processing.py",
+            44,
+            "Formatting.format_headers"
+          ],
+          368
+        ],
+        [
+          "httpie/client.py",
+          340,
+          "json_dict_to_request_body",
+          1,
+          [
+            "httpie/client.py",
+            314,
+            "json_dict_to_request_body"
+          ],
+          175
+        ],
+        [
+          "httpie/cli/utils.py",
+          74,
+          "self.load",
+          2,
+          [
+            "httpie/cli/utils.py",
+            49,
+            "LazyChoices.load"
+          ],
+          162
+        ],
+        [
+          "httpie/plugins/manager.py",
+          106,
+          "self.filter",
+          0,
+          [
+            "httpie/plugins/manager.py",
+            56,
+            "PluginManager.filter"
+          ],
+          435
+        ],
+        [
+          "httpie/downloads.py",
+          249,
+          "HTTPResponse",
+          8,
+          [
+            "httpie/models.py",
+            26,
+            "HTTPMessage.__init__"
+          ],
+          230
+        ]
+      ],
+      "paths": [
+        [
+          "extras/packaging/linux/build.py",
+          75,
+          "subprocess.check_call",
+          13,
+          [
+            "main guard",
+            "extras/packaging/linux/build.py",
+            109,
+            "main"
+          ],
+          [
+            [
+              "extras/packaging/linux/build.py",
+              98,
+              "main"
+            ],
+            [
+              "extras/packaging/linux/build.py",
+              47,
+              "build_packages"
+            ]
+          ],
+          [
+            100
+          ]
+        ],
+        [
+          "httpie/utils.py",
+          290,
+          "pathlib.Path().unlink",
+          52,
+          [
+            "main guard",
+            "httpie/__main__.py",
+            19,
+            "main"
+          ],
+          [
+            [
+              "httpie/__main__.py",
+              6,
+              "main"
+            ],
+            [
+              "httpie/core.py",
+              146,
+              "main"
+            ],
+            [
+              "httpie/core.py",
+              32,
+              "raw_main"
+            ],
+            [
+              "httpie/internal/update_warnings.py",
+              141,
+              "check_updates"
+            ],
+            [
+              "httpie/utils.py",
+              275,
+              "open_with_lockfile"
+            ]
+          ],
+          [
+            9,
+            162,
+            98,
+            153
+          ]
+        ],
+        [
+          "extras/profiling/run.py",
+          185,
+          "tempfile.mkdtemp",
+          20,
+          [
+            "main guard",
+            "extras/profiling/run.py",
+            287,
+            "main"
+          ],
+          [
+            [
+              "extras/profiling/run.py",
+              223,
+              "main"
+            ],
+            [
+              "extras/profiling/run.py",
+              179,
+              "run"
+            ]
+          ],
+          [
+            283
+          ]
+        ],
+        [
+          "docs/installation/generate.py",
+          49,
+          "pathlib.Path().parent.parent.write_text",
+          8,
+          [
+            "main guard",
+            "docs/installation/generate.py",
+            85,
+            "main"
+          ],
+          [
+            [
+              "docs/installation/generate.py",
+              78,
+              "main"
+            ],
+            [
+              "docs/installation/generate.py",
+              35,
+              "save_doc_file"
+            ]
+          ],
+          [
+            80
+          ]
+        ],
+        [
+          "extras/profiling/run.py",
+          62,
+          "subprocess.check_call",
+          17,
+          [
+            "main guard",
+            "extras/profiling/run.py",
+            287,
+            "main"
+          ],
+          [
+            [
+              "extras/profiling/run.py",
+              223,
+              "main"
+            ],
+            [
+              "extras/profiling/run.py",
+              179,
+              "run"
+            ],
+            [
+              "extras/profiling/run.py",
+              60,
+              "call"
+            ]
+          ],
+          [
+            283,
+            206
+          ]
+        ]
+      ]
+    }
+  },
+  "memcached": {
+    "commit": "1b3b8555734f9b7b8d979924c7f8d6cf82194ba8",
+    "snapshot": "ed742b35684bb0b9303506fe842c169dbd0d682692ec3331f2a4f7596165413c",
+    "generator": "08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567",
+    "entries": 4,
+    "unresolved_entries": 0,
+    "effects": 672,
+    "with_trigger": 24,
+    "unattributed": 648,
+    "paths": 24,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 1,
+    "cycles": 7,
+    "html_bytes": 957379,
+    "repo": "memcached/memcached",
+    "tag": "1.6.24",
+    "files": 87,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [
+        [
+          "proxy_lua.c",
+          1198,
+          "mcp_funcgen_reference",
+          24,
+          [
+            "proxy_luafgen.c",
+            422,
+            "mcp_funcgen_reference"
+          ],
+          460
+        ],
+        [
+          "proto_bin.c",
+          527,
+          "resp_add_iov",
+          23,
+          [
+            "memcached.c",
+            1044,
+            "resp_add_iov"
+          ],
+          306
+        ],
+        [
+          "proxy_luafgen.c",
+          443,
+          "mcp_funcgen_cleanup",
+          3,
+          [
+            "proxy_luafgen.c",
+            306,
+            "mcp_funcgen_cleanup"
+          ],
+          477
+        ],
+        [
+          "items.c",
+          746,
+          "lru_total_bumps_dropped",
+          16,
+          [
+            "items.c",
+            1375,
+            "lru_total_bumps_dropped"
+          ],
+          140
+        ],
+        [
+          "tls.c",
+          130,
+          "SSL_LOCK",
+          5,
+          [
+            "tls.c",
+            20,
+            "SSL_LOCK"
+          ],
+          850
+        ]
+      ],
+      "paths": [
+        [
+          "timedrun.c",
+          90,
+          "perror",
+          637,
+          [
+            "C main",
+            "timedrun.c",
+            109,
+            "main"
+          ],
+          [
+            [
+              "timedrun.c",
+              109,
+              "main"
+            ],
+            [
+              "timedrun.c",
+              83,
+              "spawn_and_wait"
+            ]
+          ],
+          [
+            120
+          ]
+        ],
+        [
+          "timedrun.c",
+          62,
+          "fprintf",
+          633,
+          [
+            "C main",
+            "timedrun.c",
+            109,
+            "main"
+          ],
+          [
+            [
+              "timedrun.c",
+              109,
+              "main"
+            ],
+            [
+              "timedrun.c",
+              83,
+              "spawn_and_wait"
+            ],
+            [
+              "timedrun.c",
+              18,
+              "wait_for_process"
+            ]
+          ],
+          [
+            120,
+            99
+          ]
+        ],
+        [
+          "vendor/mcmc/mcmc.c",
+          508,
+          "connect",
+          654,
+          [
+            "C main",
+            "vendor/mcmc/example.c",
+            172,
+            "main"
+          ],
+          [
+            [
+              "vendor/mcmc/example.c",
+              172,
+              "main"
+            ],
+            [
+              "vendor/mcmc/example.c",
+              145,
+              "buffer_mode"
+            ],
+            [
+              "vendor/mcmc/mcmc.c",
+              440,
+              "mcmc_connect"
+            ]
+          ],
+          [
+            290,
+            150
+          ]
+        ],
+        [
+          "vendor/mcmc/mcmc.c",
+          461,
+          "getaddrinfo",
+          651,
+          [
+            "C main",
+            "vendor/mcmc/example.c",
+            172,
+            "main"
+          ],
+          [
+            [
+              "vendor/mcmc/example.c",
+              172,
+              "main"
+            ],
+            [
+              "vendor/mcmc/example.c",
+              145,
+              "buffer_mode"
+            ],
+            [
+              "vendor/mcmc/mcmc.c",
+              440,
+              "mcmc_connect"
+            ]
+          ],
+          [
+            290,
+            150
+          ]
+        ],
+        [
+          "timedrun.c",
+          51,
+          "kill",
+          631,
+          [
+            "C main",
+            "timedrun.c",
+            109,
+            "main"
+          ],
+          [
+            [
+              "timedrun.c",
+              109,
+              "main"
+            ],
+            [
+              "timedrun.c",
+              83,
+              "spawn_and_wait"
+            ],
+            [
+              "timedrun.c",
+              18,
+              "wait_for_process"
+            ]
+          ],
+          [
+            120,
+            99
+          ]
+        ]
+      ]
+    }
+  },
+  "requests": {
+    "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+    "snapshot": "961279367b4e39d1f22f721fac50ce2b5a676b1699fd17ddf097a37efb3a851c",
+    "generator": "08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567",
+    "entries": 2,
+    "unresolved_entries": 1,
+    "effects": 15,
+    "with_trigger": 0,
+    "unattributed": 15,
+    "paths": 0,
+    "limited": 0,
+    "directories": 4,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 147996,
+    "repo": "psf/requests",
+    "tag": "v2.32.3",
+    "files": 21,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [
+        [
+          "src/requests/models.py",
+          480,
+          "requote_uri",
+          18,
+          [
+            "src/requests/utils.py",
+            660,
+            "requote_uri"
+          ],
+          123
+        ],
+        [
+          "src/requests/cookies.py",
+          240,
+          "self.iterkeys",
+          1,
+          [
+            "src/requests/cookies.py",
+            225,
+            "RequestsCookieJar.iterkeys"
+          ],
+          75
+        ],
+        [
+          "src/requests/sessions.py",
+          290,
+          "self.should_strip_auth",
+          0,
+          [
+            "src/requests/sessions.py",
+            127,
+            "SessionRedirectMixin.should_strip_auth"
+          ],
+          158
+        ],
+        [
+          "src/requests/cookies.py",
+          504,
+          "create_cookie",
+          6,
+          [
+            "src/requests/cookies.py",
+            455,
+            "create_cookie"
+          ],
+          98
+        ],
+        [
+          "src/requests/cookies.py",
+          202,
+          "self._find_no_duplicates",
+          0,
+          [
+            "src/requests/cookies.py",
+            386,
+            "RequestsCookieJar._find_no_duplicates"
+          ],
+          72
+        ]
+      ],
+      "paths": []
+    }
+  },
+  "warpinator": {
+    "commit": "34413b665559c96f8ccc4bff5856d180e02777f6",
+    "snapshot": "d1f2eef0f9e238919df56346d275155cacff815706b487e55acf6c523993a101",
+    "generator": "08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567",
+    "entries": 309,
+    "unresolved_entries": 110,
+    "effects": 1895,
+    "with_trigger": 431,
+    "unattributed": 1464,
+    "paths": 477,
+    "limited": 0,
+    "directories": 653,
+    "suggestions": 16,
+    "cycles": 108,
+    "html_bytes": 9604204,
+    "repo": "linuxmint/warpinator",
+    "tag": "1.8.6",
+    "files": 3713,
+    "skipped": 4,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [
+        [
+          "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/third_party/fiat/p256_32.h",
+          2439,
+          "fiat_p256_addcarryx_u32",
+          13,
+          [
+            "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/third_party/fiat/p256_32.h",
+            66,
+            "fiat_p256_addcarryx_u32"
+          ],
+          6160
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/hrss/hrss.c",
+          2052,
+          "poly_mul",
+          8,
+          [
+            "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/hrss/hrss.c",
+            1327,
+            "poly_mul"
+          ],
+          4333
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/upb/upb/reflection/field_def.c",
+          334,
+          "between",
+          0,
+          [
+            "src/grpcio-1.59.0/third_party/upb/upb/reflection/field_def.c",
+            329,
+            "between"
+          ],
+          7848
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/cpu_aarch64_sysreg.c",
+          66,
+          "get_id_field",
+          3,
+          [
+            "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/cpu_aarch64_sysreg.c",
+            40,
+            "get_id_field"
+          ],
+          2508
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/x509/x509name.c",
+          180,
+          "X509_NAME_ENTRY_create_by_OBJ",
+          0,
+          [
+            "src/grpcio-1.59.0/third_party/boringssl-with-bazel/src/crypto/x509/x509name.c",
+            308,
+            "X509_NAME_ENTRY_create_by_OBJ"
+          ],
+          5348
+        ]
+      ],
+      "paths": [
+        [
+          "src/grpcio-1.59.0/third_party/xds/tools/generate_go_protobuf.py",
+          30,
+          "os.chmod",
+          449,
+          [
+            "main guard",
+            "src/grpcio-1.59.0/third_party/xds/tools/generate_go_protobuf.py",
+            36,
+            "generateProtobufs"
+          ],
+          [
+            [
+              "src/grpcio-1.59.0/third_party/xds/tools/generate_go_protobuf.py",
+              8,
+              "generateProtobufs"
+            ]
+          ],
+          []
+        ],
+        [
+          "src/grpcio-1.59.0/tools/buildgen/_mako_renderer.py",
+          140,
+          "os.unlink",
+          668,
+          [
+            "main guard",
+            "src/grpcio-1.59.0/tools/buildgen/_mako_renderer.py",
+            179,
+            "main"
+          ],
+          [
+            [
+              "src/grpcio-1.59.0/tools/buildgen/_mako_renderer.py",
+              66,
+              "main"
+            ]
+          ],
+          []
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/zlib/contrib/untgz/untgz.c",
+          143,
+          "access",
+          477,
+          [
+            "C main",
+            "src/grpcio-1.59.0/third_party/zlib/contrib/untgz/untgz.c",
+            606,
+            "main"
+          ],
+          [
+            [
+              "src/grpcio-1.59.0/third_party/zlib/contrib/untgz/untgz.c",
+              606,
+              "main"
+            ],
+            [
+              "src/grpcio-1.59.0/third_party/zlib/contrib/untgz/untgz.c",
+              132,
+              "TGZfname"
+            ]
+          ],
+          [
+            645
+          ]
+        ],
+        [
+          "src/grpcio-1.59.0/tools/profiling/qps/qps_diff.py",
+          84,
+          "subprocess.check_call",
+          909,
+          [
+            "main guard",
+            "src/grpcio-1.59.0/tools/profiling/qps/qps_diff.py",
+            191,
+            "main"
+          ],
+          [
+            [
+              "src/grpcio-1.59.0/tools/profiling/qps/qps_diff.py",
+              158,
+              "main"
+            ],
+            [
+              "src/grpcio-1.59.0/tools/profiling/qps/qps_diff.py",
+              77,
+              "build"
+            ]
+          ],
+          [
+            159
+          ]
+        ],
+        [
+          "src/grpcio-1.59.0/third_party/zlib/examples/zran.c",
+          466,
+          "fprintf",
+          648,
+          [
+            "C main",
+            "src/grpcio-1.59.0/third_party/zlib/examples/zran.c",
+            411,
+            "main"
+          ],
+          [
+            [
+              "src/grpcio-1.59.0/third_party/zlib/examples/zran.c",
+              411,
+              "main"
+            ]
+          ],
+          []
+        ]
+      ]
+    }
+  }
+}

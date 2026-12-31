@@ -1,0 +1,91 @@
+{
+  "pins": {
+    "sshpilot": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "tvhplayer": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "flickterm": "c929f518856c4e64c796c62dd1f15f86a2a18e50"
+  },
+  "screens": [
+    [
+      "GTK",
+      "dev",
+      "sshpilot",
+      "src/sshpilot/web_tab.py",
+      {
+        "70": null,
+        "72": "WebTab._on_load_changed",
+        "73": "WebTab._on_uri_changed",
+        "81": null,
+        "86": null,
+        "95": "open_url_in_browser"
+      }
+    ],
+    [
+      "GTK",
+      "held",
+      "sshpilot",
+      "src/sshpilot/snippet_picker.py",
+      {
+        "36": "SnippetPicker._fill_snippets",
+        "39": "SnippetPicker._pick_first",
+        "40": null,
+        "48": "SnippetPicker.insert_snippet",
+        "66": "SnippetPicker._on_snippets_shown",
+        "121": null
+      }
+    ],
+    [
+      "Qt",
+      "dev",
+      "tvhplayer",
+      "tvhplayer/media_info.py",
+      {
+        "24": null,
+        "32": "MediaInfoDialog._poll",
+        "36": "MediaInfoDialog._timed_out",
+        "37": "MediaInfoDialog._cancel"
+      }
+    ],
+    [
+      "Qt",
+      "held",
+      "tvhplayer",
+      "tvhplayer/about_dialog.py",
+      {
+        "41": null,
+        "117": "AboutDialog._toggle_license",
+        "129": "AboutDialog._copy",
+        "132": null
+      }
+    ],
+    [
+      "C",
+      "dev",
+      "flickterm",
+      "src/flick-preferences-shortcuts.c",
+      {
+        "120": "on_record_key",
+        "122": "on_recording_closed",
+        "201": "on_edit",
+        "202": "on_reset",
+        "217": "on_reset_all",
+        "222": "on_changed"
+      }
+    ],
+    [
+      "C",
+      "held",
+      "flickterm",
+      "src/flick-preferences-profiles.c",
+      {
+        "82": "on_entry_changed",
+        "105": "on_login_shell_changed",
+        "148": "on_theme_selected",
+        "215": "on_remove",
+        "272": "on_default_selected",
+        "280": "on_add",
+        "285": "on_profiles_changed",
+        "286": "on_profiles_changed"
+      }
+    ]
+  ]
+}

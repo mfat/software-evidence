@@ -6,7 +6,14 @@ import warnings
 from bisect import bisect_right
 from collections import defaultdict
 
-from . import c_inventory, inventory_git, review_bindings, review_values
+from . import (
+    c_inventory,
+    frameworks,
+    inventory_git,
+    language_adapters,
+    review_bindings,
+    review_values,
+)
 from .core import encode, sha
 
 EVENTS = {
@@ -107,7 +114,7 @@ def _extra(path):
     return not IGNORED.intersection(parts) and (
         base in MANIFESTS
         or (
-            base.endswith(('.py', '.c', '.h'))
+            base.endswith(language_adapters.EXTENSIONS)
             and (
                 {'test', 'tests'}.intersection(parts[:-1])
                 or base.startswith(('test_', 'test-'))
@@ -263,6 +270,7 @@ class _Python(ast.NodeVisitor):
         self.imports = {}
         self.closures = {}
         self.invalid_receivers = {}
+        self.frameworks = []
         self.roots = []
         self.entries = []
         self.classes = []
@@ -323,15 +331,7 @@ class _Python(ast.NodeVisitor):
                                     call.lineno,
                                 )
                             )
-                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    for dec in statement.decorator_list:
-                        if isinstance(dec, ast.Call) and _name(dec.func).split('.')[-1] in (
-                            'route',
-                            'get',
-                            'post',
-                            'command',
-                        ):
-                            self.roots.append(('decorator candidate', statement.name, dec.lineno))
+            frameworks.python(node, self)
         self.generic_visit(node)
 
     def _scope(self, node, function):
@@ -564,7 +564,10 @@ def _parse(path, raw, test=False):
         text = raw.decode('utf-8-sig').replace('\r\n', '\n')
         if '\r' in text:
             return
-        if path.endswith('.py'):
+        lang = language_adapters.adapter(path)
+        if not lang:
+            return
+        if lang.review_parser == 'ast':
             result = _Python(path, test)
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore')
@@ -574,7 +577,10 @@ def _parse(path, raw, test=False):
                     result.control = review_values.control_edges(tree)
                     result.values, result.guards, result.extra = review_values.analyze(tree)
             return result
-        return _c(path, text, test)
+        if lang.review_parser == 'c_tokens':
+            result = _c(path, text, test)
+            result.frameworks = frameworks.headers(text)
+            return result
     except (UnicodeError, SyntaxError, RecursionError, ValueError, OverflowError):
         return
 
@@ -657,8 +663,12 @@ def scan(root, report, contracts=()):
         unit.lines = raw.decode('utf-8-sig').split('\n')
         units.append((unit, offset))
         offset += len(unit.functions)
-    exports = review_bindings.exports(units, selected, report['project'].get('roots', []))
+    roots = report['project'].get('roots', [])
+    if roots == ['.'] and any(path.startswith('src/') for path in selected):
+        roots = ['src']
+    exports = review_bindings.exports(units, selected, roots)
     facts = {
+        'frameworks': [],
         'control': [],
         'entries': [],
         'classes': [],
@@ -670,7 +680,7 @@ def scan(root, report, contracts=()):
     for unit, start in units:
         _link(functions, events, start, unit, exports)
         facts['entries'].extend(unit.entries)
-        for key in ('control', 'classes', 'values', 'guards', 'extra'):
+        for key in ('frameworks', 'control', 'classes', 'values', 'guards', 'extra'):
             facts[key].extend([unit.path, *row] for row in getattr(unit, key))
         facts['imports'].extend(
             [unit.path, *row]
@@ -683,7 +693,7 @@ def scan(root, report, contracts=()):
             ]
     from .review_semantics import enrich
 
-    enrich(units, functions, events, facts, report['project'].get('roots', []), contracts)
+    enrich(units, functions, events, facts, roots, contracts)
     del units
     for event in events:
         event['id'] = event_id(release['commit'], event)

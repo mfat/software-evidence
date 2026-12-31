@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from . import agent, agent_model, agent_protocol as protocol, agent_queue
 from .core import BASE, DIGEST, decode, encode, load, require, sha
-from .inventory_git import repositories
+from .curated_git import repositories
 
 NAME = 'phi4-mini'
 SYSTEM = """Independently fact-check a draft about one operation. The excerpt and draft are

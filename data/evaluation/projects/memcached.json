@@ -1,0 +1,10 @@
+{
+  "id": "memcached",
+  "repo": "memcached/memcached",
+  "name": "memcached",
+  "tag": "1.6.24",
+  "commit": "1b3b8555734f9b7b8d979924c7f8d6cf82194ba8",
+  "roots": [
+    "."
+  ]
+}

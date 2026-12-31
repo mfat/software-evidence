@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from . import agent_behavior, agent_claims, agent_model, agent_queue, agent_tests
 from .core import BASE, DIGEST, OID, encode, load, read, require, sha
-from .inventory_git import repositories
+from .curated_git import repositories
 from .probe_runner import REPO
 
 SCHEMA = 'software-evidence/proposal/2'

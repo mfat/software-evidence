@@ -2,7 +2,7 @@
 from textwrap import dedent
 import unittest
 
-from portal.py_inventory import RULES, scan
+from portal.curated_py import RULES, scan
 
 
 def rows(text):

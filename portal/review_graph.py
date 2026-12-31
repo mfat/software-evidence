@@ -3,12 +3,13 @@
 import itertools
 from collections import defaultdict
 
+from . import frameworks, review_wrappers
 from .core import encode, require, sha
 from .review_components import suggest
 from .review_flows import cycles, routes, walk
 from .review_gaps import classify
 
-SETTINGS = {'adapter': 'source-v3', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v4', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):
@@ -28,7 +29,17 @@ def build(report, index, profile, authored):
     )
     require(
         set(facts)
-        == {'entries', 'classes', 'values', 'guards', 'extra', 'imports', 'control', 'semantic'}
+        == {
+            'frameworks',
+            'entries',
+            'classes',
+            'values',
+            'guards',
+            'extra',
+            'imports',
+            'control',
+            'semantic',
+        }
         and all(
             type(rows) is list and all(row and row[0] in scope for row in rows)
             for key, rows in facts.items()
@@ -253,6 +264,8 @@ def build(report, index, profile, authored):
             part[key] = sorted(part[key])
     reasons = classify(fn, index['events'], entries, effects, reverse, external)
     return {
+        'frameworks': frameworks.summary(facts['frameworks'], index['manifests']),
+        'wrappers': review_wrappers.discover(fn, effects),
         'reasons': reasons,
         'schema': 'source-graph/1',
         'snapshot': snapshot,

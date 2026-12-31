@@ -10,6 +10,10 @@ To follow a single Python value between files, use [projects trace](PYTHON-PATHS
 
 The [release review guide](REVIEW.md) covers the searchable review page, editable project profiles, test evidence, risk areas, design checks and duplicates. Use the same trusted inputs for the build and site check.
 
+## Evaluate independent repositories
+
+Use [the generic benchmark](PHASE11.md#reproduce) to run a registry of your own. The default engine supports Python and C. It collects selected framework evidence and candidate wrappers without loading application extensions. [The independent evaluation](PHASE11.md) documents current gaps in library and server coverage.
+
 ## Try one public repository
 
 Replace OWNER/REPO with the GitHub name. Use an empty registry for an independent publication. The first command creates one configuration and a preview of that repository. The second checks the preview against the configuration.

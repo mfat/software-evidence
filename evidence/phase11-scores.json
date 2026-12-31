@@ -1,0 +1,82 @@
+{
+  "bottle": {
+    "links": {
+      "total": 5,
+      "supported": 4,
+      "wrong": 0,
+      "ambiguous": 1,
+      "supported_fraction": 0.8
+    },
+    "paths": {
+      "total": 0,
+      "supported": 0,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": null
+    }
+  },
+  "cli": {
+    "links": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    },
+    "paths": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    }
+  },
+  "memcached": {
+    "links": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    },
+    "paths": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    }
+  },
+  "requests": {
+    "links": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    },
+    "paths": {
+      "total": 0,
+      "supported": 0,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": null
+    }
+  },
+  "warpinator": {
+    "links": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    },
+    "paths": {
+      "total": 5,
+      "supported": 5,
+      "wrong": 0,
+      "ambiguous": 0,
+      "supported_fraction": 1.0
+    }
+  }
+}
