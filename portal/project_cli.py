@@ -30,7 +30,7 @@ def parser(actions):
     check.add_argument('--git',action='append',metavar='ID=PATH',help='With --replay, use one local clone per project')
     for p in (build,check):
         p.add_argument('--reviews',type=Path,help='Trusted goals, criteria and design rules by project ID')
-        p.add_argument('--artifacts',type=Path,help='Commit-bound coverage.py and SARIF input directory')
+        p.add_argument('--artifacts',type=Path,help='Commit-bound coverage, SARIF, jobs and component receipts')
         p.add_argument('--profiles',type=Path,help='Opt in to TRUST.md with a trusted JSON map of project IDs to publishers')
         p.add_argument('--paths',type=Path,help='Directory of cross-file questions bound to registered releases')
         p.add_argument('--actions',action='store_true',help='Bind source reports to this GitHub Actions attempt')

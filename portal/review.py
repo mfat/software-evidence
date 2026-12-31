@@ -3,10 +3,10 @@
 import re
 from collections import defaultdict
 
-from . import review_artifacts, review_scan
+from . import review_artifacts, review_graph, review_scan
 from .core import DATA, OID, encode, read, require
 
-SCHEMA = 'software-evidence/review/2'
+SCHEMA = 'software-evidence/review/3'
 SHELLS = {
     'os.system',
     'os.popen',
@@ -105,7 +105,10 @@ def _derive(report, index, profile):
                 for i in definitions[path, name]
                 if index['functions'][i]['line'] <= line <= index['functions'][i]['end']
             ]
-            require(len(ids) == 1, 'A review step needs a unique definition containing its line')
+            require(
+                len(ids) == 1,
+                'A review step needs a unique definition containing its line',
+            )
             route.append(ids[0])
         routes.append(route)
     findings = []
@@ -144,8 +147,10 @@ def _derive(report, index, profile):
     for feature in profile.get('features', []):
         refs = feature.get('event_refs')
         if refs is not None:
-            require(refs.keys() <= {str(i) for i in range(len(feature['steps']))},
-                    'Unknown event step')
+            require(
+                refs.keys() <= {str(i) for i in range(len(feature['steps']))},
+                'Unknown event step',
+            )
         for step, (path, _, line, _) in enumerate(feature['steps']):
             choices = anchors[path, line]
             if refs is not None:
@@ -160,6 +165,7 @@ def _derive(report, index, profile):
                 ambiguous.update(choices)
     unassigned = sorted(set(range(len(index['events']))) - mapped)
     return {
+        'graph': review_graph.build(report, index, profile, routes),
         'areas': dict(areas),
         'findings': findings,
         'decisions': decisions,
@@ -174,7 +180,11 @@ def collect(root, report, profile, directory=None):
     index = review_scan.scan(root, report)
     artifacts = review_artifacts.load(directory, report, profile, index['lengths'])
     return dict(
-        schema=SCHEMA, profile=profile, artifacts=artifacts, **index, **_derive(report, index, profile)
+        schema=SCHEMA,
+        profile=profile,
+        artifacts=artifacts,
+        **index,
+        **_derive(report, index, profile),
     )
 
 
@@ -184,6 +194,8 @@ def validate(report, index):
         and index.keys()
         == {
             'schema',
+            'facts',
+            'graph',
             'profile',
             'functions',
             'events',
@@ -198,7 +210,9 @@ def validate(report, index):
             'findings',
             'decisions',
             'routes',
-            'unassigned', 'legacy', 'ambiguous',
+            'unassigned',
+            'legacy',
+            'ambiguous',
             'test_changes',
             'lengths',
         },
@@ -220,17 +234,29 @@ def validate(report, index):
         return type(i) is int and 0 <= i < len(rows)
 
     def target(i, path):
-        return i is None or (valid(i, functions) and (
-            functions[i]['path'] == path or (
-                path.endswith('.py') and functions[i]['path'].endswith('.py')
-                and '/' not in functions[i]['path'] and '.' not in functions[i]['name'])))
+        return i is None or (
+            valid(i, functions)
+            and (
+                functions[i]['path'] == path
+                or (
+                    path.endswith('.py')
+                    and functions[i]['path'].endswith('.py')
+                    and '.' not in functions[i]['name']
+                )
+            )
+        )
 
     def span_ok(path, line, span):
         if span is None:
             return path.endswith(('.c', '.h'))
-        return (type(span) is list and len(span) == 3 and all(type(x) is int for x in span)
-                and span[0] >= 0 and line <= span[1] <= lengths[path]
-                and span[2] > (span[0] if line == span[1] else 0))
+        return (
+            type(span) is list
+            and len(span) == 3
+            and all(type(x) is int for x in span)
+            and span[0] >= 0
+            and line <= span[1] <= lengths[path]
+            and span[2] > (span[0] if line == span[1] else 0)
+        )
 
     changes = index['test_changes']
     require(
@@ -238,7 +264,8 @@ def validate(report, index):
         and all(
             items == sorted(set(items))
             and all(
-                review_scan._extra(path) and all(part not in ('', '.', '..') for part in path.split('/'))
+                review_scan._extra(path)
+                and all(part not in ('', '.', '..') for part in path.split('/'))
                 for path in items
             )
             for items in changes.values()
@@ -258,9 +285,12 @@ def validate(report, index):
             and type(fn['line']) is type(fn['end']) is int
             and 0 < fn['line'] <= fn['end'] <= lengths[fn['path']]
             and isinstance(fn['name'], str)
-            and len(fn['spans']) == len(fn['calls'])
-            and all(span_ok(fn['path'], call[0], span)
-                    for call, span in zip(fn['calls'], fn['spans']))
+            and len(fn['columns']) == len(fn['spans']) == len(fn['calls'])
+            and all(
+                (c is None and span is None) or (type(c) is int and span and 1 <= c <= span[0] + 1)
+                for c, span in zip(fn['columns'], fn['spans'])
+            )
+            and all(span_ok(fn['path'], call[0], span) for call, span in zip(fn['calls'], fn['spans']))
             and all(
                 type(line) is int
                 and fn['line'] <= line <= fn['end']
@@ -272,8 +302,10 @@ def validate(report, index):
         )
     seen = set()
     for ev in index['events']:
-        require(ev['id'] == review_scan.event_id(report['release']['commit'], ev)
-                and ev['id'] not in seen, 'Invalid event identity')
+        require(
+            ev['id'] == review_scan.event_id(report['release']['commit'], ev) and ev['id'] not in seen,
+            'Invalid event identity',
+        )
         seen.add(ev['id'])
         require(
             ev['path'] in paths
@@ -310,13 +342,15 @@ def check_inputs(reports, trusted, directory):
         index = report.get('review', {})
         if trusted:
             require(
-                index.get('profile') == trusted.get(key, {}), 'Report differs from trusted review criteria'
+                index.get('profile') == trusted.get(key, {}),
+                'Report differs from trusted review criteria',
             )
         supplied = review_artifacts.load(
             directory, report, index.get('profile', {}), index.get('lengths', {})
         )
         require(
-            index.get('artifacts', {}) == supplied, 'Supply the original review artifacts for this site'
+            index.get('artifacts', {}) == supplied,
+            'Supply the original review artifacts for this site',
         )
         if supplied:
             imported[key] = supplied['binding']

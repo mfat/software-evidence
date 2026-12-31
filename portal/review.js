@@ -150,6 +150,30 @@
       edits.at(-1).criteria.focus();
     });
     detail.append(addButton);
+    const candidates = data.candidates[events.indexOf(ev)];
+    if (!candidates.length) return;
+    const select = make("select");
+    select.setAttribute("aria-label","Choose a candidate effect");
+    for (const [effect, path] of candidates) {
+      const [line, symbol] = data.endpoints[effect];
+      select.append(make("option", symbol+" · "+functions[path.at(-1)].path+":"+line));
+    }
+    const include = make("button","Draft path to this effect");
+    include.addEventListener("click", () => {
+      const [effect, path] = candidates[select.selectedIndex];
+      const [line, symbol] = data.endpoints[effect];
+      const steps = [[ev.path,start.name,ev.line,"Register the control callback."]];
+      path.forEach((id,j) => {
+        const owner = functions[id];
+        const call = j+1 < path.length ? owner.calls.find(c => c[2]===path[j+1]) : null;
+        steps.push([owner.path,owner.name,call ? call[0] : line,
+          call ? "Candidate call. Verify the receiver and branch." : "Check the operation and its actual outcome."]);
+      });
+      edit({title:(ev.control+" → "+symbol).slice(0,600),criteria:[],event_refs:{"0":ev.id},steps});
+      openEditor();
+      edits.at(-1).criteria.focus();
+    });
+    detail.append(select,include);
   }
   el("goal").value = profile.goal;
   profile.features.forEach(edit);
@@ -182,6 +206,14 @@
     const hash = location.hash;
     const match = /^#(flow|fn|event)-(\d+)$/.exec(hash);
     if (!match) {
+      if (/^#(trigger|op)-[0-9]+$/.test(hash)) {
+        const node = el(hash.slice(1));
+        if (node) {
+          node.parentElement.open = true;
+          node.open = true;
+          node.scrollIntoView();
+        }
+      }
       detail.hidden = true;
       return;
     }
@@ -201,6 +233,7 @@
     if (type === "event") {
       const ev = events[i];
       detail.append(make("h3",ev.control+" · "+ev.signal+" → "+ev.callback),source(ev.path,ev.line), make("code", ev.id));
+      detail.append(link("Follow possible effects", "#trigger-"+i));
       if (ev.target === null) {
         detail.append(make("p","Unresolved callback. Inspect this registration before assigning a handler.","notice"));
       } else {

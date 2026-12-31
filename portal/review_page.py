@@ -9,6 +9,7 @@ from urllib.parse import quote
 
 from .architecture import CATEGORIES
 from .core import encode, sha
+from .review_navigation import navigation
 
 HERE = Path(__file__).parent
 QUESTIONS = {
@@ -36,7 +37,10 @@ def _measurements(tests):
         anchor = 'fn-' + sha(encode([row['path'], name, row['contract']]))[:20]
         counts = Counter(case['outcome'] for case in row['cases'])
         results.setdefault(key, []).append(
-            [anchor, f"{counts['pass']} passed · {counts['fail']} failed · {counts['error']} errors"]
+            [
+                anchor,
+                f'{counts["pass"]} passed · {counts["fail"]} failed · {counts["error"]} errors',
+            ]
         )
     return results
 
@@ -74,7 +78,9 @@ def _features(base, index, measured):
                 for test, pos, case, skipped in refs[:8]:
                     ref = _source(base, index['tests'][test]['path'], pos, f'{case} · L{pos}')
                     items.append(
-                        f'<li>{ref}' + (' · skip or expected-failure marker' if skipped else '') + '</li>'
+                        f'<li>{ref}'
+                        + (' · skip or expected-failure marker' if skipped else '')
+                        + '</li>'
                     )
                 count = '1 name match' if len(refs) == 1 else f'{len(refs)} name matches'
                 body = f'<ul>{"".join(items)}</ul>'
@@ -142,7 +148,7 @@ def _risks(base, report):
     if sarif:
         imports = (
             f'Supplied SARIF · {e(", ".join(sarif["tools"]))} · {len(sarif["rows"])} locations · '
-            f'{sarif["omitted"]} omitted. Check the original reports for details and failed scans.'
+            f'{sarif["omitted"]} omitted including {sarif["suppressed"]} suppressed. Check the original reports for details and failed scans.'
         )
         for tool, rule, level, path, line in sarif['rows']:
             alerts.append(f'<li>{e(tool)} · {e(rule)} · {e(level)} · {_source(base, path, line)}</li>')
@@ -220,8 +226,12 @@ def render(report, tests=None):
         else 'No line coverage supplied.'
     )
     if tests:
-        runtime += f' <a href="behavior.html">See isolated test outcomes for {len(measured)} functions</a>.'
-    manifests = ''.join(f'<li>{_source(base, f["path"])} {e(f["skip"])}</li>' for f in index['manifests'])
+        runtime += (
+            f' <a href="behavior.html">See isolated test outcomes for {len(measured)} functions</a>.'
+        )
+    manifests = ''.join(
+        f'<li>{_source(base, f["path"])} {e(f["skip"])}</li>' for f in index['manifests']
+    )
     markers = ''.join(
         f'<li>{e(label)} · {_source(base, index["tests"][i]["path"], line)}</li>'
         for i, line, label in index['markers']
@@ -238,6 +248,8 @@ def render(report, tests=None):
         'decisions': [],
     }
     payload.update(
+        candidates=[row['hits'] for row in index['graph']['forward'][: len(index['events'])]],
+        endpoints=[[r[2], r[3]] for r in index['graph']['effects']],
         base=base,
         measured=measured,
         coverage=(coverage or {}).get('files', {}),
@@ -245,7 +257,9 @@ def render(report, tests=None):
         profile=profile,
         filename=p['id'] + '.json',
     )
-    raw = encode(payload).decode().replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
+    raw = (
+        encode(payload).decode().replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
+    )
     script = (HERE / 'review.js').read_text(encoding='utf-8')
     css = (HERE / 'review.css').read_text(encoding='utf-8')
     digest = b64encode(sha256(script.encode()).digest()).decode()
@@ -259,7 +273,7 @@ def render(report, tests=None):
 <a href="https://github.com/{p['repo']}/tree/{p['commit']}">{p['commit'][:12]}</a></p>
 <h1>{e(p['name'])}</h1><p class="goal">{e(goal)}</p>
 <p>Profile statements and acceptance criteria are proposed for owner review. {runtime}</p>
-<nav class="jump"><a href="#workflows">Workflows · {len(features)}</a><a href="#browse">Functions · {len(index['functions']):,}</a>
+<nav class="jump"><a href="#paths">Action paths</a><a href="#effects">Operations</a><a href="#components">Components</a><a href="#evidence">Evidence</a><a href="#workflows">Workflows · {len(features)}</a><a href="#browse">Functions · {len(index['functions']):,}</a>
 <a href="#risks">Risks</a><a href="#design">Design · {len(index['decisions'])}</a>
 <a href="#copies">Duplication · {len(index['duplicates'])}</a><a href="#scope">Scope and replay</a></nav>
 <section id="browse"><h2>What happens when I use a control?</h2>
@@ -272,6 +286,7 @@ def render(report, tests=None):
 <p role="status" id="total"></p><div id="list"></div><button id="more" hidden>Show more</button></div>
 <noscript>Search the downloaded report JSON for any definition or control. The walkthroughs and findings below work offline.</noscript>
 <div id="detail" hidden tabindex="-1"></div></section>
+{navigation(index, lambda path, line=None, label=None: _source(base, path, line, label))}
 <section id="workflows"><h2>How does each workflow work?</h2>
 <p>No workflow run is inferred from a handler call, line hit or passing helper test.</p>{_features(base, index, measured)}
 <p>{len(index['unassigned']):,} detected control locations have no matching workflow step. {len(index['legacy'])} unique locations matched legacy steps by line. {len(index['ambiguous'])} ambiguous controls remain unassigned. Select the exact control to create a draft.</p>

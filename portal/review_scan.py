@@ -6,7 +6,7 @@ import warnings
 from bisect import bisect_right
 from collections import defaultdict
 
-from . import c_inventory, inventory_git
+from . import c_inventory, inventory_git, review_bindings, review_values
 from .core import encode, sha
 
 EVENTS = {
@@ -23,6 +23,12 @@ EVENTS = {
     'value-changed',
     'state-set',
     'accepted',
+    'timeout',
+    'finished',
+    'rejected',
+    'scheduled',
+    'thread',
+    'search-changed',
 }
 MANIFESTS = {
     'pyproject.toml',
@@ -70,6 +76,16 @@ def _name(node):
 
 
 def _event(call):
+    name = _name(call.func)
+    if name in ('GLib.timeout_add', 'GLib.idle_add', 'QTimer.singleShot'):
+        pos = 0 if name == 'GLib.idle_add' else 1
+        if len(call.args) > pos:
+            return 'scheduled', name, _name(call.args[pos]) or 'dynamic'
+    if name in ('Thread', 'threading.Thread'):
+        for kw in call.keywords:
+            if kw.arg == 'target':
+                return 'thread', name, _name(kw.value) or 'dynamic'
+
     if (
         isinstance(call.func, ast.Name)
         and call.func.id in ('_add_action', 'add_action')
@@ -83,7 +99,9 @@ def _event(call):
         if isinstance(receiver, ast.Attribute) and receiver.attr in EVENTS:
             signal, control, callback = receiver.attr, receiver.value, call.args[0]
         elif (
-            len(call.args) >= 2 and isinstance(call.args[0], ast.Constant) and call.args[0].value in EVENTS
+            len(call.args) >= 2
+            and isinstance(call.args[0], ast.Constant)
+            and call.args[0].value in EVENTS
         ):
             signal, control, callback = call.args[0].value, receiver, call.args[1]
         else:
@@ -100,9 +118,9 @@ def _event(call):
 class _Bindings(ast.NodeVisitor):
     """Conservative bindings in one lexical scope, including later writes."""
 
-    def __init__(self, node):
+    def __init__(self, node, path):
         self.blocked = set()
-        self.imports = {}
+        self.imports = review_bindings.imports(node, path, self.blocked)
         self.direct = set(node.body)
         self.nested = set()
         for stmt in node.body:
@@ -124,16 +142,10 @@ class _Bindings(ast.NodeVisitor):
         self.blocked.add(node.name)
 
     def visit_Import(self, node):
-        self.blocked.update(a.asname or a.name.split('.')[0] for a in node.names)
+        if node not in self.direct:
+            self.blocked.update(a.asname or a.name.split('.')[0] for a in node.names)
 
-    def visit_ImportFrom(self, node):
-        for alias in node.names:
-            key = alias.asname or alias.name
-            if (node not in self.direct or node.level or not node.module or '.' in node.module
-                    or key in self.imports or key == '*'):
-                self.blocked.add(key)
-            else:
-                self.imports[key] = (node.module + '.py', alias.name, node.lineno)
+    visit_ImportFrom = visit_Import
 
     def visit_Global(self, node):
         self.blocked.update(node.names)
@@ -164,8 +176,20 @@ class _Bindings(ast.NodeVisitor):
 
 
 def event_id(commit, event):
-    return 'event-v1-' + sha(encode([commit, event['path'], event['line'], event['span'],
-                                   event['signal'], event['control'], event['callback'], event['target']]))
+    return 'event-v1-' + sha(
+        encode(
+            [
+                commit,
+                event['path'],
+                event['line'],
+                event['span'],
+                event['signal'],
+                event['control'],
+                event['callback'],
+                event['target'],
+            ]
+        )
+    )
 
 
 class _Python(ast.NodeVisitor):
@@ -179,12 +203,61 @@ class _Python(ast.NodeVisitor):
         self.imports = {}
         self.closures = {}
         self.invalid_receivers = {}
+        self.roots = []
+        self.entries = []
+        self.classes = []
+        self.values = []
+        self.control = []
+        self.guards = []
+        self.extra = []
+        self.instances = {}
 
     def visit_Module(self, node):
         if not self.test:
-            bindings = _Bindings(node)
+            bindings = _Bindings(node, self.path)
             self.shadowed[id(None)] = bindings.blocked
             self.imports[id(None)] = bindings.imports
+            for statement in node.body:
+                if (
+                    isinstance(statement, ast.Assign)
+                    and len(statement.targets) == 1
+                    and _name(statement.targets[0]) == '__all__'
+                    and isinstance(statement.value, (ast.List, ast.Tuple))
+                ):
+                    # Only publish names already visible as declarations.
+                    for item in statement.value.elts:
+                        if (
+                            isinstance(item, ast.Constant)
+                            and isinstance(item.value, str)
+                            and item.value in bindings.nested
+                        ):
+                            self.roots.append(('declared public API', item.value, item.lineno))
+                if review_bindings.main_guard(statement):
+                    for step in statement.body:
+                        if isinstance(step, ast.Expr) and isinstance(step.value, ast.Call):
+                            call = step.value
+                            if (
+                                _name(call.func) == 'sys.exit'
+                                and call.args
+                                and isinstance(call.args[0], ast.Call)
+                            ):
+                                call = call.args[0]
+                            self.roots.append(
+                                (
+                                    'main guard',
+                                    _name(call.func) or 'dynamic',
+                                    call.lineno,
+                                )
+                            )
+                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for dec in statement.decorator_list:
+                        if isinstance(dec, ast.Call) and _name(dec.func).split('.')[-1] in (
+                            'route',
+                            'get',
+                            'post',
+                            'command',
+                        ):
+                            self.roots.append(('decorator candidate', statement.name, dec.lineno))
         self.generic_visit(node)
 
     def _scope(self, node, function):
@@ -195,7 +268,14 @@ class _Python(ast.NodeVisitor):
         if self.test:
             for dec in node.decorator_list:
                 label = _name(dec.func if isinstance(dec, ast.Call) else dec).split('.')[-1]
-                if label in ('skip', 'skipIf', 'skipUnless', 'skipif', 'xfail', 'expectedFailure'):
+                if label in (
+                    'skip',
+                    'skipIf',
+                    'skipUnless',
+                    'skipif',
+                    'xfail',
+                    'expectedFailure',
+                ):
                     self.skipped = True
                     self.skips.append([dec.lineno, label])
         if function:
@@ -210,24 +290,34 @@ class _Python(ast.NodeVisitor):
                 args = node.args
                 self.shadowed[id(self.current)] = {
                     arg.arg
-                    for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
+                    for arg in [
+                        *args.posonlyargs,
+                        *args.args,
+                        *args.kwonlyargs,
+                        args.vararg,
+                        args.kwarg,
+                    ]
                     if arg
                 }
-                bindings = _Bindings(node)
+                bindings = _Bindings(node, self.path)
                 parent = id(prior)
                 key = id(self.current)
-                self.invalid_receivers[key] = (bindings.blocked | bindings.imports.keys()
-                                               | bindings.nested) & {'self', 'cls'}
+                self.invalid_receivers[key] = (
+                    bindings.blocked | bindings.imports.keys() | bindings.nested
+                ) & {'self', 'cls'}
                 self.shadowed[key].update(bindings.blocked | self.shadowed.get(parent, set()))
                 self.shadowed[key].update(self.closures.get(parent, set()))
                 self.closures[key] = self.closures.get(parent, set()) | bindings.nested
                 self.imports[key] = {**self.imports.get(parent, {}), **bindings.imports}
                 self.current['spans'] = []
+                self.instances[id(self.current)] = review_bindings.instances(node, self.classes)
                 body = node.body
                 if ast.get_docstring(node, clean=False) is not None:
                     body = body[1:]
                 if len(body) >= 3 and node.end_lineno - node.lineno >= 4:
-                    self.current['body'] = sha(ast.dump(ast.Module(body=body, type_ignores=[])).encode())
+                    self.current['body'] = sha(
+                        ast.dump(ast.Module(body=body, type_ignores=[])).encode()
+                    )
                 self.functions.append(self.current)
         for stmt in node.body:
             self.visit(stmt)
@@ -235,6 +325,7 @@ class _Python(ast.NodeVisitor):
         self.current, self.skipped = prior, skipped
 
     def visit_ClassDef(self, node):
+        self.classes.append([node.name, node.lineno, node.end_lineno])
         self._scope(node, False)
 
     def visit_FunctionDef(self, node):
@@ -257,15 +348,32 @@ class _Python(ast.NodeVisitor):
             if symbol in ('pytest.skip', 'pytest.xfail', 'self.skipTest'):
                 self.skips.append([node.lineno, symbol])
             if self.current and symbol != 'dynamic':
-                self.refs.append((symbol.split('.')[-1], node.lineno, self.current['name'], self.skipped))
+                self.refs.append(
+                    (
+                        symbol.split('.')[-1],
+                        node.lineno,
+                        self.current['name'],
+                        self.skipped,
+                    )
+                )
         else:
             span = [node.col_offset, node.end_lineno, node.end_col_offset]
             event = _event(node)
-            if event and any(isinstance(arg, ast.Lambda) and isinstance(arg.body, ast.Call)
-                             and isinstance(arg.body.func, ast.Name)
-                             and arg.body.func.id in {p.arg for p in (*arg.args.posonlyargs,
-                                                                      *arg.args.args, *arg.args.kwonlyargs)}
-                             for arg in node.args):
+            if event and any(
+                isinstance(arg, ast.Lambda)
+                and isinstance(arg.body, ast.Call)
+                and isinstance(arg.body.func, ast.Name)
+                and arg.body.func.id
+                in {
+                    p.arg
+                    for p in (
+                        *arg.args.posonlyargs,
+                        *arg.args.args,
+                        *arg.args.kwonlyargs,
+                    )
+                }
+                for arg in node.args
+            ):
                 event = (*event[:2], 'dynamic')
             if event:
                 self.events.append((node.lineno, *event, self.current, span))
@@ -289,7 +397,7 @@ def _c(path, text, test):
     closing = {}
 
     def column(i):
-        return len(text[lines[line(i) - 1]:tokens[i][1]].encode())
+        return len(text[lines[line(i) - 1] : tokens[i][1]].encode())
 
     for i, word in enumerate(words):
         if word == '(':
@@ -307,7 +415,13 @@ def _c(path, text, test):
                 name = c_inventory._scope(words, i - 1, pairs)
                 if name and i - 1 in pairs:
                     start = pairs[i - 1] - 1
-                    fn = {'path': path, 'name': name, 'line': line(start), 'calls': [], 'spans': []}
+                    fn = {
+                        'path': path,
+                        'name': name,
+                        'line': line(start),
+                        'calls': [],
+                        'spans': [],
+                    }
                     begin = i
             depth += 1
         elif word == '}':
@@ -324,7 +438,17 @@ def _c(path, text, test):
             and i + 1 < len(words)
             and words[i + 1] == '('
             and word
-            not in ('if', 'switch', 'while', 'for', 'sizeof', 'return', 'typeof', '_Alignof', 'G_CALLBACK')
+            not in (
+                'if',
+                'switch',
+                'while',
+                'for',
+                'sizeof',
+                'return',
+                'typeof',
+                '_Alignof',
+                'G_CALLBACK',
+            )
         ):
             if test:
                 result.refs.append((word, line(i), fn['name'], False))
@@ -334,7 +458,11 @@ def _c(path, text, test):
             fn['spans'].append(span)
             member = words[i - 1] in ('.', '->')
             fn['calls'].append([line(i), 'dynamic' if member else word, None])
-            if word in ('g_signal_connect', 'g_signal_connect_object', 'g_signal_connect_swapped'):
+            if word in (
+                'g_signal_connect',
+                'g_signal_connect_object',
+                'g_signal_connect_swapped',
+            ):
                 # Only simple identifiers or member chains before the first comma.
                 j = i + 2
                 while j < len(words) and (words[j].isidentifier() or words[j] in ('.', '->')):
@@ -364,7 +492,11 @@ def _parse(path, raw, test=False):
             result = _Python(path, test)
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore')
-                result.visit(ast.parse(text))
+                tree = ast.parse(text)
+                result.visit(tree)
+                if not test:
+                    result.control = review_values.control_edges(tree)
+                    result.values, result.guards, result.extra = review_values.analyze(tree)
             return result
         return _c(path, text, test)
     except (UnicodeError, SyntaxError, RecursionError, ValueError, OverflowError):
@@ -379,14 +511,16 @@ def _link(functions, events, start, unit, exports=None):
 
     def target(symbol, caller, line):
         blocked = unit.shadowed.get(id(caller), ())
-        if '*' in blocked or symbol in blocked:
+        root = symbol.split('.')[0]
+        instance = unit.instances.get(id(caller), {}).get(root)
+        if instance and symbol.count('.') == 1 and line > instance[1] and '*' not in blocked:
+            match = definitions.get(instance[0] + '.' + symbol.split('.')[1], [])
+            return match[0] if len(match) == 1 else None
+        if '*' in blocked or symbol in blocked or (root in blocked and root not in ('self', 'cls')):
             return
-        imported = unit.imports.get(id(caller), {}).get(symbol)
+        imported = unit.imports.get(id(caller), {}).get(root)
         if imported:
-            path, name, declared = imported
-            if exports and declared < line and path != unit.path:
-                return exports.get((path, name))
-            return
+            return review_bindings.lookup(imported, symbol, line, exports)
         if symbol == 'dynamic':
             return
         if symbol.startswith(('self.', 'cls.')) and caller:
@@ -403,6 +537,8 @@ def _link(functions, events, start, unit, exports=None):
         match = definitions.get(symbol, [])
         return match[0] if len(match) == 1 else None
 
+    for kind, symbol, line in unit.roots:
+        unit.entries.append([kind, unit.path, line, symbol, target(symbol, None, line)])
     for fn in unit.functions:
         for call in fn['calls']:
             call[2] = target(call[1], fn, call[0])
@@ -437,18 +573,39 @@ def scan(root, report):
             skipped.append(path)
             continue
         lengths[path] = raw.count(b'\n') + int(not raw.endswith(b'\n'))
-        units.append(unit)
-        blocked = unit.shadowed.get(id(None), ())
-        if ('/' not in path and path.endswith('.py') and '*' not in blocked
-                and path[:-3] + '/__init__.py' not in selected):
-            for i, fn in enumerate(unit.functions, offset):
-                name = fn['name']
-                if '.' not in name and name not in blocked:
-                    key = (path, name)
-                    exports[key] = None if key in exports else i
+        if path.endswith('.c'):
+            for fn in unit.functions:
+                for (line, name, _), span in zip(fn['calls'], fn['spans']):
+                    if span and name in review_values.C_RULES:
+                        unit.extra.append([line, span[0], name, review_values.C_RULES[name]])
+        unit.lines = raw.decode('utf-8-sig').split('\n')
+        units.append((unit, offset))
         offset += len(unit.functions)
-    for unit in units:
-        _link(functions, events, len(functions), unit, exports)
+    exports = review_bindings.exports(units, selected, report['project'].get('roots', []))
+    facts = {
+        'control': [],
+        'entries': [],
+        'classes': [],
+        'values': [],
+        'guards': [],
+        'extra': [],
+        'imports': [],
+    }
+    for unit, start in units:
+        _link(functions, events, start, unit, exports)
+        facts['entries'].extend(unit.entries)
+        for key in ('control', 'classes', 'values', 'guards', 'extra'):
+            facts[key].extend([unit.path, *row] for row in getattr(unit, key))
+        facts['imports'].extend(
+            [unit.path, *row]
+            for row in sorted({v for table in unit.imports.values() for v in table.values()})
+        )
+        for fn in unit.functions:
+            fn['columns'] = [
+                1 + len(unit.lines[line - 1].encode()[: span[0]].decode()) if span else None
+                for (line, _, _), span in zip(fn['calls'], fn['spans'])
+            ]
+    del units
     for event in events:
         event['id'] = event_id(release['commit'], event)
     for i, fn in enumerate(functions):
@@ -457,7 +614,11 @@ def scan(root, report):
             groups[fn.pop('body')].append(i)
     for path, blob, raw, reason in inventory_git.selected_files(root, release['commit'], (), _extra):
         if path.rsplit('/', 1)[-1] in MANIFESTS:
-            manifests.append({'path': path, 'blob': blob, 'skip': reason})
+            if path.endswith('pyproject.toml') and not reason:
+                for kind, name, mod, symbol in review_bindings.scripts(raw):
+                    facts['entries'].append([kind, path, 1, name, exports.get((mod, symbol))])
+            packages = None if reason else review_bindings.dependencies(path, raw)
+            manifests.append({'path': path, 'blob': blob, 'skip': reason, 'packages': packages})
             continue
         unit = None if reason else _parse(path, raw, test=True)
         if unit is None:
@@ -486,6 +647,7 @@ def scan(root, report):
             'modified': sorted(k for k in before.keys() & after.keys() if before[k] != after[k]),
         }
     return {
+        'facts': facts,
         'functions': functions,
         'events': events,
         'tests': tests,

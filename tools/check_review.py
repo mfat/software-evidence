@@ -35,8 +35,8 @@ def exercise(page, site, project, script):
         page.locator('#gaps').click()
         page.locator('#list a').first.focus()
         page.keyboard.press('Enter')
-        page.wait_for_url("**#event-*")
-        page.locator("#detail").wait_for(state="visible")
+        page.wait_for_url('**#event-*')
+        page.locator('#detail').wait_for(state='visible')
         fits(page)
         page.locator('#editor summary').click()
         page.fill('#goal', 'Test draft only')
@@ -44,9 +44,25 @@ def exercise(page, site, project, script):
             page.locator('#save').click()
         check(saved.value.suggested_filename == project + '.json', 'unexpected draft name')
         check(
-            core.read(saved.value.path()) == dict(profile, goal='Test draft only'), 'draft content differs'
+            core.read(saved.value.path()) == dict(profile, goal='Test draft only'),
+            'draft content differs',
         )
         visible(page, '.goal', profile['goal'])
+    # Use actual links in both script modes, including nested collapsed details.
+    link = page.locator('#paths a[href^="#op-"]').first
+    link.locator('xpath=ancestor::details[2]/summary').click()
+    link.locator('xpath=ancestor::details[1]/summary').click()
+    dest = link.get_attribute('href')
+    link.click()
+    page.locator(dest + ' > summary').wait_for(state='visible')
+    fits(page)
+    if not page.locator(dest).evaluate('(n) => n.open'):
+        page.locator(dest + ' > summary').click()
+    back = page.locator(dest + ' a[href^="#trigger-"]').first
+    trigger = back.get_attribute('href')
+    back.click()
+    page.locator(trigger + ' > summary').wait_for(state='visible')
+    fits(page)
     check(not errors, 'browser errors')
 
 
@@ -65,7 +81,9 @@ def main():
                 for project in ('sshpilot', 'flickterm', 'tvhplayer'):
                     check('review' in reports[project], 'missing review')
                     page = browser.new_page(
-                        viewport={'width': width, 'height': 850}, java_script_enabled=script, offline=True
+                        viewport={'width': width, 'height': 850},
+                        java_script_enabled=script,
+                        offline=True,
                     )
                     try:
                         exercise(page, args.site, project, script)

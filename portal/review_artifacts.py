@@ -2,6 +2,7 @@
 
 import re
 
+from . import workflow_receipts
 from .core import DIGEST, decode, require, sha
 
 
@@ -41,7 +42,10 @@ def _coverage(data, paths, features):
         for path, _, line, _ in feature['steps']:
             row = data['files'].get(path, {})
             labels = row.get('contexts', {}).get(str(line), [])
-            require(type(labels) is list and all(isinstance(s, str) for s in labels), 'Invalid contexts')
+            require(
+                type(labels) is list and all(isinstance(s, str) for s in labels),
+                'Invalid contexts',
+            )
             contexts.append(
                 {s for s in labels if '::' in s and s.endswith('|run')}
                 if line in files.get(path, {}).get('hit', [])
@@ -68,13 +72,16 @@ def _token(value):
 
 def _sarif(data, paths):
     require(
-        data['version'] == '2.1.0' and type(data['runs']) is list and data['runs'], 'Expected SARIF 2.1.0'
+        data['version'] == '2.1.0' and type(data['runs']) is list and data['runs'],
+        'Expected SARIF 2.1.0',
     )
-    rows, tools, omitted = [], [], 0
+    rows, tools, omitted, suppressed = [], [], 0, 0
     for run in data['runs']:
         tool = _token(run['tool']['driver']['name'])
         tools.append(tool)
         for result in run.get('results', []):
+            if result.get('suppressions'):
+                suppressed += 1
             loc = (result.get('locations') or [{}])[0].get('physicalLocation', {})
             artifact = loc.get('artifactLocation', {})
             path, line = artifact.get('uri'), loc.get('region', {}).get('startLine')
@@ -89,15 +96,21 @@ def _sarif(data, paths):
                 omitted += 1
                 continue
             level = result.get('level', 'unspecified')
-            require(level in ('note', 'warning', 'error', 'none', 'unspecified'), 'Unknown SARIF level')
+            require(
+                level in ('note', 'warning', 'error', 'none', 'unspecified'),
+                'Unknown SARIF level',
+            )
             rows.append([tool, _token(result['ruleId']), level, path, line])
-    return {'tools': tools, 'rows': rows, 'omitted': omitted}
+    return {'tools': tools, 'rows': rows, 'omitted': omitted, 'suppressed': suppressed}
 
 
 def load(directory, report, profile, lengths):
     if directory is None:
         return {}
-    require(directory.is_dir() and not directory.is_symlink(), 'Missing review input directory')
+    require(
+        directory.is_dir() and not directory.is_symlink(),
+        'Missing review input directory',
+    )
     p = report['project']
     path = directory / (p['id'] + '.json')
     if not path.exists() and not path.is_symlink():
@@ -106,7 +119,7 @@ def load(directory, report, profile, lengths):
     keys = binding.keys() - {'repo', 'commit'}
     require(
         keys
-        and keys <= {'coverage', 'sarif'}
+        and keys <= {'coverage', 'sarif', 'workflow', 'jobs'}
         and binding['repo'] == p['repo']
         and binding['commit'] == p['commit'],
         'Review inputs require this repository and commit',
@@ -117,6 +130,12 @@ def load(directory, report, profile, lengths):
         raw = _read(directory / (p['id'] + '.' + key + '.json'))
         require(sha(raw) == binding[key], 'Review artifact hash mismatch')
         data = decode(raw)
+        if key == 'workflow':
+            result[key] = workflow_receipts.validate(data, p)
+            continue
+        if key == 'jobs':
+            result[key] = _jobs(data, p, profile)
+            continue
         result[key] = (
             _coverage(data, paths, profile.get('features', []))
             if key == 'coverage'
@@ -134,13 +153,17 @@ def validate(result, report, profile, lengths):
     kinds = result.keys() - {'binding'}
     require(
         kinds
-        and kinds <= {'coverage', 'sarif'}
+        and kinds <= {'coverage', 'sarif', 'workflow', 'jobs'}
         and binding.keys() == kinds | {'repo', 'commit'}
         and all(re.fullmatch(DIGEST, binding[k]) for k in kinds)
         and binding['repo'] == p['repo']
         and binding['commit'] == p['commit'],
         'Wrong artifact binding',
     )
+    if 'workflow' in result:
+        workflow_receipts.validate(result['workflow'], p)
+    if 'jobs' in result:
+        _jobs(result['jobs'], p, profile)
     if 'coverage' in result:
         data = result['coverage']
         require(
@@ -168,3 +191,37 @@ def validate(result, report, profile, lengths):
                 and 0 < line <= lengths.get(path, -1),
                 'Bad finding location',
             )
+
+
+def _jobs(data, project, profile):
+    require(
+        set(data) == {'repo', 'commit', 'runs'}
+        and data['repo'] == project['repo']
+        and data['commit'] == project['commit']
+        and type(data['runs']) is list,
+        'Invalid job identity',
+    )
+    for row in data['runs']:
+        require(
+            set(row) == {'kind', 'tool', 'version', 'status', 'digest', 'scope', 'feature'}
+            and row['kind'] in ('test', 'dependencies', 'scanner')
+            and _token(row['tool'])
+            and _token(row['version'])
+            and row['status']
+            in (
+                ('passed', 'failed', 'skipped', 'partial', 'unavailable')
+                if row['kind'] == 'test'
+                else ('partial', 'unavailable', 'completed-empty', 'completed-results')
+            )
+            and all(re.fullmatch(DIGEST, row[k]) for k in ('digest', 'scope'))
+            and (
+                row['feature'] is None
+                or (
+                    row['kind'] == 'test'
+                    and type(row['feature']) is int
+                    and 0 <= row['feature'] < len(profile.get('features', []))
+                )
+            ),
+            'Bad external job record',
+        )
+    return data

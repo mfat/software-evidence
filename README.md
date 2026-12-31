@@ -8,6 +8,8 @@ New here? [Read a real report](https://mfat.github.io/software-evidence/guide/re
 
 ## Start a code review
 
+[Follow an action to its possible effects or trace an operation back to its triggers](DISCOVERY.md). Explore directory groups, candidate paths and unknown callers offline, even without an authored profile.
+
 Open **Review features and tests** in a newly built repository report. Search a control or function, follow source locations, inspect matching tests, check design rules and compare duplicate bodies. A report distinguishes source matches, line measurements, isolated tests and unverified workflows. [Try the SFTP upload example, edit criteria or import coverage.py and SARIF](REVIEW.md).
 
 ## Inspect a repository

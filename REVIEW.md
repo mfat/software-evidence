@@ -1,5 +1,7 @@
 # Review a release
 
+See [review/3 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/3.
+
 Start with a concrete question. Open the repository directory and choose **Review features and tests**. Search for a control, method or file. No account or model is needed. The downloaded pages work offline. Links to GitHub need a network connection.
 
 For a new repository, use the [registration guide](PROJECTS.md). A first preview needs Git and Python 3.12.
@@ -99,7 +101,7 @@ python3 -m tools.check_review --site review-output
 
 The last command is a development check with Playwright and Chromium. Use `--chromium PATH` for a local executable. It tests both widths with scripting enabled and disabled, including offline walkthroughs and a round trip of a local profile draft when scripting is available.
 
-## What to verify next
+## Original review acceptance targets
 
 1. Record a real button interaction, its handler, the downstream operation and an independent assertion in one isolated test. Bind a pass, a failure and a disconnected-control negative example to the same release, test identity, environment and runner. A handler-only test must never receive workflow credit.
 2. Compare discovered controls against a manually enumerated sample of GTK, Qt and C screens. Record misses, false links and unresolved callbacks. Add support only with lookalikes and negative fixtures.
@@ -117,7 +119,7 @@ Call spans parallel the call list, and event spans are on individual records. Ea
 
 ## Registration benchmark v1
 
-Run `python3 -m tools.benchmark_controls .. > sample.json` with sibling Git clones named sshpilot, tvhplayer and flickterm containing the pinned objects. Compare using `diff -u evidence/control-sample-v1.json sample.json`. [The sample](tools/benchmark_controls.py) fixes the development and held-out files and the expected local handler names. It includes every explicit registration site in those six files, even lifecycle and settings signals outside the current vocabulary. Each sampled site occupies a distinct starting line. Repeated runtime instances count once. Synthetic tests separately check shared-line registrations.
+Run `python3 -m tools.benchmark_controls .. > sample.json` with sibling Git clones named sshpilot, tvhplayer and flickterm containing the pinned objects. Compare the original generator using `diff -u evidence/control-sample-v1.json sample.json`. For review/3 use `evidence/control-sample-v3.json`. [The sample](tools/benchmark_controls.py) fixes the development and held-out files and the expected local handler names. It includes every explicit registration site in those six files, even lifecycle and settings signals outside the current vocabulary. Each sampled site occupies a distinct starting line. Repeated runtime instances count once. Synthetic tests separately check shared-line registrations.
 
 | Framework | Split | Expected | Correct local link | Unresolved | Missed | Wrong links | Extra |
 |---|---|---:|---:|---:|---:|---:|---:|

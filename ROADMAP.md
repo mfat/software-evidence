@@ -4,22 +4,28 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · Phase 2, review coverage.** Verify one complete interaction with a negative control as specified in [the review guide](REVIEW.md#what-to-verify-next). The owner requested a review workflow before the release decision. Keep 5C open and reassess the candidate after this scope change.
+**Next release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
 
 ### Deterministic discovery · 31 December 2026
 
 [Implementation plan and acceptance checks](Software-Evidence-Implementation-Plan.md) · [Frozen control sample](REVIEW.md#registration-benchmark-v1)
 
 - [x] 1. Repair attribution and freeze the benchmark. See the run below.
-- [ ] 2. Verify a real single-file SFTP upload, denied write and disconnected arrow. Correlate UI, handler, operation and destination bytes within each run.
-- [ ] 3. Build the common graph and replay stable occurrences, ownership and gaps.
-- [ ] 4. Expand cross-file bindings and entry-point adapters.
-- [ ] 5. Generate forward routes and reverse operation lookups.
-- [ ] 6. Expose both directions and unresolved boundaries in the offline reader.
-- [ ] 7. Discover structural components and evaluate optional clustering.
-- [ ] 8. Expand value tracing, external job evidence and isolated observations.
+The checked phases describe the bounded implementations in [the discovery guide](DISCOVERY.md). They do not imply complete recovery of arbitrary program behavior.
 
-Keep 5C open. Pull job completion evidence forward for the release assessment and repeat the hosted rehearsal. Later graph and clustering research remains separate from the current release decision.
+- [x] 2. Run an instrumented upload, denied write and disconnected-arrow control twice. [First run](evidence/upload-verified/sshpilot.workflow.json) · [repeat](evidence/upload-repeat/sshpilot.workflow.json). The application UI and transfer runtime are real. The harness replaces production transport and conflict handling.
+- [x] 3. Assemble and replay the common source graph with pinned identities, exact locations, owners and gaps.
+- [x] 4. Add selected Python imports, relative and qualified names, local constructors, timers, main guards, scripts, entry points, literal public exports and C main. Preserve unresolved dispatch.
+- [x] 5. Generate bounded forward paths, reverse lookups, cycle groups and per-transition comparisons without filling gaps from authored profiles.
+- [x] 6. Expose both navigation directions, unknowns, source links and locally editable path drafts.
+- [x] 7. Group files structurally and compare optional dependency pairs. Keep the structural view primary.
+- [x] 8. Add bounded local Python argument analysis and control regions, additional Python and C operation patterns, dependency names, job status records, suppression counts and component evidence. General slicing and additional platform tracers remain outside this scope.
+
+#### Review/3 evidence
+
+Base [36f9433](https://github.com/mfat/software-evidence/tree/36f9433fb6fc259676c188e8dfaf03fd0314b780). Tested generator SHA-256 `fd40679f8c901becb39ffde8af90e368e05ca70e8a0ecfa4e3ee7e39c070fab3`. [Replay commands and limitations](DISCOVERY.md#repeat-the-checks) · [measurements](evidence/discovery-v3.json) · [acceptance tests](tests/test_discovery.py).
+
+All 613 tests, three Git source replays, the 19-file privacy screen and 12 offline Chromium checks passed. Browser checks followed both navigation directions at 360 and 1280 pixels with scripting enabled and disabled. The three-project manifest with the first supplied component receipt is `7ead051272562aef3c260607c3cac2b9fce07476f18d5f5338652b619602a48c`. The updated sample matched 19 of 34 registrations. The independent graph check counted 1,583 candidate paths, with 4,689 of 5,779 operation candidates still lacking a trigger. The main accuracy backlog is unresolved dispatch, especially dynamic receivers and service boundaries. The prior 5B rehearsal cannot attest this new generator.
 
 #### Phase 1 record
 
