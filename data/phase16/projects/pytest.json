@@ -1,0 +1,10 @@
+{
+  "id": "pytest",
+  "repo": "pytest-dev/pytest",
+  "name": "pytest",
+  "tag": "8.3.4",
+  "commit": "53f8b4e634c5066c4f797a87b20060edbb086240",
+  "roots": [
+    "."
+  ]
+}

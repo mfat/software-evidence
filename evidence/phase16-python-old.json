@@ -1,0 +1,3601 @@
+{
+  "botocore": {
+    "metrics": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 22,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.21428571428571427
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 196,
+    "covered": 75,
+    "scope": {
+      "dependency candidate": 2,
+      "example": 6,
+      "first-party candidate": 187,
+      "utility": 1
+    },
+    "first_party": 187,
+    "first_party_covered": 71,
+    "sample": [
+      [
+        "botocore/compress.py",
+        36,
+        "logging.getLogger().debug",
+        26,
+        [
+          "documented API candidate",
+          "botocore/compress.py",
+          30,
+          "maybe_compress_request"
+        ],
+        [
+          [
+            "botocore/compress.py",
+            30,
+            "maybe_compress_request"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 76,
+    "only_documented": 69,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 6,
+      "direct_TP": 1,
+      "indirect_FN": 16,
+      "indirect_TP": 5,
+      "negative_TN": 5
+    },
+    "commit": "b6f01fbfb029c981447d59dcd27e5b6bc768525b",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "cachecontrol": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 0,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 39,
+    "covered": 38,
+    "scope": {
+      "first-party candidate": 39
+    },
+    "first_party": 39,
+    "first_party_covered": 38,
+    "sample": [
+      [
+        "cachecontrol/caches/file_cache.py",
+        92,
+        "os.write",
+        3,
+        [
+          "public API",
+          "cachecontrol/caches/__init__.py",
+          8,
+          "SeparateBodyFileCache.set_body"
+        ],
+        [
+          [
+            "cachecontrol/caches/file_cache.py",
+            130,
+            "SeparateBodyFileCache.set_body"
+          ],
+          [
+            "cachecontrol/caches/file_cache.py",
+            80,
+            "_FileCacheMixin._write"
+          ]
+        ],
+        [
+          132
+        ],
+        "file-write"
+      ]
+    ],
+    "files": 14,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_TP": 1,
+      "negative_TN": 2
+    },
+    "commit": "928422d240d1f63284c8149903540d916705c31d",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "celery": {
+    "metrics": {
+      "TP": 12,
+      "FP": 0,
+      "FN": 16,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.42857142857142855
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 347,
+    "covered": 129,
+    "scope": {
+      "example": 26,
+      "first-party candidate": 202,
+      "test": 57,
+      "utility": 62
+    },
+    "first_party": 202,
+    "first_party_covered": 113,
+    "sample": [
+      [
+        "celery/worker/worker.py",
+        206,
+        "celery.utils.log.worker_logger.critical",
+        195,
+        [
+          "public API",
+          "celery/worker/__init__.py",
+          4,
+          "WorkController.start"
+        ],
+        [
+          [
+            "celery/worker/worker.py",
+            200,
+            "WorkController.start"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 367,
+    "only_documented": 3,
+    "unsupported": [
+      "t/smoke/conftest.py",
+      "t/smoke/tasks.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 16,
+      "indirect_TP": 12,
+      "negative_TN": 5
+    },
+    "commit": "92514ac88afc4ccdff31f3a1018b04499607ca1e",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "coveragepy": {
+    "metrics": {
+      "TP": 9,
+      "FP": 0,
+      "FN": 19,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.32142857142857145
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 114,
+    "covered": 65,
+    "scope": {
+      "first-party candidate": 99,
+      "utility": 15
+    },
+    "first_party": 99,
+    "first_party_covered": 65,
+    "sample": [
+      [
+        "igor.py",
+        361,
+        "subprocess.getoutput",
+        69,
+        [
+          "documented API candidate",
+          "igor.py",
+          342,
+          "get_release_facts"
+        ],
+        [
+          [
+            "igor.py",
+            342,
+            "get_release_facts"
+          ]
+        ],
+        [],
+        "process"
+      ]
+    ],
+    "files": 74,
+    "only_documented": 34,
+    "unsupported": [
+      "benchmark/empty.py",
+      "benchmark/fake.py",
+      "benchmark/run.py",
+      "coverage/misc.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 19,
+      "indirect_TP": 9,
+      "negative_TN": 5
+    },
+    "commit": "daac76dde1681d968f37095cacc551b464888753",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "falcon": {
+    "metrics": {
+      "TP": 2,
+      "FP": 0,
+      "FN": 3,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.4
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 78,
+    "covered": 32,
+    "scope": {
+      "example": 15,
+      "first-party candidate": 14,
+      "test": 17,
+      "utility": 32
+    },
+    "first_party": 14,
+    "first_party_covered": 5,
+    "sample": [
+      [
+        "falcon/routing/compiled.py",
+        694,
+        "eval",
+        70,
+        [
+          "public API",
+          "falcon/routing/__init__.py",
+          22,
+          "CompiledRouter.add_route"
+        ],
+        [
+          [
+            "falcon/routing/compiled.py",
+            167,
+            "CompiledRouter.add_route"
+          ],
+          [
+            "falcon/routing/compiled.py",
+            380,
+            "CompiledRouter._validate_template_segment"
+          ],
+          [
+            "falcon/routing/compiled.py",
+            686,
+            "CompiledRouter._instantiate_converter"
+          ]
+        ],
+        [
+          228,
+          426
+        ],
+        "dynamic"
+      ]
+    ],
+    "files": 156,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 3,
+      "indirect_TP": 2,
+      "negative_TN": 5
+    },
+    "commit": "4ac5ec6ff6c7502873bdb3b4d79af5c960126028",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "invoke": {
+    "metrics": {
+      "TP": 12,
+      "FP": 0,
+      "FN": 13,
+      "TN": 1,
+      "precision": 1.0,
+      "recall": 0.48
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 28,
+    "covered": 13,
+    "scope": {
+      "dependency candidate": 2,
+      "first-party candidate": 24,
+      "utility": 2
+    },
+    "first_party": 24,
+    "first_party_covered": 13,
+    "sample": [
+      [
+        "invoke/runners.py",
+        1337,
+        "subprocess.Popen",
+        18,
+        [
+          "public API",
+          "invoke/__init__.py",
+          28,
+          "Local.start"
+        ],
+        [
+          [
+            "invoke/runners.py",
+            1308,
+            "Local.start"
+          ]
+        ],
+        [],
+        "process"
+      ]
+    ],
+    "files": 69,
+    "only_documented": 1,
+    "unsupported": [
+      "invoke/parser/__init__.py",
+      "invoke/vendor/yaml/__init__.py",
+      "invoke/vendor/yaml/composer.py",
+      "invoke/vendor/yaml/constructor.py",
+      "invoke/vendor/yaml/cyaml.py",
+      "invoke/vendor/yaml/dumper.py",
+      "invoke/vendor/yaml/emitter.py",
+      "invoke/vendor/yaml/loader.py",
+      "invoke/vendor/yaml/parser.py",
+      "invoke/vendor/yaml/representer.py",
+      "invoke/vendor/yaml/resolver.py",
+      "invoke/vendor/yaml/scanner.py",
+      "invoke/vendor/yaml/serializer.py",
+      "sites/docs/conf.py",
+      "sites/www/conf.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 13,
+      "direct_TP": 10,
+      "indirect_TP": 2,
+      "negative_TN": 1
+    },
+    "commit": "07b836f2663bb073a7bcef3d6c454e1dc6b867ae",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "isort": {
+    "metrics": {
+      "TP": 10,
+      "FP": 0,
+      "FN": 18,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.35714285714285715
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 23,
+    "covered": 12,
+    "scope": {
+      "first-party candidate": 23
+    },
+    "first_party": 23,
+    "first_party_covered": 12,
+    "sample": [
+      [
+        "isort/settings.py",
+        552,
+        "open",
+        12,
+        [
+          "public API",
+          "isort/__init__.py",
+          3,
+          "Config.is_supported_filetype"
+        ],
+        [
+          [
+            "isort/settings.py",
+            533,
+            "Config.is_supported_filetype"
+          ]
+        ],
+        [],
+        "file-read"
+      ]
+    ],
+    "files": 47,
+    "only_documented": 2,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 13,
+      "direct_TP": 5,
+      "indirect_FN": 5,
+      "indirect_TP": 5,
+      "negative_TN": 2
+    },
+    "commit": "c655831799765e9593989ee12faba13b6ca391a5",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "luigi": {
+    "metrics": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 22,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.21428571428571427
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 494,
+    "covered": 84,
+    "scope": {
+      "example": 3,
+      "first-party candidate": 134,
+      "utility": 357
+    },
+    "first_party": 134,
+    "first_party_covered": 81,
+    "sample": [
+      [
+        "luigi/setup_logging.py",
+        70,
+        "logging.getLogger().info",
+        429,
+        [
+          "documented API candidate",
+          "luigi/setup_logging.py",
+          48,
+          "BaseLogging.setup"
+        ],
+        [
+          [
+            "luigi/setup_logging.py",
+            48,
+            "BaseLogging.setup"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 120,
+    "only_documented": 55,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 22,
+      "indirect_TP": 6,
+      "negative_TN": 5
+    },
+    "commit": "74e6e632f06f9713da2a68c8067dd0bf6a2b8826",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "mkdocs": {
+    "metrics": {
+      "TP": 13,
+      "FP": 0,
+      "FN": 15,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.4642857142857143
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 140,
+    "covered": 87,
+    "scope": {
+      "example": 2,
+      "first-party candidate": 117,
+      "utility": 21
+    },
+    "first_party": 117,
+    "first_party_covered": 67,
+    "sample": [
+      [
+        "mkdocs/localization.py",
+        56,
+        "logging.getLogger().warning",
+        95,
+        [
+          "documented API candidate",
+          "mkdocs/theme.py",
+          158,
+          "Theme.get_env"
+        ],
+        [
+          [
+            "mkdocs/theme.py",
+            158,
+            "Theme.get_env"
+          ],
+          [
+            "mkdocs/localization.py",
+            45,
+            "install_translations"
+          ]
+        ],
+        [
+          165
+        ],
+        "logging"
+      ]
+    ],
+    "files": 39,
+    "only_documented": 48,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 8,
+      "direct_TP": 7,
+      "indirect_FN": 7,
+      "indirect_TP": 6,
+      "negative_TN": 5
+    },
+    "commit": "bb7e8b62185b11d9f59bb7f50b13c15134f62f8a",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pdm": {
+    "metrics": {
+      "TP": 7,
+      "FP": 0,
+      "FN": 21,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.25
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 337,
+    "covered": 180,
+    "scope": {
+      "first-party candidate": 336,
+      "utility": 1
+    },
+    "first_party": 336,
+    "first_party_covered": 180,
+    "sample": [
+      [
+        "src/pdm/cli/templates/__init__.py",
+        129,
+        "open",
+        116,
+        [
+          "public API",
+          "src/pdm/cli/templates/__init__.py",
+          25,
+          "ProjectTemplate.generate"
+        ],
+        [
+          [
+            "src/pdm/cli/templates/__init__.py",
+            39,
+            "ProjectTemplate.generate"
+          ],
+          [
+            "src/pdm/cli/templates/__init__.py",
+            118,
+            "ProjectTemplate._generate_pyproject"
+          ]
+        ],
+        [
+          80
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 124,
+    "only_documented": 55,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 21,
+      "indirect_TP": 7,
+      "negative_TN": 5
+    },
+    "commit": "be649542cc8ad52f756d64886991ce91edd7f448",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pip": {
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 28,
+      "TN": 5,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 908,
+    "covered": 314,
+    "scope": {
+      "dependency candidate": 441,
+      "example": 2,
+      "first-party candidate": 373,
+      "generated candidate": 22,
+      "utility": 70
+    },
+    "first_party": 373,
+    "first_party_covered": 94,
+    "sample": [
+      [
+        "src/pip/_internal/req/req_file.py",
+        570,
+        "open",
+        273,
+        [
+          "declared public API",
+          "src/pip/_internal/req/req_file.py",
+          34,
+          "parse_requirements"
+        ],
+        [
+          [
+            "src/pip/_internal/req/req_file.py",
+            132,
+            "parse_requirements"
+          ],
+          [
+            "src/pip/_internal/req/req_file.py",
+            328,
+            "RequirementsFileParser.parse"
+          ],
+          [
+            "src/pip/_internal/req/req_file.py",
+            336,
+            "RequirementsFileParser._parse_and_recurse"
+          ],
+          [
+            "src/pip/_internal/req/req_file.py",
+            388,
+            "RequirementsFileParser._parse_file"
+          ],
+          [
+            "src/pip/_internal/req/req_file.py",
+            550,
+            "get_file_content"
+          ]
+        ],
+        [
+          151,
+          332,
+          342,
+          391
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 419,
+    "only_documented": 0,
+    "unsupported": [
+      "src/pip/_vendor/idna/compat.py",
+      "src/pip/_vendor/msgpack/__init__.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 28,
+      "negative_TN": 5
+    },
+    "commit": "05293b6b55eca86490b7c2944bcc558a56064f0d",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "poetry": {
+    "metrics": {
+      "TP": 9,
+      "FP": 0,
+      "FN": 19,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.32142857142857145
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 139,
+    "covered": 74,
+    "scope": {
+      "first-party candidate": 80,
+      "utility": 59
+    },
+    "first_party": 80,
+    "first_party_covered": 46,
+    "sample": [
+      [
+        "src/poetry/factory.py",
+        104,
+        "plugin_manager.load_plugins",
+        11,
+        [
+          "public API",
+          "src/poetry/console/commands/self/show/__init__.py",
+          5,
+          "SelfCommand.reset_poetry"
+        ],
+        [
+          [
+            "src/poetry/console/commands/self/self_command.py",
+            84,
+            "SelfCommand.reset_poetry"
+          ],
+          [
+            "src/poetry/factory.py",
+            47,
+            "Factory.create_poetry"
+          ]
+        ],
+        [
+          87
+        ],
+        "plugin"
+      ]
+    ],
+    "files": 187,
+    "only_documented": 27,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 4,
+      "indirect_FN": 15,
+      "indirect_TP": 9,
+      "negative_TN": 5
+    },
+    "commit": "19a2f7bddb9bdf931a229ea0913a84021f3f9b93",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pre-commit": {
+    "metrics": {
+      "TP": 2,
+      "FP": 0,
+      "FN": 26,
+      "TN": 2,
+      "precision": 1.0,
+      "recall": 0.07142857142857142
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 149,
+    "covered": 69,
+    "scope": {
+      "first-party candidate": 139,
+      "test": 10
+    },
+    "first_party": 139,
+    "first_party_covered": 69,
+    "sample": [
+      [
+        "pre_commit/commands/install_uninstall.py",
+        160,
+        "os.replace",
+        36,
+        [
+          "main guard",
+          "pre_commit/__main__.py",
+          7,
+          "main"
+        ],
+        [
+          [
+            "pre_commit/main.py",
+            197,
+            "main"
+          ],
+          [
+            "pre_commit/commands/install_uninstall.py",
+            164,
+            "uninstall"
+          ],
+          [
+            "pre_commit/commands/install_uninstall.py",
+            149,
+            "_uninstall_hook_script"
+          ]
+        ],
+        [
+          423,
+          166
+        ],
+        "file-write"
+      ]
+    ],
+    "files": 75,
+    "only_documented": 1,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 26,
+      "indirect_TP": 2,
+      "negative_TN": 2
+    },
+    "commit": "cc4a52241565440ce200666799eef70626457488",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pyinfra": {
+    "metrics": {
+      "TP": 7,
+      "FP": 0,
+      "FN": 20,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.25925925925925924
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 177,
+    "covered": 111,
+    "scope": {
+      "example": 3,
+      "first-party candidate": 172,
+      "utility": 2
+    },
+    "first_party": 172,
+    "first_party_covered": 111,
+    "sample": [
+      [
+        "pyinfra/api/state.py",
+        367,
+        "pyinfra.logger.debug",
+        21,
+        [
+          "public API",
+          "pyinfra/api/__init__.py",
+          26,
+          "State.activate_host"
+        ],
+        [
+          [
+            "pyinfra/api/state.py",
+            362,
+            "State.activate_host"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 149,
+    "only_documented": 48,
+    "unsupported": [
+      "pyinfra/facts/__init__.py",
+      "pyinfra/operations/__init__.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 9,
+      "direct_TP": 5,
+      "indirect_FN": 11,
+      "indirect_TP": 2,
+      "negative_TN": 5
+    },
+    "commit": "935ce07b2e3138590ee0574a86c5be7269e889a1",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pylint": {
+    "metrics": {
+      "TP": 11,
+      "FP": 0,
+      "FN": 16,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.4074074074074074
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 142,
+    "covered": 56,
+    "scope": {
+      "first-party candidate": 125,
+      "test": 16,
+      "utility": 1
+    },
+    "first_party": 125,
+    "first_party_covered": 55,
+    "sample": [
+      [
+        "doc/exts/pylint_extensions.py",
+        127,
+        "open",
+        42,
+        [
+          "main guard",
+          "doc/exts/pylint_extensions.py",
+          154,
+          "builder_inited"
+        ],
+        [
+          [
+            "doc/exts/pylint_extensions.py",
+            38,
+            "builder_inited"
+          ],
+          [
+            "doc/exts/pylint_extensions.py",
+            112,
+            "get_plugins_info"
+          ]
+        ],
+        [
+          90
+        ],
+        "file-read"
+      ]
+    ],
+    "files": 1082,
+    "only_documented": 17,
+    "unsupported": [
+      "doc/data/messages/d/duplicate-argument-name/bad.py",
+      "doc/data/messages/g/global-at-module-level/bad.py",
+      "doc/data/messages/n/nonlocal-and-global/bad.py",
+      "doc/data/messages/n/nonlocal-without-binding/bad.py",
+      "doc/data/messages/n/nonlocal-without-binding/good.py",
+      "doc/data/messages/u/unused-wildcard-import/bad.py",
+      "doc/data/messages/u/used-prior-global-declaration/bad.py",
+      "doc/data/messages/w/wildcard-import/bad.py"
+    ],
+    "skipped": 1,
+    "breakdown": {
+      "indirect_FN": 16,
+      "indirect_TP": 11,
+      "negative_TN": 5
+    },
+    "commit": "c28580be76fe1ec55a6cac41833c0bd68070d2f7",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "pytest": {
+    "metrics": {
+      "TP": 5,
+      "FP": 0,
+      "FN": 22,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.18518518518518517
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 788,
+    "covered": 68,
+    "scope": {
+      "example": 9,
+      "first-party candidate": 120,
+      "test": 657,
+      "utility": 2
+    },
+    "first_party": 120,
+    "first_party_covered": 66,
+    "sample": [
+      [
+        "src/_pytest/monkeypatch.py",
+        77,
+        "__import__",
+        74,
+        [
+          "public API",
+          "src/pytest/__init__.py",
+          132,
+          "MonkeyPatch.delattr"
+        ],
+        [
+          [
+            "src/_pytest/monkeypatch.py",
+            253,
+            "MonkeyPatch.delattr"
+          ],
+          [
+            "src/_pytest/monkeypatch.py",
+            98,
+            "derive_importpath"
+          ],
+          [
+            "src/_pytest/monkeypatch.py",
+            60,
+            "resolve"
+          ]
+        ],
+        [
+          278,
+          102
+        ],
+        "dynamic"
+      ]
+    ],
+    "files": 241,
+    "only_documented": 0,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 22,
+      "indirect_TP": 5,
+      "negative_TN": 5
+    },
+    "commit": "53f8b4e634c5066c4f797a87b20060edbb086240",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "scrapy": {
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 26,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.037037037037037035
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 195,
+    "covered": 36,
+    "scope": {
+      "example": 6,
+      "first-party candidate": 154,
+      "test": 3,
+      "utility": 32
+    },
+    "first_party": 154,
+    "first_party_covered": 21,
+    "sample": [
+      [
+        "scrapy/core/http2/stream.py",
+        424,
+        "logging.getLogger().error",
+        57,
+        [
+          "documented API candidate",
+          "scrapy/core/http2/stream.py",
+          382,
+          "Stream.close"
+        ],
+        [
+          [
+            "scrapy/core/http2/stream.py",
+            382,
+            "Stream.close"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 178,
+    "only_documented": 17,
+    "unsupported": [
+      "scrapy/utils/url.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 14,
+      "direct_TP": 1,
+      "indirect_FN": 12,
+      "negative_TN": 5
+    },
+    "commit": "b1f9e56693cd2000ddcea922306f726f3e9339af",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "setuptools": {
+    "metrics": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 21,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.2222222222222222
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 647,
+    "covered": 280,
+    "scope": {
+      "dependency candidate": 124,
+      "first-party candidate": 509,
+      "utility": 14
+    },
+    "first_party": 509,
+    "first_party_covered": 229,
+    "sample": [
+      [
+        "setuptools/package_index.py",
+        531,
+        "os.unlink",
+        576,
+        [
+          "public API",
+          "setuptools/package_index.py",
+          61,
+          "PackageIndex.check_hash"
+        ],
+        [
+          [
+            "setuptools/package_index.py",
+            524,
+            "PackageIndex.check_hash"
+          ]
+        ],
+        [],
+        "delete"
+      ]
+    ],
+    "files": 245,
+    "only_documented": 38,
+    "unsupported": [
+      "setuptools/_vendor/more_itertools/__init__.py"
+    ],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 21,
+      "indirect_TP": 6,
+      "negative_TN": 5
+    },
+    "commit": "bf2ced2a61833915a307c73405da99b6408154c7",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "sphinx": {
+    "metrics": {
+      "TP": 10,
+      "FP": 0,
+      "FN": 17,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.37037037037037035
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ]
+    ],
+    "operations": 751,
+    "covered": 512,
+    "scope": {
+      "first-party candidate": 699,
+      "test": 18,
+      "utility": 34
+    },
+    "first_party": 699,
+    "first_party_covered": 501,
+    "sample": [
+      [
+        "sphinx/writers/html5.py",
+        758,
+        "logger.warning",
+        692,
+        [
+          "public API",
+          "sphinx/builders/html/__init__.py",
+          64,
+          "HTML5Translator.visit_image"
+        ],
+        [
+          [
+            "sphinx/writers/html5.py",
+            742,
+            "HTML5Translator.visit_image"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 215,
+    "only_documented": 58,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "indirect_FN": 17,
+      "indirect_TP": 10,
+      "negative_TN": 5
+    },
+    "commit": "a1510de4777eaa2e569435f95b05f6f3293d7035",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  },
+  "tox": {
+    "metrics": {
+      "TP": 11,
+      "FP": 0,
+      "FN": 16,
+      "TN": 5,
+      "precision": 1.0,
+      "recall": 0.4074074074074074
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 104,
+    "covered": 70,
+    "scope": {
+      "example": 3,
+      "first-party candidate": 101
+    },
+    "first_party": 101,
+    "first_party_covered": 70,
+    "sample": [
+      [
+        "src/tox/util/file_view.py",
+        39,
+        "logging.debug",
+        94,
+        [
+          "documented API candidate",
+          "src/tox/util/file_view.py",
+          14,
+          "create_session_view"
+        ],
+        [
+          [
+            "src/tox/util/file_view.py",
+            14,
+            "create_session_view"
+          ]
+        ],
+        [],
+        "logging"
+      ]
+    ],
+    "files": 114,
+    "only_documented": 5,
+    "unsupported": [],
+    "skipped": 0,
+    "breakdown": {
+      "direct_FN": 5,
+      "direct_TP": 7,
+      "indirect_FN": 11,
+      "indirect_TP": 4,
+      "negative_TN": 5
+    },
+    "commit": "0447036240f4fe48605124635553c5bbf0469651",
+    "generator": "a886ea677ee00c03f3e0796647512000424988980cb61c2852db6be30d196c6e"
+  }
+}

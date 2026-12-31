@@ -8,6 +8,7 @@ from .review_values import dotted
 
 PACKAGES = {
     'flask': 'Flask',
+    'celery': 'Celery',
     'fastapi': 'FastAPI',
     'django': 'Django',
     'click': 'Click',
@@ -34,6 +35,7 @@ HEADERS = {
 }
 FACTORIES = {
     'flask.Flask': 'Flask',
+    'celery.Celery': 'Celery',
     'flask.Blueprint': 'Flask',
     'fastapi.FastAPI': 'FastAPI',
     'fastapi.APIRouter': 'FastAPI',
@@ -44,6 +46,7 @@ FACTORIES = {
 }
 WEB = {'route', 'post', 'get', 'put', 'patch', 'delete', 'options', 'head', 'websocket', 'api_route'}
 DIRECT = {
+    'celery.shared_task',
     'click.command',
     'click.group',
     'bottle.route',
@@ -86,6 +89,13 @@ def python(tree, unit):
         if base in aliases and writes[base] == 1:
             return aliases[base] + ('.' + rest if rest else '')
 
+    operations = {
+        'Celery': {'task'},
+        'Typer': {'command', 'callback'},
+        'Flask': WEB | {'before_request', 'after_request', 'teardown_request',
+                        'teardown_appcontext', 'errorhandler', 'context_processor'},
+        'FastAPI': WEB | {'on_event', 'exception_handler', 'middleware'},
+    }
     instances = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and qualified(node.func) == 'argparse.ArgumentParser':
@@ -106,9 +116,15 @@ def python(tree, unit):
             label = instances.get(root)
             if full in DIRECT:
                 label = PACKAGES[full.partition('.')[0]]
-            elif not label or method not in ({'command', 'callback'} if label == 'Typer' else WEB):
+            elif not label or method not in operations.get(label, WEB):
                 continue
             unit.roots.append((label + ' decorator', stmt.name, dec.lineno))
+            if label == 'FastAPI':
+                for value in (*stmt.args.defaults,*stmt.args.kw_defaults):
+                    if (isinstance(value,ast.Call) and qualified(value.func)=='fastapi.Depends'
+                            and len(value.args)==1 and isinstance(value.args[0],ast.Name)
+                            and writes[value.args[0].id]==1):
+                        unit.roots.append(('FastAPI provider',value.args[0].id,value.lineno))
 
 
 def headers(text):

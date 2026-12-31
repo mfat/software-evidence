@@ -1,0 +1,10 @@
+{
+  "id": "pip",
+  "repo": "pypa/pip",
+  "name": "pip",
+  "tag": "24.3.1",
+  "commit": "05293b6b55eca86490b7c2944bcc558a56064f0d",
+  "roots": [
+    "."
+  ]
+}

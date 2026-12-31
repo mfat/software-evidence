@@ -1,0 +1,10 @@
+{
+  "id": "pdm",
+  "repo": "pdm-project/pdm",
+  "name": "pdm",
+  "tag": "2.22.0",
+  "commit": "be649542cc8ad52f756d64886991ce91edd7f448",
+  "roots": [
+    "."
+  ]
+}

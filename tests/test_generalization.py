@@ -31,6 +31,7 @@ class Independence(TestCase):
                 'data/phase13/projects',
                 'data/phase14/projects',
                 'data/phase15/projects',
+                'data/phase16/projects',
             )
             for p in projects.registry(portal.parent / directory).values()
         )

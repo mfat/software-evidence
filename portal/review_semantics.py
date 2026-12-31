@@ -440,6 +440,8 @@ def enrich(units, functions, events, facts, roots, contracts):
                         ['scheduled callback', p, line, functions[dest]['name'], dest]
                     )
     review_dispatch.helper_receivers(functions, events, models, scopes, method, meta, resolve)
+    from . import review_jedi
+    review_jedi.connect(models, scopes, functions, lookup, resolve, meta, dotted, review_public.imported, order)
     c_edges(sources, functions, facts, lookup)
     review_constraints.analyze(sources, functions, models, scopes, meta)
     for spec in contracts:

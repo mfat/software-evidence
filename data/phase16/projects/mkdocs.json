@@ -1,0 +1,10 @@
+{
+  "id": "mkdocs",
+  "repo": "mkdocs/mkdocs",
+  "name": "mkdocs",
+  "tag": "1.6.1",
+  "commit": "bb7e8b62185b11d9f59bb7f50b13c15134f62f8a",
+  "roots": [
+    "."
+  ]
+}

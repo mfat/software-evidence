@@ -1,0 +1,10 @@
+{
+  "id": "setuptools",
+  "repo": "pypa/setuptools",
+  "name": "setuptools",
+  "tag": "v75.6.0",
+  "commit": "bf2ced2a61833915a307c73405da99b6408154c7",
+  "roots": [
+    "."
+  ]
+}

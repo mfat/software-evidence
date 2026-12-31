@@ -1,0 +1,10 @@
+{
+  "id": "isort",
+  "repo": "PyCQA/isort",
+  "name": "isort",
+  "tag": "5.13.2",
+  "commit": "c655831799765e9593989ee12faba13b6ca391a5",
+  "roots": [
+    "."
+  ]
+}

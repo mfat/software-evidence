@@ -32,7 +32,18 @@ RULES = {
 # Fixed module names must match in full. Matching every method called 'run',
 # 'connect' or 'store' would also include unrelated UI and model operations.
 _KNOWN = {}
+_REQUIRE_IMPORT = set()
+_METADATA_APIS = (
+    ("file-read", "py.file.read", "os", "stat lstat fstat statvfs fstatvfs access getcwd getcwdb fwalk"),
+    ("file-read", "py.file.read", "os.path", "exists lexists isfile isdir islink getsize getmtime getatime getctime samefile"),
+    ("file-read", "py.file.read", "glob", "glob iglob"),
+    ("file-read", "py.file.read", "shutil", "which disk_usage"),
+    ("file-write", "py.file.write", "shutil", "copyfileobj copymode copystat make_archive unpack_archive chown"),
+    ("file-write", "py.file.write", "os", "utime fchmod fchown lchown ftruncate fsync fdatasync mkfifo removedirs renames"),
+    ("network", "py.socket", "socket", "gethostbyaddr gethostbyname_ex getnameinfo getfqdn"),
+)
 for _category, _rule, _receiver, _methods in (
+    *_METADATA_APIS,
     ("file-read", "py.file.read", "os", "read pread readv readlink listdir scandir walk"),
     ("file-write", "py.file.write", "os", "write pwrite writev unlink remove rename replace mkdir makedirs rmdir chmod chown truncate symlink link"),
     ("file-write", "py.file.write", "shutil", "copy copy2 copyfile copytree move rmtree"),
@@ -59,6 +70,8 @@ for _category, _rule, _receiver, _methods in (
 ):
     for _method in _methods.split():
         _KNOWN[_receiver + "." + _method] = (_category, _rule)
+        if (_category, _rule, _receiver, _methods) in _METADATA_APIS:
+            _REQUIRE_IMPORT.add(_receiver + "." + _method)
 
 
 def _name(node, aliases):
@@ -161,6 +174,7 @@ class _Inventory(ast.NodeVisitor):
     def __init__(self, text, extension=None):
         self.extension=extension
         self.lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        self.imported = set()
         self.aliases = {}
         self.scope = []
         self.rows = []
@@ -169,14 +183,18 @@ class _Inventory(ast.NodeVisitor):
     def visit_Import(self, node):
         for name in node.names:
             base = name.name.split(".", 1)[0]
+            self.imported.add(name.asname or base)
             self.aliases[name.asname or base] = name.name if name.asname else base
 
     def visit_ImportFrom(self, node):
         for name in node.names:
             if name.name != "*":
+                self.imported.add(name.asname or name.name)
                 self.aliases[name.asname or name.name] = "." * node.level + (node.module or "") + "." + name.name
 
     def _scope(self, node, parameters=()):
+        imports = self.imported
+        self.imported = imports.difference(parameters)
         previous = self.aliases
         self.aliases = previous.copy()
         self.scope.append(node.name)
@@ -185,6 +203,7 @@ class _Inventory(ast.NodeVisitor):
         for stmt in node.body:
             self.visit(stmt)
         self.scope.pop()
+        self.imported = imports
         self.aliases = previous
         self.aliases[node.name] = "" if node.name == "open" or node.name in previous else node.name
 
@@ -221,6 +240,7 @@ class _Inventory(ast.NodeVisitor):
         if not isinstance(target, ast.Name):
             return
         name = target.id
+        self.imported.discard(name)
         symbol = _name(value, self.aliases)
         if symbol in _KNOWN or symbol in {"open", "builtins.open", "io.open"} or symbol.startswith((
                 "pathlib.Path(", "logging.getLogger(", "socket.socket(", "requests.Session(",
@@ -231,6 +251,8 @@ class _Inventory(ast.NodeVisitor):
 
     def visit_Call(self, node):
         symbol = _name(node.func, self.aliases)
+        if symbol in _REQUIRE_IMPORT and _name(node.func, {}).partition(".")[0] not in self.imported:
+            symbol = ""
         rule = _identify(node, symbol, self.aliases, self.fields.get(node, "")) if symbol else None
         if not rule and symbol and self.extension:
             rule=self.extension(node,symbol,self.aliases)

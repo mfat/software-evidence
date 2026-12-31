@@ -1,0 +1,10 @@
+{
+  "id": "cachecontrol",
+  "repo": "psf/cachecontrol",
+  "name": "cachecontrol",
+  "tag": "v0.14.2",
+  "commit": "928422d240d1f63284c8149903540d916705c31d",
+  "roots": [
+    "."
+  ]
+}

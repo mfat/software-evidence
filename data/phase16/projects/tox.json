@@ -1,0 +1,10 @@
+{
+  "id": "tox",
+  "repo": "tox-dev/tox",
+  "name": "tox",
+  "tag": "4.23.2",
+  "commit": "0447036240f4fe48605124635553c5bbf0469651",
+  "roots": [
+    "."
+  ]
+}

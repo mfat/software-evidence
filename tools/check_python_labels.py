@@ -51,6 +51,23 @@ def verify(root, label):
             f"Check coordinates {p}:{l} {f} -> {q}:{n} {s}",
         )
         same = p == q and function(ends[0]) == (l, f)
+        if positive and "evidence" in label:
+            api, via = label["evidence"][len(kinds)]
+            require(
+                api.split(".")[-1] == s and (via is None) == same,
+                "Lexical ownership mismatch",
+            )
+            if via:
+                helper = function(ends[0])[1].split(".")[-1]
+                require(
+                    any(
+                        x.start_pos[0] == via
+                        and function(x) == (l, f)
+                        and x.get_next_leaf().value == "("
+                        for x in names(p)[helper]
+                    ),
+                    f"No helper call at {p}:{via}",
+                )
         require(positive or not same, "Negative control shares lexical body")
         kinds.append("direct" if same else "indirect" if positive else "negative")
     return kinds

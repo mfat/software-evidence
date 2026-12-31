@@ -1,0 +1,7 @@
+# Python holdout 16
+
+Freeze twenty tags and whole-repository scope before development. Freeze generator and selection procedure before inspecting sources. No profiles, builds or target imports. Compare to e6e45ca8aee89bccd6d94771f038cda08477e3e1 using the same Git objects. Treat the entire set as regression data after opening.
+
+Before either scan, select 500 positive source paths from eligible named Python functions and methods with direct standard library effects or one same-module helper. Stratify by repository, retain indirect cases preferentially, fill shortages from other repositories, use stable hashes within strata. Include internal modules, missing entries and sites. Choose separate unrelated caller controls. Cross-check syntax with Parso. Publish exact coordinates and a blind audit queue. These automated reference labels test static discoverability from named callable boundaries, without asserting public reachability. Report any independent human review separately. Do not equate agreement between parsers with a human review.
+
+Use exact entry and operation pairs for precision and recall. Report full and Python-only attribution with a separate first-party denominator and documented-only counts. Review the first hash-ranked shortest first-party witness per repository per version including operation category and entry. Keep missing cases, collisions, auxiliary code, unsupported files and truncation visible.

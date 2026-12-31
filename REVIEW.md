@@ -1,6 +1,6 @@
 # Review a release
 
-See [review/10 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/10. See [portable analysis and independent measurements](PHASE14.md) and [Python holdout results](PHASE15.md).
+See [review/11 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/11. See [portable analysis and independent measurements](PHASE14.md) and [Python holdout results](PHASE16.md).
 
 Start with a concrete question. Open the repository directory and choose **Review features and tests**. Search for a control, method or file. No account or model is needed. The downloaded pages work offline. Links to GitHub need a network connection.
 

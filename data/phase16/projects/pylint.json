@@ -1,0 +1,10 @@
+{
+  "id": "pylint",
+  "repo": "pylint-dev/pylint",
+  "name": "pylint",
+  "tag": "v3.3.3",
+  "commit": "c28580be76fe1ec55a6cac41833c0bd68070d2f7",
+  "roots": [
+    "."
+  ]
+}

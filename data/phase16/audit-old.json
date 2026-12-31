@@ -1,0 +1,202 @@
+{
+  "botocore": {
+    "sha256": "ce7cdc466e8aa4544719412c605d05b0a2505bbdc9db55966ef35c1303db52dc",
+    "reviews": [
+      [
+        26,
+        true,
+        "Compression helper logs the selected encoding."
+      ]
+    ]
+  },
+  "cachecontrol": {
+    "sha256": "40068e936a285bbb11182bde05c7eae49b3000bf647acb0074b8a9ecf67e793c",
+    "reviews": [
+      [
+        3,
+        true,
+        "Exported body cache delegates to mixin descriptor write."
+      ]
+    ]
+  },
+  "celery": {
+    "sha256": "016ba1c95818817b5d6c86b8ebd8325c41d432a52606efcb97d8800004b9f0a7",
+    "reviews": [
+      [
+        195,
+        true,
+        "Worker startup logs a critical failure on exception."
+      ]
+    ]
+  },
+  "coveragepy": {
+    "sha256": "a32f8a5d83e4a77fc912dc1f87269bd15743caa3dbcc896bd6d524532877bea6",
+    "reviews": [
+      [
+        69,
+        true,
+        "Maintenance release helper invokes git through getoutput."
+      ]
+    ]
+  },
+  "falcon": {
+    "sha256": "6da377a96bb112735d1677d5336a385f9dbb0770da52c06124e1c2f3adb1e917",
+    "reviews": [
+      [
+        70,
+        true,
+        "Compiled route registration follows template validation to converter evaluation."
+      ]
+    ]
+  },
+  "invoke": {
+    "sha256": "c8735cb9d85bd8c921635dad6eab8e9cf9a21bf8cb916616292b301057fe840d",
+    "reviews": [
+      [
+        18,
+        true,
+        "Local runner starts process with Popen."
+      ]
+    ]
+  },
+  "isort": {
+    "sha256": "5b418275de83f069414b6e1d1d394b87929915fd555394ea3a06c88b29415ff2",
+    "reviews": [
+      [
+        12,
+        true,
+        "Config opens file in binary mode to inspect the type."
+      ]
+    ]
+  },
+  "luigi": {
+    "sha256": "9a6326e30eb1183cc0fb4d8e3cbc600db59473b0573ef80da3a69b8e7b0d3cf4",
+    "reviews": [
+      [
+        429,
+        true,
+        "Logging setup emits informational log under configured settings."
+      ]
+    ]
+  },
+  "mkdocs": {
+    "sha256": "4f3cd378c742907dee81f96c1f4d898e3c0e3d4891140e226a9b331ea6fc207d",
+    "reviews": [
+      [
+        95,
+        true,
+        "Theme environment calls translation installer which can log a warning."
+      ]
+    ]
+  },
+  "pdm": {
+    "sha256": "2f800206d46d6aecc9d3c3d4e95144a64d20032cb4bb48cfd7b151c2969023c2",
+    "reviews": [
+      [
+        116,
+        true,
+        "Project generation opens the project template through its helper."
+      ]
+    ]
+  },
+  "pip": {
+    "sha256": "fd3bf8b1b4cd09f81248fe1938d6f7b25651298d891732ab90410fce3db9b85f",
+    "reviews": [
+      [
+        273,
+        true,
+        "Requirements parser traverses recursive parser and file reader to local binary open."
+      ]
+    ]
+  },
+  "poetry": {
+    "sha256": "abcb4e7c855d31d63625487625b935b65e09324e0f66d50c6c08f57ed64b394d",
+    "reviews": [
+      [
+        11,
+        true,
+        "Command reset constructs Poetry through a factory that loads plugins."
+      ]
+    ]
+  },
+  "pre-commit": {
+    "sha256": "f4a6a9de2e0f473a6fc0d4a47f5950fe7d5ef7701776796e6118d0699f3d6ff5",
+    "reviews": [
+      [
+        36,
+        true,
+        "Uninstall reaches legacy hook file replacement."
+      ]
+    ]
+  },
+  "pyinfra": {
+    "sha256": "237fe76db59f8d28ca8817b9c7131023c91de9a0f59c50f35a5d1c84960db7f7",
+    "reviews": [
+      [
+        21,
+        true,
+        "Host activation emits a debug message."
+      ]
+    ]
+  },
+  "pylint": {
+    "sha256": "8ede4a4a708b8392eef1d1391e69c1cdd16e1fe81c03e9d8b879ab9299a7c1d7",
+    "reviews": [
+      [
+        42,
+        true,
+        "Documentation builder reads extension files in plugin helper."
+      ]
+    ]
+  },
+  "pytest": {
+    "sha256": "d939da456dbe0921edddde30a77879e5a3cbef080e80b79c633855f76566d43a",
+    "reviews": [
+      [
+        74,
+        true,
+        "MonkeyPatch attribute removal resolves dotted import through import helper."
+      ]
+    ]
+  },
+  "scrapy": {
+    "sha256": "0da22bb82104856b27b05dd2f0b292be4dd04ffda4dec5a49909ec538e642603",
+    "reviews": [
+      [
+        57,
+        true,
+        "Closing stream logs an error if present."
+      ]
+    ]
+  },
+  "setuptools": {
+    "sha256": "f0ab26f5a03aa33e39568a669d6e399e99884f3ef82de8c78d5d15f5786f02aa",
+    "reviews": [
+      [
+        576,
+        true,
+        "Package hash check unlinks a rejected file."
+      ]
+    ]
+  },
+  "sphinx": {
+    "sha256": "ad519453dc08e5d820e309e8bde6ab90f8c81d66b6a727526c3578420286ae31",
+    "reviews": [
+      [
+        692,
+        true,
+        "HTML translator image handling can warn."
+      ]
+    ]
+  },
+  "tox": {
+    "sha256": "245dc8e104d01afde7f13735904e64e1a84d3befc1cc0d3471ce3be36e52e794",
+    "reviews": [
+      [
+        94,
+        true,
+        "Session view helper logs package location."
+      ]
+    ]
+  }
+}

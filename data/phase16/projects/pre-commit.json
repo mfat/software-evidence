@@ -1,0 +1,10 @@
+{
+  "id": "pre-commit",
+  "repo": "pre-commit/pre-commit",
+  "name": "pre-commit",
+  "tag": "v4.0.1",
+  "commit": "cc4a52241565440ce200666799eef70626457488",
+  "roots": [
+    "."
+  ]
+}

@@ -188,6 +188,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Implementation and evaluation](PHASE15.md). Separate documented candidates from exports, follow bounded re-exports and conventional source layouts, parse nullable transport annotations and validate source labels with Parso. Keep the 20 measured projects for regression only.
 
+### Phase 16 · Python project inference and source evaluation
+
+[Research, implementation and fresh measurements](PHASE16.md). Project unambiguous factory and class declarations into Jedi, follow injected and inherited receivers, add framework hooks and standard-library metadata operations. Measure shared-site attribution separately from inventory expansion. Use source sampling and Parso checks before scoring. The blind queue is ready for independent review.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

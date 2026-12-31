@@ -7,7 +7,7 @@ from . import review_artifacts, review_graph, review_scan
 from .core import DATA, OID, encode, read, require
 from .language_adapters import adapter
 
-SCHEMA = 'software-evidence/review/10'
+SCHEMA = 'software-evidence/review/11'
 SHELLS = {
     'os.system',
     'os.popen',

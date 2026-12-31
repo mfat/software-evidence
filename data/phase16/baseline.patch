@@ -1,0 +1,9 @@
+diff --git a/portal/review_values.py b/portal/review_values.py
+index e00e2c4..eb55ea1 100644
+--- a/portal/review_values.py
++++ b/portal/review_values.py
+@@ -61,2 +61,4 @@ def dotted(expr):
+ def origin(expr, env):
++    if expr is None:
++        return 'unresolved', []
+     if isinstance(expr, ast.Name):

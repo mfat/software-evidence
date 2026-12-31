@@ -1,0 +1,10 @@
+{
+  "id": "botocore",
+  "repo": "boto/botocore",
+  "name": "botocore",
+  "tag": "1.35.90",
+  "commit": "b6f01fbfb029c981447d59dcd27e5b6bc768525b",
+  "roots": [
+    "."
+  ]
+}

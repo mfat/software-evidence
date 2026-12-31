@@ -1,0 +1,202 @@
+{
+  "botocore": {
+    "sha256": "ce7cdc466e8aa4544719412c605d05b0a2505bbdc9db55966ef35c1303db52dc",
+    "reviews": [
+      [
+        26,
+        true,
+        "Compression helper logs the selected encoding."
+      ]
+    ]
+  },
+  "cachecontrol": {
+    "sha256": "40068e936a285bbb11182bde05c7eae49b3000bf647acb0074b8a9ecf67e793c",
+    "reviews": [
+      [
+        3,
+        true,
+        "Exported body cache delegates to mixin descriptor write."
+      ]
+    ]
+  },
+  "celery": {
+    "sha256": "58b1ad91a2f9340293133399279dc56c0f7a4cf9cd4e41d0b1207cace88cb927",
+    "reviews": [
+      [
+        208,
+        true,
+        "Worker startup logs a critical failure on exception."
+      ]
+    ]
+  },
+  "coveragepy": {
+    "sha256": "802daecc0692212065b77a89d2c135a8d62f2c7b690507e2c3157574d69e38b5",
+    "reviews": [
+      [
+        59,
+        true,
+        "Documentation helper calls local config reader which parses temporary configuration."
+      ]
+    ]
+  },
+  "falcon": {
+    "sha256": "b6e48cc1ca71e7652d4f213ace5cd5da15c6cdc551ece3b3c41582eaec23a67a",
+    "reviews": [
+      [
+        29,
+        true,
+        "Static route initializer checks the fallback file."
+      ]
+    ]
+  },
+  "invoke": {
+    "sha256": "1a4180edad83f222e9c74e12cded88bfe12de0e9e5cbec56f7360bb57982c946",
+    "reviews": [
+      [
+        11,
+        true,
+        "Loader start getter queries working directory when start is missing."
+      ]
+    ]
+  },
+  "isort": {
+    "sha256": "fa6e1367642ab5431a91b45ca422528cdc3600eed048bd8f515e21feadc6d2e9",
+    "reviews": [
+      [
+        2,
+        true,
+        "In-place sort copies the output stream to a file opened for writing."
+      ]
+    ]
+  },
+  "luigi": {
+    "sha256": "3e00879ee8f3de9ba8bb3136685887cfa58ccd4cba6c6c32e39a1ba240e14b2b",
+    "reviews": [
+      [
+        492,
+        true,
+        "Task loader dynamically imports the module."
+      ]
+    ]
+  },
+  "mkdocs": {
+    "sha256": "f3847fe9e1b9805045dcd5546a9614d2520fb8af7b04e9b36d8e45b1838f63c9",
+    "reviews": [
+      [
+        67,
+        true,
+        "Serve command logs shutdown."
+      ]
+    ]
+  },
+  "pdm": {
+    "sha256": "0ea4b55e7d8f95d5f8e0ca389ff495279a4ea9993a24ca839abca7a2631f097a",
+    "reviews": [
+      [
+        236,
+        true,
+        "Candidate build logs wheel creation."
+      ]
+    ]
+  },
+  "pip": {
+    "sha256": "91ab9578491c914c86d74dcb2a943fbc10763309b413f4fe5efe0cc1418d496b",
+    "reviews": [
+      [
+        347,
+        true,
+        "Install requirement checks archive existence."
+      ]
+    ]
+  },
+  "poetry": {
+    "sha256": "173d893466441ac186e49e0dac3d18eb14b254263e5dadf7af019f3ad30327b2",
+    "reviews": [
+      [
+        62,
+        true,
+        "Publisher logs token discovery."
+      ]
+    ]
+  },
+  "pre-commit": {
+    "sha256": "fc3a3f14d5539e65e00025770dffff768b750dda861aa71a16b5b06fc0bb46bc",
+    "reviews": [
+      [
+        127,
+        true,
+        "Argument helper looks up cmd.exe and tests the candidate file."
+      ]
+    ]
+  },
+  "pyinfra": {
+    "sha256": "524af3f9b7a6071b92d9eb13039be4b1851b2cb699e210ce128d83550383e39a",
+    "reviews": [
+      [
+        190,
+        true,
+        "Click CLI enters command dispatch and fact operations logging."
+      ]
+    ]
+  },
+  "pylint": {
+    "sha256": "8ede4a4a708b8392eef1d1391e69c1cdd16e1fe81c03e9d8b879ab9299a7c1d7",
+    "reviews": [
+      [
+        42,
+        true,
+        "Documentation builder reads extension files in plugin helper."
+      ]
+    ]
+  },
+  "pytest": {
+    "sha256": "7dfb12c03cafcc64f1bf4be13e093314f66c48ead2194bee00a98913aa497aa3",
+    "reviews": [
+      [
+        78,
+        true,
+        "Warning filter resolves the warning class with a module import."
+      ]
+    ]
+  },
+  "scrapy": {
+    "sha256": "45a1a2a545901042fcc57d9fdc4e69fcc48b76a7a1776a5239e40cd4e2dc3bba",
+    "reviews": [
+      [
+        29,
+        true,
+        "Downloader initialization can log a handler load failure."
+      ]
+    ]
+  },
+  "setuptools": {
+    "sha256": "51eaf82ceafe266f63f97b6315d9dc45629e19edaff9378104ac0deee579f079",
+    "reviews": [
+      [
+        232,
+        true,
+        "Command copy delegates to file utility comparing source and destination."
+      ]
+    ]
+  },
+  "sphinx": {
+    "sha256": "55c6594eee8325e2c89e47f1cc3fa8eb80642d41ccf467d257c9909d61c047b8",
+    "reviews": [
+      [
+        768,
+        true,
+        "PNG helper opens binary file."
+      ]
+    ]
+  },
+  "tox": {
+    "sha256": "62819c3810ef88abfb144b248927250d5cb5be6459f77ca28ec1b29403e35a17",
+    "reviews": [
+      [
+        67,
+        true,
+        "Environment setup can clean transitively and log removal."
+      ]
+    ]
+  }
+}

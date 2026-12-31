@@ -1,0 +1,10 @@
+{
+  "id": "luigi",
+  "repo": "spotify/luigi",
+  "name": "luigi",
+  "tag": "v3.5.2",
+  "commit": "74e6e632f06f9713da2a68c8067dd0bf6a2b8826",
+  "roots": [
+    "."
+  ]
+}

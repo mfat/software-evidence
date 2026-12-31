@@ -1,0 +1,10 @@
+{
+  "id": "coveragepy",
+  "repo": "nedbat/coveragepy",
+  "name": "coveragepy",
+  "tag": "7.6.9",
+  "commit": "daac76dde1681d968f37095cacc551b464888753",
+  "roots": [
+    "."
+  ]
+}

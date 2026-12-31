@@ -1,0 +1,10 @@
+{
+  "id": "celery",
+  "repo": "celery/celery",
+  "name": "celery",
+  "tag": "v5.4.0",
+  "commit": "92514ac88afc4ccdff31f3a1018b04499607ca1e",
+  "roots": [
+    "."
+  ]
+}

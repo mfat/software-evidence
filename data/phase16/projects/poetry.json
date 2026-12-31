@@ -1,0 +1,10 @@
+{
+  "id": "poetry",
+  "repo": "python-poetry/poetry",
+  "name": "poetry",
+  "tag": "1.8.5",
+  "commit": "19a2f7bddb9bdf931a229ea0913a84021f3f9b93",
+  "roots": [
+    "."
+  ]
+}

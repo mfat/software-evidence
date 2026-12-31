@@ -59,6 +59,8 @@ def dotted(expr):
 
 
 def origin(expr, env):
+    if expr is None:
+        return 'unresolved', []
     if isinstance(expr, ast.Name):
         return env.get(expr.id, ('unresolved', []))
     if isinstance(expr, ast.Constant):

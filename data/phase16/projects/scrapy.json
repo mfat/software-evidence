@@ -1,0 +1,10 @@
+{
+  "id": "scrapy",
+  "repo": "scrapy/scrapy",
+  "name": "scrapy",
+  "tag": "2.12.0",
+  "commit": "b1f9e56693cd2000ddcea922306f726f3e9339af",
+  "roots": [
+    "."
+  ]
+}

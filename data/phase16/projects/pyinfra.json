@@ -1,0 +1,10 @@
+{
+  "id": "pyinfra",
+  "repo": "pyinfra-dev/pyinfra",
+  "name": "pyinfra",
+  "tag": "v3.2",
+  "commit": "935ce07b2e3138590ee0574a86c5be7269e889a1",
+  "roots": [
+    "."
+  ]
+}

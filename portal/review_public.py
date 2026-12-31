@@ -127,6 +127,12 @@ def public(p, tree, models, resolve, lookup, entries):
             if parent in ('asyncio.StreamReaderProtocol', 'asyncio.protocols.Protocol'):
                 parent = 'asyncio.Protocol'
             methods = {
+                'django.views.View': {'get','post','patch','put','delete','head','options','dispatch'},
+                'django.views.generic.View': {'get','post','patch','put','delete','head','options','dispatch'},
+                'setuptools.Command': {'run','initialize_options','finalize_options'},
+                'distutils.cmd.Command': {'run','initialize_options','finalize_options'},
+                'asyncio.SubprocessProtocol': {'pipe_data_received','pipe_connection_lost',
+                                               'process_exited','connection_made','connection_lost'},
                 'asyncio.Protocol': {
                     'connection_made',
                     'connection_lost',

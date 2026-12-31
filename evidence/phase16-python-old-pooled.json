@@ -1,0 +1,27 @@
+{
+  "empty_inventory": [],
+  "pairs": {
+    "TP": 140,
+    "FP": 0,
+    "FN": 360,
+    "TN": 87,
+    "precision": 1.0,
+    "recall": 0.28
+  },
+  "operations": {
+    "total": 5796,
+    "covered": 2305,
+    "fraction": 0.397688060731539
+  },
+  "first_party": {
+    "total": 3647,
+    "first_party_covered": 1907,
+    "fraction": 0.5228955305730738
+  },
+  "audited": {
+    "total": 20,
+    "supported": 20,
+    "fraction": 1.0
+  },
+  "ambiguous": 0
+}

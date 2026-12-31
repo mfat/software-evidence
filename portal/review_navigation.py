@@ -37,6 +37,9 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    if meta.get('jedi'):
+        worker=meta['jedi']
+        out.append(f'<p>Jedi factory inference · {esc(worker["status"])} · {worker["queries"]} receiver queries · {worker["omitted"]} omitted · {worker["linked"]} candidate links</p>')
     if meta.get('typescript'):
         rows = []
         for path, status, repairs, sites in meta['typescript']:

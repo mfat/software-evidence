@@ -1,0 +1,10 @@
+{
+  "id": "invoke",
+  "repo": "pyinvoke/invoke",
+  "name": "invoke",
+  "tag": "2.2.0",
+  "commit": "07b836f2663bb073a7bcef3d6c454e1dc6b867ae",
+  "roots": [
+    "."
+  ]
+}

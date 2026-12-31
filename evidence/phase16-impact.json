@@ -1,0 +1,576 @@
+{
+  "botocore": {
+    "common": 196,
+    "gained": 0,
+    "lost": 0,
+    "added": 11,
+    "removed": 0,
+    "added_covered": 9,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 78,
+      "public API": 8
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 288,
+      "public API": 17
+    },
+    "links": []
+  },
+  "cachecontrol": {
+    "common": 39,
+    "gained": 0,
+    "lost": 0,
+    "added": 0,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 31,
+      "public API": 38
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 13,
+      "main guard": 2,
+      "public API": 22
+    },
+    "links": []
+  },
+  "celery": {
+    "common": 347,
+    "gained": 3,
+    "lost": 0,
+    "added": 25,
+    "removed": 0,
+    "added_covered": 13,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "Celery decorator": 6,
+      "Click decorator": 9,
+      "declared public API": 41,
+      "documented API candidate": 15,
+      "main guard": 1,
+      "public API": 118
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Celery decorator": 79,
+      "Click decorator": 17,
+      "declared public API": 178,
+      "documented API candidate": 65,
+      "main guard": 14,
+      "public API": 1432,
+      "registration": 1,
+      "scheduled callback": 1
+    },
+    "links": []
+  },
+  "coveragepy": {
+    "common": 114,
+    "gained": 0,
+    "lost": 0,
+    "added": 13,
+    "removed": 0,
+    "added_covered": 11,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 71,
+      "main guard": 16,
+      "public API": 25
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 421,
+      "main guard": 11,
+      "public API": 77
+    },
+    "links": []
+  },
+  "falcon": {
+    "common": 78,
+    "gained": 0,
+    "lost": 0,
+    "added": 4,
+    "removed": 0,
+    "added_covered": 1,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 3,
+      "main guard": 26,
+      "public API": 9,
+      "scripts": 3
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 27,
+      "documented API candidate": 135,
+      "main guard": 16,
+      "public API": 536,
+      "scheduled callback": 4
+    },
+    "links": []
+  },
+  "invoke": {
+    "common": 28,
+    "gained": 0,
+    "lost": 0,
+    "added": 6,
+    "removed": 0,
+    "added_covered": 3,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 7,
+      "public API": 15
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 134,
+      "public API": 195
+    },
+    "links": []
+  },
+  "isort": {
+    "common": 23,
+    "gained": 0,
+    "lost": 0,
+    "added": 34,
+    "removed": 0,
+    "added_covered": 21,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 18,
+      "documented API candidate": 26,
+      "main guard": 24,
+      "public API": 22,
+      "server handler": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 10,
+      "documented API candidate": 32,
+      "main guard": 1,
+      "public API": 25,
+      "server handler": 3
+    },
+    "links": []
+  },
+  "luigi": {
+    "common": 494,
+    "gained": 0,
+    "lost": 0,
+    "added": 54,
+    "removed": 0,
+    "added_covered": 15,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 89,
+      "main guard": 20,
+      "public API": 24
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 147,
+      "main guard": 17,
+      "public API": 133
+    },
+    "links": []
+  },
+  "mkdocs": {
+    "common": 140,
+    "gained": 0,
+    "lost": 0,
+    "added": 21,
+    "removed": 0,
+    "added_covered": 14,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 76,
+      "public API": 47
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Click decorator": 1,
+      "documented API candidate": 71,
+      "main guard": 1,
+      "public API": 73,
+      "registration": 1
+    },
+    "links": []
+  },
+  "pdm": {
+    "common": 337,
+    "gained": 0,
+    "lost": 0,
+    "added": 43,
+    "removed": 0,
+    "added_covered": 24,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 127,
+      "main guard": 39,
+      "public API": 99,
+      "scripts": 9
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 242,
+      "main guard": 7,
+      "public API": 239,
+      "scheduled callback": 1
+    },
+    "links": []
+  },
+  "pip": {
+    "common": 908,
+    "gained": 0,
+    "lost": 0,
+    "added": 234,
+    "removed": 0,
+    "added_covered": 92,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 59,
+      "main guard": 14,
+      "public API": 356,
+      "registration": 32,
+      "scripts": 12
+    },
+    "jedi": {
+      "linked": 2,
+      "omitted": 0,
+      "queries": 2,
+      "status": "ready"
+    },
+    "entries": {
+      "declared public API": 144,
+      "main guard": 261,
+      "public API": 941,
+      "registration": 5
+    },
+    "links": [
+      [
+        "src/pip/_internal/commands/debug.py",
+        118,
+        "target_python.format_given",
+        "src/pip/_internal/models/target_python.py",
+        68,
+        "TargetPython.format_given"
+      ],
+      [
+        "src/pip/_internal/commands/debug.py",
+        115,
+        "target_python.get_sorted_tags",
+        "src/pip/_internal/models/target_python.py",
+        88,
+        "TargetPython.get_sorted_tags"
+      ]
+    ]
+  },
+  "poetry": {
+    "common": 139,
+    "gained": 0,
+    "lost": 0,
+    "added": 5,
+    "removed": 0,
+    "added_covered": 4,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 3,
+      "documented API candidate": 35,
+      "public API": 50
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 4,
+      "documented API candidate": 62,
+      "main guard": 2,
+      "public API": 248,
+      "scheduled callback": 3
+    },
+    "links": []
+  },
+  "pre-commit": {
+    "common": 149,
+    "gained": 0,
+    "lost": 0,
+    "added": 48,
+    "removed": 0,
+    "added_covered": 36,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 29,
+      "main guard": 104
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 13,
+      "main guard": 6,
+      "scheduled callback": 1
+    },
+    "links": []
+  },
+  "pyinfra": {
+    "common": 177,
+    "gained": 0,
+    "lost": 0,
+    "added": 28,
+    "removed": 0,
+    "added_covered": 20,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "Click decorator": 62,
+      "documented API candidate": 127,
+      "public API": 15,
+      "registration": 5
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "Click decorator": 1,
+      "documented API candidate": 208,
+      "public API": 96,
+      "registration": 2
+    },
+    "links": []
+  },
+  "pylint": {
+    "common": 142,
+    "gained": 0,
+    "lost": 0,
+    "added": 31,
+    "removed": 0,
+    "added_covered": 27,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 25,
+      "documented API candidate": 59,
+      "main guard": 15,
+      "public API": 43,
+      "scripts": 21
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 7,
+      "documented API candidate": 444,
+      "main guard": 16,
+      "public API": 260,
+      "registration": 1
+    },
+    "links": []
+  },
+  "pytest": {
+    "common": 788,
+    "gained": 0,
+    "lost": 0,
+    "added": 75,
+    "removed": 0,
+    "added_covered": 8,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "main guard": 5,
+      "public API": 71
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "main guard": 15,
+      "public API": 520
+    },
+    "links": []
+  },
+  "scrapy": {
+    "common": 195,
+    "gained": 0,
+    "lost": 0,
+    "added": 3,
+    "removed": 0,
+    "added_covered": 0,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 23,
+      "main guard": 10,
+      "public API": 10
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 136,
+      "main guard": 6,
+      "public API": 362,
+      "registration": 1
+    },
+    "links": []
+  },
+  "setuptools": {
+    "common": 647,
+    "gained": 63,
+    "lost": 0,
+    "added": 275,
+    "removed": 0,
+    "added_covered": 183,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 32,
+      "documented API candidate": 145,
+      "entry-points": 6,
+      "main guard": 13,
+      "public API": 340,
+      "scheduled callback": 11,
+      "server handler": 223
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 266,
+      "documented API candidate": 158,
+      "main guard": 18,
+      "public API": 726,
+      "scheduled callback": 1,
+      "server handler": 36
+    },
+    "links": []
+  },
+  "sphinx": {
+    "common": 751,
+    "gained": 0,
+    "lost": 0,
+    "added": 86,
+    "removed": 0,
+    "added_covered": 59,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "documented API candidate": 202,
+      "main guard": 68,
+      "public API": 468,
+      "scheduled callback": 6,
+      "scripts": 58
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "documented API candidate": 361,
+      "main guard": 7,
+      "public API": 2210,
+      "scheduled callback": 1
+    },
+    "links": []
+  },
+  "tox": {
+    "common": 104,
+    "gained": 0,
+    "lost": 0,
+    "added": 4,
+    "removed": 0,
+    "added_covered": 4,
+    "removed_covered": 0,
+    "reachable_by_kind": {
+      "declared public API": 18,
+      "documented API candidate": 19,
+      "main guard": 8,
+      "public API": 55,
+      "registration": 1,
+      "scripts": 7
+    },
+    "jedi": {
+      "linked": 0,
+      "omitted": 0,
+      "queries": 0,
+      "status": "no queries"
+    },
+    "entries": {
+      "declared public API": 36,
+      "documented API candidate": 37,
+      "main guard": 3,
+      "public API": 311,
+      "registration": 3
+    },
+    "links": []
+  }
+}
