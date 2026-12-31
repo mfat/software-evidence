@@ -1,0 +1,10 @@
+{
+  "id": "kombu",
+  "repo": "celery/kombu",
+  "name": "kombu",
+  "tag": "v5.4.2",
+  "commit": "8957e557bbe794e2d1d1fa142e63359844de543b",
+  "roots": [
+    "."
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "apscheduler": {
+    "sha256": "3eb869dade227984f34debc36f916b1b060bfb3b127a6a99417fc3c0db4ef105",
+    "reviews": [
+      [
+        1,
+        true,
+        "run_job warns about a missed run directly."
+      ]
+    ]
+  },
+  "asgiref": {
+    "sha256": "d752a3aa7d40ecd3008d0eacadbbe41231a0aec6241d5a16a502d544c19e67d4",
+    "reviews": [
+      [
+        3,
+        true,
+        "StatelessServer logs an application exception directly."
+      ]
+    ]
+  },
+  "babel": {
+    "sha256": "08c5706748e90d1317bc254842038246e2995f84fcfbd59de354dd90800b4262",
+    "reviews": [
+      [
+        68,
+        true,
+        "Plural rule conversion compiles generated source."
+      ]
+    ]
+  },
+  "bandersnatch": {
+    "sha256": "f3db87123defe254d119506ce963b9954f92479d24f1663d0b54d6aad699f436",
+    "reviews": [
+      [
+        28,
+        true,
+        "Deletion helper unlinks the simple index."
+      ]
+    ]
+  },
+  "channels": {
+    "sha256": "cfcaf777db5d3e1906bb866cb7f78b9943c1a33bcc38795decde7585672e976e",
+    "reviews": [
+      [
+        6,
+        true,
+        "Worker schedules listener coroutines via ensure_future. This is asynchronous scheduling, not OS process launch."
+      ]
+    ]
+  },
+  "cibuildwheel": {
+    "sha256": "f5a107494d69474aca33d7fb34452da10ba6bcbea79b2b57551882b08a44f79f",
+    "reviews": [
+      [
+        75,
+        true,
+        "The version filter logs a skipped development release. The bin utility is classified as first party by the path heuristic."
+      ]
+    ]
+  },
+  "daphne": {
+    "sha256": "435cb7019a55a27379f9b0a8aa7b14c86d021b61d6d1d418b4624b40fd33c416",
+    "reviews": [
+      [
+        59,
+        true,
+        "The rejection path logs the client address."
+      ]
+    ]
+  },
+  "distlib": {
+    "sha256": "8d2835e5537ebfc1a6936847d75c309b65a76c32d72867c3d3891a98b830266c",
+    "reviews": [
+      [
+        48,
+        true,
+        "The exported distribution class checks path existence while listing installed files. Metadata only."
+      ]
+    ]
+  },
+  "django-rest-framework": {
+    "sha256": "b3a4a7e20b3a9ae298609f6ad21a7fd0896cc206049fef70406f687be5d89bca",
+    "reviews": [
+      [
+        0,
+        true,
+        "The command overrides Django BaseCommand.handle and opens the destination in binary write mode."
+      ]
+    ]
+  },
+  "flake8": {
+    "sha256": "96d2ab6eecfde43456a177c2aa9856610cfc852b5430dd8f2c7522cc7fefc61b",
+    "reviews": [
+      [
+        15,
+        true,
+        "Application.run logs a keyboard interrupt."
+      ]
+    ]
+  },
+  "hatch": {
+    "sha256": "916dbc3bc13c9a2ad0cd7e3607340a43aadef1f2c3644a7766b798184399dbed",
+    "reviews": [
+      [
+        175,
+        true,
+        "The installer moves unpacked content."
+      ]
+    ]
+  },
+  "kombu": {
+    "sha256": "65595356fcbfd4e1310e6149c56e2db2a493bc5e3e53425782d0643d7e30445d",
+    "reviews": [
+      [
+        16,
+        true,
+        "An exported class initializer calls _init_params which can warn."
+      ]
+    ]
+  },
+  "mitmproxy": {
+    "sha256": "27d9b363329414b69df1fc62fdd74a08169a36c0f8b51903a7084dc3581cfea4",
+    "reviews": [
+      [
+        469,
+        true,
+        "A typed build helper reads the environment. The path heuristic includes release tooling."
+      ]
+    ]
+  },
+  "packaging": {
+    "sha256": "504dbb17bd5691b0a8a8b793620f98b85fc083e55794c648e18a7b83c7d27e5c",
+    "reviews": [
+      [
+        18,
+        true,
+        "The Linux path delegates to manylinux platform_tags, ABI detection, the ARM check and the ELF context manager opening the executable in binary read mode."
+      ]
+    ]
+  },
+  "pipenv": {
+    "sha256": "1bef2467cdb01122b6cc29ab9cb2591452affad656c584fc2d69a6f60d315cd8",
+    "reviews": [
+      [
+        1651,
+        true,
+        "The activation helper compiles file contents."
+      ]
+    ]
+  },
+  "poetry-core": {
+    "sha256": "7550b267ac3aa323ad552322e084837d1016d5dcb836b6d81822cb54c3e68c35",
+    "reviews": [
+      [
+        84,
+        true,
+        "The package function invokes a subprocess."
+      ]
+    ]
+  },
+  "pytest-cov": {
+    "sha256": "487e93176efad9f232932d3b050edbf72bb0b3f41dc51252528fa1e18c4c3960",
+    "reviews": [
+      [
+        24,
+        true,
+        "Node shutdown queries the local host name. No outbound traffic is implied."
+      ]
+    ]
+  },
+  "redis-py": {
+    "sha256": "8f6e53bd9b584491afdbfa78b22666f05bc35eca4c1a82675728589bd1a965b5",
+    "reviews": [
+      [
+        45,
+        true,
+        "The node lookup can resolve a host address."
+      ]
+    ]
+  },
+  "setuptools-scm": {
+    "sha256": "823950be5b71bb495cd93455bd89a47977e661fc0fca6a83e8f838225f96e69e",
+    "reviews": [
+      [
+        63,
+        true,
+        "The branch helper logs an error outcome."
+      ]
+    ]
+  },
+  "twine": {
+    "sha256": "6627f474786fde1aff4731509a959501151fdbfd0681bd95e8b395ecf31717c3",
+    "reviews": [
+      [
+        5,
+        true,
+        "The credentials helper logs unavailable keyring support."
+      ]
+    ]
+  }
+}

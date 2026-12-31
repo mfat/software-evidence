@@ -1,0 +1,378 @@
+{
+  "old": {
+    "python": {
+      "TP": 188,
+      "FP": 0,
+      "FN": 312,
+      "TN": 97,
+      "precision": 1.0,
+      "recall": 0.376
+    },
+    "reviewed": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 9,
+      "TN": 13,
+      "precision": 1.0,
+      "recall": 0.3076923076923077
+    },
+    "unique": {
+      "TP": 191,
+      "FP": 0,
+      "FN": 317,
+      "TN": 108,
+      "precision": 1.0,
+      "recall": 0.37598425196850394
+    },
+    "projects": {
+      "apscheduler": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "asgiref": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.6666666666666666
+      },
+      "babel": {
+        "TP": 12,
+        "FP": 0,
+        "FN": 33,
+        "TN": 3,
+        "precision": 1.0,
+        "recall": 0.26666666666666666
+      },
+      "bandersnatch": {
+        "TP": 29,
+        "FP": 0,
+        "FN": 5,
+        "TN": 4,
+        "precision": 1.0,
+        "recall": 0.8529411764705882
+      },
+      "channels": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "cibuildwheel": {
+        "TP": 15,
+        "FP": 0,
+        "FN": 30,
+        "TN": 9,
+        "precision": 1.0,
+        "recall": 0.3333333333333333
+      },
+      "daphne": {
+        "TP": 12,
+        "FP": 0,
+        "FN": 0,
+        "TN": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "distlib": {
+        "TP": 24,
+        "FP": 0,
+        "FN": 22,
+        "TN": 13,
+        "precision": 1.0,
+        "recall": 0.5217391304347826
+      },
+      "django-rest-framework": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 4,
+        "TN": 6,
+        "precision": null,
+        "recall": 0.0
+      },
+      "flake8": {
+        "TP": 7,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "hatch": {
+        "TP": 14,
+        "FP": 0,
+        "FN": 31,
+        "TN": 15,
+        "precision": 1.0,
+        "recall": 0.3111111111111111
+      },
+      "kombu": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 21,
+        "TN": 6,
+        "precision": 1.0,
+        "recall": 0.045454545454545456
+      },
+      "mitmproxy": {
+        "TP": 27,
+        "FP": 0,
+        "FN": 18,
+        "TN": 15,
+        "precision": 1.0,
+        "recall": 0.6
+      },
+      "packaging": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 14,
+        "TN": 0,
+        "precision": 1.0,
+        "recall": 0.125
+      },
+      "pipenv": {
+        "TP": 4,
+        "FP": 0,
+        "FN": 42,
+        "TN": 16,
+        "precision": 1.0,
+        "recall": 0.08695652173913043
+      },
+      "poetry-core": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 33,
+        "TN": 5,
+        "precision": 1.0,
+        "recall": 0.08333333333333333
+      },
+      "pytest-cov": {
+        "TP": 5,
+        "FP": 0,
+        "FN": 22,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.18518518518518517
+      },
+      "redis-py": {
+        "TP": 15,
+        "FP": 0,
+        "FN": 20,
+        "TN": 5,
+        "precision": 1.0,
+        "recall": 0.42857142857142855
+      },
+      "setuptools-scm": {
+        "TP": 12,
+        "FP": 0,
+        "FN": 9,
+        "TN": 3,
+        "precision": 1.0,
+        "recall": 0.5714285714285714
+      },
+      "twine": {
+        "TP": 5,
+        "FP": 0,
+        "FN": 11,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.3125
+      }
+    }
+  },
+  "hold": {
+    "python": {
+      "TP": 290,
+      "FP": 0,
+      "FN": 210,
+      "TN": 97,
+      "precision": 1.0,
+      "recall": 0.58
+    },
+    "reviewed": {
+      "TP": 7,
+      "FP": 0,
+      "FN": 6,
+      "TN": 13,
+      "precision": 1.0,
+      "recall": 0.5384615384615384
+    },
+    "unique": {
+      "TP": 294,
+      "FP": 0,
+      "FN": 214,
+      "TN": 108,
+      "precision": 1.0,
+      "recall": 0.5787401574803149
+    },
+    "projects": {
+      "apscheduler": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "asgiref": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "babel": {
+        "TP": 12,
+        "FP": 0,
+        "FN": 33,
+        "TN": 3,
+        "precision": 1.0,
+        "recall": 0.26666666666666666
+      },
+      "bandersnatch": {
+        "TP": 34,
+        "FP": 0,
+        "FN": 0,
+        "TN": 4,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "channels": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "cibuildwheel": {
+        "TP": 31,
+        "FP": 0,
+        "FN": 14,
+        "TN": 9,
+        "precision": 1.0,
+        "recall": 0.6888888888888889
+      },
+      "daphne": {
+        "TP": 12,
+        "FP": 0,
+        "FN": 0,
+        "TN": 2,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "distlib": {
+        "TP": 24,
+        "FP": 0,
+        "FN": 22,
+        "TN": 13,
+        "precision": 1.0,
+        "recall": 0.5217391304347826
+      },
+      "django-rest-framework": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 3,
+        "TN": 6,
+        "precision": 1.0,
+        "recall": 0.25
+      },
+      "flake8": {
+        "TP": 7,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "hatch": {
+        "TP": 32,
+        "FP": 0,
+        "FN": 13,
+        "TN": 15,
+        "precision": 1.0,
+        "recall": 0.7111111111111111
+      },
+      "kombu": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 20,
+        "TN": 6,
+        "precision": 1.0,
+        "recall": 0.09090909090909091
+      },
+      "mitmproxy": {
+        "TP": 33,
+        "FP": 0,
+        "FN": 12,
+        "TN": 15,
+        "precision": 1.0,
+        "recall": 0.7333333333333333
+      },
+      "packaging": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 14,
+        "TN": 0,
+        "precision": 1.0,
+        "recall": 0.125
+      },
+      "pipenv": {
+        "TP": 7,
+        "FP": 0,
+        "FN": 39,
+        "TN": 16,
+        "precision": 1.0,
+        "recall": 0.15217391304347827
+      },
+      "poetry-core": {
+        "TP": 19,
+        "FP": 0,
+        "FN": 17,
+        "TN": 5,
+        "precision": 1.0,
+        "recall": 0.5277777777777778
+      },
+      "pytest-cov": {
+        "TP": 9,
+        "FP": 0,
+        "FN": 18,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 0.3333333333333333
+      },
+      "redis-py": {
+        "TP": 35,
+        "FP": 0,
+        "FN": 0,
+        "TN": 5,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "setuptools-scm": {
+        "TP": 13,
+        "FP": 0,
+        "FN": 8,
+        "TN": 3,
+        "precision": 1.0,
+        "recall": 0.6190476190476191
+      },
+      "twine": {
+        "TP": 16,
+        "FP": 0,
+        "FN": 0,
+        "TN": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    }
+  }
+}

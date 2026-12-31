@@ -1,0 +1,10 @@
+{
+  "id": "setuptools-scm",
+  "repo": "pypa/setuptools-scm",
+  "name": "setuptools-scm",
+  "tag": "v8.1.0",
+  "commit": "234b74fd9cf847baaac52a195d1ff4f59ed94c8c",
+  "roots": [
+    "."
+  ]
+}

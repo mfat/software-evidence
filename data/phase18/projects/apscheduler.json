@@ -1,0 +1,10 @@
+{
+  "id": "apscheduler",
+  "repo": "agronholm/apscheduler",
+  "name": "apscheduler",
+  "tag": "3.10.4",
+  "commit": "2cd37918351c266ff4149abccc40635b79a80477",
+  "roots": [
+    "."
+  ]
+}

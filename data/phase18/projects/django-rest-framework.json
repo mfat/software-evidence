@@ -1,0 +1,10 @@
+{
+  "id": "django-rest-framework",
+  "repo": "encode/django-rest-framework",
+  "name": "django-rest-framework",
+  "tag": "3.15.2",
+  "commit": "c7a7eae551528b6887614df816c8a26df70272d6",
+  "roots": [
+    "."
+  ]
+}

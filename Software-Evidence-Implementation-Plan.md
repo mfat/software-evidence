@@ -196,6 +196,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Paired comparisons and decisions](PHASE17.md) cover external graph and site providers, runtime traces, native GUI probes and commercial trial requirements. Retain the graph and prioritize independent entry review and a LibCST pilot. Licensed evaluations remain open.
 
+### Phase 18 · Python entries and independent checks
+
+[Implementation, benchmarks and replay](PHASE18.md) cover prior exclusions, LibCST operation discovery, optional Pyan3 checks, framework callbacks, typed candidates, source controls and external scoring. Licensed evaluations remain pending. Prioritize independent review of candidate starts before widening them.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

@@ -1,0 +1,10 @@
+{
+  "id": "channels",
+  "repo": "django/channels",
+  "name": "channels",
+  "tag": "4.2.0",
+  "commit": "5bb4151f79ecf385ff1e02348dee2ccd446f076e",
+  "roots": [
+    "."
+  ]
+}

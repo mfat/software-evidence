@@ -10,6 +10,10 @@ import re
 
 
 RULES = {
+    "py.process.context": "Query process identity or group metadata.",
+    "py.process.directory": "Change the current working directory.",
+    "py.process.task": "Schedule an asynchronous task.",
+    "py.config.temp": "Query the temporary file directory or naming defaults.",
     "py.open.read": "Open a file for reading.",
     "py.open.write": "Open a file in a mode that permits writing.",
     "py.open.dynamic": "Open a file with a computed mode. Verify the access direction.",
@@ -254,6 +258,15 @@ class _Inventory(ast.NodeVisitor):
         if symbol in _REQUIRE_IMPORT and _name(node.func, {}).partition(".")[0] not in self.imported:
             symbol = ""
         rule = _identify(node, symbol, self.aliases, self.fields.get(node, "")) if symbol else None
+        if not rule and hasattr(self, "cst") and isinstance(node.func,(ast.Name,ast.Attribute)):
+            short = node.func.attr if isinstance(node.func, ast.Attribute) else node.func.id
+            if short in self.candidates:
+                prefix = self.lines[node.lineno-1].encode("utf-8")[:node.col_offset]
+                key = node.lineno, len(prefix.decode("utf-8"))+1
+                qualified = self.cst.imported_calls(self.source).get(key)
+                rule = self.cst.EXTRA.get(qualified) or _KNOWN.get(qualified)
+                if rule:
+                    symbol = qualified
         if not rule and symbol and self.extension:
             rule=self.extension(node,symbol,self.aliases)
         if rule:
@@ -270,5 +283,21 @@ def scan(path: str, text: str, *, extension=None) -> list[dict]:
     """Parse a Python file without importing it. Syntax errors propagate to the caller."""
     tree = ast.parse(text, filename=path)
     visitor = _Inventory(text,extension)
+    if extension is None:
+        from . import review_cst
+        visitor.source = text
+        visitor.cst = review_cst
+        visitor.candidates = {k.rsplit(".",1)[-1] for k in review_cst.EXTRA}
+        for n in ast.walk(tree):
+            if isinstance(n,ast.ImportFrom) and not n.level:
+                for a in n.names:
+                    full = n.module + "." + a.name
+                    if full in _KNOWN or full in review_cst.EXTRA:
+                        visitor.candidates.add(a.asname or a.name)
+            elif isinstance(n,ast.Import):
+                for a in n.names:
+                    if a.asname:
+                        visitor.candidates.update(k.rsplit(".",1)[-1] for k in _KNOWN
+                                                  if k.startswith(a.name+"."))
     visitor.visit(tree)
     return sorted(visitor.rows, key=lambda r: (r["line"], r["column"], r["end"], r["symbol"]))

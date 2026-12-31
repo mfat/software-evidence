@@ -1,0 +1,10 @@
+{
+  "id": "babel",
+  "repo": "python-babel/babel",
+  "name": "babel",
+  "tag": "v2.16.0",
+  "commit": "cf7d22369cf40a8218cff1d3dc823eefa174aee0",
+  "roots": [
+    "."
+  ]
+}

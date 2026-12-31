@@ -1,0 +1,10 @@
+{
+  "id": "twine",
+  "repo": "pypa/twine",
+  "name": "twine",
+  "tag": "6.0.1",
+  "commit": "a723876fd4398be57838873e60867566b6220a53",
+  "roots": [
+    "."
+  ]
+}

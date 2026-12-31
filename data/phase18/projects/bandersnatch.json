@@ -1,0 +1,10 @@
+{
+  "id": "bandersnatch",
+  "repo": "pypa/bandersnatch",
+  "name": "bandersnatch",
+  "tag": "6.5.0",
+  "commit": "1584c6a253f377aeffd22c6183fcd3fee1f8f6ba",
+  "roots": [
+    "."
+  ]
+}

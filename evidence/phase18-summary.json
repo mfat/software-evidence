@@ -1,0 +1,742 @@
+{
+  "apscheduler": {
+    "commit": "2cd37918351c266ff4149abccc40635b79a80477",
+    "snapshot": "38ef6f1673b54b93b9c2a11b7b85bd0aae9c3acea4afb3e232af393d222361bd",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 155,
+    "unresolved_entries": 48,
+    "effects": 37,
+    "with_trigger": 17,
+    "unattributed": 20,
+    "paths": 37,
+    "limited": 0,
+    "directories": 13,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 311427,
+    "repo": "agronholm/apscheduler",
+    "tag": "3.10.4",
+    "files": 56,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 37,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "asgiref": {
+    "commit": "e38d3c327c01aa82c0bf2726220700c1097ea6cc",
+    "snapshot": "9cb5a49f20cf8551d86270168a10566d363a0f263b5f4f0d8a897596f51e5725",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 26,
+    "unresolved_entries": 0,
+    "effects": 6,
+    "with_trigger": 5,
+    "unattributed": 1,
+    "paths": 8,
+    "limited": 0,
+    "directories": 3,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 82927,
+    "repo": "django/asgiref",
+    "tag": "3.8.1",
+    "files": 12,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 2,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 4,
+      "added_attributed": 3
+    }
+  },
+  "babel": {
+    "commit": "cf7d22369cf40a8218cff1d3dc823eefa174aee0",
+    "snapshot": "1d100b6e05d0305e1da4694b351a140ccdc8d9567ff5e9e00a0cfa5e709c89c5",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 319,
+    "unresolved_entries": 0,
+    "effects": 70,
+    "with_trigger": 14,
+    "unattributed": 56,
+    "paths": 64,
+    "limited": 0,
+    "directories": 6,
+    "suggestions": 2,
+    "cycles": 4,
+    "html_bytes": 594008,
+    "repo": "python-babel/babel",
+    "tag": "v2.16.0",
+    "files": 31,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 69,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 1,
+      "added_attributed": 0
+    }
+  },
+  "bandersnatch": {
+    "commit": "1584c6a253f377aeffd22c6183fcd3fee1f8f6ba",
+    "snapshot": "411059a7f4d65819413bbe2f236241f9ab8c85ccf35e2adbf442c5590a7b3f54",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 282,
+    "unresolved_entries": 1,
+    "effects": 299,
+    "with_trigger": 255,
+    "unattributed": 44,
+    "paths": 464,
+    "limited": 0,
+    "directories": 7,
+    "suggestions": 1,
+    "cycles": 3,
+    "html_bytes": 830384,
+    "repo": "pypa/bandersnatch",
+    "tag": "6.5.0",
+    "files": 34,
+    "skipped": 0,
+    "frameworks": [
+      "Python exit",
+      "aiohttp",
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 297,
+      "gained": 87,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 2,
+      "added_attributed": 1
+    }
+  },
+  "channels": {
+    "commit": "5bb4151f79ecf385ff1e02348dee2ccd446f076e",
+    "snapshot": "66fe627e81907b3d7b8991dba61ff2571f5f23233f9d8958c6ec6e8147691415",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 76,
+    "unresolved_entries": 0,
+    "effects": 7,
+    "with_trigger": 4,
+    "unattributed": 3,
+    "paths": 4,
+    "limited": 0,
+    "directories": 7,
+    "suggestions": 0,
+    "cycles": 1,
+    "html_bytes": 153355,
+    "repo": "django/channels",
+    "tag": "4.2.0",
+    "files": 26,
+    "skipped": 0,
+    "frameworks": [
+      "Django"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 4,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 3,
+      "added_attributed": 3
+    }
+  },
+  "cibuildwheel": {
+    "commit": "ee63bf16da6cddfb925f542f2c7b59ad50e93969",
+    "snapshot": "5b6ad560bae479db39bb02ca624fab3b312caad7160cc2756eb3f4ea3e2d4393",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 212,
+    "unresolved_entries": 14,
+    "effects": 277,
+    "with_trigger": 145,
+    "unattributed": 132,
+    "paths": 403,
+    "limited": 0,
+    "directories": 9,
+    "suggestions": 1,
+    "cycles": 1,
+    "html_bytes": 716669,
+    "repo": "pypa/cibuildwheel",
+    "tag": "v2.22.0",
+    "files": 64,
+    "skipped": 0,
+    "frameworks": [
+      "Click",
+      "argparse"
+    ],
+    "wrappers": 3,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 264,
+      "gained": 67,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 13,
+      "added_attributed": 4
+    }
+  },
+  "daphne": {
+    "commit": "0f15e4595b195a7d6c0cb4df58df69afd6b17045",
+    "snapshot": "7755277c404e699d87b7ec3b22db7aad1f306fdb7195c047dac7823120611f42",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 52,
+    "unresolved_entries": 0,
+    "effects": 62,
+    "with_trigger": 45,
+    "unattributed": 17,
+    "paths": 65,
+    "limited": 0,
+    "directories": 4,
+    "suggestions": 1,
+    "cycles": 0,
+    "html_bytes": 177395,
+    "repo": "django/daphne",
+    "tag": "4.1.2",
+    "files": 16,
+    "skipped": 0,
+    "frameworks": [
+      "Django",
+      "argparse"
+    ],
+    "wrappers": 2,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 59,
+      "gained": 4,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 3,
+      "added_attributed": 1
+    }
+  },
+  "distlib": {
+    "commit": "fab584e358203ef0f4a22b9a00e3ed0e309665a6",
+    "snapshot": "33d5d106dc67114da4bf21a7af585989c6f7a3dce68f2a050865a850b1cdac6b",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 142,
+    "unresolved_entries": 0,
+    "effects": 280,
+    "with_trigger": 210,
+    "unattributed": 70,
+    "paths": 454,
+    "limited": 0,
+    "directories": 3,
+    "suggestions": 0,
+    "cycles": 6,
+    "html_bytes": 832041,
+    "repo": "pypa/distlib",
+    "tag": "0.3.9",
+    "files": 15,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 5,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 278,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 2,
+      "added_attributed": 0
+    }
+  },
+  "django-rest-framework": {
+    "commit": "c7a7eae551528b6887614df816c8a26df70272d6",
+    "snapshot": "2e724e9ea15ec026c75458fc4e064557eb3112b56d7715a4c0dd1894df12da4f",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 296,
+    "unresolved_entries": 1,
+    "effects": 13,
+    "with_trigger": 1,
+    "unattributed": 12,
+    "paths": 1,
+    "limited": 0,
+    "directories": 15,
+    "suggestions": 0,
+    "cycles": 13,
+    "html_bytes": 1458264,
+    "repo": "encode/django-rest-framework",
+    "tag": "3.15.2",
+    "files": 92,
+    "skipped": 0,
+    "frameworks": [
+      "Django"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 13,
+      "gained": 1,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "flake8": {
+    "commit": "cf1542cefa3e766670b2066dd75c4571d682a649",
+    "snapshot": "ffca985afe348c53eee3afc54c5d9dd9aa2131bb0322a4adae5abe54b0535181",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 135,
+    "unresolved_entries": 0,
+    "effects": 42,
+    "with_trigger": 40,
+    "unattributed": 2,
+    "paths": 170,
+    "limited": 0,
+    "directories": 10,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 343773,
+    "repo": "PyCQA/flake8",
+    "tag": "7.1.1",
+    "files": 39,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 42,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "hatch": {
+    "commit": "4e3c515bb15fd5533ced963c70308e2a271905d9",
+    "snapshot": "197f7ff141b25cd5e43ccc6e57684dba16f30b88467fcaa11d584dbfa8c09db9",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 628,
+    "unresolved_entries": 7,
+    "effects": 221,
+    "with_trigger": 163,
+    "unattributed": 58,
+    "paths": 295,
+    "limited": 0,
+    "directories": 59,
+    "suggestions": 1,
+    "cycles": 6,
+    "html_bytes": 1319248,
+    "repo": "pypa/hatch",
+    "tag": "hatch-v1.13.0",
+    "files": 181,
+    "skipped": 0,
+    "frameworks": [
+      "Click",
+      "argparse"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 219,
+      "gained": 77,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 2,
+      "added_attributed": 2
+    }
+  },
+  "kombu": {
+    "commit": "8957e557bbe794e2d1d1fa142e63359844de543b",
+    "snapshot": "52cbe2d25c970f3b35ed2fc5de276eede519d64e600a5a355f9819333bfcff38",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 711,
+    "unresolved_entries": 3,
+    "effects": 127,
+    "with_trigger": 20,
+    "unattributed": 107,
+    "paths": 55,
+    "limited": 0,
+    "directories": 25,
+    "suggestions": 1,
+    "cycles": 2,
+    "html_bytes": 1293350,
+    "repo": "celery/kombu",
+    "tag": "v5.4.2",
+    "files": 173,
+    "skipped": 0,
+    "frameworks": [
+      "Python exit"
+    ],
+    "wrappers": 2,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 121,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 6,
+      "added_attributed": 2
+    }
+  },
+  "mitmproxy": {
+    "commit": "7d6f482b3f85163e5d8f003932fbbcc71993bcb8",
+    "snapshot": "264c24650c402f401e038583e11b85d2b737035273514421c37ffdf192ae61b9",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 1304,
+    "unresolved_entries": 54,
+    "effects": 537,
+    "with_trigger": 167,
+    "unattributed": 370,
+    "paths": 313,
+    "limited": 0,
+    "directories": 76,
+    "suggestions": 14,
+    "cycles": 23,
+    "html_bytes": 6692264,
+    "repo": "mitmproxy/mitmproxy",
+    "tag": "v11.0.2",
+    "files": 531,
+    "skipped": 2,
+    "frameworks": [
+      "Click",
+      "Flask",
+      "argparse"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 533,
+      "gained": 49,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 4,
+      "added_attributed": 0
+    }
+  },
+  "packaging": {
+    "commit": "d8e3b31b734926ebbcaff654279f6855a73e052f",
+    "snapshot": "1413e36314b247031e3e4923cffcae98082b3ee8b6c4afc2feb4085a3eedc7e6",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 53,
+    "unresolved_entries": 3,
+    "effects": 31,
+    "with_trigger": 9,
+    "unattributed": 22,
+    "paths": 33,
+    "limited": 0,
+    "directories": 5,
+    "suggestions": 0,
+    "cycles": 3,
+    "html_bytes": 215029,
+    "repo": "pypa/packaging",
+    "tag": "24.2",
+    "files": 22,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 31,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "pipenv": {
+    "commit": "1dc28bd54b24862263262b8ef4b819ce22656984",
+    "snapshot": "a65cd4318ca36f4bd9c2e0a79e6eb79e2b5123457cf8e6651786a206ee8d1d2a",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 2208,
+    "unresolved_entries": 293,
+    "effects": 1697,
+    "with_trigger": 788,
+    "unattributed": 909,
+    "paths": 2754,
+    "limited": 3,
+    "directories": 89,
+    "suggestions": 21,
+    "cycles": 77,
+    "html_bytes": 8648404,
+    "repo": "pypa/pipenv",
+    "tag": "v2024.4.0",
+    "files": 670,
+    "skipped": 0,
+    "frameworks": [
+      "Click",
+      "Python exit",
+      "argparse"
+    ],
+    "wrappers": 24,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 1681,
+      "gained": 25,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 16,
+      "added_attributed": 5
+    }
+  },
+  "poetry-core": {
+    "commit": "1dffcf26839ff4e3cdaeaada8414a6fca25fc103",
+    "snapshot": "9252bb1d8ceef93b19e5dbfca576e37f268a5bd0a9d90243fceececd3176427a",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 698,
+    "unresolved_entries": 5,
+    "effects": 92,
+    "with_trigger": 67,
+    "unattributed": 25,
+    "paths": 221,
+    "limited": 0,
+    "directories": 26,
+    "suggestions": 5,
+    "cycles": 30,
+    "html_bytes": 1482455,
+    "repo": "python-poetry/poetry-core",
+    "tag": "1.9.1",
+    "files": 141,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 85,
+      "gained": 5,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 7,
+      "added_attributed": 7
+    }
+  },
+  "pytest-cov": {
+    "commit": "95404375a0e436178e012e20b8865c23c54c8a50",
+    "snapshot": "d36b7a536da40092dfd18b1d90e72cc1dacdacdcc6ac0b36e58b551b66716f37",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 17,
+    "unresolved_entries": 0,
+    "effects": 30,
+    "with_trigger": 9,
+    "unattributed": 21,
+    "paths": 19,
+    "limited": 0,
+    "directories": 8,
+    "suggestions": 1,
+    "cycles": 1,
+    "html_bytes": 103107,
+    "repo": "pytest-dev/pytest-cov",
+    "tag": "v6.0.0",
+    "files": 12,
+    "skipped": 0,
+    "frameworks": [
+      "Python exit",
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 20,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 10,
+      "added_attributed": 4
+    }
+  },
+  "redis-py": {
+    "commit": "a74fa6a3dc1996ff256d5b1849c3018a7ac05c99",
+    "snapshot": "0268a0effe68316ad6045b733a2da24af098b91663e54902639d7d61eaaead31",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 1449,
+    "unresolved_entries": 12,
+    "effects": 70,
+    "with_trigger": 39,
+    "unattributed": 31,
+    "paths": 186,
+    "limited": 0,
+    "directories": 14,
+    "suggestions": 1,
+    "cycles": 13,
+    "html_bytes": 2414473,
+    "repo": "redis/redis-py",
+    "tag": "v5.2.1",
+    "files": 111,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 63,
+      "gained": 1,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 7,
+      "added_attributed": 7
+    }
+  },
+  "setuptools-scm": {
+    "commit": "234b74fd9cf847baaac52a195d1ff4f59ed94c8c",
+    "snapshot": "aefb0eb550eaf2de2889c8e42cbbd6b7bbb9eeef72517e0304db18326ad5fd4a",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 110,
+    "unresolved_entries": 0,
+    "effects": 155,
+    "with_trigger": 78,
+    "unattributed": 77,
+    "paths": 566,
+    "limited": 0,
+    "directories": 7,
+    "suggestions": 3,
+    "cycles": 1,
+    "html_bytes": 632022,
+    "repo": "pypa/setuptools-scm",
+    "tag": "v8.1.0",
+    "files": 49,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 155,
+      "gained": 7,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "twine": {
+    "commit": "a723876fd4398be57838873e60867566b6220a53",
+    "snapshot": "5cf4ae126cbe12fa6b085911137e1390db553fe43ac4c743474f6514b04ff1eb",
+    "generator": "8a71162633f3969d41b00c72337685682e13b2233271e57af2e03ddfc7fb4895",
+    "entries": 65,
+    "unresolved_entries": 0,
+    "effects": 47,
+    "with_trigger": 45,
+    "unattributed": 2,
+    "paths": 121,
+    "limited": 0,
+    "directories": 3,
+    "suggestions": 1,
+    "cycles": 0,
+    "html_bytes": 189579,
+    "repo": "pypa/twine",
+    "tag": "6.0.1",
+    "files": 16,
+    "skipped": 0,
+    "frameworks": [
+      "argparse"
+    ],
+    "wrappers": 1,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 47,
+      "gained": 17,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  }
+}

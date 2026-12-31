@@ -44,9 +44,9 @@ _CATEGORIES = {
         'file-read': 'py.open.read py.file.read c.open.read',
         'file-write': 'py.open.write py.file.write c.open.write',
         'file-open': 'py.open.dynamic c.open.dynamic',
-        'network': 'py.http py.socket py.remote', 'process': 'py.process',
+        'network': 'py.http py.socket py.remote', 'process': 'py.process py.process.context py.process.directory py.process.task',
         'credentials': 'py.secret py.secret.repr', 'plugin': 'py.plugin py.import',
-        'logging': 'py.log', 'clipboard': 'py.clipboard', 'config': 'py.config',
+        'logging': 'py.log', 'clipboard': 'py.clipboard', 'config': 'py.config py.config.temp',
         'terminal': 'py.terminal',
     }.items() for key in keys.split()
 }

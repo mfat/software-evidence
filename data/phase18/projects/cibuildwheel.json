@@ -1,0 +1,10 @@
+{
+  "id": "cibuildwheel",
+  "repo": "pypa/cibuildwheel",
+  "name": "cibuildwheel",
+  "tag": "v2.22.0",
+  "commit": "ee63bf16da6cddfb925f542f2c7b59ad50e93969",
+  "roots": [
+    "."
+  ]
+}

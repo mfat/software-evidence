@@ -1,0 +1,342 @@
+{
+ "apscheduler": {
+  "commit": "2cd37918351c266ff4149abccc40635b79a80477",
+  "pairs": [
+   [
+    "apscheduler/schedulers/base.py",
+    215,
+    "BaseScheduler.pause",
+    "apscheduler/schedulers/base.py",
+    227,
+    "info",
+    true
+   ],
+   [
+    "apscheduler/schedulers/base.py",
+    215,
+    "BaseScheduler.pause",
+    "apscheduler/schedulers/base.py",
+    236,
+    "info",
+    false
+   ]
+  ],
+  "note": "Pause logs a state change. Resume logs at the competing site."
+ },
+ "asgiref": {
+  "commit": "e38d3c327c01aa82c0bf2726220700c1097ea6cc",
+  "pairs": [
+   [
+    "asgiref/sync.py",
+    501,
+    "SyncToAsync.thread_handler",
+    "asgiref/sync.py",
+    510,
+    "getpid",
+    true
+   ],
+   [
+    "asgiref/sync.py",
+    501,
+    "SyncToAsync.thread_handler",
+    "asgiref/sync.py",
+    175,
+    "getpid",
+    false
+   ]
+  ],
+  "note": "Worker records process ID, separate from loop validation."
+ },
+ "babel": {
+  "commit": "cf7d22369cf40a8218cff1d3dc823eefa174aee0",
+  "pairs": []
+ },
+ "bandersnatch": {
+  "commit": "1584c6a253f377aeffd22c6183fcd3fee1f8f6ba",
+  "pairs": []
+ },
+ "channels": {
+  "commit": "5bb4151f79ecf385ff1e02348dee2ccd446f076e",
+  "pairs": [
+   [
+    "channels/routing.py",
+    15,
+    "get_default_application",
+    "channels/routing.py",
+    24,
+    "import_module",
+    true
+   ],
+   [
+    "channels/routing.py",
+    15,
+    "get_default_application",
+    "channels/layers.py",
+    374,
+    "create_task",
+    false
+   ]
+  ],
+  "note": "Application lookup imports the configured module. It does not explicitly schedule a channel send."
+ },
+ "cibuildwheel": {
+  "commit": "ee63bf16da6cddfb925f542f2c7b59ad50e93969",
+  "pairs": [
+   [
+    "bin/make_dependency_update_pr.py",
+    15,
+    "shell",
+    "bin/make_dependency_update_pr.py",
+    16,
+    "run",
+    true
+   ],
+   [
+    "bin/make_dependency_update_pr.py",
+    15,
+    "shell",
+    "bin/make_dependency_update_pr.py",
+    62,
+    "run",
+    false
+   ]
+  ],
+  "note": "Shell helper invokes subprocess directly, separate from PR creation."
+ },
+ "daphne": {
+  "commit": "0f15e4595b195a7d6c0cb4df58df69afd6b17045",
+  "pairs": [
+   [
+    "daphne/ws_protocol.py",
+    124,
+    "WebSocketProtocol.applicationCreateFailed",
+    "daphne/ws_protocol.py",
+    128,
+    "error",
+    true
+   ],
+   [
+    "daphne/ws_protocol.py",
+    124,
+    "WebSocketProtocol.applicationCreateFailed",
+    "daphne/ws_protocol.py",
+    97,
+    "error",
+    false
+   ]
+  ],
+  "note": "Failure logs the exception object, not the traceback at the other location."
+ },
+ "distlib": {
+  "commit": "fab584e358203ef0f4a22b9a00e3ed0e309665a6",
+  "pairs": [
+   [
+    "distlib/resources.py",
+    166,
+    "ResourceFinder.get_stream",
+    "distlib/resources.py",
+    167,
+    "open",
+    true
+   ],
+   [
+    "distlib/resources.py",
+    166,
+    "ResourceFinder.get_stream",
+    "distlib/resources.py",
+    170,
+    "open",
+    false
+   ]
+  ],
+  "note": "Stream getter opens directly, distinct from the context manager."
+ },
+ "django-rest-framework": {
+  "commit": "c7a7eae551528b6887614df816c8a26df70272d6",
+  "pairs": [
+   [
+    "setup.py",
+    39,
+    "read",
+    "setup.py",
+    40,
+    "open",
+    true
+   ],
+   [
+    "setup.py",
+    39,
+    "read",
+    "setup.py",
+    48,
+    "open",
+    false
+   ]
+  ],
+  "note": "The read helper opens its argument separately from the other setup read."
+ },
+ "flake8": {
+  "commit": "cf1542cefa3e766670b2066dd75c4571d682a649",
+  "pairs": [
+   [
+    "src/flake8/options/manager.py",
+    292,
+    "OptionManager.extend_default_ignore",
+    "src/flake8/options/manager.py",
+    299,
+    "debug",
+    true
+   ],
+   [
+    "src/flake8/options/manager.py",
+    292,
+    "OptionManager.extend_default_ignore",
+    "src/flake8/options/manager.py",
+    290,
+    "debug",
+    false
+   ]
+  ],
+  "note": "Extending ignore codes logs separately from registering an option."
+ },
+ "hatch": {
+  "commit": "4e3c515bb15fd5533ced963c70308e2a271905d9",
+  "pairs": []
+ },
+ "kombu": {
+  "commit": "8957e557bbe794e2d1d1fa142e63359844de543b",
+  "pairs": [
+   [
+    "kombu/pidbox.py",
+    85,
+    "Node.on_decode_error",
+    "kombu/pidbox.py",
+    86,
+    "error",
+    true
+   ],
+   [
+    "kombu/pidbox.py",
+    85,
+    "Node.on_decode_error",
+    "kombu/pidbox.py",
+    106,
+    "error",
+    false
+   ]
+  ],
+  "note": "The error alias points to logger.error. Decode and dispatch have separate sites."
+ },
+ "mitmproxy": {
+  "commit": "7d6f482b3f85163e5d8f003932fbbcc71993bcb8",
+  "pairs": []
+ },
+ "packaging": {
+  "commit": "d8e3b31b734926ebbcaff654279f6855a73e052f",
+  "pairs": []
+ },
+ "pipenv": {
+  "commit": "1dc28bd54b24862263262b8ef4b819ce22656984",
+  "pairs": [
+   [
+    "pipenv/patched/pip/_internal/commands/debug.py",
+    26,
+    "show_value",
+    "pipenv/patched/pip/_internal/commands/debug.py",
+    27,
+    "info",
+    true
+   ],
+   [
+    "pipenv/patched/pip/_internal/commands/debug.py",
+    26,
+    "show_value",
+    "pipenv/patched/pip/_internal/commands/debug.py",
+    31,
+    "info",
+    false
+   ]
+  ],
+  "note": "Value logging is separate from the implementation heading."
+ },
+ "poetry-core": {
+  "commit": "1dffcf26839ff4e3cdaeaada8414a6fca25fc103",
+  "pairs": []
+ },
+ "pytest-cov": {
+  "commit": "95404375a0e436178e012e20b8865c23c54c8a50",
+  "pairs": [
+   [
+    "src/pytest_cov/plugin.py",
+    390,
+    "CovPlugin.pytest_runtest_setup",
+    "src/pytest_cov/plugin.py",
+    391,
+    "getpid",
+    true
+   ],
+   [
+    "src/pytest_cov/plugin.py",
+    390,
+    "CovPlugin.pytest_runtest_setup",
+    "src/pytest_cov/plugin.py",
+    284,
+    "getpid",
+    false
+   ]
+  ],
+  "note": "Setup compares the process ID at its own call site."
+ },
+ "redis-py": {
+  "commit": "a74fa6a3dc1996ff256d5b1849c3018a7ac05c99",
+  "pairs": []
+ },
+ "setuptools-scm": {
+  "commit": "234b74fd9cf847baaac52a195d1ff4f59ed94c8c",
+  "pairs": [
+   [
+    "src/setuptools_scm/_run_cmd.py",
+    70,
+    "CompletedProcess.parse_success",
+    "src/setuptools_scm/_run_cmd.py",
+    78,
+    "warning",
+    true
+   ],
+   [
+    "src/setuptools_scm/_run_cmd.py",
+    70,
+    "CompletedProcess.parse_success",
+    "src/setuptools_scm/_run_cmd.py",
+    195,
+    "warning",
+    false
+   ]
+  ],
+  "note": "Parse failure warning differs from the missing command warning."
+ },
+ "twine": {
+  "commit": "a723876fd4398be57838873e60867566b6220a53",
+  "pairs": [
+   [
+    "twine/repository.py",
+    183,
+    "Repository.upload",
+    "twine/repository.py",
+    194,
+    "warning",
+    true
+   ],
+   [
+    "twine/repository.py",
+    183,
+    "Repository.upload",
+    "twine/repository.py",
+    57,
+    "info",
+    false
+   ]
+  ],
+  "note": "Upload can warn on retries. The username log is in initialization."
+ }
+}

@@ -127,6 +127,15 @@ def public(p, tree, models, resolve, lookup, entries):
             if parent in ('asyncio.StreamReaderProtocol', 'asyncio.protocols.Protocol'):
                 parent = 'asyncio.Protocol'
             methods = {
+                'threading.Thread': {'run'},
+                'multiprocessing.Process': {'run'},
+                'logging.Handler': {'emit', 'handle', 'flush', 'close'},
+                'logging.Formatter': {'format', 'formatException', 'formatTime'},
+                'logging.Filter': {'filter'},
+                'unittest.TestCase': {'setUp', 'tearDown', 'setUpClass', 'tearDownClass'},
+                'django.apps.AppConfig': {'ready'},
+                'django.core.management.base.BaseCommand': {'handle', 'add_arguments'},
+                'tornado.web.RequestHandler': {'get','post','patch','put','delete','head','options','prepare','on_finish'},
                 'django.views.View': {'get','post','patch','put','delete','head','options','dispatch'},
                 'django.views.generic.View': {'get','post','patch','put','delete','head','options','dispatch'},
                 'setuptools.Command': {'run','initialize_options','finalize_options'},
@@ -157,13 +166,22 @@ def public(p, tree, models, resolve, lookup, entries):
                 key = cls + '.' + name
                 idx = lookup(p, key)
                 if idx is not None:
-                    entries.append(['server handler', p, defs[key].lineno, key, idx])
+                    kind = ('framework override' if parent.split('.')[0] in
+                            {'threading','multiprocessing','logging','unittest'} or
+                            parent in {'django.apps.AppConfig','django.core.management.base.BaseCommand'}
+                            else 'server handler')
+                    entries.append([kind, p, defs[key].lineno, key, idx])
 
 
 def loop_slot(model, name, args, writes, line):
     root, _, attr = name.partition('.')
     if root in args:
         return
+    if root not in writes:
+        slot = {'atexit.register': 0, 'signal.signal': 1, 'weakref.finalize': 1,
+                'threading.Timer': 1, 'asyncio.to_thread': 0}.get(imported(model, name))
+        if slot is not None:
+            return slot
     if root not in writes and imported(model, name) in (
         'asyncio.start_server',
         'asyncio.start_unix_server',

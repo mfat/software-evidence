@@ -1,0 +1,10 @@
+{
+  "id": "daphne",
+  "repo": "django/daphne",
+  "name": "daphne",
+  "tag": "4.1.2",
+  "commit": "0f15e4595b195a7d6c0cb4df58df69afd6b17045",
+  "roots": [
+    "."
+  ]
+}

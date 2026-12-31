@@ -34,8 +34,9 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 15. [Python-only discovery and 20-repository evaluation](PHASE15.md). Candidate coverage reached 674/1,343 with 94 operations linked only through documented candidates. Precision was 46/46 and recall 46/73.
 - [x] 16. [Python discovery and benchmark tooling](PHASE16.md). Jedi factory resolution, injection, inherited methods, framework hooks, metadata operations and blind source review tooling. On 20 fresh releases coverage reached 42.9%, with 216/500 positive paths recovered and 87 easy negatives rejected.
 - [x] 17. [Compare Python analyzers](PHASE17.md). Static replay increased simulated recovery from 216 to 244 of 500 with existing entries. Runtime and GUI fixtures evaluated separately.
-- [ ] Run authorized CAST Imaging, Understand, Squish and Windows TESTAR evaluations. Pilot LibCST on independently labeled paths before production changes.
-- [ ] Obtain independent human adjudication for the 500 automatically sampled positives, add difficult competing-call controls and test external entry evidence for private modules. Validate new inference rules on a separate cohort.
+- [x] 18. [Python entry and operation discovery](PHASE18.md). On 20 unseen releases, attribution reached 51.5% and automatic path recall reached 290/500. Excluding typed candidates gives 43.3% attribution and 213/500. Baseline 36038e0 and the frozen generator are recorded with the report.
+- [ ] Independently adjudicate the Phase 16 sample, private-module evidence, Phase 18 entry eligibility and competing calls, including the 183 remaining no-entry cases. Require real callers or framework evidence for stronger claims. Use another cohort for new rules.
+- [ ] Licensed CAST Imaging, Understand and Squish trials remain pending. Compare complete static exports separately from state exploration and Windows TESTAR runs.
 - [ ] Resolve cross-file JavaScript and TypeScript wrappers in a restricted compiler host, distinguish public C entries from internal declarations across build configurations and track inherited server entry points. Measure missing sites and entries on another frozen cohort.
 
 #### Review/6 evidence

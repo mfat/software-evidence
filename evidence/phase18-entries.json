@@ -1,0 +1,1227 @@
+{
+ "apscheduler": {
+  "all": {
+   "covered": 17,
+   "first_party_covered": 17,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "without_typed": {
+   "covered": 17,
+   "first_party_covered": 17,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "without_documented": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "without_both": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.import": 3,
+   "py.log": 33,
+   "py.open.read": 1
+  }
+ },
+ "asgiref": {
+  "all": {
+   "covered": 5,
+   "first_party_covered": 5,
+   "metrics": {
+    "TP": 3,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 5,
+   "first_party_covered": 5,
+   "metrics": {
+    "TP": 3,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_documented": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 2,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333
+   }
+  },
+  "without_both": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 2,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.log": 2,
+   "py.process.context": 2,
+   "py.process.task": 2
+  }
+ },
+ "babel": {
+  "all": {
+   "covered": 14,
+   "first_party_covered": 14,
+   "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "FN": 33,
+    "TN": 3,
+    "precision": 1.0,
+    "recall": 0.26666666666666666
+   }
+  },
+  "without_typed": {
+   "covered": 14,
+   "first_party_covered": 14,
+   "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "FN": 33,
+    "TN": 3,
+    "precision": 1.0,
+    "recall": 0.26666666666666666
+   }
+  },
+  "without_documented": {
+   "covered": 5,
+   "first_party_covered": 5,
+   "metrics": {
+    "TP": 4,
+    "FP": 0,
+    "FN": 41,
+    "TN": 3,
+    "precision": 1.0,
+    "recall": 0.08888888888888889
+   }
+  },
+  "without_both": {
+   "covered": 5,
+   "first_party_covered": 5,
+   "metrics": {
+    "TP": 4,
+    "FP": 0,
+    "FN": 41,
+    "TN": 3,
+    "precision": 1.0,
+    "recall": 0.08888888888888889
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 2,
+   "py.config.temp": 1,
+   "py.file.read": 21,
+   "py.file.write": 7,
+   "py.import": 1,
+   "py.log": 13,
+   "py.open.read": 16,
+   "py.open.write": 5,
+   "py.process": 1
+  }
+ },
+ "bandersnatch": {
+  "all": {
+   "covered": 255,
+   "first_party_covered": 255,
+   "metrics": {
+    "TP": 34,
+    "FP": 0,
+    "FN": 0,
+    "TN": 4,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 168,
+   "first_party_covered": 168,
+   "metrics": {
+    "TP": 30,
+    "FP": 0,
+    "FN": 4,
+    "TN": 4,
+    "precision": 1.0,
+    "recall": 0.8823529411764706
+   }
+  },
+  "without_documented": {
+   "covered": 152,
+   "first_party_covered": 152,
+   "metrics": {
+    "TP": 7,
+    "FP": 0,
+    "FN": 27,
+    "TN": 4,
+    "precision": 1.0,
+    "recall": 0.20588235294117646
+   }
+  },
+  "without_both": {
+   "covered": 21,
+   "first_party_covered": 21,
+   "metrics": {
+    "TP": 3,
+    "FP": 0,
+    "FN": 31,
+    "TN": 4,
+    "precision": 1.0,
+    "recall": 0.08823529411764706
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 2,
+   "py.config.temp": 2,
+   "py.file.read": 14,
+   "py.file.write": 64,
+   "py.log": 203,
+   "py.open.dynamic": 1,
+   "py.open.read": 7,
+   "py.open.write": 2,
+   "py.process": 4
+  }
+ },
+ "channels": {
+  "all": {
+   "covered": 4,
+   "first_party_covered": 4,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 1,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.5
+   }
+  },
+  "without_typed": {
+   "covered": 4,
+   "first_party_covered": 4,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 1,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.5
+   }
+  },
+  "without_documented": {
+   "covered": 0,
+   "first_party_covered": 0,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 2,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "without_both": {
+   "covered": 0,
+   "first_party_covered": 0,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 2,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.import": 2,
+   "py.log": 1,
+   "py.process.task": 4
+  }
+ },
+ "cibuildwheel": {
+  "all": {
+   "covered": 145,
+   "first_party_covered": 145,
+   "metrics": {
+    "TP": 31,
+    "FP": 0,
+    "FN": 14,
+    "TN": 9,
+    "precision": 1.0,
+    "recall": 0.6888888888888889
+   }
+  },
+  "without_typed": {
+   "covered": 78,
+   "first_party_covered": 78,
+   "metrics": {
+    "TP": 17,
+    "FP": 0,
+    "FN": 28,
+    "TN": 9,
+    "precision": 1.0,
+    "recall": 0.37777777777777777
+   }
+  },
+  "without_documented": {
+   "covered": 145,
+   "first_party_covered": 145,
+   "metrics": {
+    "TP": 31,
+    "FP": 0,
+    "FN": 14,
+    "TN": 9,
+    "precision": 1.0,
+    "recall": 0.6888888888888889
+   }
+  },
+  "without_both": {
+   "covered": 78,
+   "first_party_covered": 78,
+   "metrics": {
+    "TP": 17,
+    "FP": 0,
+    "FN": 28,
+    "TN": 9,
+    "precision": 1.0,
+    "recall": 0.37777777777777777
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 8,
+   "py.file.read": 34,
+   "py.file.write": 104,
+   "py.http": 12,
+   "py.log": 32,
+   "py.open.read": 18,
+   "py.open.write": 17,
+   "py.process": 37,
+   "py.process.context": 4,
+   "py.process.directory": 9
+  }
+ },
+ "daphne": {
+  "all": {
+   "covered": 45,
+   "first_party_covered": 45,
+   "metrics": {
+    "TP": 11,
+    "FP": 0,
+    "FN": 0,
+    "TN": 1,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 45,
+   "first_party_covered": 45,
+   "metrics": {
+    "TP": 11,
+    "FP": 0,
+    "FN": 0,
+    "TN": 1,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_documented": {
+   "covered": 4,
+   "first_party_covered": 4,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 11,
+    "TN": 1,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "without_both": {
+   "covered": 4,
+   "first_party_covered": 4,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 11,
+    "TN": 1,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config.temp": 2,
+   "py.file.write": 2,
+   "py.import": 2,
+   "py.log": 49,
+   "py.open.read": 2,
+   "py.open.write": 4,
+   "py.process.task": 1
+  }
+ },
+ "distlib": {
+  "all": {
+   "covered": 199,
+   "first_party_covered": 199,
+   "metrics": {
+    "TP": 24,
+    "FP": 0,
+    "FN": 21,
+    "TN": 13,
+    "precision": 1.0,
+    "recall": 0.5333333333333333
+   }
+  },
+  "without_typed": {
+   "covered": 199,
+   "first_party_covered": 199,
+   "metrics": {
+    "TP": 24,
+    "FP": 0,
+    "FN": 21,
+    "TN": 13,
+    "precision": 1.0,
+    "recall": 0.5333333333333333
+   }
+  },
+  "without_documented": {
+   "covered": 80,
+   "first_party_covered": 80,
+   "metrics": {
+    "TP": 6,
+    "FP": 0,
+    "FN": 39,
+    "TN": 13,
+    "precision": 1.0,
+    "recall": 0.13333333333333333
+   }
+  },
+  "without_both": {
+   "covered": 80,
+   "first_party_covered": 80,
+   "metrics": {
+    "TP": 6,
+    "FP": 0,
+    "FN": 39,
+    "TN": 13,
+    "precision": 1.0,
+    "recall": 0.13333333333333333
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 5,
+   "py.file.read": 84,
+   "py.file.write": 24,
+   "py.import": 3,
+   "py.log": 113,
+   "py.open.dynamic": 1,
+   "py.open.read": 16,
+   "py.open.write": 9,
+   "py.process": 3,
+   "py.process.directory": 2,
+   "py.socket": 1
+  }
+ },
+ "django-rest-framework": {
+  "all": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 3,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.25
+   }
+  },
+  "without_typed": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 3,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.25
+   }
+  },
+  "without_documented": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 3,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.25
+   }
+  },
+  "without_both": {
+   "covered": 1,
+   "first_party_covered": 1,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 3,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.25
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.file.read": 1,
+   "py.file.write": 3,
+   "py.import": 2,
+   "py.open.read": 2,
+   "py.open.write": 1,
+   "py.process": 4
+  }
+ },
+ "flake8": {
+  "all": {
+   "covered": 40,
+   "first_party_covered": 40,
+   "metrics": {
+    "TP": 6,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 40,
+   "first_party_covered": 40,
+   "metrics": {
+    "TP": 6,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_documented": {
+   "covered": 26,
+   "first_party_covered": 26,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 6,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "without_both": {
+   "covered": 26,
+   "first_party_covered": 26,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 6,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 1,
+   "py.file.read": 3,
+   "py.file.write": 1,
+   "py.log": 33,
+   "py.open.read": 1,
+   "py.open.write": 1,
+   "py.plugin": 2
+  }
+ },
+ "hatch": {
+  "all": {
+   "covered": 163,
+   "first_party_covered": 141,
+   "metrics": {
+    "TP": 32,
+    "FP": 0,
+    "FN": 13,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.7111111111111111
+   }
+  },
+  "without_typed": {
+   "covered": 86,
+   "first_party_covered": 66,
+   "metrics": {
+    "TP": 14,
+    "FP": 0,
+    "FN": 31,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.3111111111111111
+   }
+  },
+  "without_documented": {
+   "covered": 151,
+   "first_party_covered": 129,
+   "metrics": {
+    "TP": 30,
+    "FP": 0,
+    "FN": 15,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.6666666666666666
+   }
+  },
+  "without_both": {
+   "covered": 69,
+   "first_party_covered": 49,
+   "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "FN": 33,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.26666666666666666
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 34,
+   "py.file.read": 74,
+   "py.file.write": 55,
+   "py.http": 2,
+   "py.import": 4,
+   "py.open.dynamic": 1,
+   "py.open.read": 20,
+   "py.open.write": 11,
+   "py.process": 9,
+   "py.process.directory": 2,
+   "py.secret": 2
+  }
+ },
+ "kombu": {
+  "all": {
+   "covered": 20,
+   "first_party_covered": 17,
+   "metrics": {
+    "TP": 2,
+    "FP": 0,
+    "FN": 19,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.09523809523809523
+   }
+  },
+  "without_typed": {
+   "covered": 20,
+   "first_party_covered": 17,
+   "metrics": {
+    "TP": 2,
+    "FP": 0,
+    "FN": 19,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.09523809523809523
+   }
+  },
+  "without_documented": {
+   "covered": 17,
+   "first_party_covered": 14,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 20,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.047619047619047616
+   }
+  },
+  "without_both": {
+   "covered": 17,
+   "first_party_covered": 14,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 20,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.047619047619047616
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 26,
+   "py.config.temp": 1,
+   "py.file.read": 7,
+   "py.file.write": 15,
+   "py.import": 3,
+   "py.log": 58,
+   "py.open.read": 4,
+   "py.open.write": 1,
+   "py.process.context": 2,
+   "py.socket": 3
+  }
+ },
+ "mitmproxy": {
+  "all": {
+   "covered": 156,
+   "first_party_covered": 143,
+   "metrics": {
+    "TP": 33,
+    "FP": 0,
+    "FN": 12,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.7333333333333333
+   }
+  },
+  "without_typed": {
+   "covered": 109,
+   "first_party_covered": 102,
+   "metrics": {
+    "TP": 27,
+    "FP": 0,
+    "FN": 18,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.6
+   }
+  },
+  "without_documented": {
+   "covered": 101,
+   "first_party_covered": 84,
+   "metrics": {
+    "TP": 11,
+    "FP": 0,
+    "FN": 34,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.24444444444444444
+   }
+  },
+  "without_both": {
+   "covered": 24,
+   "first_party_covered": 16,
+   "metrics": {
+    "TP": 5,
+    "FP": 0,
+    "FN": 40,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.1111111111111111
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 18,
+   "py.file.read": 94,
+   "py.file.write": 48,
+   "py.http": 12,
+   "py.import": 2,
+   "py.log": 189,
+   "py.open.dynamic": 7,
+   "py.open.read": 32,
+   "py.open.write": 43,
+   "py.process": 46,
+   "py.process.context": 4,
+   "py.process.task": 7,
+   "py.socket": 17
+  }
+ },
+ "packaging": {
+  "all": {
+   "covered": 9,
+   "first_party_covered": 9,
+   "metrics": {
+    "TP": 2,
+    "FP": 0,
+    "FN": 14,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.125
+   }
+  },
+  "without_typed": {
+   "covered": 9,
+   "first_party_covered": 9,
+   "metrics": {
+    "TP": 2,
+    "FP": 0,
+    "FN": 14,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.125
+   }
+  },
+  "without_documented": {
+   "covered": 3,
+   "first_party_covered": 3,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 16,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "without_both": {
+   "covered": 3,
+   "first_party_covered": 3,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 16,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.file.read": 3,
+   "py.file.write": 7,
+   "py.http": 1,
+   "py.import": 1,
+   "py.log": 1,
+   "py.open.read": 5,
+   "py.open.write": 3,
+   "py.process": 8
+  }
+ },
+ "pipenv": {
+  "all": {
+   "covered": 788,
+   "first_party_covered": 316,
+   "metrics": {
+    "TP": 7,
+    "FP": 0,
+    "FN": 38,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.15555555555555556
+   }
+  },
+  "without_typed": {
+   "covered": 763,
+   "first_party_covered": 296,
+   "metrics": {
+    "TP": 4,
+    "FP": 0,
+    "FN": 41,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.08888888888888889
+   }
+  },
+  "without_documented": {
+   "covered": 628,
+   "first_party_covered": 199,
+   "metrics": {
+    "TP": 5,
+    "FP": 0,
+    "FN": 40,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.1111111111111111
+   }
+  },
+  "without_both": {
+   "covered": 593,
+   "first_party_covered": 173,
+   "metrics": {
+    "TP": 2,
+    "FP": 0,
+    "FN": 43,
+    "TN": 15,
+    "precision": 1.0,
+    "recall": 0.044444444444444446
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 136,
+   "py.config.temp": 1,
+   "py.file.read": 451,
+   "py.file.write": 176,
+   "py.http": 2,
+   "py.import": 43,
+   "py.log": 584,
+   "py.open.dynamic": 7,
+   "py.open.read": 105,
+   "py.open.write": 60,
+   "py.process": 52,
+   "py.process.context": 6,
+   "py.process.directory": 9,
+   "py.secret": 3,
+   "py.socket": 13
+  }
+ },
+ "poetry-core": {
+  "all": {
+   "covered": 67,
+   "first_party_covered": 42,
+   "metrics": {
+    "TP": 19,
+    "FP": 0,
+    "FN": 17,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.5277777777777778
+   }
+  },
+  "without_typed": {
+   "covered": 62,
+   "first_party_covered": 37,
+   "metrics": {
+    "TP": 5,
+    "FP": 0,
+    "FN": 31,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.1388888888888889
+   }
+  },
+  "without_documented": {
+   "covered": 66,
+   "first_party_covered": 41,
+   "metrics": {
+    "TP": 17,
+    "FP": 0,
+    "FN": 19,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.4722222222222222
+   }
+  },
+  "without_both": {
+   "covered": 23,
+   "first_party_covered": 3,
+   "metrics": {
+    "TP": 3,
+    "FP": 0,
+    "FN": 33,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.08333333333333333
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config.temp": 1,
+   "py.file.read": 5,
+   "py.file.write": 14,
+   "py.http": 2,
+   "py.import": 2,
+   "py.log": 35,
+   "py.open.dynamic": 1,
+   "py.open.read": 11,
+   "py.open.write": 2,
+   "py.process": 11,
+   "py.process.directory": 6
+  }
+ },
+ "pytest-cov": {
+  "all": {
+   "covered": 9,
+   "first_party_covered": 9,
+   "metrics": {
+    "TP": 9,
+    "FP": 0,
+    "FN": 18,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333
+   }
+  },
+  "without_typed": {
+   "covered": 9,
+   "first_party_covered": 9,
+   "metrics": {
+    "TP": 9,
+    "FP": 0,
+    "FN": 18,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333
+   }
+  },
+  "without_documented": {
+   "covered": 0,
+   "first_party_covered": 0,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 27,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "without_both": {
+   "covered": 0,
+   "first_party_covered": 0,
+   "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "FN": 27,
+    "TN": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 11,
+   "py.file.write": 2,
+   "py.open.read": 2,
+   "py.open.write": 1,
+   "py.process": 3,
+   "py.process.context": 3,
+   "py.process.directory": 4,
+   "py.socket": 3
+  }
+ },
+ "redis-py": {
+  "all": {
+   "covered": 39,
+   "first_party_covered": 29,
+   "metrics": {
+    "TP": 35,
+    "FP": 0,
+    "FN": 0,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 38,
+   "first_party_covered": 28,
+   "metrics": {
+    "TP": 28,
+    "FP": 0,
+    "FN": 7,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.8
+   }
+  },
+  "without_documented": {
+   "covered": 31,
+   "first_party_covered": 21,
+   "metrics": {
+    "TP": 19,
+    "FP": 0,
+    "FN": 16,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.5428571428571428
+   }
+  },
+  "without_both": {
+   "covered": 30,
+   "first_party_covered": 20,
+   "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "FN": 23,
+    "TN": 5,
+    "precision": 1.0,
+    "recall": 0.34285714285714286
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.file.read": 3,
+   "py.file.write": 2,
+   "py.http": 3,
+   "py.log": 2,
+   "py.open.read": 8,
+   "py.process.context": 7,
+   "py.process.task": 29,
+   "py.socket": 16
+  }
+ },
+ "setuptools-scm": {
+  "all": {
+   "covered": 78,
+   "first_party_covered": 78,
+   "metrics": {
+    "TP": 13,
+    "FP": 0,
+    "FN": 7,
+    "TN": 2,
+    "precision": 1.0,
+    "recall": 0.65
+   }
+  },
+  "without_typed": {
+   "covered": 71,
+   "first_party_covered": 71,
+   "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "FN": 8,
+    "TN": 2,
+    "precision": 1.0,
+    "recall": 0.6
+   }
+  },
+  "without_documented": {
+   "covered": 76,
+   "first_party_covered": 76,
+   "metrics": {
+    "TP": 10,
+    "FP": 0,
+    "FN": 10,
+    "TN": 2,
+    "precision": 1.0,
+    "recall": 0.5
+   }
+  },
+  "without_both": {
+   "covered": 67,
+   "first_party_covered": 67,
+   "metrics": {
+    "TP": 9,
+    "FP": 0,
+    "FN": 11,
+    "TN": 2,
+    "precision": 1.0,
+    "recall": 0.45
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 3,
+   "py.file.read": 23,
+   "py.file.write": 51,
+   "py.import": 2,
+   "py.log": 64,
+   "py.open.read": 1,
+   "py.open.write": 1,
+   "py.process": 9
+  }
+ },
+ "twine": {
+  "all": {
+   "covered": 45,
+   "first_party_covered": 45,
+   "metrics": {
+    "TP": 15,
+    "FP": 0,
+    "FN": 0,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "without_typed": {
+   "covered": 28,
+   "first_party_covered": 28,
+   "metrics": {
+    "TP": 5,
+    "FP": 0,
+    "FN": 10,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.3333333333333333
+   }
+  },
+  "without_documented": {
+   "covered": 42,
+   "first_party_covered": 42,
+   "metrics": {
+    "TP": 11,
+    "FP": 0,
+    "FN": 4,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.7333333333333333
+   }
+  },
+  "without_both": {
+   "covered": 21,
+   "first_party_covered": 21,
+   "metrics": {
+    "TP": 1,
+    "FP": 0,
+    "FN": 14,
+    "TN": 0,
+    "precision": 1.0,
+    "recall": 0.06666666666666667
+   }
+  },
+  "libcst": "1.10.0",
+  "rules": {
+   "py.config": 2,
+   "py.file.read": 6,
+   "py.log": 32,
+   "py.open.read": 5,
+   "py.process": 2
+  }
+ }
+}

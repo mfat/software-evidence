@@ -1,0 +1,10 @@
+{
+  "id": "pytest-cov",
+  "repo": "pytest-dev/pytest-cov",
+  "name": "pytest-cov",
+  "tag": "v6.0.0",
+  "commit": "95404375a0e436178e012e20b8865c23c54c8a50",
+  "roots": [
+    "."
+  ]
+}

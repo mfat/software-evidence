@@ -12,7 +12,7 @@ from .core import BASE, DATA, PROJECT, OID, encode, require, sha
 
 SCANNER = 'software-evidence/scanner/1'
 COMPILER_FILES=('compiler/analyze.cjs','compiler/package-lock.json','compiler/package.json')
-SCAN_FILES = (*COMPILER_FILES,'review_typescript.py','inventory_git.py','projects.py','project_scan.py','language_adapters.py','review_ecma.py','py_inventory.py',
+SCAN_FILES = (*COMPILER_FILES,'review_typescript.py','inventory_git.py','projects.py','project_scan.py','language_adapters.py','review_ecma.py','py_inventory.py','review_cst.py',
               'py_facts.py','c_inventory.py','c_facts.py')
 
 

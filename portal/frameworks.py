@@ -12,6 +12,8 @@ PACKAGES = {
     'fastapi': 'FastAPI',
     'django': 'Django',
     'click': 'Click',
+    'atexit': 'Python exit',
+    'quart': 'Quart',
     'typer': 'Typer',
     'argparse': 'argparse',
     'pygobject': 'GObject',
@@ -35,6 +37,8 @@ HEADERS = {
 }
 FACTORIES = {
     'flask.Flask': 'Flask',
+    'quart.Quart': 'Quart',
+    'quart.Blueprint': 'Quart',
     'celery.Celery': 'Celery',
     'flask.Blueprint': 'Flask',
     'fastapi.FastAPI': 'FastAPI',
@@ -47,6 +51,8 @@ FACTORIES = {
 WEB = {'route', 'post', 'get', 'put', 'patch', 'delete', 'options', 'head', 'websocket', 'api_route'}
 DIRECT = {
     'celery.shared_task',
+    'django.dispatch.receiver',
+    'atexit.register',
     'click.command',
     'click.group',
     'bottle.route',
@@ -90,6 +96,7 @@ def python(tree, unit):
             return aliases[base] + ('.' + rest if rest else '')
 
     operations = {
+        'Quart': WEB | {'before_serving', 'after_serving', 'before_request', 'after_request'},
         'Celery': {'task'},
         'Typer': {'command', 'callback'},
         'Flask': WEB | {'before_request', 'after_request', 'teardown_request',
@@ -97,6 +104,16 @@ def python(tree, unit):
         'FastAPI': WEB | {'on_event', 'exception_handler', 'middleware'},
     }
     instances = {}
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+            call = stmt.value
+            slot = {'atexit.register': 0, 'signal.signal': 1}.get(qualified(call.func))
+            if slot is not None and len(call.args) > slot:
+                arg = call.args[slot]
+                if isinstance(arg, ast.Name) and writes[arg.id] == 1:
+                    if any(isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+                           and fn.name == arg.id and fn.lineno < stmt.lineno for fn in tree.body):
+                        unit.roots.append(('registered callback', arg.id, call.lineno))
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and qualified(node.func) == 'argparse.ArgumentParser':
             unit.frameworks.append(['argparse', node.lineno])
@@ -114,6 +131,10 @@ def python(tree, unit):
             full = qualified(expr)
             root, _, method = dotted(expr).partition('.')
             label = instances.get(root)
+            if full == 'atexit.register' and isinstance(dec, ast.Call):
+                continue
+            if full == 'django.dispatch.receiver' and not isinstance(dec, ast.Call):
+                continue
             if full in DIRECT:
                 label = PACKAGES[full.partition('.')[0]]
             elif not label or method not in operations.get(label, WEB):

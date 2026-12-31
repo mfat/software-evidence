@@ -1,0 +1,10 @@
+{
+  "id": "mitmproxy",
+  "repo": "mitmproxy/mitmproxy",
+  "name": "mitmproxy",
+  "tag": "v11.0.2",
+  "commit": "7d6f482b3f85163e5d8f003932fbbcc71993bcb8",
+  "roots": [
+    "."
+  ]
+}

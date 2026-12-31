@@ -1,0 +1,10 @@
+{
+  "id": "distlib",
+  "repo": "pypa/distlib",
+  "name": "distlib",
+  "tag": "0.3.9",
+  "commit": "fab584e358203ef0f4a22b9a00e3ed0e309665a6",
+  "roots": [
+    "."
+  ]
+}

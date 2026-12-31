@@ -1,0 +1,10 @@
+{
+  "id": "redis-py",
+  "repo": "redis/redis-py",
+  "name": "redis-py",
+  "tag": "v5.2.1",
+  "commit": "a74fa6a3dc1996ff256d5b1849c3018a7ac05c99",
+  "roots": [
+    "."
+  ]
+}

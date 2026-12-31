@@ -1,0 +1,10 @@
+{
+  "id": "flake8",
+  "repo": "PyCQA/flake8",
+  "name": "flake8",
+  "tag": "7.1.1",
+  "commit": "cf1542cefa3e766670b2066dd75c4571d682a649",
+  "roots": [
+    "."
+  ]
+}

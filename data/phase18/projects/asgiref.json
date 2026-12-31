@@ -1,0 +1,10 @@
+{
+  "id": "asgiref",
+  "repo": "django/asgiref",
+  "name": "asgiref",
+  "tag": "3.8.1",
+  "commit": "e38d3c327c01aa82c0bf2726220700c1097ea6cc",
+  "roots": [
+    "."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "packaging",
+  "repo": "pypa/packaging",
+  "name": "packaging",
+  "tag": "24.2",
+  "commit": "d8e3b31b734926ebbcaff654279f6855a73e052f",
+  "roots": [
+    "."
+  ]
+}

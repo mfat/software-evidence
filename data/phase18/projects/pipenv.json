@@ -1,0 +1,10 @@
+{
+  "id": "pipenv",
+  "repo": "pypa/pipenv",
+  "name": "pipenv",
+  "tag": "v2024.4.0",
+  "commit": "1dc28bd54b24862263262b8ef4b819ce22656984",
+  "roots": [
+    "."
+  ]
+}

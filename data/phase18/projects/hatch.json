@@ -1,0 +1,10 @@
+{
+  "id": "hatch",
+  "repo": "pypa/hatch",
+  "name": "hatch",
+  "tag": "hatch-v1.13.0",
+  "commit": "4e3c515bb15fd5533ced963c70308e2a271905d9",
+  "roots": [
+    "."
+  ]
+}

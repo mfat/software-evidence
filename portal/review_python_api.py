@@ -43,11 +43,30 @@ def documented(path, tree, lookup, entries):
 
     def add(node, key):
         doc = ast.get_docstring(node)
-        if not doc or doc.lstrip().casefold().startswith(("private", "internal")):
+        if doc and doc.lstrip().casefold().startswith(("private", "internal")):
+            return
+        kind = "documented API candidate"
+        if not doc:
+            args = node.args
+            params = [
+                *args.posonlyargs,
+                *args.args,
+                *args.kwonlyargs,
+                args.vararg,
+                args.kwarg,
+            ]
+            if "." in key and params and params[0] and params[0].arg in ("self", "cls"):
+                params = params[1:]
+            if node.returns is None or any(a and not a.annotation for a in params):
+                return
+            kind = "typed API candidate"
+        if any(
+            isinstance(d, ast.Name) and d.id == "overload" for d in node.decorator_list
+        ):
             return
         idx = lookup(path, key)
         if idx is not None:
-            entries.append(["documented API candidate", path, node.lineno, key, idx])
+            entries.append([kind, path, node.lineno, key, idx])
 
     names = bindings(tree.body)
     for node in tree.body:
