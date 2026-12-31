@@ -7,7 +7,7 @@ import sys
 from collections import defaultdict
 from pathlib import PurePosixPath
 
-from . import c_inventory
+from . import c_inventory, review_dispatch
 from .core import require
 from .review_bindings import module
 from .review_values import dotted
@@ -184,6 +184,7 @@ def enrich(units, functions, events, facts, roots, contracts):
     scopes = {}
     wrappers = defaultdict(set)
     for p, (_, _, _, classes, defs) in models.items():
+        review_dispatch.dispatch_tables(p, defs, local_nodes, lookup, facts['entries'])
         for name, fn in defs.items():
             i = lookup(p, name)
             if i is None:
@@ -199,6 +200,10 @@ def enrich(units, functions, events, facts, roots, contracts):
                 cls = ''
             args.extend(a.arg for a in (fn.args.vararg, fn.args.kwarg) if a)
             for n in local_nodes(fn):
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    declared[n.name] = float('inf')
+                if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+                    declared[n.id] = float('inf')
                 if isinstance(n, ast.ImportFrom):
                     for alias in n.names:
                         declared[alias.asname or alias.name] = n.lineno
@@ -221,6 +226,14 @@ def enrich(units, functions, events, facts, roots, contracts):
             if i in wrappers:
                 wrappers[i] = {slot for slot in wrappers[i] if args[slot + bool(cls)] not in writes}
             types = {}
+            annotated = {}
+            for arg in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs:
+                if arg.arg in writes or not arg.annotation:
+                    continue
+                dest = resolve(p, dotted(arg.annotation))
+                if dest and dest[0] in models and dest[1] in models[dest[0]][3]:
+                    annotated[arg.arg] = dest
+                    types[arg.arg] = (fn.lineno - 1, dest)
             for key, rows in writes.items():
                 for ln, value in rows:
                     dest = (
@@ -237,6 +250,8 @@ def enrich(units, functions, events, facts, roots, contracts):
                         and dotted(value.func).split('.')[0] in set(args) | writes.keys()
                     ):
                         dest = None
+                    if isinstance(value, ast.Name) and value.id in annotated:
+                        dest = annotated[value.id]
                     if key.startswith('self.') and cls:
                         receivers[p, cls, key].add(dest)
                     elif len(rows) == 1 and dest:
@@ -303,6 +318,16 @@ def enrich(units, functions, events, facts, roots, contracts):
                     dest = resolve(p, name, local if base in local else None)
                     target = method(dest, '__init__')
                     rule = 'constructor'
+                    if (
+                        target is None
+                        and dest
+                        and dest[1]
+                        and '.' not in dest[1]
+                        and dest[0] in models
+                        and dest[1] not in models[dest[0]][2]
+                    ):
+                        target = lookup(*dest)
+                        rule = 'imported function'
                 if target is not None:
                     row[2] = target
                     meta['edges'].append([i, j, rule])
@@ -337,6 +362,7 @@ def enrich(units, functions, events, facts, roots, contracts):
                     facts['entries'].append(
                         ['scheduled callback', p, line, functions[dest]['name'], dest]
                     )
+    review_dispatch.helper_receivers(functions, events, models, scopes, method, meta)
     c_edges(sources, functions, facts, lookup)
     for spec in contracts:
         ipc(spec, functions, sources, lookup, meta)
@@ -358,6 +384,7 @@ def c_edges(sources, functions, facts, lookup):
                 w for j, w in enumerate(words[:-1]) if words[j + 1] == '(' and w.isidentifier()
             }
             continue
+        review_dispatch.c_registrations(path, text, tokens, words, lookup, facts['entries'])
         includes[path] = {
             str(PurePosixPath(path).parent / h)
             for h in re.findall(r'(?m)^\s*#\s*include\s*"([\w./-]+)"', text)

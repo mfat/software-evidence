@@ -1,7 +1,7 @@
 """Static links remain usable without scripting or an external server."""
 
 import itertools
-from collections import defaultdict
+from collections import Counter, defaultdict
 from html import escape as esc
 
 
@@ -29,6 +29,14 @@ def navigation(index, source):
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
     )
+    counts = Counter(graph['reasons'])
+    counts.pop('attributed', None)
+    if counts:
+        out.append(
+            '<h3>Why operations lack a trigger</h3><ul>'
+            + ''.join(f'<li>{count:,} · {esc(label)}</li>' for label, count in counts.most_common())
+            + '</ul><p>Name matches are search hints. They do not establish which function ran.</p>'
+        )
     for caller, site, receiver, line in meta['ipc']:
         f, g = functions[caller], functions[receiver]
         out.append(

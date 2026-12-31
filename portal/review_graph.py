@@ -6,8 +6,9 @@ from collections import defaultdict
 from .core import encode, require, sha
 from .review_components import suggest
 from .review_flows import cycles, routes, walk
+from .review_gaps import classify
 
-SETTINGS = {'adapter': 'source-v2', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v3', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):
@@ -44,7 +45,17 @@ def build(report, index, profile, authored):
         all(
             site(i, j)
             and fn[i]['calls'][j][2] is not None
-            and rule in {'super', 'inherited', 'instance', 'attribute', 'constructor', 'C header'}
+            and rule
+            in {
+                'super',
+                'inherited',
+                'instance',
+                'attribute',
+                'constructor',
+                'C header',
+                'imported function',
+                'helper parameter',
+            }
             for i, j, rule in meta['edges']
         )
         and all(site(i, j) and fn[i]['calls'][j][2] is None for i, j in meta['external']),
@@ -240,17 +251,7 @@ def build(report, index, profile, authored):
     for part in groups.values():
         for key in ('out', 'incoming', 'shared'):
             part[key] = sorted(part[key])
-    incomplete = any(flow['truncated'] for flow in forward)
-    reasons = [
-        'attributed'
-        if reverse[i]
-        else 'unknown owner'
-        if owner is None
-        else 'analysis limit'
-        if incomplete
-        else 'no supported path'
-        for i, owner in enumerate(owners)
-    ]
+    reasons = classify(fn, index['events'], entries, effects, reverse, external)
     return {
         'reasons': reasons,
         'schema': 'source-graph/1',

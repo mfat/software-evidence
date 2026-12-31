@@ -164,6 +164,10 @@ Extend review_page.py, review.js, review.css and [tools/check_review.py](https:/
 
 Follow [the nine priorities and validation procedure](PHASE9.md). Compare unchanged tagged operations before and after, inspect a reproducible sample of new links, and score exact call decisions separately from registrations. Keep source-only discovery portable. Use optional compiler evidence to quantify agreement and missing sites. Preserve unresolved boundaries and disclose all changes to reference labels.
 
+### Phase 10 · Explain and reduce attribution gaps
+
+Use [the boundary classifier and comparison protocol](PHASE10.md) to partition every missing path, then prioritize disconnected callers and missing registration evidence. Add deterministic dispatch and argument analysis with ambiguity controls. Check the same operations across both snapshots, inspect new witnesses and compare unchanged reference samples. Keep unknown owners, limits and possible spelling matches explicit.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

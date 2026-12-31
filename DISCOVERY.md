@@ -8,7 +8,7 @@ With scripting enabled, open a control in the search results, choose a candidate
 
 ## Reading the graph
 
-The review/4 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+The review/5 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|
@@ -20,7 +20,7 @@ The review/4 index reuses release files, functions, events, test references, rev
 | review.graph.entries | Kind, path, line, label and candidate definition. Manifest links point to the file start. |
 | review.graph.effects | Operation ID, path, line, symbol, category, owner, call ordinal and optional first-argument hint. Original inventory rows come first. Additional patterns have separate IDs. |
 | review.graph.forward | One shortest witness per reachable operation, unresolved caller indices and truncation per trigger. Each hit pairs an operation index with a sequence of definition indices. |
-| review.graph.reverse | Trigger indices for each effect, built from exactly the same witnesses. Reasons distinguish unknown owner, limit and no supported path. |
+| review.graph.reverse | Trigger indices for each effect, built from exactly the same witnesses. See [gap reasons and dispatch rules](PHASE10.md) for missing owners, limits, disconnected callers and unresolved names. |
 | review.graph.gaps | Unresolved call ordinals by definition, excluding probable library calls listed under review.facts.semantic.external. Inspect the complete list even if one route is known. |
 | review.graph.cycles | Strongly connected call groups, including self-calls. Traversal visits a node once per trigger. |
 | review.graph.components | Directory groups including skipped files, dependencies between groups, callers shared by at least five definitions, triggers and effects. |
@@ -40,7 +40,7 @@ Use sibling clones containing the three registered commits and the matching tags
 ```bash
 python3 -m unittest discover
 python3 -m tools.benchmark_controls .. > sample.json
-diff -u evidence/control-sample-v4.json sample.json
+diff -u evidence/control-sample-v5.json sample.json
 args=(--paths data/paths --artifacts evidence/upload-verified
       --git sshpilot=../sshpilot --git flickterm=../flickterm --git tvhplayer=../tvhplayer)
 python3 -m portal projects build "${args[@]}" --out preview
@@ -72,7 +72,11 @@ The [scenario](probes/upload/scenario.py) uses a real pointer event on the appli
 
 The disconnected control intentionally fails the upload assertion. This verifies the component test can detect that break. It gives no credit for production daemon transport, full window initialization, login, conflict dialogs, asynchronous production error presentation or binary equivalence. The application is never run by source discovery. [Receipt checks](portal/workflow_receipts.py) reject wrong order, missing events, changed observations, mixed runs and changed identities. The environment digest covers kernel, architecture and selected executable hashes. It is not a complete software bill of materials.
 
-## What the three application reports show
+## Current release measurements
+
+[Review/5](PHASE10.md) covers 2,477 of 5,779 candidate operations. See [measurements](evidence/discovery-v5.json) and [gap indices](evidence/gaps-v5.json). The reader groups missing paths by the first observable boundary.
+
+## Historical review/3 results
 
 [Discovery checks](tools/check_discovery.py) independently verify every witness edge, the reverse index, the inventory prefix and directory accounting. Run `python3 -m tools.check_discovery preview` to compare with the [recorded measurements](evidence/discovery-v3.json). The source roots and pinned releases are in [the registry](data/projects/).
 
@@ -84,7 +88,7 @@ The disconnected control intentionally fails the upload assertion. This verifies
 
 All 5,779 candidate operations are accounted for. Only 1,090 have a supported trigger path. The other 4,689 require investigation. No traversal hit its configured limits. This gap includes many unmodeled relationships. These are counts of syntactic possibilities, not test coverage or observed runtime operations.
 
-The [updated six-file benchmark](evidence/control-sample-v4.json) found 19 of the 34 original registrations, compared with 14 in [the baseline](evidence/control-sample-v1.json). Fourteen now point to the expected local definition, five remain unresolved and fifteen were missed. The sole extra result is [a real Qt timer](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/about_dialog.py#L182), outside the original signal census. No wrong local links were found in this small sample. It cannot establish precision on other projects. The sample has been inspected during development and future accuracy estimates need an independent set.
+The [updated six-file benchmark](evidence/control-sample-v3.json) found 19 of the 34 original registrations, compared with 14 in [the baseline](evidence/control-sample-v1.json). Fourteen now point to the expected local definition, five remain unresolved and fifteen were missed. The sole extra result is [a real Qt timer](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/about_dialog.py#L182), outside the original signal census. No wrong local links were found in this small sample. It cannot establish precision on other projects. The sample has been inspected during development and future accuracy estimates need an independent set.
 
 The directory view covers every selected file, even when it provides little separation. For example, TVHplayer has only two directory groups. Its one inferred pair connects [the HTTP backend](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/http_backend.py#L12) with the backend abstraction. SSH Pilot has 51 directory groups and 15 inferred pairs, but the pair list misses the relationship between [credential management and the credential model](https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/credential_manager.py#L36). Flickterm has three groups and no suggested pair. Keep the suggestions optional. There is no evidence yet of a general reviewer productivity improvement.
 

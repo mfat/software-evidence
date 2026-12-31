@@ -10,6 +10,39 @@ from . import c_inventory, inventory_git, review_bindings, review_values
 from .core import encode, sha
 
 EVENTS = {
+    'response',
+    'closed',
+    'enter',
+    'leave',
+    'motion',
+    'map',
+    'unmap',
+    'drag-begin',
+    'drag-end',
+    'prepare',
+    'setup',
+    'bind',
+    'entry-activated',
+    'scroll',
+    'context-menu',
+    'load-changed',
+    'notify::property',
+    'changed::key',
+    'stop-search',
+    'send',
+    'failed',
+    'done',
+    'progress',
+    'currentRowChanged',
+    'customContextMenuRequested',
+    'currentChanged',
+    'aboutToQuit',
+    'itemActivated',
+    'itemSelectionChanged',
+    'ready',
+    'succeeded',
+    'loaded',
+    'ended',
     'clicked',
     'shutdown',
     'startup',
@@ -93,6 +126,15 @@ def _name(node):
     return ''
 
 
+def _signal(value):
+    if not isinstance(value, str):
+        return
+    if value in EVENTS:
+        return value
+    if re.fullmatch(r'(notify|changed)::[A-Za-z][A-Za-z0-9_-]*', value):
+        return 'notify::property' if value.startswith('notify') else 'changed::key'
+
+
 def _event(call):
     name = _name(call.func)
     if name in ('GLib.timeout_add', 'GLib.idle_add', 'QTimer.singleShot'):
@@ -119,9 +161,9 @@ def _event(call):
         elif (
             len(call.args) >= 2
             and isinstance(call.args[0], ast.Constant)
-            and call.args[0].value in EVENTS
+            and _signal(call.args[0].value)
         ):
-            signal, control, callback = call.args[0].value, receiver, call.args[1]
+            signal, control, callback = _signal(call.args[0].value), receiver, call.args[1]
         else:
             return
     elif method in ('add_action', 'addAction') and len(call.args) >= 2:
@@ -252,6 +294,20 @@ class _Python(ast.NodeVisitor):
                             self.roots.append(('declared public API', item.value, item.lineno))
                 if review_bindings.main_guard(statement):
                     for step in statement.body:
+                        if (
+                            isinstance(step, ast.Raise)
+                            and isinstance(step.exc, ast.Call)
+                            and _name(step.exc.func) == 'SystemExit'
+                            and len(step.exc.args) == 1
+                            and isinstance(step.exc.args[0], ast.Call)
+                            and 'SystemExit' not in bindings.blocked
+                            and 'SystemExit' not in bindings.nested
+                            and 'SystemExit' not in bindings.imports
+                        ):
+                            inner = step.exc.args[0]
+                            self.roots.append(
+                                ('main guard', _name(inner.func) or 'dynamic', inner.lineno)
+                            )
                         if isinstance(step, ast.Expr) and isinstance(step.value, ast.Call):
                             call = step.value
                             if (
@@ -488,7 +544,7 @@ def _c(path, text, test):
                 if j + 3 >= len(words) or words[j] != ',' or words[j + 2] != ',':
                     continue
                 signal = words[j + 1][1:-1]
-                if signal not in EVENTS or words[j + 1] != '"' + signal + '"':
+                if not _signal(signal) or words[j + 1] != '"' + signal + '"':
                     continue
                 callback = 'dynamic'
                 if (
@@ -497,7 +553,9 @@ def _c(path, text, test):
                     and words[j + 5].isidentifier()
                 ):
                     callback = words[j + 5]
-                result.events.append((line(i), signal, ''.join(words[i + 2 : j]), callback, fn, span))
+                result.events.append(
+                    (line(i), _signal(signal), ''.join(words[i + 2 : j]), callback, fn, span)
+                )
     return result
 
 

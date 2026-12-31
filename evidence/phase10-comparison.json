@@ -1,0 +1,603 @@
+{
+  "sshpilot": {
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "before": "74835a4b4e6a14875814387c0ffda80e6d4e8a606d4b064245a18ca37a13783f",
+    "after": "cf6d36fd8379cf5cf07dece7b4aa58bde22ee01dd555e8df91c56f3b7242fcea",
+    "recovered": 362,
+    "lost": [],
+    "by_reason": {
+      "disconnected caller chain": 216,
+      "no indexed caller or name match": 96,
+      "no unique call owner": 0,
+      "unresolved call name match": 23,
+      "unresolved callback name match": 27
+    },
+    "shortest_trigger": {
+      "declared public API": 3,
+      "dispatch table": 1,
+      "framework override": 3,
+      "main guard": 60,
+      "registration": 295
+    },
+    "sample": [
+      {
+        "index": 1844,
+        "entry": [
+          "main guard",
+          "src/sshpilot/main.py",
+          2845,
+          "main"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/main.py",
+            2774,
+            "main"
+          ],
+          [
+            "src/sshpilot/daemon_prelaunch.py",
+            165,
+            "start"
+          ],
+          [
+            "src/sshpilot/daemon_prelaunch.py",
+            125,
+            "_export_language"
+          ],
+          [
+            "src/sshpilot/i18n.py",
+            265,
+            "apply_language"
+          ],
+          [
+            "src/sshpilot/i18n.py",
+            164,
+            "configured_language"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/i18n.py",
+          178,
+          "logging.getLogger().debug"
+        ]
+      },
+      {
+        "index": 2050,
+        "entry": [
+          "main guard",
+          "src/sshpilot/main.py",
+          2845,
+          "main"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/main.py",
+            2774,
+            "main"
+          ],
+          [
+            "src/sshpilot/main.py",
+            218,
+            "SshPilotApplication.__init__"
+          ],
+          [
+            "src/sshpilot/main.py",
+            1832,
+            "SshPilotApplication.setup_logging"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/main.py",
+          1852,
+          "os.makedirs"
+        ]
+      },
+      {
+        "index": 3887,
+        "entry": [
+          "registration",
+          "src/sshpilot/window.py",
+          1453,
+          "dialog \u00b7 response"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/window.py",
+            1461,
+            "MainWindow._on_report_problem_response"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/window.py",
+          1468,
+          "logging.getLogger().error"
+        ]
+      },
+      {
+        "index": 450,
+        "entry": [
+          "registration",
+          "src/sshpilot/actions.py",
+          1465,
+          "window.edit_connection_action \u00b7 activate"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/window.py",
+            8830,
+            "MainWindow.on_edit_connection_action"
+          ],
+          [
+            "src/sshpilot/window.py",
+            5951,
+            "MainWindow.show_connection_dialog"
+          ],
+          [
+            "src/sshpilot/connection_dialog.py",
+            1803,
+            "ConnectionDialog.__init__"
+          ],
+          [
+            "src/sshpilot/connection_dialog.py",
+            1873,
+            "ConnectionDialog.setup_ui"
+          ],
+          [
+            "src/sshpilot/connection_dialog.py",
+            3273,
+            "ConnectionDialog.load_connection_data"
+          ],
+          [
+            "src/sshpilot/connection_dialog.py",
+            5605,
+            "ConnectionDialog._load_shared_meta_rows"
+          ],
+          [
+            "src/sshpilot/connection_dialog.py",
+            4607,
+            "ConnectionDialog.set_pre_command_text"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/connection_dialog.py",
+          4614,
+          "logging.getLogger().debug"
+        ]
+      },
+      {
+        "index": 2380,
+        "entry": [
+          "registration",
+          "src/sshpilot/main.py",
+          472,
+          "self \u00b7 activate"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/main.py",
+            687,
+            "SshPilotApplication.on_activate"
+          ],
+          [
+            "src/sshpilot/window.py",
+            270,
+            "MainWindow.__init__"
+          ],
+          [
+            "src/sshpilot/plugins/loader.py",
+            394,
+            "load_plugins"
+          ],
+          [
+            "src/sshpilot/plugins/loader.py",
+            183,
+            "_load_builtin"
+          ],
+          [
+            "src/sshpilot/plugins/loader.py",
+            164,
+            "_instantiate"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/plugins/loader.py",
+          167,
+          "logging.getLogger().error"
+        ]
+      },
+      {
+        "index": 4000,
+        "entry": [
+          "registration",
+          "src/sshpilot/sidebar.py",
+          5750,
+          "window.copy_key_button \u00b7 clicked"
+        ],
+        "chain": [
+          [
+            "src/sshpilot/window.py",
+            7020,
+            "MainWindow.on_copy_key_to_server_clicked"
+          ]
+        ],
+        "operation": [
+          "src/sshpilot/window.py",
+          7062,
+          "logging.getLogger().debug"
+        ]
+      }
+    ]
+  },
+  "tvhplayer": {
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "before": "2bc6287a5988b10b73e5e795ae51741290acd1ca6a72b4e0415e124e25178a08",
+    "after": "fb9251b80ca32c8284b3f76d69263f464967a0e00b54f13428c852be3ae8971b",
+    "recovered": 44,
+    "lost": [],
+    "by_reason": {
+      "disconnected caller chain": 21,
+      "no indexed caller or name match": 2,
+      "no unique call owner": 0,
+      "unresolved call name match": 21,
+      "unresolved callback name match": 0
+    },
+    "shortest_trigger": {
+      "framework override": 3,
+      "main guard": 7,
+      "registration": 34
+    },
+    "sample": [
+      {
+        "index": 187,
+        "entry": [
+          "registration",
+          "tvhplayer/tvhplayer.py",
+          5224,
+          "bar.record_local_action \u00b7 triggered"
+        ],
+        "chain": [
+          [
+            "tvhplayer/tvhplayer.py",
+            8888,
+            "TVHeadendClient.start_local_recording"
+          ],
+          [
+            "tvhplayer/tvhplayer.py",
+            2275,
+            "ensure_recording_dir"
+          ],
+          [
+            "tvhplayer/tvhplayer.py",
+            2280,
+            "recording_dir_error"
+          ],
+          [
+            "tvhplayer/core/recording_folder.py",
+            10,
+            "validate_recording_folder"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/core/recording_folder.py",
+          20,
+          "os.makedirs"
+        ]
+      },
+      {
+        "index": 306,
+        "entry": [
+          "registration",
+          "tvhplayer/tvhplayer.py",
+          10381,
+          "task \u00b7 done"
+        ],
+        "chain": [
+          [
+            "tvhplayer/tvhplayer.py",
+            10386,
+            "TVHeadendClient._account_answered"
+          ],
+          [
+            "tvhplayer/tvhplayer.py",
+            10560,
+            "TVHeadendClient.store_playlist_source"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/tvhplayer.py",
+          10591,
+          "self.save_config"
+        ]
+      },
+      {
+        "index": 165,
+        "entry": [
+          "registration",
+          "tvhplayer/tvhplayer.py",
+          4700,
+          "QTimer.singleShot \u00b7 scheduled"
+        ],
+        "chain": [
+          [
+            "tvhplayer/tvhplayer.py",
+            9573,
+            "TVHeadendClient._read_picons"
+          ],
+          [
+            "tvhplayer/tvhplayer.py",
+            9577,
+            "TVHeadendClient._start_picon_job"
+          ],
+          [
+            "tvhplayer/core/picons.py",
+            43,
+            "default_picon_dir"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/core/picons.py",
+          47,
+          "os.environ.get"
+        ]
+      },
+      {
+        "index": 39,
+        "entry": [
+          "registration",
+          "tvhplayer/wslc_builtin_supervisor.py",
+          358,
+          "threading.Thread \u00b7 thread"
+        ],
+        "chain": [
+          [
+            "tvhplayer/wslc_builtin_supervisor.py",
+            385,
+            "WslcBuiltinSupervisor._run"
+          ],
+          [
+            "tvhplayer/core/builtin_server.py",
+            142,
+            "ensure_superuser"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/core/builtin_server.py",
+          150,
+          "os.chmod"
+        ]
+      },
+      {
+        "index": 172,
+        "entry": [
+          "registration",
+          "tvhplayer/tvhplayer.py",
+          4032,
+          "threading.Thread \u00b7 thread"
+        ],
+        "chain": [
+          [
+            "tvhplayer/tvhplayer.py",
+            4043,
+            "PiconJob._run"
+          ],
+          [
+            "tvhplayer/core/picons.py",
+            118,
+            "download_pack"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/core/picons.py",
+          142,
+          "pathlib.Path().open"
+        ]
+      },
+      {
+        "index": 41,
+        "entry": [
+          "registration",
+          "tvhplayer/wslc_builtin_supervisor.py",
+          358,
+          "threading.Thread \u00b7 thread"
+        ],
+        "chain": [
+          [
+            "tvhplayer/wslc_builtin_supervisor.py",
+            385,
+            "WslcBuiltinSupervisor._run"
+          ],
+          [
+            "tvhplayer/core/builtin_server.py",
+            142,
+            "ensure_superuser"
+          ]
+        ],
+        "operation": [
+          "tvhplayer/core/builtin_server.py",
+          159,
+          "os.open"
+        ]
+      }
+    ]
+  },
+  "flickterm": {
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "before": "74b8afcf2ad1caa624218b97e12e139a7581611fade519f1737d9623e446460c",
+    "after": "c8bf1802f92df448e15bf90d20207734a849af892ab4bc0b3e5ece157f6b069f",
+    "recovered": 86,
+    "lost": [],
+    "by_reason": {
+      "disconnected caller chain": 49,
+      "no indexed caller or name match": 37,
+      "unresolved call name match": 0
+    },
+    "shortest_trigger": {
+      "GAction registration": 40,
+      "GObject initialization": 5,
+      "registration": 41
+    },
+    "sample": [
+      {
+        "index": 88,
+        "entry": [
+          "GAction registration",
+          "src/flick-application.c",
+          823,
+          "diagnostics_activated"
+        ],
+        "chain": [
+          [
+            "src/flick-application.c",
+            517,
+            "diagnostics_activated"
+          ],
+          [
+            "src/flick-diagnostics-report.c",
+            462,
+            "flick_diagnostics_present"
+          ],
+          [
+            "src/flick-diagnostics-report.c",
+            320,
+            "flick_diagnostics_report"
+          ],
+          [
+            "src/flick-diagnostics-report.c",
+            284,
+            "add_mac_crash"
+          ]
+        ],
+        "operation": [
+          "src/flick-diagnostics-report.c",
+          293,
+          "g_dir_read_name"
+        ]
+      },
+      {
+        "index": 458,
+        "entry": [
+          "registration",
+          "src/flick-window.c",
+          2100,
+          "settings \u00b7 changed::key"
+        ],
+        "chain": [
+          [
+            "src/flick-window.c",
+            2067,
+            "fill_profiles_menu"
+          ]
+        ],
+        "operation": [
+          "src/flick-window.c",
+          2071,
+          "flick_profiles_load"
+        ]
+      },
+      {
+        "index": 416,
+        "entry": [
+          "registration",
+          "src/flick-theme-preview.c",
+          203,
+          "settings \u00b7 changed::key"
+        ],
+        "chain": [
+          [
+            "src/flick-theme-preview.c",
+            154,
+            "on_theme_changed"
+          ],
+          [
+            "src/flick-theme-preview.c",
+            144,
+            "reload"
+          ]
+        ],
+        "operation": [
+          "src/flick-theme-preview.c",
+          147,
+          "g_settings_get_string"
+        ]
+      },
+      {
+        "index": 412,
+        "entry": [
+          "registration",
+          "src/flick-split-drag.c",
+          136,
+          "source \u00b7 drag-begin"
+        ],
+        "chain": [
+          [
+            "src/flick-split-drag.c",
+            62,
+            "on_drag_begin"
+          ]
+        ],
+        "operation": [
+          "src/flick-split-drag.c",
+          75,
+          "g_debug"
+        ]
+      },
+      {
+        "index": 423,
+        "entry": [
+          "GAction registration",
+          "src/flick-application.c",
+          825,
+          "preferences_activated"
+        ],
+        "chain": [
+          [
+            "src/flick-application.c",
+            782,
+            "preferences_activated"
+          ],
+          [
+            "src/flick-preferences.c",
+            406,
+            "flick_preferences_new"
+          ],
+          [
+            "src/flick-preferences-profiles.c",
+            253,
+            "flick_preferences_profiles_page"
+          ],
+          [
+            "src/flick-theme.c",
+            165,
+            "flick_theme_list"
+          ]
+        ],
+        "operation": [
+          "src/flick-theme.c",
+          175,
+          "g_dir_read_name"
+        ]
+      },
+      {
+        "index": 453,
+        "entry": [
+          "GAction registration",
+          "src/flick-window.c",
+          1982,
+          "paste_activated"
+        ],
+        "chain": [
+          [
+            "src/flick-window.c",
+            1586,
+            "paste_activated"
+          ]
+        ],
+        "operation": [
+          "src/flick-window.c",
+          1590,
+          "gtk_ghostty_terminal_paste_clipboard"
+        ]
+      }
+    ]
+  }
+}

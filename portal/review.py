@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import review_artifacts, review_graph, review_scan
 from .core import DATA, OID, encode, read, require
 
-SCHEMA = 'software-evidence/review/4'
+SCHEMA = 'software-evidence/review/5'
 SHELLS = {
     'os.system',
     'os.popen',

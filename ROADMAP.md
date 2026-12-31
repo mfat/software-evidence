@@ -23,6 +23,12 @@ The checked phases describe the bounded implementations in [the discovery guide]
 
 - [x] 9. Implement the nine [bounded resolution priorities](PHASE9.md) and measure the same three releases.
 
+- [x] 10. [Classify attribution gaps and recover disconnected paths](PHASE10.md) on the same releases.
+
+#### Review/5 evidence
+
+Base [c0ff24b](https://github.com/mfat/software-evidence/tree/c0ff24be4b27f81936f7bc5816e1bed1f7c2b86b). Generator SHA-256 `08c0a22baff6cac319127345706c52023a1637d2d2f2d7d4aa157645a323e567`. Manifest `eeebd97e2e937b22b80c47383fb00ff82b9538423f4fe8ebcab80414ba777587`. All 628 tests, three Git replays, the 19-file privacy screen and 12 offline Chromium checks passed. The [comparison](evidence/phase10-comparison.json) shows 492 additional operations with triggers, zero losses and [3,302 remaining gaps](evidence/gaps-v5.json). Correct local links rose from 17 to 26 across 34 registrations. The 24 fixed call decisions held. Next check deferred callbacks, interface injection and ambiguous ownership against independent data. Hosted rehearsal 5C remains open.
+
 #### Review/4 evidence
 
 Base [edd705b](https://github.com/mfat/software-evidence/tree/edd705b2168f29a4aacfefe319d854c5d029c648). Generator SHA-256 `e177b360974da90ac3871a7764d38cdb6b9390f71df1a8fd27b6bda8548d6000`. Manifest `a04a08ef6170a589ddd2bc9dc1d5eeccf21ff8494056f305d4db63b2b86c164d`. All 622 tests, three source replays, the 19-file privacy screen and 12 offline Chromium checks passed. [Attribution](evidence/discovery-v4.json) grew from 1,090 to 1,985 of 5,779 operations. Correct callback targets grew from 14 to 17 of 34 on the [existing sample](evidence/control-sample-v4.json). The [separate call-site benchmark](PHASE9.md#accuracy-checks) improved from 11 to 24 correct decisions out of 24. General accuracy and runtime behavior remain unverified. Next measure dynamic receivers and Clang-only sites on independent examples. Keep 5C open.
