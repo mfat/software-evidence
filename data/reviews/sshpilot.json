@@ -2,6 +2,9 @@
   "repo": "mfat/sshpilot",
   "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
   "goal": "Connect to SSH hosts using OpenSSH configuration, transfer files over SFTP and manage remote services from a desktop app.",
+  "ipc": [
+    ["src/sshpilot/api/daemon_client.py", "DaemonClient.start_transfer_batch", 2064, "src/sshpilot/daemon/dispatch.py", 919, "RequestDispatcher._handle_start_transfer_batch", "transfers.batch.start"]
+  ],
   "features": [
     {
       "title": "SFTP upload button · one local file",

@@ -160,6 +160,10 @@ Extend review_page.py, review.js, review.css and [tools/check_review.py](https:/
 
 **Exit check** A value overwritten before use, one forwarded unchanged and one passed through an unknown transformation produce distinct results. A failed test with full line hits remains failed. A partial scan with zero results offers no assurance of absence.
 
+### Phase 9 · Resolve calls and measure attribution
+
+Follow [the nine priorities and validation procedure](PHASE9.md). Compare unchanged tagged operations before and after, inspect a reproducible sample of new links, and score exact call decisions separately from registrations. Keep source-only discovery portable. Use optional compiler evidence to quantify agreement and missing sites. Preserve unresolved boundaries and disclose all changes to reference labels.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

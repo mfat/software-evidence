@@ -73,6 +73,8 @@
     }
     parent.append(list);
   }
+  const externals=new Set(data.external.map(([i,j])=>i+"."+j));
+  const evidence=new Map(data.edges.map(([i,j,rule])=>[i+"."+j,rule]));
   function showFunction(i, fromControl) {
     const fn = functions[i], matches = refs(fn);
     detail.append(make("h3", fn.name), source(fn.path,fn.line));
@@ -104,10 +106,11 @@
     }
     detail.append(make("h3","Which calls appear in this function?"));
     detail.append(make("p","Listed by source line. Conditions, loops and nested expressions affect execution order. Links suggest local definitions or direct imports. Unresolved calls need manual inspection."));
-    const ordered = [...fn.calls].sort((a,b) => a[0]-b[0]);
+    const ordered = fn.calls.map((row,j)=>[...row,j]).sort((a,b) => a[0]-b[0]);
     if (!ordered.length) detail.append(make("p","No indexed calls in this body."));
-    listRows(detail, ordered, (li,[line,name,to]) => {
-      li.append(to === null ? make("code", name+" · unresolved") : link(name+" →","#fn-"+to),
+    listRows(detail, ordered, (li,[line,name,to,j]) => {
+      const key=i+"."+j, rule=evidence.get(key);
+      li.append(to === null ? make("code", name+(externals.has(key)?" · probable library":" · unresolved")) : link(name+(rule?" · "+rule:"")+" →","#fn-"+to),
                 " · ",source(fn.path,line));
     });
   }

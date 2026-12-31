@@ -1,6 +1,6 @@
 # Review a release
 
-See [review/3 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/3.
+See [review/4 discovery and reproduction](DISCOVERY.md) for action paths, reverse lookups, components, supplied jobs and the instrumented upload trial. Use review/2 instructions below for historical reports. The event reference format remains available in review/4.
 
 Start with a concrete question. Open the repository directory and choose **Review features and tests**. Search for a control, method or file. No account or model is needed. The downloaded pages work offline. Links to GitHub need a network connection.
 
@@ -119,7 +119,7 @@ Call spans parallel the call list, and event spans are on individual records. Ea
 
 ## Registration benchmark v1
 
-Run `python3 -m tools.benchmark_controls .. > sample.json` with sibling Git clones named sshpilot, tvhplayer and flickterm containing the pinned objects. Compare the original generator using `diff -u evidence/control-sample-v1.json sample.json`. For review/3 use `evidence/control-sample-v3.json`. [The sample](tools/benchmark_controls.py) fixes the development and held-out files and the expected local handler names. It includes every explicit registration site in those six files, even lifecycle and settings signals outside the current vocabulary. Each sampled site occupies a distinct starting line. Repeated runtime instances count once. Synthetic tests separately check shared-line registrations.
+Run `python3 -m tools.benchmark_controls .. > sample.json` with sibling Git clones named sshpilot, tvhplayer and flickterm containing the pinned objects. Compare the original generator using `diff -u evidence/control-sample-v1.json sample.json`. For review/4 use [the current results](PHASE9.md). For review/3 use `evidence/control-sample-v3.json`. [The sample](tools/benchmark_controls.py) fixes the development and held-out files and the expected local handler names. It includes every explicit registration site in those six files, even lifecycle and settings signals outside the current vocabulary. Each sampled site occupies a distinct starting line. Repeated runtime instances count once. Synthetic tests separately check shared-line registrations.
 
 | Framework | Split | Expected | Correct local link | Unresolved | Missed | Wrong links | Extra |
 |---|---|---:|---:|---:|---:|---:|---:|

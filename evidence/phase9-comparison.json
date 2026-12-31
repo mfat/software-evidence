@@ -1,0 +1,196 @@
+{
+  "sshpilot": {
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "gained": 717,
+    "lost": 0,
+    "additional_links": 2111,
+    "external_candidates": 12249,
+    "unsupported": [
+      "src/sshpilot/file_manager/sftp_protocol.py"
+    ],
+    "inspect": [
+      [
+        "src/sshpilot/daemon/server.py",
+        783,
+        "ForwardRuntime",
+        "src/sshpilot/daemon/forward_runtime.py",
+        "ForwardRuntime.__init__",
+        411,
+        "constructor"
+      ],
+      [
+        "src/sshpilot/sidebar.py",
+        5255,
+        "menu.add_item",
+        "src/sshpilot/context_menu.py",
+        "IconContextMenu.add_item",
+        24,
+        "instance"
+      ],
+      [
+        "src/sshpilot/plugins/builtin/docker_manager/page.py",
+        1402,
+        "DockerClient",
+        "src/sshpilot/plugins/builtin/docker_manager/client.py",
+        "DockerClient.__init__",
+        169,
+        "constructor"
+      ],
+      [
+        "src/sshpilot/core/connections/workspace_split.py",
+        347,
+        "_Classifier",
+        "src/sshpilot/core/connections/workspace_split.py",
+        "_Classifier.__init__",
+        120,
+        "constructor"
+      ],
+      [
+        "src/sshpilot/daemon/ssh_launch.py",
+        569,
+        "PreparedLaunch",
+        "src/sshpilot/daemon/ssh_launch.py",
+        "PreparedLaunch.__init__",
+        438,
+        "constructor"
+      ],
+      [
+        "src/sshpilot/window.py",
+        5135,
+        "row.apply_hide_hosts",
+        "src/sshpilot/sidebar.py",
+        "ConnectionRow.apply_hide_hosts",
+        2808,
+        "instance"
+      ]
+    ]
+  },
+  "flickterm": {
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "gained": 136,
+    "lost": 0,
+    "additional_links": 246,
+    "external_candidates": 3,
+    "unsupported": [],
+    "inspect": [
+      [
+        "src/flick-pane-menu.c",
+        71,
+        "flick_pane_is_elsewhere",
+        "src/flick-pane.c",
+        "flick_pane_is_elsewhere",
+        1322,
+        "C header"
+      ],
+      [
+        "src/flick-window.c",
+        199,
+        "flick_plugin_host_get_busy",
+        "src/flick-plugin-host.c",
+        "flick_plugin_host_get_busy",
+        250,
+        "C header"
+      ],
+      [
+        "src/flick-preferences.c",
+        416,
+        "flick_preferences_add_page",
+        "src/flick-preferences-sidebar.c",
+        "flick_preferences_add_page",
+        440,
+        "C header"
+      ],
+      [
+        "src/flick-program.c",
+        347,
+        "flick_plugin_host_enter",
+        "src/flick-plugin-host.c",
+        "flick_plugin_host_enter",
+        126,
+        "C header"
+      ],
+      [
+        "src/flick-pane-menu.c",
+        85,
+        "flick_link_judge",
+        "src/flick-link.c",
+        "flick_link_judge",
+        259,
+        "C header"
+      ],
+      [
+        "src/flick-preferences-plugins.c",
+        434,
+        "flick_plugin_catalog_load_async",
+        "src/flick-plugin-catalog.c",
+        "flick_plugin_catalog_load_async",
+        155,
+        "C header"
+      ]
+    ]
+  },
+  "tvhplayer": {
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "gained": 42,
+    "lost": 0,
+    "additional_links": 765,
+    "external_candidates": 2355,
+    "unsupported": [],
+    "inspect": [
+      [
+        "tvhplayer/tvhplayer.py",
+        5889,
+        "self.channel_model.logo_reference_at",
+        "tvhplayer/channel_view.py",
+        "ChannelTableModel.logo_reference_at",
+        479,
+        "attribute"
+      ],
+      [
+        "tvhplayer/settings_dialog.py",
+        268,
+        "SettingRow",
+        "tvhplayer/settings_widgets.py",
+        "SettingRow.__init__",
+        251,
+        "constructor"
+      ],
+      [
+        "tvhplayer/tvhplayer.py",
+        6548,
+        "ServerCall",
+        "tvhplayer/tvhplayer.py",
+        "ServerCall.__init__",
+        4140,
+        "constructor"
+      ],
+      [
+        "tvhplayer/tvhplayer.py",
+        4225,
+        "ChannelEditor",
+        "tvhplayer/core/channel_edit.py",
+        "ChannelEditor.__init__",
+        75,
+        "constructor"
+      ],
+      [
+        "tvhplayer/tvhplayer.py",
+        608,
+        "self._update_controls",
+        "tvhplayer/tvhplayer.py",
+        "DVRStatusDialog._update_controls",
+        579,
+        "inherited"
+      ],
+      [
+        "tvhplayer/tvhplayer.py",
+        10780,
+        "self.current_server",
+        "tvhplayer/tvhplayer.py",
+        "TVHeadendClient.current_server",
+        5479,
+        "inherited"
+      ]
+    ]
+  }
+}

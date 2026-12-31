@@ -25,6 +25,19 @@ def navigation(index, source):
             'External calls, dynamic receivers and service boundaries can hide additional effects.</p>'
         ),
     ]
+    meta = index['facts']['semantic']
+    out.append(
+        f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
+    )
+    for caller, site, receiver, line in meta['ipc']:
+        f, g = functions[caller], functions[receiver]
+        out.append(
+            '<p>Declared IPC · '
+            + source(f['path'], f['calls'][site][0])
+            + ' → '
+            + source(g['path'], line, g['name'])
+            + ' · delivery unverified. Traversal stops here.</p>'
+        )
     buckets = defaultdict(list)
     for i, (kind, path, line, label, target) in enumerate(entries):
         result = graph['forward'][i]

@@ -8,7 +8,7 @@ With scripting enabled, open a control in the search results, choose a candidate
 
 ## Reading the graph
 
-The review/3 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+The review/4 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|
@@ -21,13 +21,13 @@ The review/3 index reuses release files, functions, events, test references, rev
 | review.graph.effects | Operation ID, path, line, symbol, category, owner, call ordinal and optional first-argument hint. Original inventory rows come first. Additional patterns have separate IDs. |
 | review.graph.forward | One shortest witness per reachable operation, unresolved caller indices and truncation per trigger. Each hit pairs an operation index with a sequence of definition indices. |
 | review.graph.reverse | Trigger indices for each effect, built from exactly the same witnesses. Reasons distinguish unknown owner, limit and no supported path. |
-| review.graph.gaps | Unresolved call ordinals by definition. Inspect the complete list even if one route is known. |
+| review.graph.gaps | Unresolved call ordinals by definition, excluding probable library calls listed under review.facts.semantic.external. Inspect the complete list even if one route is known. |
 | review.graph.cycles | Strongly connected call groups, including self-calls. Traversal visits a node once per trigger. |
 | review.graph.components | Directory groups including skipped files, dependencies between groups, callers shared by at least five definitions, triggers and effects. |
 | review.graph.suggestions | Optional file pairs with inferred filename labels. One point for an import and two for a call in each direction, counted once per relationship. Only reciprocal strongest neighbors without ties qualify. |
 | review.graph.transitions | Pairwise comparison for authored steps. This cannot prove ordering, dispatch, or that a route actually ran. |
 
-Python discovery covers selected GTK/Qt signals, direct timers and thread targets, main guards, explicitly named public function exports, route and command decorators, and supported pyproject scripts and plugins. The resolver handles conservative direct and relative imports, module aliases and simple same-file constructors. C support includes main, selected GLib registrations and local token matches. C macros, build flags, function pointers and cross-unit linkage are outside this model. Public functions without a supported registration remain searchable. The scanner never imports the target to resolve dynamic behavior.
+Python discovery covers selected GTK/Qt signals, direct timers and thread targets, main guards, explicitly named public function exports, route and command decorators, and supported pyproject scripts and plugins. The resolver handles conservative direct and relative imports, module aliases and simple same-file constructors. C support includes main, selected GLib registrations and local token matches. See [Phase 9](PHASE9.md) for cross-file constructor and method lookup, shared C headers, optional Clang analysis, callback forwarding and the limits of each rule. Arbitrary macros, build flags and indirect calls remain outside the portable model. Public functions without a supported registration remain searchable. The scanner never imports the target to resolve dynamic behavior.
 
 The traversal defaults are 16 call edges, 1,024 visited definitions per trigger and 50,000 total witnesses. Recursion does not generate infinite routes. A witness is a possible syntactic connection. Mutually exclusive branches, dead code, late binding and unrelated lookalike methods can all affect results. Unresolved dispatch stops the path, including IPC without an explicit binding. Multiple candidate callers remain available through the call records. File grouping cannot create edges.
 
@@ -40,12 +40,13 @@ Use sibling clones containing the three registered commits and the matching tags
 ```bash
 python3 -m unittest discover
 python3 -m tools.benchmark_controls .. > sample.json
-diff -u evidence/control-sample-v3.json sample.json
+diff -u evidence/control-sample-v4.json sample.json
 args=(--paths data/paths --artifacts evidence/upload-verified
       --git sshpilot=../sshpilot --git flickterm=../flickterm --git tvhplayer=../tvhplayer)
 python3 -m portal projects build "${args[@]}" --out preview
 python3 -m portal projects check "${args[@]}" --site preview --replay
 python3 -m tools.check_reader_privacy --site preview
+python3 -m tools.check_discovery preview
 python3 -m tools.check_review --site preview
 ```
 
@@ -83,7 +84,7 @@ The disconnected control intentionally fails the upload assertion. This verifies
 
 All 5,779 candidate operations are accounted for. Only 1,090 have a supported trigger path. The other 4,689 require investigation. No traversal hit its configured limits. This gap includes many unmodeled relationships. These are counts of syntactic possibilities, not test coverage or observed runtime operations.
 
-The [updated six-file benchmark](evidence/control-sample-v3.json) found 19 of the 34 original registrations, compared with 14 in [the baseline](evidence/control-sample-v1.json). Fourteen now point to the expected local definition, five remain unresolved and fifteen were missed. The sole extra result is [a real Qt timer](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/about_dialog.py#L182), outside the original signal census. No wrong local links were found in this small sample. It cannot establish precision on other projects. The sample has been inspected during development and future accuracy estimates need an independent set.
+The [updated six-file benchmark](evidence/control-sample-v4.json) found 19 of the 34 original registrations, compared with 14 in [the baseline](evidence/control-sample-v1.json). Fourteen now point to the expected local definition, five remain unresolved and fifteen were missed. The sole extra result is [a real Qt timer](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/about_dialog.py#L182), outside the original signal census. No wrong local links were found in this small sample. It cannot establish precision on other projects. The sample has been inspected during development and future accuracy estimates need an independent set.
 
 The directory view covers every selected file, even when it provides little separation. For example, TVHplayer has only two directory groups. Its one inferred pair connects [the HTTP backend](https://github.com/mfat/tvhplayer/blob/5818ee75733b5bfac6067703a5ca33d0771932ba/tvhplayer/core/http_backend.py#L12) with the backend abstraction. SSH Pilot has 51 directory groups and 15 inferred pairs, but the pair list misses the relationship between [credential management and the credential model](https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/src/sshpilot/credential_manager.py#L36). Flickterm has three groups and no suggested pair. Keep the suggestions optional. There is no evidence yet of a general reviewer productivity improvement.
 

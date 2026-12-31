@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import review_artifacts, review_graph, review_scan
 from .core import DATA, OID, encode, read, require
 
-SCHEMA = 'software-evidence/review/3'
+SCHEMA = 'software-evidence/review/4'
 SHELLS = {
     'os.system',
     'os.popen',
@@ -53,7 +53,8 @@ def _text(value):
 
 def _profile(spec, p):
     require(
-        spec.keys() == {'repo', 'commit', 'goal', 'features', 'decisions'}
+        type(spec.get('ipc', [])) is list
+        and spec.keys() - {'ipc'} == {'repo', 'commit', 'goal', 'features', 'decisions'}
         and _text(spec['goal'])
         and spec['repo'] == p['repo']
         and spec['commit'] == p['commit']
@@ -177,7 +178,7 @@ def _derive(report, index, profile):
 
 
 def collect(root, report, profile, directory=None):
-    index = review_scan.scan(root, report)
+    index = review_scan.scan(root, report, profile.get('ipc', []))
     artifacts = review_artifacts.load(directory, report, profile, index['lengths'])
     return dict(
         schema=SCHEMA,
@@ -235,15 +236,7 @@ def validate(report, index):
 
     def target(i, path):
         return i is None or (
-            valid(i, functions)
-            and (
-                functions[i]['path'] == path
-                or (
-                    path.endswith('.py')
-                    and functions[i]['path'].endswith('.py')
-                    and '.' not in functions[i]['name']
-                )
-            )
+            valid(i, functions) and functions[i]['path'].endswith('.py') == path.endswith('.py')
         )
 
     def span_ok(path, line, span):

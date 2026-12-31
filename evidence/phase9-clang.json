@@ -1,0 +1,230 @@
+{
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+  "errors": {
+    "plugin-api/flickterm-plugin.c": 0,
+    "src/flick-appearance.c": 1,
+    "src/flick-application.c": 1,
+    "src/flick-autostart.c": 1,
+    "src/flick-bundle.c": 5,
+    "src/flick-diagnostics-report.c": 1,
+    "src/flick-diagnostics.c": 0,
+    "src/flick-dropdown.c": 16,
+    "src/flick-fonts.c": 0,
+    "src/flick-guest.c": 16,
+    "src/flick-host.c": 1,
+    "src/flick-hotkey.c": 1,
+    "src/flick-instance.c": 0,
+    "src/flick-link.c": 0,
+    "src/flick-palette.c": 1,
+    "src/flick-pane-menu.c": 1,
+    "src/flick-pane.c": 1,
+    "src/flick-path.c": 0,
+    "src/flick-plugin-catalog.c": 0,
+    "src/flick-plugin-host.c": 1,
+    "src/flick-plugins-guard.c": 0,
+    "src/flick-plugins.c": 1,
+    "src/flick-preferences-plugins.c": 1,
+    "src/flick-preferences-profiles.c": 0,
+    "src/flick-preferences-shortcuts.c": 0,
+    "src/flick-preferences-sidebar.c": 0,
+    "src/flick-preferences.c": 1,
+    "src/flick-process.c": 1,
+    "src/flick-profile.c": 0,
+    "src/flick-program.c": 1,
+    "src/flick-resources.c": 0,
+    "src/flick-shell-integration.c": 0,
+    "src/flick-shortcuts-table.c": 0,
+    "src/flick-shortcuts.c": 0,
+    "src/flick-slide.c": 1,
+    "src/flick-split-drag.c": 1,
+    "src/flick-tab.c": 1,
+    "src/flick-theme-preview.c": 0,
+    "src/flick-theme.c": 0,
+    "src/flick-window.c": 1,
+    "src/flickterm-askpass.c": 1,
+    "src/main.c": 0
+  },
+  "clang_calls": 380,
+  "clang_sites": 379,
+  "portable_sites": 246,
+  "same_target": 211,
+  "conflicts": [],
+  "portable_only": [
+    [
+      "src/flick-dropdown.c",
+      297,
+      "flick_window_allow_slide"
+    ],
+    [
+      "src/flick-pane-menu.c",
+      527,
+      "flick_window_get_plugin_menu"
+    ],
+    [
+      "src/flick-pane-menu.c",
+      528,
+      "flick_window_get_plugin_menu"
+    ],
+    [
+      "src/flick-pane.c",
+      172,
+      "flick_path_to_windows"
+    ],
+    [
+      "src/flick-pane.c",
+      190,
+      "flick_path_to_windows"
+    ],
+    [
+      "src/flick-pane.c",
+      660,
+      "flick_appearance_apply_profile"
+    ],
+    [
+      "src/flick-pane.c",
+      660,
+      "flick_appearance_get_default"
+    ],
+    [
+      "src/flick-pane.c",
+      663,
+      "flick_appearance_apply"
+    ],
+    [
+      "src/flick-pane.c",
+      663,
+      "flick_appearance_get_default"
+    ],
+    [
+      "src/flick-pane.c",
+      677,
+      "flick_appearance_get_default"
+    ],
+    [
+      "src/flick-pane.c",
+      958,
+      "flick_appearance_get_default"
+    ],
+    [
+      "src/flick-pane.c",
+      976,
+      "flick_pane_menu_attach"
+    ],
+    [
+      "src/flick-pane.c",
+      1334,
+      "flick_process_foreground"
+    ],
+    [
+      "src/flick-plugin-host.c",
+      101,
+      "flick_program_remove"
+    ],
+    [
+      "src/flick-plugins.c",
+      72,
+      "flick_plugin_host_begin"
+    ],
+    [
+      "src/flick-plugins.c",
+      73,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      75,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      90,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      92,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      93,
+      "flick_plugin_host_end"
+    ],
+    [
+      "src/flick-plugins.c",
+      113,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      129,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      358,
+      "flick_plugin_host_forget"
+    ],
+    [
+      "src/flick-plugins.c",
+      363,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      365,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-plugins.c",
+      632,
+      "flick_bundle_installed_path"
+    ],
+    [
+      "src/flick-plugins.c",
+      636,
+      "flick_bundle_installed_path"
+    ],
+    [
+      "src/flick-plugins.c",
+      639,
+      "flick_bundle_installed_path"
+    ],
+    [
+      "src/flick-program.c",
+      156,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-program.c",
+      158,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-program.c",
+      180,
+      "flick_process_foreground"
+    ],
+    [
+      "src/flick-program.c",
+      347,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-program.c",
+      349,
+      "flick_plugin_host_enter"
+    ],
+    [
+      "src/flick-shortcuts.c",
+      18,
+      "flick_shortcuts_for_macos"
+    ],
+    [
+      "src/flick-window.c",
+      1790,
+      "flick_tab_get_active"
+    ]
+  ],
+  "clang_only": 168
+}

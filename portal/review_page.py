@@ -248,6 +248,8 @@ def render(report, tests=None):
         'decisions': [],
     }
     payload.update(
+        external=index['facts']['semantic']['external'],
+        edges=index['facts']['semantic']['edges'],
         candidates=[row['hits'] for row in index['graph']['forward'][: len(index['events'])]],
         endpoints=[[r[2], r[3]] for r in index['graph']['effects']],
         base=base,

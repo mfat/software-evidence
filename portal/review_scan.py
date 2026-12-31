@@ -11,6 +11,24 @@ from .core import encode, sha
 
 EVENTS = {
     'clicked',
+    'shutdown',
+    'startup',
+    'close-request',
+    'destroy',
+    'window-added',
+    'window-removed',
+    'selection-changed',
+    'notify::selected',
+    'key-pressed',
+    'drop',
+    'textChanged',
+    'currentIndexChanged',
+    'returnPressed',
+    'itemClicked',
+    'doubleClicked',
+    'stateChanged',
+    'valueChanged',
+    'editingFinished',
     'activate',
     'activated',
     'triggered',
@@ -557,7 +575,7 @@ def _link(functions, events, start, unit, exports=None):
         )
 
 
-def scan(root, report):
+def scan(root, report, contracts=()):
     release = report['release']
     selected = {f['path'] for f in release['files'] if not f['skip'] and not _extra(f['path'])}
     functions, events, tests, manifests, skipped, markers = [], [], [], [], [], []
@@ -605,6 +623,9 @@ def scan(root, report):
                 1 + len(unit.lines[line - 1].encode()[: span[0]].decode()) if span else None
                 for (line, _, _), span in zip(fn['calls'], fn['spans'])
             ]
+    from .review_semantics import enrich
+
+    enrich(units, functions, events, facts, report['project'].get('roots', []), contracts)
     del units
     for event in events:
         event['id'] = event_id(release['commit'], event)

@@ -7,7 +7,7 @@ from .core import encode, require, sha
 from .review_components import suggest
 from .review_flows import cycles, routes, walk
 
-SETTINGS = {'adapter': 'source-v1', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v2', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):
@@ -26,14 +26,43 @@ def build(report, index, profile, authored):
         )
     )
     require(
-        set(facts) == {'entries', 'classes', 'values', 'guards', 'extra', 'imports', 'control'}
+        set(facts)
+        == {'entries', 'classes', 'values', 'guards', 'extra', 'imports', 'control', 'semantic'}
         and all(
             type(rows) is list and all(row and row[0] in scope for row in rows)
             for key, rows in facts.items()
-            if key != 'entries'
+            if key not in ('entries', 'semantic')
         ),
         'Unexpected graph facts',
     )
+    meta = facts['semantic']
+
+    def site(i, j):
+        return type(i) is int and 0 <= i < len(fn) and type(j) is int and 0 <= j < len(fn[i]['calls'])
+
+    require(
+        all(
+            site(i, j)
+            and fn[i]['calls'][j][2] is not None
+            and rule in {'super', 'inherited', 'instance', 'attribute', 'constructor', 'C header'}
+            for i, j, rule in meta['edges']
+        )
+        and all(site(i, j) and fn[i]['calls'][j][2] is None for i, j in meta['external']),
+        'Invalid semantic site',
+    )
+    for row, spec in zip(meta['ipc'], profile.get('ipc', [])):
+        i, j, k, line = row
+        require(
+            site(i, j)
+            and type(k) is int
+            and 0 <= k < len(fn)
+            and [fn[i]['path'], fn[i]['name'], fn[i]['calls'][j][0], fn[k]['path'], line, fn[k]['name']]
+            == spec[:6],
+            'Invalid IPC site',
+        )
+    external = {tuple(site) for site in meta['external']}
+    ipc = {(a, b) for a, j, b, line in meta['ipc']}
+    require(len(meta['ipc']) == len(profile.get('ipc', [])), 'Missing IPC contract')
     ids, adjacency, gaps = [], defaultdict(set), defaultdict(list)
     positions, byte_positions = defaultdict(list), defaultdict(list)
     entries = [
@@ -71,7 +100,8 @@ def build(report, index, profile, authored):
                 positions[path, line, col].append([i, j])
                 byte_positions[path, line, span[0]].append([i, j])
             if to is None:
-                gaps[i].append(j)
+                if (i, j) not in external:
+                    gaps[i].append(j)
             else:
                 adjacency[i].add(to)
     for _, path, line, _, target in entries:
@@ -152,6 +182,9 @@ def build(report, index, profile, authored):
             )
             if anchor and bindings.get(anchor) == b:
                 steps.append('candidate callback binding')
+                continue
+            if (a, b) in ipc:
+                steps.append('declared IPC contract, delivery unknown')
                 continue
             paths, partial = walk(a, adjacency, SETTINGS['depth'], SETTINGS['nodes'])
             steps.append(

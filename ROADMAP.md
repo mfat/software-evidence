@@ -21,6 +21,12 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 7. Group files structurally and compare optional dependency pairs. Keep the structural view primary.
 - [x] 8. Add bounded local Python argument analysis and control regions, additional Python and C operation patterns, dependency names, job status records, suppression counts and component evidence. General slicing and additional platform tracers remain outside this scope.
 
+- [x] 9. Implement the nine [bounded resolution priorities](PHASE9.md) and measure the same three releases.
+
+#### Review/4 evidence
+
+Base [edd705b](https://github.com/mfat/software-evidence/tree/edd705b2168f29a4aacfefe319d854c5d029c648). Generator SHA-256 `e177b360974da90ac3871a7764d38cdb6b9390f71df1a8fd27b6bda8548d6000`. Manifest `a04a08ef6170a589ddd2bc9dc1d5eeccf21ff8494056f305d4db63b2b86c164d`. All 622 tests, three source replays, the 19-file privacy screen and 12 offline Chromium checks passed. [Attribution](evidence/discovery-v4.json) grew from 1,090 to 1,985 of 5,779 operations. Correct callback targets grew from 14 to 17 of 34 on the [existing sample](evidence/control-sample-v4.json). The [separate call-site benchmark](PHASE9.md#accuracy-checks) improved from 11 to 24 correct decisions out of 24. General accuracy and runtime behavior remain unverified. Next measure dynamic receivers and Clang-only sites on independent examples. Keep 5C open.
+
 #### Review/3 evidence
 
 Base [36f9433](https://github.com/mfat/software-evidence/tree/36f9433fb6fc259676c188e8dfaf03fd0314b780). Tested generator SHA-256 `fd40679f8c901becb39ffde8af90e368e05ca70e8a0ecfa4e3ee7e39c070fab3`. [Replay commands and limitations](DISCOVERY.md#repeat-the-checks) · [measurements](evidence/discovery-v3.json) · [acceptance tests](tests/test_discovery.py).
