@@ -1,0 +1,52 @@
+{
+  "repo": "mfat/tvhplayer",
+  "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+  "goal": "Watch and record television, browse the programme guide and connect to local or remote TV sources.",
+  "features": [
+    {
+      "title": "Watch from the programme guide",
+      "criteria": [
+        "Watch the selected channel. With no channel selected, send no playback request."
+      ],
+      "steps": [
+        ["tvhplayer/guide_view.py", "GuideWindow.__init__", 1058, "The Watch button reads the selection when clicked."],
+        ["tvhplayer/guide_view.py", "GuideWindow._watch", 1481, "A selected channel goes to the host player. The player determines whether playback succeeds."]
+      ]
+    },
+    {
+      "title": "Record from the programme guide",
+      "criteria": [
+        "Schedule a future event once. Check cancellation, stopping an active recording and a rejected server request."
+      ],
+      "steps": [
+        ["tvhplayer/guide_view.py", "GuideWindow.__init__", 1060, "The Record button passes the selected channel and event."],
+        ["tvhplayer/guide_view.py", "GuideWindow.toggle_recording", 1528, "Based on the current state, request creation, cancellation or stopping."],
+        ["tvhplayer/guide_view.py", "GuideWindow._change_recording", 1564, "Dispatch to the host with a completion callback."],
+        ["tvhplayer/guide_view.py", "GuideWindow._change_recording.done", 1550, "Handle errors before updating the programme state."]
+      ]
+    },
+    {
+      "title": "Built-in server readiness",
+      "criteria": [
+        "Return true on a successful connection and false when the local service refuses the connection."
+      ],
+      "steps": [
+        ["tvhplayer/core/builtin_server.py", "htsp_ready", 52, "Try the supplied connector or a loopback socket with a timeout."]
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Delegate channel playback to the host",
+      "scope": "tvhplayer/guide_view.py",
+      "mode": "require",
+      "symbol": "self.host.play_channel_by_data"
+    },
+    {
+      "title": "Keep shell execution out of the guide",
+      "scope": "tvhplayer/guide_view.py",
+      "mode": "forbid",
+      "symbol": "os.system"
+    }
+  ]
+}

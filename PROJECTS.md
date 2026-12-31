@@ -8,6 +8,8 @@ To run selected Python release functions, follow [the optional behavior test gui
 
 To follow a single Python value between files, use [projects trace](PYTHON-PATHS.md) or [publish a path for readers and agents](#follow-a-value-across-files). This optional source check works from a local Git clone and a full commit ID. It does not change an existing inventory or run application code.
 
+The [release review guide](REVIEW.md) covers the searchable review page, editable project profiles, test evidence, risk areas, design checks and duplicates. Use the same trusted inputs for the build and site check.
+
 ## Try one public repository
 
 Replace OWNER/REPO with the GitHub name. Use an empty registry for an independent publication. The first command creates one configuration and a preview of that repository. The second checks the preview against the configuration.

@@ -214,6 +214,9 @@ def validate(report):
     require(report.get('schema')==SCHEMA,'Use the generator version that produced this report')
     expected=assemble(report['project'],report['snapshot'],report['release'],report['branch'],
                       origin=report['origin'],environment=report['environment'])
+    if 'review' in report:
+        from . import review
+        expected['review'] = review.validate(expected, report['review'])
     if 'source_path' in report:
         from . import project_paths
         expected['source_path'] = project_paths.validate(expected, report['source_path'])
@@ -221,11 +224,14 @@ def validate(report):
     return report
 
 
-def collect(p,s,local=None,*,origin=None,selection=None):
+def collect(p,s,local=None,*,origin=None,selection=None,review_profile=None,artifacts=None):
     with repository(p,s,local) as root:
         release=revision(root,p,p['commit'])
         branch=release if p['commit']==s['commit'] else revision(root,p,s['commit'])
         report = assemble(p,s,release,branch,origin=origin)
+        if review_profile is not None:
+            from . import review
+            report['review'] = review.collect(root, report, review_profile, artifacts)
         if selection is not None:
             from . import project_paths
             report['source_path'] = project_paths.collect(root, report, selection)
@@ -242,9 +248,17 @@ def verify(report,project,local=None,ident=None,*,checks=None,registration=None)
     checks.bind(report,registry=registration)
     result=dict(checks.summary,project=project,repo=p['repo'],git='match',runtime='not_run')
     if ident is None:
-        replay=collect(p,s,local,origin=report['origin'],
+        review = report.get('review', {})
+        replay=collect(p,s,local,origin=report['origin'],review_profile=review.get('profile'),
                        selection=report.get('source_path',{}).get('selection'))
-        if encode(report)!=encode(replay):
+        source_report=report
+        if review:
+            result['profile']='provided' if review.get('profile') else 'not_supplied'
+        if review.get('artifacts'):
+            # Only projects check with independent inputs can replay imported evidence.
+            result['artifacts']='not_replayed'
+            source_report=dict(report, review=dict(review, artifacts={}))
+        if encode(source_report)!=encode(replay):
             checks.states['source_replay']='mismatch'
             raise ValueError('Report differs from Git')
         checks.states['source_replay']='match'

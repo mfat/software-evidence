@@ -230,6 +230,10 @@ def render(report,tests=None,answers=(),*,collection=None,selected=None,declarat
         review = ' · Branch needs review' if record['review']['state']=='review_required' else ''
         runtime += (f'<h2>Follow a value across files</h2><p><a href="path.html">{e(record["question"])}</a>'
                     f' · <a href="path.json">Path JSON</a>{review}</p>')
+    if 'review' in report:
+        goal = e(report['review']['profile'].get('goal','Project purpose awaits owner review.'))
+        runtime = (f'<h2>Project purpose</h2><p>{goal}</p><p><a class="download" href="review.html">'
+                   'Review features, tests, risks and design →</a></p>') + runtime
     packet = request(report, selected)
     if selected:
         runtime = (f'<p class="sub"><a href="question-{selected}.html">Selected source question</a> · '

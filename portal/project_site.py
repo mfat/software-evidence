@@ -24,9 +24,11 @@ def directory(reports, nested, tests, show_trials=False, observations=None, answ
         changes=sum(map(len,report['changes'].values()))
         revision='local HEAD' if s['branch']=='HEAD' else escape(s['branch'])
         runtime=''
+        if 'review' in report:
+            runtime=f'<a href="{key}/review.html">Review features and tests →</a>'
         if key in tests:
             c=tests[key]['counts']
-            runtime=(f'<a href="{key}/behavior.html">Behavior tests · {c["pass"]} of {c["cases"]} passed</a>')
+            runtime+=(f'<a href="{key}/behavior.html">Behavior tests · {c["pass"]} of {c["cases"]} passed</a>')
         if 'source_path' in report:
             runtime+=f'<a href="{key}/path.html">Follow a value across files</a>'
         if key in declarations:
@@ -143,6 +145,9 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
             previous = onboarding.checkpoint(collection, p, call, answers)
             data[f'question-{selected}.html'] = reader_page.source(report, call, collection)
             data['history.html'] = reader_page.history(report, call, answers, previous)
+        if 'review' in report:
+            from . import review_page
+            data['review.html']=review_page.render(report,tests.get(key))
         data['index.html']=project_page.render(report,tests.get(key),answers,collection=collection,selected=selected,
                                                declaration=key in declarations)
         files.update({key+'/'+name:b for name,b in data.items()})

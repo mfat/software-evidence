@@ -4,7 +4,21 @@
 
 A maintainer of a supported GitHub project should be able to publish a versioned answer to a question about their code. A reader or an agent should be able to trace it to the source, repeat the relevant check and see what remains unknown. The answer must stay verifiable after the next release.
 
-**Next work item · 5C.** Write the release decision for [the rehearsed candidate](evidence/milestone-5b.json) and review open defects.
+**Next work item · review coverage.** Verify one complete interaction with a negative control as specified in [the review guide](REVIEW.md#what-to-verify-next). The owner requested a review workflow before the release decision. Keep 5C open and reassess the candidate after this scope change.
+
+### Review preview · 31 December 2026
+
+The [review guide](REVIEW.md) covers the implementation on top of [c254807](https://github.com/mfat/software-evidence/commit/c2548075462b0d8cde87e61d055f1c36bfaed1d1). The first unrelated tagged fixture had no review index. The [regression suite](tests/test_review.py) now exercises a Python and C fixture, unresolved actions, tampering, edited criteria, deleted tests, coverage contexts and SARIF. It checks that discovery never executes the target.
+
+Tested generator SHA-256 `1e5a5033bc1f6e2c651dc231a24389f63f8c68eff382e052c2729017cbbaeb95` on Linux x86-64 with Python 3.12.16. All 599 generator tests passed. The 80 frozen files and validator passed with the locked dependencies. The [three-project build](REVIEW.md#replay-and-acceptance-checks) matched its saved manifest, profiles and full Git replay. Local HEAD was the selected release in each clone. All twelve offline Chromium checks passed using the [browser check](tools/check_review.py) at 360 and 1280 pixels with scripting on and off. These are automated checks of the reader. No reference application ran during the scan.
+
+| Pinned release | Definitions | Control matches | Unresolved targets | Test files read | Duplicate groups | Profile workflows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SSH Pilot v6.6.10 | 15,008 | 649 | 174 | 1,054 | 39 | 4 |
+| Flickterm v0.1.16 | 1,033 | 28 | 4 | 73 | 1 | 2 |
+| TVHplayer v4.9.1 | 3,284 | 237 | 72 | 88 | 2 | 3 |
+
+These are syntax and profile counts. The proposed criteria, design checks and ordered steps still need owner review. No coverage.py or SARIF inputs were supplied for these releases. A separate synthetic pytest-cov example associated one named context with two lines. Neither a click nor a security assessment follows from those hits. The expanded generator has no hosted release rehearsal yet. The earlier 5B evidence belongs to its original candidate.
 
 ## Release decision
 

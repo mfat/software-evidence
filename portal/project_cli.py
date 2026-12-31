@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import projects, project_site, project_agent, project_paths, project_identity as identity
+from . import review, projects, project_site, project_agent, project_paths, project_identity as identity
 from .core import DATA, encode, decode, read, require, sha
 
 
@@ -29,6 +29,8 @@ def parser(actions):
     check.add_argument('--expected',help='Independent SHA-256 of SHA256SUMS')
     check.add_argument('--git',action='append',metavar='ID=PATH',help='With --replay, use one local clone per project')
     for p in (build,check):
+        p.add_argument('--reviews',type=Path,help='Trusted goals, criteria and design rules by project ID')
+        p.add_argument('--artifacts',type=Path,help='Commit-bound coverage.py and SARIF input directory')
         p.add_argument('--profiles',type=Path,help='Opt in to TRUST.md with a trusted JSON map of project IDs to publishers')
         p.add_argument('--paths',type=Path,help='Directory of cross-file questions bound to registered releases')
         p.add_argument('--actions',action='store_true',help='Bind source reports to this GitHub Actions attempt')
@@ -111,19 +113,23 @@ def _load_report(args):
     return projects.validate(report)
 
 
-def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,observations=None,profiles=None):
+def _build(pins,clones,out,tests=None,origin=None,paths=None,*,collection=None,observations=None,profiles=None,reviews=None,artifacts=None):
     selections = project_paths.selections(pins, paths)
     reports={}
     for key,p in sorted(pins.items()):
         local=clones.get(key)
         s=projects.observe(p,local)
-        report=reports[key]=projects.collect(p,s,local,origin=origin,selection=selections.get(key))
+        # Retain the frozen, minimal onboarding collection when publishing selected questions.
+        policy = None if collection=='onboarding' and not reviews and artifacts is None else (reviews or {}).get(key,{})
+        report=reports[key]=projects.collect(p,s,local,origin=origin,selection=selections.get(key),
+                                              review_profile=policy,artifacts=artifacts)
         if 'source_path' in report:
             record=report['source_path']
             print(key,'path',record['result'],record['operation']['name'],record['review']['state'],
                   sha(encode(record)),flush=True)
         print(key,p['tag'],p['commit'],report['release']['counts'],flush=True)
         print(key,s['branch'],s['commit'],report['branch']['counts'],flush=True)
+    review.check_inputs(reports,reviews or {},artifacts)
     return project_site.save(out,reports,tests,collection=collection,observations=observations,profiles=profiles)
 
 
@@ -191,13 +197,16 @@ def main(args):
         result=dict(manifest_sha256=_build(pins,clones,args.out,tests,where,args.paths,
                     collection=identity.collection_name(args.registry,args.plans),
                     observations=read(args.observations) if args.observations else None,
-                    profiles=_profiles(args,pins)))
+                    profiles=_profiles(args,pins),reviews=review.profiles(pins,args.registry,args.reviews),
+                    artifacts=args.artifacts))
     elif op=='check':
         pins=projects.registry(args.registry)
         require(not args.git or args.replay,'Use --git with --replay')
         clones=_clones(pins,args.git) if args.git else {}
         profiles=_profiles(args,pins)
         reports,tests=project_site.read_site(args.site,pins,with_tests=True,profiles=profiles,expected=args.expected)
+        trusted=review.profiles(pins,args.registry,args.reviews)
+        imported=review.check_inputs(reports,trusted,args.artifacts)
         paths={k:r['source_path']['selection'] for k,r in reports.items() if 'source_path' in r}
         if args.paths is not None:
             require(paths==project_paths.selections(pins,args.paths),'Missing or changed path selections')
@@ -209,6 +218,10 @@ def main(args):
             from . import behavior
             require(tests==behavior.hosted(pins,args.plans),'Behavior test replay mismatch')
         result=dict(site='match',git='not_run',projects=sorted(reports))
+        if trusted:
+            result['review_profiles']=dict(status='matched_inputs',projects=sorted(trusted))
+        if imported:
+            result['review_artifacts']=dict(status='matched_inputs',bindings=imported)
         if profiles:
             result['declarations']=dict(projects=sorted(profiles),reference_validator='pass',
                 publisher='match',urls='match',report_digests='match',assessments=0)

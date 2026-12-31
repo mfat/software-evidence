@@ -1,0 +1,43 @@
+{
+  "repo": "mfat/flickterm",
+  "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+  "goal": "Run terminal sessions in tabs and splits with configurable profiles and optional plugins.",
+  "features": [
+    {
+      "title": "Add a terminal profile",
+      "criteria": [
+        "Click Add once. Verify that one new profile appears and persists across restart."
+      ],
+      "steps": [
+        ["src/flick-preferences-profiles.c", "flick_preferences_profiles_page", 280, "The Add button registers its click handler."],
+        ["src/flick-preferences-profiles.c", "on_add", 174, "Create a profile and add it to the list."],
+        ["src/flick-preferences-profiles.c", "on_add", 175, "Save the list and rebuild the preferences view."]
+      ]
+    },
+    {
+      "title": "Install a plugin",
+      "criteria": [
+        "Install a new plugin, then cancel another install and verify that it stays disabled."
+      ],
+      "steps": [
+        ["src/flick-preferences-plugins.c", "fill_more", 396, "Each install button registers the click handler."],
+        ["src/flick-preferences-plugins.c", "on_install", 362, "Find the catalog entry, disable its button and start an asynchronous install."],
+        ["src/flick-preferences-plugins.c", "on_installed", 329, "On success, rescan plugins. A running plugin gets a restart notice. A new one can be enabled."]
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Save profiles through the profile store",
+      "scope": "src/flick-preferences-profiles.c",
+      "mode": "require",
+      "symbol": "flick_profiles_save"
+    },
+    {
+      "title": "Use the asynchronous installer in preferences",
+      "scope": "src/flick-preferences-plugins.c",
+      "mode": "require",
+      "symbol": "flick_plugin_catalog_install_async"
+    }
+  ]
+}

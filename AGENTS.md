@@ -1,5 +1,7 @@
 # Extending the evidence portal
 
+For the [release review](REVIEW.md), use deterministic source and artifact checks first. Keep intended behavior in release-bound profiles. Preserve the distinction between test references, executed lines, observed behavior and a verified workflow. Exercise a misleading lookalike and a negative control for new inference rules. Keep optional model work separate from verification.
+
 For product development, read [the v1 roadmap](ROADMAP.md) first. Follow its first open item unless the owner explicitly changes the priority or a regression needs attention. Start with the listed acceptance check. Record the tested revision, reproducible result, remaining gaps and next item there before claiming completion. Keep new ideas in the backlog. Expanding an individual app’s test count does not close a product milestone.
 
 For repository onboarding, start with [the portable reporting guide](PROJECTS.md). Use the registry and the public commands. Never add a project name or repository-specific API assumptions to the portable scanner. Reproduce an unrelated tagged Git fixture, keep unsupported calls visible and verify that target code never runs. Keep all source-only reports independent of the curated publisher declarations, application test drivers and hosted model jobs.

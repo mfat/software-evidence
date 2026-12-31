@@ -1,0 +1,90 @@
+{
+  "repo": "mfat/sshpilot",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "goal": "Connect to SSH hosts using OpenSSH configuration, transfer files over SFTP and manage remote services from a desktop app.",
+  "features": [
+    {
+      "title": "SFTP upload button · one local file",
+      "criteria": [
+        "Click the transfer arrow with one local file selected and confirm the expected remote path and bytes.",
+        "With no selection, start no transfer. Cancel a conflict and verify that the original remote file stays intact.",
+        "Interrupt a write and check cleanup and the failure shown to the user."
+      ],
+      "steps": [
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._build_transfer_arrows", 1345, "The arrow binds a click to the handler for its side."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._on_transfer_arrow", 1423, "The click handler asks the selected pane for an action. This lookup is dynamic."],
+        ["src/sshpilot/file_manager/pane.py", "FilePane.transfer_action", 3127, "For an eligible local selection the pane offers the upload callback. Other selections can choose a different action."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._on_transfer_arrow", 1425, "When the pane returns an action, invoke the callback it supplied."],
+        ["src/sshpilot/file_manager/pane.py", "FilePane._on_upload_clicked", 3471, "The handler checks the panes and selection, gathers paths and emits an upload request. The toast only reports the start."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._on_request_operation", 2694, "The window routes the upload action to its upload operation."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._op_upload", 3440, "The operation checks file conflicts before proceeding."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._op_upload._proceed_with_upload", 3424, "The continuation builds a batch from resolved files."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._start_transfer_batch", 4986, "The window asks the selected manager to transfer the batch. The remaining steps assume the daemon backend."],
+        ["src/sshpilot/daemon_sftp_backend.py", "DaemonSftpManager.transfer_batch", 1325, "The manager supplies progress, completion and error callbacks to the transfer controller."],
+        ["src/sshpilot/transfer_service_controller.py", "TransferServiceController.start_transfer_batch", 135, "The controller prepares a client call that requires batch transfer support."],
+        ["src/sshpilot/api/daemon_client.py", "DaemonClient.start_transfer_batch", 2064, "The daemon client sends a batch request. Delivery across this boundary requires a running service."],
+        ["src/sshpilot/daemon/dispatch.py", "RequestDispatcher._handle_start_transfer_batch", 3200, "The receiving dispatcher prepares a deferred transfer. Acceptance can precede completion."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime.run_transfer", 742, "The runtime schedules or queues the work."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._transfer_worker", 850, "The worker selects the batch path for a record with items."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._run_batch", 1014, "A single item takes the individual path. Groups of small files can take a separate path."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._run_batch_item", 1182, "Start the copy if the scan found no item failure."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._transfer_batch_item", 1210, "For a nonrecursive upload the runtime resolves the destination and copies the file."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._copy_local_to_remote", 1953, "The writer sends chunks to a temporary remote file and waits for acknowledgements on flush."],
+        ["src/sshpilot/daemon/transfer_runtime.py", "TransferRuntime._copy_local_to_remote", 1967, "After the handle closes, the client requests a rename into place. A rename failure triggers cleanup."],
+        ["src/sshpilot/daemon_sftp_backend.py", "DaemonSftpManager.transfer_batch._on_done", 1308, "On completion the manager resolves a future with item failures, cancellation and any batch error."],
+        ["src/sshpilot/file_manager_window.py", "FileManagerWindow._start_transfer_batch._finish", 5084, "The completion callback checks for cancellation and errors before showing success in the transfer dialog."]
+      ]
+    },
+    {
+      "title": "SFTP upload from the context menu",
+      "criteria": [
+        "Activate Upload on a local selection and check that the payload matches the arrow action."
+      ],
+      "steps": [
+        ["src/sshpilot/file_manager/pane.py", "FilePane._create_menu_actions", 2418, "The menu helper receives the upload callback."],
+        ["src/sshpilot/file_manager/pane.py", "FilePane._on_menu_upload", 3397, "A local pane with a selection calls the shared upload handler."],
+        ["src/sshpilot/file_manager/pane.py", "FilePane._on_upload_clicked", 3471, "The shared handler emits the upload request."]
+      ]
+    },
+    {
+      "title": "SSH session configuration",
+      "criteria": [
+        "Compare a host alias, jump host and custom port against the effective OpenSSH settings."
+      ],
+      "steps": [
+        ["src/sshpilot/ssh_connection_builder.py", "build_ssh_connection", 1156, "Read the effective configuration for launch fallbacks."],
+        ["src/sshpilot/ssh_connection_builder.py", "build_ssh_connection", 1163, "Add the keepalive fallback based on existing options."]
+      ]
+    },
+    {
+      "title": "Container manager · refresh",
+      "criteria": [
+        "Include stopped containers. Switch hosts during a refresh and verify that old results stay hidden."
+      ],
+      "steps": [
+        ["src/sshpilot/plugins/builtin/docker_manager/tab_containers.py", "ContainersTabMixin._refresh_containers", 413, "Request all containers asynchronously."],
+        ["src/sshpilot/plugins/builtin/docker_manager/tab_containers.py", "ContainersTabMixin._on_containers", 438, "Discard a result when its generation belongs to a previous host."]
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Send uploads through the batch transfer service",
+      "scope": "src/sshpilot/file_manager_window.py",
+      "mode": "require",
+      "symbol": "manager.transfer_batch"
+    },
+    {
+      "title": "Keep direct shell launches out of the pane",
+      "scope": "src/sshpilot/file_manager/pane.py",
+      "mode": "forbid",
+      "symbol": "os.system"
+    },
+    {
+      "title": "Use the effective OpenSSH configuration when building connections",
+      "scope": "src/sshpilot/ssh_connection_builder.py",
+      "mode": "require",
+      "symbol": "_effective_config_for"
+    }
+  ]
+}
