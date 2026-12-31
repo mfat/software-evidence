@@ -12,7 +12,7 @@ The [release review guide](REVIEW.md) covers the searchable review page, editabl
 
 ## Evaluate independent repositories
 
-Use [the generic benchmark](PHASE11.md#reproduce) to run a registry of your own. The default engine supports Python and C. It collects selected framework evidence and candidate wrappers without loading application extensions. [The independent evaluation](PHASE11.md) documents current gaps in library and server coverage.
+Use [the generic benchmark](PHASE11.md#reproduce) to run a registry of your own. Python and C work with the standard library. For JavaScript and TypeScript install the optional parsers with `python3 -m pip install --only-binary=:all: -r requirements-parsers.txt` before building and replaying. See the [flow benchmark](PHASE12.md). It collects selected framework evidence and candidate wrappers without loading application extensions. [The independent evaluation](PHASE11.md) documents current gaps in library and server coverage.
 
 ## Try one public repository
 
@@ -208,7 +208,7 @@ Between the two commands, supply the original request and its printed SHA-256 to
 
 ## What the counts mean
 
-- The generic inventory reads exact Git blobs without checking out the target. It recognizes Python `.py` files and C `.c` and `.h` files. It skips directories named test, tests, scripts, .venv, venv, node_modules and __pycache__. Other extensions are outside the inventory. A report with no readable supported files provides no coverage.
+- The generic inventory reads exact Git blobs without checking out the target. It recognizes Python `.py` files and C `.c` and `.h` files. JavaScript and TypeScript include .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts and .cts. Missing Tree-sitter grammars produce explicit skips. It skips directories named test, tests, scripts, .venv, venv, node_modules and __pycache__. Other extensions are outside the inventory. A report with no readable supported files provides no coverage.
 - The reader limits each file to 4 MiB and the selected input per revision to 12,000 files and 96 MiB. It records skipped entries and files with no calls. Network fetches can include other Git objects. Use a disposable machine with resource limits for unfamiliar large repositories.
 - Detected calls include file, configuration, logging, process, network and other recognized operations. Source matches are a subset with a specific portable syntax observation. All other detected calls are unresolved. These totals cover more categories than the curated apps’ four-topic review queues. A new observation can explain one argument without settling the rest of the call.
 - Names can refer to unrelated APIs. The scan can include inactive code and miss indirect calls and other languages. Changed files can contain unchanged calls. The source inventory establishes no runtime behavior, safety, vulnerability, executable provenance or whole-application coverage.

@@ -1,0 +1,919 @@
+{
+  "conf": {
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "commit": "ff1cc63a372823e7d68afa8a40a1e600fd36e82b",
+    "files": 2,
+    "metrics": {
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.2
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "FN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 5,
+    "covered": 4,
+    "scope": {
+      "first-party candidate": [
+        2,
+        5
+      ]
+    },
+    "first_party": 5,
+    "first_party_covered": 4,
+    "sample": [
+      [
+        "source/index.ts",
+        448,
+        "fs.writeFileSync",
+        2,
+        [
+          "module API",
+          "source/index.ts",
+          67,
+          "Conf.constructor"
+        ],
+        [
+          [
+            "source/index.ts",
+            67,
+            "Conf.constructor"
+          ],
+          [
+            "source/index.ts",
+            466,
+            "Conf._watch"
+          ],
+          [
+            "source/index.ts",
+            435,
+            "Conf._write"
+          ]
+        ],
+        [
+          145,
+          470
+        ]
+      ],
+      [
+        "source/index.ts",
+        457,
+        "fs.writeFileSync",
+        3,
+        [
+          "module API",
+          "source/index.ts",
+          67,
+          "Conf.constructor"
+        ],
+        [
+          [
+            "source/index.ts",
+            67,
+            "Conf.constructor"
+          ],
+          [
+            "source/index.ts",
+            466,
+            "Conf._watch"
+          ],
+          [
+            "source/index.ts",
+            435,
+            "Conf._write"
+          ]
+        ],
+        [
+          145,
+          470
+        ]
+      ],
+      [
+        "source/index.ts",
+        432,
+        "fs.mkdirSync",
+        1,
+        [
+          "module API",
+          "source/index.ts",
+          67,
+          "Conf.constructor"
+        ],
+        [
+          [
+            "source/index.ts",
+            67,
+            "Conf.constructor"
+          ],
+          [
+            "source/index.ts",
+            466,
+            "Conf._watch"
+          ],
+          [
+            "source/index.ts",
+            430,
+            "Conf._ensureDirectory"
+          ]
+        ],
+        [
+          145,
+          467
+        ]
+      ],
+      [
+        "source/index.ts",
+        469,
+        "fs.existsSync",
+        4,
+        [
+          "module API",
+          "source/index.ts",
+          67,
+          "Conf.constructor"
+        ],
+        [
+          [
+            "source/index.ts",
+            67,
+            "Conf.constructor"
+          ],
+          [
+            "source/index.ts",
+            466,
+            "Conf._watch"
+          ]
+        ],
+        [
+          145
+        ]
+      ]
+    ]
+  },
+  "hiredis": {
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "commit": "60e5075d4ac77424809f855ba3e398df7aacefe8",
+    "files": 52,
+    "metrics": {
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 33,
+    "covered": 29,
+    "scope": {
+      "example": [
+        16,
+        10
+      ],
+      "first-party candidate": [
+        36,
+        23
+      ]
+    },
+    "first_party": 23,
+    "first_party_covered": 23,
+    "sample": [
+      [
+        "test.c",
+        1220,
+        "fprintf",
+        29,
+        [
+          "C main",
+          "test.c",
+          2266,
+          "main"
+        ],
+        [
+          [
+            "test.c",
+            2266,
+            "main"
+          ],
+          [
+            "test.c",
+            1230,
+            "test_blocking_connection_timeouts"
+          ],
+          [
+            "test.c",
+            1214,
+            "detect_debug_sleep"
+          ]
+        ],
+        [
+          2344,
+          1251
+        ]
+      ],
+      [
+        "sockcompat.c",
+        247,
+        "recv",
+        25,
+        [
+          "C header API",
+          "sockcompat.c",
+          246,
+          "win32_recv"
+        ],
+        [
+          [
+            "sockcompat.c",
+            246,
+            "win32_recv"
+          ]
+        ],
+        []
+      ],
+      [
+        "net.c",
+        520,
+        "bind",
+        18,
+        [
+          "C header API",
+          "net.c",
+          596,
+          "redisContextConnectTcp"
+        ],
+        [
+          [
+            "net.c",
+            596,
+            "redisContextConnectTcp"
+          ],
+          [
+            "net.c",
+            416,
+            "_redisContextConnectTcp"
+          ]
+        ],
+        [
+          598
+        ]
+      ],
+      [
+        "net.c",
+        486,
+        "getaddrinfo",
+        15,
+        [
+          "C header API",
+          "net.c",
+          596,
+          "redisContextConnectTcp"
+        ],
+        [
+          [
+            "net.c",
+            596,
+            "redisContextConnectTcp"
+          ],
+          [
+            "net.c",
+            416,
+            "_redisContextConnectTcp"
+          ]
+        ],
+        [
+          598
+        ]
+      ],
+      [
+        "test.c",
+        2327,
+        "access",
+        32,
+        [
+          "C main",
+          "test.c",
+          2266,
+          "main"
+        ],
+        [
+          [
+            "test.c",
+            2266,
+            "main"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "python-dotenv": {
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+    "files": 9,
+    "metrics": {
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 15,
+    "covered": 11,
+    "scope": {
+      "first-party candidate": [
+        8,
+        13
+      ],
+      "utility": [
+        1,
+        2
+      ]
+    },
+    "first_party": 13,
+    "first_party_covered": 11,
+    "sample": [
+      [
+        "src/dotenv/main.py",
+        28,
+        "logging.getLogger().warning",
+        4,
+        [
+          "public API",
+          "src/dotenv/__init__.py",
+          46,
+          "set_key"
+        ],
+        [
+          [
+            "src/dotenv/main.py",
+            152,
+            "set_key"
+          ],
+          [
+            "src/dotenv/main.py",
+            25,
+            "with_warn_for_invalid_lines"
+          ]
+        ],
+        [
+          186
+        ]
+      ],
+      [
+        "src/dotenv/main.py",
+        214,
+        "logging.getLogger().warning",
+        12,
+        [
+          "public API",
+          "src/dotenv/__init__.py",
+          47,
+          "unset_key"
+        ],
+        [
+          [
+            "src/dotenv/main.py",
+            201,
+            "unset_key"
+          ]
+        ],
+        []
+      ],
+      [
+        "src/dotenv/main.py",
+        137,
+        "tempfile.NamedTemporaryFile",
+        8,
+        [
+          "public API",
+          "src/dotenv/__init__.py",
+          46,
+          "set_key"
+        ],
+        [
+          [
+            "src/dotenv/main.py",
+            152,
+            "set_key"
+          ],
+          [
+            "src/dotenv/main.py",
+            131,
+            "rewrite"
+          ]
+        ],
+        [
+          183
+        ]
+      ],
+      [
+        "src/dotenv/main.py",
+        140,
+        "open",
+        9,
+        [
+          "public API",
+          "src/dotenv/__init__.py",
+          46,
+          "set_key"
+        ],
+        [
+          [
+            "src/dotenv/main.py",
+            152,
+            "set_key"
+          ],
+          [
+            "src/dotenv/main.py",
+            131,
+            "rewrite"
+          ]
+        ],
+        [
+          183
+        ]
+      ],
+      [
+        "src/dotenv/main.py",
+        226,
+        "logging.getLogger().warning",
+        13,
+        [
+          "public API",
+          "src/dotenv/__init__.py",
+          47,
+          "unset_key"
+        ],
+        [
+          [
+            "src/dotenv/main.py",
+            201,
+            "unset_key"
+          ]
+        ],
+        []
+      ]
+    ]
+  },
+  "uvicorn": {
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "commit": "7dc027d5fb980c7bd52ab4611f3109a796cec974",
+    "files": 41,
+    "metrics": {
+      "TP": 4,
+      "FP": 0,
+      "FN": 1,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 108,
+    "covered": 62,
+    "scope": {
+      "example": [
+        1,
+        0
+      ],
+      "first-party candidate": [
+        39,
+        105
+      ],
+      "utility": [
+        1,
+        3
+      ]
+    },
+    "first_party": 105,
+    "first_party_covered": 62,
+    "sample": [
+      [
+        "uvicorn/supervisors/multiprocess.py",
+        189,
+        "logging.getLogger().debug",
+        96,
+        [
+          "public API",
+          "uvicorn/supervisors/__init__.py",
+          23,
+          "Multiprocess.handle_signals"
+        ],
+        [
+          [
+            "uvicorn/supervisors/multiprocess.py",
+            181,
+            "Multiprocess.handle_signals"
+          ]
+        ],
+        []
+      ],
+      [
+        "uvicorn/config.py",
+        338,
+        "logging.getLogger().warning",
+        9,
+        [
+          "public API",
+          "uvicorn/__init__.py",
+          5,
+          "Config.__init__"
+        ],
+        [
+          [
+            "uvicorn/config.py",
+            176,
+            "Config.__init__"
+          ]
+        ],
+        []
+      ],
+      [
+        "uvicorn/config.py",
+        487,
+        "os.chmod",
+        17,
+        [
+          "public API",
+          "uvicorn/__init__.py",
+          5,
+          "Config.bind_socket"
+        ],
+        [
+          [
+            "uvicorn/config.py",
+            479,
+            "Config.bind_socket"
+          ]
+        ],
+        []
+      ],
+      [
+        "uvicorn/server.py",
+        154,
+        "os.chmod",
+        79,
+        [
+          "scheduled callback",
+          "uvicorn/server.py",
+          65,
+          "Server.serve"
+        ],
+        [
+          [
+            "uvicorn/server.py",
+            67,
+            "Server.serve"
+          ],
+          [
+            "uvicorn/server.py",
+            71,
+            "Server._serve"
+          ],
+          [
+            "uvicorn/server.py",
+            94,
+            "Server.startup"
+          ]
+        ],
+        [
+          69,
+          84
+        ]
+      ],
+      [
+        "uvicorn/protocols/websockets/wsproto_impl.py",
+        247,
+        "self.logger.error",
+        73,
+        [
+          "server handler",
+          "uvicorn/protocols/websockets/wsproto_impl.py",
+          116,
+          "WSProtocol.data_received"
+        ],
+        [
+          [
+            "uvicorn/protocols/websockets/wsproto_impl.py",
+            116,
+            "WSProtocol.data_received"
+          ],
+          [
+            "uvicorn/protocols/websockets/wsproto_impl.py",
+            126,
+            "WSProtocol.handle_events"
+          ],
+          [
+            "uvicorn/protocols/websockets/wsproto_impl.py",
+            165,
+            "WSProtocol.handle_connect"
+          ],
+          [
+            "uvicorn/protocols/websockets/wsproto_impl.py",
+            232,
+            "WSProtocol.run_asgi"
+          ]
+        ],
+        [
+          124,
+          129,
+          189
+        ]
+      ]
+    ]
+  },
+  "write-file-atomic": {
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "commit": "042cff721108a0c1d8a831ba9fa8dca2e5e390da",
+    "files": 3,
+    "metrics": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 2,
+      "TN": 3,
+      "precision": 1.0,
+      "recall": 0.6
+    },
+    "results": [
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "TP",
+        "found"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ],
+      [
+        "TN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no path"
+      ]
+    ],
+    "operations": 10,
+    "covered": 8,
+    "scope": {
+      "first-party candidate": [
+        3,
+        10
+      ]
+    },
+    "first_party": 10,
+    "first_party_covered": 8,
+    "sample": [
+      [
+        "lib/index.js",
+        221,
+        "fs.writeSync",
+        4,
+        [
+          "module API",
+          "lib/index.js",
+          180,
+          "writeFileSync"
+        ],
+        [
+          [
+            "lib/index.js",
+            180,
+            "writeFileSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "lib/index.js",
+        223,
+        "fs.writeSync",
+        5,
+        [
+          "module API",
+          "lib/index.js",
+          180,
+          "writeFileSync"
+        ],
+        [
+          [
+            "lib/index.js",
+            180,
+            "writeFileSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "lib/index.js",
+        216,
+        "fs.openSync",
+        3,
+        [
+          "module API",
+          "lib/index.js",
+          180,
+          "writeFileSync"
+        ],
+        [
+          [
+            "lib/index.js",
+            180,
+            "writeFileSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "lib/index.js",
+        197,
+        "fs.statSync",
+        2,
+        [
+          "module API",
+          "lib/index.js",
+          180,
+          "writeFileSync"
+        ],
+        [
+          [
+            "lib/index.js",
+            180,
+            "writeFileSync"
+          ]
+        ],
+        []
+      ],
+      [
+        "lib/index.js",
+        244,
+        "fs.chmodSync",
+        8,
+        [
+          "module API",
+          "lib/index.js",
+          180,
+          "writeFileSync"
+        ],
+        [
+          [
+            "lib/index.js",
+            180,
+            "writeFileSync"
+          ]
+        ],
+        []
+      ]
+    ]
+  }
+}

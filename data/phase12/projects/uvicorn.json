@@ -1,0 +1,10 @@
+{
+  "id": "uvicorn",
+  "repo": "encode/uvicorn",
+  "name": "uvicorn",
+  "tag": "0.30.6",
+  "commit": "7dc027d5fb980c7bd52ab4611f3109a796cec974",
+  "roots": [
+    "."
+  ]
+}

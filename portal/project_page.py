@@ -81,7 +81,7 @@ def runtime_note(scope):
         if 'c' in langs:
             note += ' No C code was compiled or run in these tests.'
     else:
-        label = ' and '.join('Python' if lang == 'python' else 'C' for lang in langs)
+        label = ' and '.join({'python':'Python','c':'C','javascript':'JavaScript','typescript':'TypeScript'}[lang] for lang in langs)
         note = f'<strong>{label} source only.</strong> '
         if 'c' in langs:
             note += 'The scanner did not compile or run C code. '
@@ -282,8 +282,8 @@ The following command lists candidates without executing them. Use the matching 
 {checks}
 <details class="scope"><summary>Scope and how to verify</summary>
 <p>Selected paths · {roots}</p>
-<p>Only .py, .c and .h files are eligible. The scan excludes tests, test, scripts, .venv, venv, node_modules and __pycache__ directories.</p>
-<p>The scanner checks Python syntax trees and direct C calls in source files and headers. It can include inactive branches, miss indirect calls or mistake a method name for an unrelated API. Files with no matches and skipped files appear in each file list.</p>
+<p>Python, C, JavaScript and TypeScript sources are eligible. The scan excludes tests, test, scripts, .venv, venv, node_modules and __pycache__ directories.</p>
+<p>The scanner checks Python and optional Tree-sitter syntax trees and direct C calls in source files and headers. It can include inactive branches, miss indirect calls or mistake a method name for an unrelated API. Files with no matches and skipped files appear in each file list.</p>
 <p>{checkout} Use the recorded operating system, architecture and Python version.
 Save <a href="report.json" download>report.json</a> in the generator root. Use a local Git clone in <code>../{key}</code> with the selected tag and both commits.
 {hint}

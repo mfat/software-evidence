@@ -1,0 +1,10 @@
+{
+  "id": "python-dotenv",
+  "repo": "theskumar/python-dotenv",
+  "name": "python-dotenv",
+  "tag": "v1.0.1",
+  "commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+  "roots": [
+    "."
+  ]
+}

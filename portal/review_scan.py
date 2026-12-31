@@ -567,6 +567,10 @@ def _parse(path, raw, test=False):
         lang = language_adapters.adapter(path)
         if not lang:
             return
+        if lang.review_parser == 'ecma' and not test:
+            result = _Python(path)
+            lang.inventory.scan(path, text, result)
+            return result
         if lang.review_parser == 'ast':
             result = _Python(path, test)
             with warnings.catch_warnings():
@@ -581,7 +585,7 @@ def _parse(path, raw, test=False):
             result = _c(path, text, test)
             result.frameworks = frameworks.headers(text)
             return result
-    except (UnicodeError, SyntaxError, RecursionError, ValueError, OverflowError):
+    except (ImportError, UnicodeError, SyntaxError, RecursionError, ValueError, OverflowError):
         return
 
 
@@ -620,7 +624,17 @@ def _link(functions, events, start, unit, exports=None):
         return match[0] if len(match) == 1 else None
 
     for kind, symbol, line in unit.roots:
-        unit.entries.append([kind, unit.path, line, symbol, target(symbol, None, line)])
+        unit.entries.append(
+            [
+                kind,
+                unit.path,
+                line,
+                symbol,
+                definitions[symbol][0]
+                if kind in ('module API', 'event callback') and len(definitions[symbol]) == 1
+                else target(symbol, None, line),
+            ]
+        )
     for fn in unit.functions:
         for call in fn['calls']:
             call[2] = target(call[1], fn, call[0])

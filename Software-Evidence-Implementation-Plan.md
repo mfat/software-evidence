@@ -172,6 +172,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Implementation and independent results](PHASE11.md). Isolate sample rules, register trusted language adapters, infer frameworks from evidence and identify wrappers through their operations. Compare arbitrary registries without project branches. Reserve a diverse evaluation cohort, freeze scoring before inspection and enforce portability in CI. Generalization is a continuing acceptance requirement for every later phase.
 
+### Phase 12 · Entry points and flow recall
+
+[Implemented and evaluated](PHASE12.md). Separate source roles, discover public APIs, handle server and loop callbacks, resolve additional method dispatch, add Tree-sitter JavaScript and TypeScript, and score independent positive and negative entry-to-operation pairs. Track missed sites and audit predicted paths for feasibility. Preserve previously unseen cohorts as regression inputs.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

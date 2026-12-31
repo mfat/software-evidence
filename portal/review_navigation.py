@@ -25,6 +25,14 @@ def navigation(index, source):
             'External calls, dynamic receivers and service boundaries can hide additional effects.</p>'
         ),
     ]
+    scope = graph['scope']
+    out.append(
+        '<h3>Source scope</h3><p>Path-based estimates. All operations remain visible. Library APIs are possible entry points, with no evidence of execution.</p><ul>'
+    )
+    for group, (files, count) in scope['counts'].items():
+        out.append(f'<li>{esc(group)} · {files} files · {count} operations</li>')
+    reached = len({k for _, k in scope['first']})
+    out.append(f'</ul><p>{reached} operations have a path entirely within first-party candidates.</p>')
     meta = index['facts']['semantic']
     out.append(
         f'<p>{len(meta["edges"]):,} additional candidate call links · {len(meta["external"]):,} probable library calls excluded from internal gaps · {len(meta["unsupported"])} files without semantic analysis.</p>'
@@ -72,7 +80,7 @@ def navigation(index, source):
     buckets = defaultdict(list)
     for i, (kind, path, line, label, target) in enumerate(entries):
         result = graph['forward'][i]
-        body = source(path, line)
+        body = source(path, line) + ' · ' + esc(scope['files'].get(path, 'manifest'))
         if target is None:
             body += '<p>Unresolved entry point. Check the callback binding.</p>'
         else:
@@ -123,7 +131,7 @@ def navigation(index, source):
     buckets.clear()
     unknown = []
     for i, (_, path, line, name, category, owner, site, value) in enumerate(effects):
-        body = source(path, line)
+        body = source(path, line) + ' · ' + esc(scope['files'][path])
         if owner is None:
             body += '<p>Unknown owner, including module code or unmatched spans.</p>'
         else:

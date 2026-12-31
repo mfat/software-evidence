@@ -1,0 +1,187 @@
+{
+  "conf": {
+    "commit": "ff1cc63a372823e7d68afa8a40a1e600fd36e82b",
+    "snapshot": "f0495aecfd4a1408ee9485a67c3d02cd3835db4b1677115c6791741ba0c534b7",
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "entries": 15,
+    "unresolved_entries": 2,
+    "effects": 5,
+    "with_trigger": 4,
+    "unattributed": 1,
+    "paths": 4,
+    "limited": 0,
+    "directories": 1,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 51917,
+    "repo": "sindresorhus/conf",
+    "tag": "v12.0.0",
+    "files": 2,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 0,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 5,
+      "added_attributed": 4
+    }
+  },
+  "hiredis": {
+    "commit": "60e5075d4ac77424809f855ba3e398df7aacefe8",
+    "snapshot": "cdc1a5dfb6d8d1bcdbddf6ba8fe20fe03ae0e48b228eeb9aa446f5110ff11cee",
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "entries": 82,
+    "unresolved_entries": 0,
+    "effects": 33,
+    "with_trigger": 29,
+    "unattributed": 4,
+    "paths": 47,
+    "limited": 0,
+    "directories": 4,
+    "suggestions": 0,
+    "cycles": 1,
+    "html_bytes": 313009,
+    "repo": "redis/hiredis",
+    "tag": "v1.2.0",
+    "files": 52,
+    "skipped": 0,
+    "frameworks": [
+      "GLib",
+      "POSIX threads",
+      "libevent",
+      "libuv"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 33,
+      "gained": 8,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "python-dotenv": {
+    "commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+    "snapshot": "c368c59bc61001f496ea582695499296cdddfb5573ff510c3a4f588d25a9ee38",
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "entries": 9,
+    "unresolved_entries": 0,
+    "effects": 15,
+    "with_trigger": 11,
+    "unattributed": 4,
+    "paths": 25,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 77643,
+    "repo": "theskumar/python-dotenv",
+    "tag": "v1.0.1",
+    "files": 9,
+    "skipped": 0,
+    "frameworks": [
+      "Click"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 15,
+      "gained": 11,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "uvicorn": {
+    "commit": "7dc027d5fb980c7bd52ab4611f3109a796cec974",
+    "snapshot": "a8923a94c53efb1d9481626c02268f0af6616e8bcec25e18a3f6cf4b7b0a9424",
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "entries": 54,
+    "unresolved_entries": 3,
+    "effects": 108,
+    "with_trigger": 62,
+    "unattributed": 46,
+    "paths": 215,
+    "limited": 0,
+    "directories": 10,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 388440,
+    "repo": "encode/uvicorn",
+    "tag": "0.30.6",
+    "files": 41,
+    "skipped": 0,
+    "frameworks": [
+      "Click",
+      "argparse"
+    ],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 108,
+      "gained": 32,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 0,
+      "added_attributed": 0
+    }
+  },
+  "write-file-atomic": {
+    "commit": "042cff721108a0c1d8a831ba9fa8dca2e5e390da",
+    "snapshot": "1ed44c57831f4dba1f0758af96c6f6c41b1ebfbc1e04713f2bb23d4449bc8bc1",
+    "generator": "50c1d1344d62234992366f795844523aeb7f50123de05f29b2beefd730c5d78d",
+    "entries": 4,
+    "unresolved_entries": 0,
+    "effects": 10,
+    "with_trigger": 8,
+    "unattributed": 2,
+    "paths": 8,
+    "limited": 0,
+    "directories": 2,
+    "suggestions": 0,
+    "cycles": 0,
+    "html_bytes": 42828,
+    "repo": "npm/write-file-atomic",
+    "tag": "v5.0.1",
+    "files": 3,
+    "skipped": 0,
+    "frameworks": [],
+    "wrappers": 0,
+    "sample": {
+      "links": [],
+      "paths": []
+    },
+    "change": {
+      "common": 0,
+      "gained": 0,
+      "lost": 0,
+      "removed": 0,
+      "removed_attributed": 0,
+      "added": 10,
+      "added_attributed": 8
+    }
+  }
+}

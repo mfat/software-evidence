@@ -1,0 +1,147 @@
+{
+  "conf": {
+    "sha256": "5148498a27894121bfd5d5735d34a6baa214c7651ed5e7bb8161d6346190eb8b",
+    "reviews": [
+      [
+        2,
+        true,
+        "Watch enabled at 145, missing file at 469, write at 470 and Snap branch at 447."
+      ],
+      [
+        3,
+        true,
+        "The same watch path also has an EXDEV fallback at 456."
+      ],
+      [
+        1,
+        true,
+        "Watch sets up the directory at 467."
+      ],
+      [
+        4,
+        true,
+        "Watch tests existence at 469."
+      ]
+    ]
+  },
+  "hiredis": {
+    "sha256": "ce2125ec636e36c0363136a1225c9cc42892a501bcd293f33ba3a407c93a3e46",
+    "reviews": [
+      [
+        29,
+        true,
+        "The test driver at 2344 calls the timeout test and probe at 1251. Error output at 1220. Test code leaked into candidate scope."
+      ],
+      [
+        25,
+        true,
+        "Header prototype at sockcompat.h 70 and Windows wrapper at 246."
+      ],
+      [
+        18,
+        false,
+        "net.c 598 passes NULL. Lines 459 to 461 clear the source address. The guard at 500 excludes bind at 520."
+      ],
+      [
+        15,
+        true,
+        "Fallback lookup after first address family failure at 483."
+      ],
+      [
+        32,
+        true,
+        "Unix socket check in test driver. Test code leaked into candidate scope."
+      ]
+    ]
+  },
+  "python-dotenv": {
+    "sha256": "8727d412efcc2f3d5b9cfb340e503438e385999e473b2e4b42c71dd640a27ca4",
+    "reviews": [
+      [
+        4,
+        true,
+        "Invalid mappings from set_key at 186 can warn at 28."
+      ],
+      [
+        12,
+        true,
+        "Missing file warning at 214."
+      ],
+      [
+        8,
+        true,
+        "set_key enters rewrite at 183 and creates the temporary file at 137."
+      ],
+      [
+        9,
+        true,
+        "The same context manager opens the source at 140."
+      ],
+      [
+        13,
+        true,
+        "Missing key warning at 226."
+      ]
+    ]
+  },
+  "uvicorn": {
+    "sha256": "59e4655e51cff4cff33fa6b14cc3764a39e60e5938fac4478c6af79545f26a0f",
+    "reviews": [
+      [
+        96,
+        true,
+        "Re-exported supervisor, fallback for a signal with no handler."
+      ],
+      [
+        9,
+        true,
+        "Reload combined with multiple workers."
+      ],
+      [
+        17,
+        true,
+        "Unix socket bind then permissions."
+      ],
+      [
+        79,
+        true,
+        "asyncio.run at 65, serve at 69, startup at 84, Unix socket branch."
+      ],
+      [
+        73,
+        true,
+        "Protocol dispatches a request at 129 and schedules the coroutine at 189. Non-null result after handshake."
+      ]
+    ]
+  },
+  "write-file-atomic": {
+    "sha256": "efd77d5600190e661c111c799dcac543619eb2fad7a9c9427952b80484fa41bb",
+    "reviews": [
+      [
+        4,
+        true,
+        "Typed array path at 220."
+      ],
+      [
+        5,
+        true,
+        "Other non-null data path at 222."
+      ],
+      [
+        3,
+        true,
+        "Synchronous temporary file open."
+      ],
+      [
+        2,
+        true,
+        "Original metadata lookup when mode or owner is missing."
+      ],
+      [
+        8,
+        true,
+        "Conditional chmod when mode is set."
+      ]
+    ]
+  }
+}

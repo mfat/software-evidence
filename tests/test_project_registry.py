@@ -172,7 +172,7 @@ class LocalProjects(TestCase):
         self.assertEqual(self.report['changes'],dict(added=['src/app.c'],removed=['src/obsolete.py'],
                                                      modified=['src/start.py']))
         self.assertEqual([f['path'] for f in self.report['release']['files']],
-                         ['entry.py','src/obsolete.py','src/start.py'])
+                         ['entry.py','src/file.js','src/obsolete.py','src/start.py'])
         self.assertEqual(self.report['runtime'],'not_run')
         self.assertEqual(self.report['declaration'],'not_issued')
         self.assertNotIn(b'SYNTHETIC',encode(self.report))

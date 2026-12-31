@@ -1,0 +1,247 @@
+{
+  "conf": {
+    "generator": "13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52",
+    "commit": "ff1cc63a372823e7d68afa8a40a1e600fd36e82b",
+    "files": 0,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ]
+    ],
+    "operations": 0,
+    "covered": 0
+  },
+  "hiredis": {
+    "generator": "13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52",
+    "commit": "60e5075d4ac77424809f855ba3e398df7aacefe8",
+    "files": 52,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 33,
+    "covered": 21
+  },
+  "python-dotenv": {
+    "generator": "13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52",
+    "commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+    "files": 9,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 15,
+    "covered": 0
+  },
+  "uvicorn": {
+    "generator": "13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52",
+    "commit": "7dc027d5fb980c7bd52ab4611f3109a796cec974",
+    "files": 41,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "no entry"
+      ],
+      [
+        "FN",
+        "missing or ambiguous site"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ],
+      [
+        "TN",
+        "no entry"
+      ]
+    ],
+    "operations": 108,
+    "covered": 30
+  },
+  "write-file-atomic": {
+    "generator": "13c9cb58da4c3f8f8767280663d6228d1b31b35664f564b143ab174c35dcae52",
+    "commit": "042cff721108a0c1d8a831ba9fa8dca2e5e390da",
+    "files": 0,
+    "metrics": {
+      "TP": 0,
+      "FP": 0,
+      "FN": 5,
+      "TN": 3,
+      "precision": null,
+      "recall": 0.0
+    },
+    "results": [
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "FN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ],
+      [
+        "TN",
+        "missing or ambiguous definition"
+      ]
+    ],
+    "operations": 0,
+    "covered": 0
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "conf": {"commit": "ff1cc63a372823e7d68afa8a40a1e600fd36e82b", "pairs": [
+    ["source/index.ts", 67, "Conf.constructor", "source/index.ts", 469, "existsSync", true],
+    ["source/index.ts", 323, "Conf.store", "source/index.ts", 325, "readFileSync", true],
+    ["source/index.ts", 344, "Conf.store", "source/index.ts", 448, "writeFileSync", true],
+    ["source/index.ts", 227, "Conf.has", "source/index.ts", 325, "readFileSync", true],
+    ["source/index.ts", 273, "Conf.clear", "source/index.ts", 432, "mkdirSync", true],
+    ["source/index.ts", 227, "Conf.has", "source/index.ts", 448, "writeFileSync", false],
+    ["source/index.ts", 323, "Conf.store", "source/index.ts", 448, "writeFileSync", false],
+    ["source/index.ts", 344, "Conf.store", "source/index.ts", 469, "existsSync", false]
+  ]},
+  "hiredis": {"commit": "60e5075d4ac77424809f855ba3e398df7aacefe8", "pairs": [
+    ["net.c", 62, "redisNetRead", "net.c", 63, "recv", true],
+    ["net.c", 84, "redisNetWrite", "net.c", 87, "send", true],
+    ["net.c", 596, "redisContextConnectTcp", "net.c", 543, "connect", true],
+    ["net.c", 601, "redisContextConnectBindTcp", "net.c", 494, "socket", true],
+    ["net.c", 607, "redisContextConnectUnix", "net.c", 648, "connect", true],
+    ["net.c", 62, "redisNetRead", "net.c", 87, "send", false],
+    ["net.c", 596, "redisContextConnectTcp", "net.c", 648, "connect", false],
+    ["net.c", 607, "redisContextConnectUnix", "net.c", 543, "connect", false]
+  ]},
+  "python-dotenv": {"commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594", "pairs": [
+    ["src/dotenv/main.py", 117, "get_key", "src/dotenv/main.py", 56, "open", true],
+    ["src/dotenv/main.py", 321, "load_dotenv", "src/dotenv/main.py", 56, "open", true],
+    ["src/dotenv/main.py", 359, "dotenv_values", "src/dotenv/main.py", 56, "open", true],
+    ["src/dotenv/main.py", 152, "set_key", "src/dotenv/main.py", 140, "open", true],
+    ["src/dotenv/main.py", 201, "unset_key", "src/dotenv/main.py", 140, "open", true],
+    ["src/dotenv/main.py", 117, "get_key", "src/dotenv/main.py", 140, "open", false],
+    ["src/dotenv/main.py", 152, "set_key", "src/dotenv/main.py", 56, "open", false],
+    ["src/dotenv/main.py", 275, "find_dotenv", "src/dotenv/main.py", 56, "open", false]
+  ]},
+  "uvicorn": {"commit": "7dc027d5fb980c7bd52ab4611f3109a796cec974", "pairs": [
+    ["uvicorn/config.py", 176, "Config.__init__", "uvicorn/config.py", 367, "open", true],
+    ["uvicorn/config.py", 479, "Config.bind_socket", "uvicorn/config.py", 511, "socket", true],
+    ["uvicorn/main.py", 461, "run", "uvicorn/config.py", 483, "socket", true],
+    ["uvicorn/protocols/http/h11_impl.py", 168, "H11Protocol.data_received", "uvicorn/protocols/http/h11_impl.py", 180, "warning", true],
+    ["uvicorn/protocols/http/h11_impl.py", 168, "H11Protocol.data_received", "uvicorn/protocols/http/h11_impl.py", 302, "write", true],
+    ["uvicorn/config.py", 357, "Config.configure_logging", "uvicorn/config.py", 511, "socket", false],
+    ["uvicorn/config.py", 479, "Config.bind_socket", "uvicorn/config.py", 367, "open", false],
+    ["uvicorn/protocols/http/h11_impl.py", 168, "H11Protocol.data_received", "uvicorn/config.py", 367, "open", false]
+  ]},
+  "write-file-atomic": {"commit": "042cff721108a0c1d8a831ba9fa8dca2e5e390da", "pairs": [
+    ["lib/index.js", 180, "writeFileSync", "lib/index.js", 216, "openSync", true],
+    ["lib/index.js", 180, "writeFileSync", "lib/index.js", 221, "writeSync", true],
+    ["lib/index.js", 180, "writeFileSync", "lib/index.js", 252, "renameSync", true],
+    ["lib/index.js", 161, "writeFile", "lib/index.js", 109, "open", true],
+    ["lib/index.js", 161, "writeFile", "lib/index.js", 142, "rename", true],
+    ["lib/index.js", 161, "writeFile", "lib/index.js", 216, "openSync", false],
+    ["lib/index.js", 180, "writeFileSync", "lib/index.js", 142, "rename", false],
+    ["lib/index.js", 29, "getTmpname", "lib/index.js", 252, "renameSync", false]
+  ]}
+}

@@ -80,7 +80,7 @@ keyring.set_password("svc","name","SYNTHETIC")
         self.assertEqual(self.scan()['counts']['read'],0)
 
     def test_reject_malformed_inputs(self):
-        for item in [entry('../test.py',b''),entry('/absolute.py',b''),entry('web.js',b''),
+        for item in [entry('../test.py',b''),entry('/absolute.py',b''),entry('web.js.txt',b''),
                      ('lost.py','1'*40,None,''),('wrong.py','0'*40,b'x=1',''),
                      ('skip.py','2'*40,None,'arbitrary repository message')]:
             with self.subTest(path=item[0]),self.assertRaises(ValueError):

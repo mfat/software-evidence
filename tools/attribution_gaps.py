@@ -20,7 +20,7 @@ def explain(report):
         graph['reverse'],
         review['facts']['semantic']['external'],
     )
-    if graph['settings']['adapter'] in ('source-v3', 'source-v4'):
+    if graph['settings']['adapter'] in ('source-v3', 'source-v4', 'source-v5'):
         require(reasons == graph['reasons'], 'Gap labels differ')
     groups = defaultdict(list)
     for i, label in enumerate(reasons):

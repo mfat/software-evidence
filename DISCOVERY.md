@@ -8,7 +8,9 @@ With scripting enabled, open a control in the search results, choose a candidate
 
 ## Reading the graph
 
-The review/6 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
+The [Phase 12 guide](PHASE12.md) explains the entry kinds and scope counts. In graph.scope, files maps each inventory path to its estimated role, counts provides file and operation totals, and first holds entry and operation index pairs for stored paths entirely inside first-party candidates. An exported API is a possible entry even when no caller is present in the repository.
+
+The review/7 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |
 |---|---|

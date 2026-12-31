@@ -3,13 +3,13 @@
 import itertools
 from collections import defaultdict
 
-from . import frameworks, review_wrappers
+from . import frameworks, review_scope, review_wrappers
 from .core import encode, require, sha
 from .review_components import suggest
 from .review_flows import cycles, routes, walk
 from .review_gaps import classify
 
-SETTINGS = {'adapter': 'source-v4', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
+SETTINGS = {'adapter': 'source-v5', 'depth': 16, 'nodes': 1024, 'witnesses': 50000}
 
 
 def build(report, index, profile, authored):
@@ -60,6 +60,8 @@ def build(report, index, profile, authored):
             in {
                 'super',
                 'inherited',
+                'literal method',
+                'constructed receiver',
                 'instance',
                 'attribute',
                 'constructor',
@@ -109,6 +111,7 @@ def build(report, index, profile, authored):
                         f['name'],
                         f['line'],
                         f['end'],
+                        *([f['offset']] if 'offset' in f else []),
                     ]
                 )
             )
@@ -264,6 +267,7 @@ def build(report, index, profile, authored):
             part[key] = sorted(part[key])
     reasons = classify(fn, index['events'], entries, effects, reverse, external)
     return {
+        'scope': review_scope.summary(scope, fn, entries, effects, forward),
         'frameworks': frameworks.summary(facts['frameworks'], index['manifests']),
         'wrappers': review_wrappers.discover(fn, effects),
         'reasons': reasons,

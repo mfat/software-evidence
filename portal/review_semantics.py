@@ -7,7 +7,7 @@ import sys
 from collections import defaultdict
 from pathlib import PurePosixPath
 
-from . import c_inventory, review_dispatch
+from . import c_inventory, review_dispatch, review_public
 from .core import require
 from .review_bindings import module
 from .review_values import dotted
@@ -172,15 +172,19 @@ def enrich(units, functions, events, facts, roots, contracts):
             matches.add((target, member or attr))
         return unique(matches)
 
-    def method(cls, name, depth=0):
-        if not cls or cls[0] not in models or depth > 12:
+    order = review_public.linearizer(models, resolve)
+
+    def method(cls, name):
+        if not cls:
             return
-        p, c = cls
-        if (p, c + '.' + name) in ids:
-            return lookup(p, c + '.' + name)
-        bases = models[p][3].get(c, ())
-        if len(bases) == 1:
-            return method(resolve(p, bases[0]), name, depth + 1)
+        if (cls[0], cls[1] + '.' + name) in ids:
+            return lookup(cls[0], cls[1] + '.' + name)
+        for path, base in order(cls) or ():
+            if (path, base + '.' + name) in ids:
+                return lookup(path, base + '.' + name)
+
+    for path in models:
+        review_public.public(path, ast.parse(sources[path]), models, resolve, lookup, facts['entries'])
 
     receivers = defaultdict(set)
     scopes = {}
@@ -305,6 +309,38 @@ def enrich(units, functions, events, facts, roots, contracts):
                     if len(bases) == 1:
                         target = method(resolve(p, bases[0]), call.func.attr)
                         rule = 'super'
+                elif isinstance(call.func, ast.Attribute) and isinstance(call.func.value, ast.Call):
+                    factory = dotted(call.func.value.func)
+                    root = factory.partition('.')[0]
+                    if root not in args | writes.keys() and declared.get(root, 0) < line:
+                        target = method(
+                            resolve(p, factory, local if root in local else None), call.func.attr
+                        )
+                        rule = 'constructed receiver'
+                elif (
+                    isinstance(call.func, ast.Call)
+                    and dotted(call.func.func) == 'getattr'
+                    and len(call.func.args) == 2
+                    and not call.func.keywords
+                    and 'getattr'
+                    not in args
+                    | writes.keys()
+                    | models[p][2]
+                    | models[p][0].keys()
+                    | models[p][4].keys()
+                ):
+                    obj, key = call.func.args
+                    receiver = dotted(obj)
+                    if (
+                        isinstance(key, ast.Constant)
+                        and isinstance(key.value, str)
+                        and key.value.isidentifier()
+                    ):
+                        if receiver == 'self' and cls and 'self' not in writes:
+                            target = method((p, cls), key.value)
+                        elif receiver in types and types[receiver][0] < line:
+                            target = method(types[receiver][1], key.value)
+                        rule = 'literal method'
                 elif name == 'dynamic':
                     continue
                 elif owner == 'self' and cls and 'self' not in writes:
@@ -353,6 +389,8 @@ def enrich(units, functions, events, facts, roots, contracts):
                                 ['forwarded callback', p, line, functions[dest]['name'], dest]
                             )
             slot = SCHEDULE.get(name)
+            if slot is None and base not in local:
+                slot = review_public.loop_slot(models[p], name, args, writes, line)
             if name.endswith(('.submit', '.call_soon', '.add_done_callback')):
                 slot = 0
             if slot is not None and slot < len(call.args):
@@ -374,6 +412,7 @@ def c_edges(sources, functions, facts, lookup):
     """Require a direct quoted header, declaration and unique non-static definition."""
     meta = facts['semantic']
     exports = defaultdict(list)
+    declarations = {}
     headers = {}
     includes = {}
     for path, text in sources.items():
@@ -382,10 +421,12 @@ def c_edges(sources, functions, facts, lookup):
         tokens = list(c_inventory._tokens(text))
         words = [w for w, _ in tokens]
         if path.endswith('.h'):
+            declarations[path] = set(review_public.prototypes(words))
             headers[path] = {
                 w for j, w in enumerate(words[:-1]) if words[j + 1] == '(' and w.isidentifier()
             }
             continue
+        review_public.c_callbacks(path, text, tokens, words, lookup, facts['entries'])
         review_dispatch.c_registrations(path, text, tokens, words, lookup, facts['entries'])
         includes[path] = {
             str(PurePosixPath(path).parent / h)
@@ -436,6 +477,10 @@ def c_edges(sources, functions, facts, lookup):
         p = f['path']
         if p not in includes:
             continue
+        if exports.get(f['name']) == [i] and any(
+            f['name'] in declarations.get(h, ()) for h in includes[p]
+        ):
+            facts['entries'].append(['C header API', p, f['line'], f['name'], i])
         for j, row in enumerate(f['calls']):
             _, symbol, target = row
             if target is not None or len(exports.get(symbol, ())) != 1:

@@ -28,7 +28,8 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 10. [Classify attribution gaps and recover disconnected paths](PHASE10.md) on the same releases.
 
 - [x] 11. Implement [eight portability priorities](PHASE11.md), enforce the architecture boundary in CI and publish an independent five-repository benchmark.
-- [ ] Next measure first-party source separately, add declaration-backed library entry points and event-loop callbacks, and test against a fresh cohort. Require independent labels for missed as well as emitted links.
+- [x] 12. Implement [six discovery and evaluation priorities](PHASE12.md). On five new releases, 114/171 operations had a trigger. The scanner recovered 18/25 expected flows and 23/24 sampled paths had source support.
+- [ ] Next address property access, asynchronous wrappers, transport operations, branch feasibility and scope mistakes. Preserve the frozen cases and test new claims on a different cohort.
 
 #### Review/6 evidence
 

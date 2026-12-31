@@ -51,12 +51,13 @@ _CATEGORIES = {
     }.items() for key in keys.split()
 }
 _CATEGORIES.update({rule: category for category, rule in c_inventory._CALLS.values()})
+_CATEGORIES.update(LANGUAGES['javascript'].inventory.RULES)
 _UNREAD = {
     'Unsupported source path', 'Non-regular entry, including symlinks', 'Blob size unavailable',
     'Source exceeds the 4 MiB file limit', 'Inventory file count limit',
     'Inventory total byte limit', 'Binary content', 'Git LFS pointer',
 }
-_UNPARSED = {'Unsupported carriage-return line endings', 'Cannot decode as UTF-8',
+_UNPARSED = {'Tree-sitter unavailable','Unsupported carriage-return line endings', 'Cannot decode as UTF-8',
              'Parser could not read this file'}
 _FILE_KEYS = {'path','blob','language','sha256','skip'}
 _CALL_KEYS = {'id','path','blob','language','line','end','column','symbol','function',
@@ -103,7 +104,10 @@ def _parse(project, commit, file, source):
         # Parser diagnostics can include private literals or arbitrary filenames.
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            rows, facts = LANGUAGES[language].scan(text)
+            rows, facts = LANGUAGES[language].scan(text,file['path'])
+    except ImportError:
+        file['skip']='Tree-sitter unavailable'
+        return []
     except UnicodeDecodeError:
         file['skip'] = 'Cannot decode as UTF-8'
         return []
@@ -159,6 +163,9 @@ def _valid_names(row):
     function, symbol = row['function'], row['symbol']
     if not isinstance(function,str) or not isinstance(symbol,str):
         return False
+    if row['language'] in ('javascript','typescript'):
+        parser=LANGUAGES[row['language']].inventory
+        return (function=='<module>' or parser.valid(function)) and parser.API.get(symbol)==(row['category'],row['rule'])
     if row['language']=='c':
         if not function.isidentifier():
             return False

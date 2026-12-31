@@ -1,0 +1,10 @@
+{
+  "id": "conf",
+  "repo": "sindresorhus/conf",
+  "name": "conf",
+  "tag": "v12.0.0",
+  "commit": "ff1cc63a372823e7d68afa8a40a1e600fd36e82b",
+  "roots": [
+    "."
+  ]
+}

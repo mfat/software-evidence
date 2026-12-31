@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from types import ModuleType
 
-from . import c_facts, c_inventory, py_facts, py_inventory
+from . import c_facts, c_inventory, py_facts, py_inventory, review_ecma
 
 
 @dataclass(frozen=True)
@@ -16,8 +16,8 @@ class Language:
     review_parser: str
     portable_modes: bool = False
 
-    def scan(self, source):
-        rows = self.inventory.scan('<source>', source)
+    def scan(self, source, path='<source>'):
+        rows = self.inventory.scan(path, source)
         options = {'portable': True} if self.portable_modes else {}
         return rows, self.checker.facts(source, rows, **options)
 
@@ -29,6 +29,8 @@ class Language:
 LANGUAGES = {
     a.name: a
     for a in (
+        Language('javascript', ('.js', '.jsx', '.cjs', '.mjs'), review_ecma, review_ecma, 'ecma'),
+        Language('typescript', ('.ts', '.tsx', '.cts', '.mts'), review_ecma, review_ecma, 'ecma'),
         Language('python', ('.py',), py_inventory, py_facts, 'ast'),
         Language('c', ('.c', '.h'), c_inventory, c_facts, 'c_tokens', True),
     )

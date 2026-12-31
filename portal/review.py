@@ -4,9 +4,10 @@ import re
 from collections import defaultdict
 
 from . import review_artifacts, review_graph, review_scan
+from .language_adapters import adapter
 from .core import DATA, OID, encode, read, require
 
-SCHEMA = 'software-evidence/review/6'
+SCHEMA = 'software-evidence/review/7'
 SHELLS = {
     'os.system',
     'os.popen',
@@ -236,7 +237,7 @@ def validate(report, index):
 
     def target(i, path):
         return i is None or (
-            valid(i, functions) and functions[i]['path'].endswith('.py') == path.endswith('.py')
+            valid(i, functions) and adapter(functions[i]['path']) == adapter(path)
         )
 
     def span_ok(path, line, span):

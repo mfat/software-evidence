@@ -6,6 +6,10 @@ from . import c_inventory, py_inventory, review_values
 
 
 def api(fn, name):
+    if not fn['path'].endswith(('.py', '.c', '.h')):
+        from .review_ecma import API
+
+        return name in API
     if fn['path'].endswith('.py'):
         return (
             name in py_inventory._KNOWN
