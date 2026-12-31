@@ -1,0 +1,39 @@
+{
+  "after": {
+    "disabled": [
+      true,
+      false
+    ],
+    "expand": [
+      true,
+      true
+    ],
+    "hidden": [
+      false,
+      true
+    ],
+    "late": [
+      true,
+      true
+    ]
+  },
+  "events": [
+    "expand",
+    "late"
+  ],
+  "initial": {
+    "disabled": [
+      true,
+      false
+    ],
+    "expand": [
+      true,
+      true
+    ],
+    "hidden": [
+      false,
+      true
+    ]
+  },
+  "version": 24
+}

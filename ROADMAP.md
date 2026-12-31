@@ -33,6 +33,8 @@ The checked phases describe the bounded implementations in [the discovery guide]
 - [x] 14. [Reuse compiler evidence](PHASE14.md) for partial parsing, C build contexts, callbacks, receiver injection and operation classification. Fresh coverage rose from 131/689 to 138/689 through internal header candidates. Recall stayed at 6/25 with 6/6 pair precision. Previous cohort recall reached 15/25.
 - [x] 15. [Python-only discovery and 20-repository evaluation](PHASE15.md). Candidate coverage reached 674/1,343 with 94 operations linked only through documented candidates. Precision was 46/46 and recall 46/73.
 - [x] 16. [Python discovery and benchmark tooling](PHASE16.md). Jedi factory resolution, injection, inherited methods, framework hooks, metadata operations and blind source review tooling. On 20 fresh releases coverage reached 42.9%, with 216/500 positive paths recovered and 87 easy negatives rejected.
+- [x] 17. [Compare Python analyzers](PHASE17.md). Static replay increased simulated recovery from 216 to 244 of 500 with existing entries. Runtime and GUI fixtures evaluated separately.
+- [ ] Run authorized CAST Imaging, Understand, Squish and Windows TESTAR evaluations. Pilot LibCST on independently labeled paths before production changes.
 - [ ] Obtain independent human adjudication for the 500 automatically sampled positives, add difficult competing-call controls and test external entry evidence for private modules. Validate new inference rules on a separate cohort.
 - [ ] Resolve cross-file JavaScript and TypeScript wrappers in a restricted compiler host, distinguish public C entries from internal declarations across build configurations and track inherited server entry points. Measure missing sites and entries on another frozen cohort.
 

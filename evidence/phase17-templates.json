@@ -1,0 +1,300 @@
+{
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "files": {
+    "src/sshpilot/resources/ui/add_folder_dialog.ui": {
+      "objects": 7,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwEntryRow": 1,
+        "AdwHeaderBar": 1,
+        "AdwPreferencesGroup": 1,
+        "GtkBox": 2,
+        "GtkButton": 2
+      }
+    },
+    "src/sshpilot/resources/ui/authorized_key_entry_dialog.ui": {
+      "objects": 6,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkButton": 2,
+        "GtkScrolledWindow": 1
+      }
+    },
+    "src/sshpilot/resources/ui/authorized_keys_window.ui": {
+      "objects": 12,
+      "ids": 8,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToastOverlay": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkButton": 3,
+        "GtkLabel": 2,
+        "GtkListBox": 1,
+        "GtkMenuButton": 1,
+        "GtkScrolledWindow": 1
+      }
+    },
+    "src/sshpilot/resources/ui/command_edit_dialog.ui": {
+      "objects": 6,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "GtkBox": 2,
+        "GtkButton": 2,
+        "GtkScrolledWindow": 1
+      }
+    },
+    "src/sshpilot/resources/ui/connection_dialog.ui": {
+      "objects": 28,
+      "ids": 17,
+      "signals": 0,
+      "classes": {
+        "AdwActionRow": 1,
+        "AdwBreakpoint": 1,
+        "AdwHeaderBar": 2,
+        "AdwNavigationPage": 2,
+        "AdwNavigationSplitView": 1,
+        "AdwSplitButton": 1,
+        "AdwStatusPage": 1,
+        "AdwToolbarView": 2,
+        "AdwWindowTitle": 1,
+        "GtkBox": 1,
+        "GtkButton": 1,
+        "GtkImage": 1,
+        "GtkListBox": 3,
+        "GtkScrolledWindow": 2,
+        "GtkSearchBar": 1,
+        "GtkSearchEntry": 1,
+        "GtkStack": 2,
+        "GtkStackPage": 3,
+        "GtkToggleButton": 1
+      }
+    },
+    "src/sshpilot/resources/ui/file_manager_window.ui": {
+      "objects": 3,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwToastOverlay": 1,
+        "AdwToolbarView": 1,
+        "GtkPaned": 1
+      }
+    },
+    "src/sshpilot/resources/ui/key_chooser_dialog.ui": {
+      "objects": 6,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "AdwViewStack": 1,
+        "AdwViewSwitcher": 1,
+        "GtkButton": 2
+      }
+    },
+    "src/sshpilot/resources/ui/known_hosts_editor.ui": {
+      "objects": 10,
+      "ids": 3,
+      "signals": 3,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkButton": 2,
+        "GtkLabel": 1,
+        "GtkListBox": 1,
+        "GtkScrolledWindow": 1,
+        "GtkSearchEntry": 1,
+        "GtkSeparator": 1
+      }
+    },
+    "src/sshpilot/resources/ui/log_viewer_window.ui": {
+      "objects": 22,
+      "ids": 10,
+      "signals": 0,
+      "classes": {
+        "AdwBanner": 1,
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 5,
+        "GtkButton": 1,
+        "GtkDropDown": 2,
+        "GtkLabel": 6,
+        "GtkMenuButton": 1,
+        "GtkScrolledWindow": 1,
+        "GtkSearchEntry": 1,
+        "GtkTextView": 1,
+        "GtkToggleButton": 1
+      }
+    },
+    "src/sshpilot/resources/ui/monospace_font_dialog.ui": {
+      "objects": 14,
+      "ids": 4,
+      "signals": 4,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "GtkAdjustment": 1,
+        "GtkBox": 2,
+        "GtkButton": 2,
+        "GtkFrame": 1,
+        "GtkLabel": 2,
+        "GtkScrolledWindow": 2,
+        "GtkSearchEntry": 1,
+        "GtkSpinButton": 1,
+        "GtkTreeView": 1
+      }
+    },
+    "src/sshpilot/resources/ui/mount_progress_dialog.ui": {
+      "objects": 5,
+      "ids": 4,
+      "signals": 0,
+      "classes": {
+        "GtkBox": 1,
+        "GtkButton": 1,
+        "GtkLabel": 2,
+        "GtkProgressBar": 1
+      }
+    },
+    "src/sshpilot/resources/ui/placeholder_dialog.ui": {
+      "objects": 6,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "GtkBox": 2,
+        "GtkButton": 2,
+        "GtkScrolledWindow": 1
+      }
+    },
+    "src/sshpilot/resources/ui/preferences_window.ui": {
+      "objects": 23,
+      "ids": 13,
+      "signals": 0,
+      "classes": {
+        "AdwBreakpoint": 1,
+        "AdwHeaderBar": 2,
+        "AdwNavigationPage": 2,
+        "AdwNavigationSplitView": 1,
+        "AdwStatusPage": 1,
+        "AdwToastOverlay": 1,
+        "AdwToolbarView": 2,
+        "GtkListBox": 2,
+        "GtkScrolledWindow": 3,
+        "GtkSearchBar": 1,
+        "GtkSearchEntry": 1,
+        "GtkStack": 2,
+        "GtkStackPage": 3,
+        "GtkToggleButton": 1
+      }
+    },
+    "src/sshpilot/resources/ui/properties_dialog.ui": {
+      "objects": 6,
+      "ids": 2,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwNavigationPage": 1,
+        "AdwNavigationView": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkScrolledWindow": 1
+      }
+    },
+    "src/sshpilot/resources/ui/scp_download_window.ui": {
+      "objects": 6,
+      "ids": 4,
+      "signals": 1,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "AdwWindowTitle": 1,
+        "GtkBox": 1,
+        "GtkButton": 2
+      }
+    },
+    "src/sshpilot/resources/ui/scp_transfer_dialog.ui": {
+      "objects": 6,
+      "ids": 4,
+      "signals": 2,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkButton": 2,
+        "GtkLabel": 1
+      }
+    },
+    "src/sshpilot/resources/ui/sftp_connection_dialog.ui": {
+      "objects": 9,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "GtkBox": 4,
+        "GtkButton": 1,
+        "GtkImage": 1,
+        "GtkLabel": 3
+      }
+    },
+    "src/sshpilot/resources/ui/shortcut_capture_dialog.ui": {
+      "objects": 3,
+      "ids": 0,
+      "signals": 0,
+      "classes": {
+        "GtkBox": 1,
+        "GtkLabel": 2
+      }
+    },
+    "src/sshpilot/resources/ui/shortcut_editor_window.ui": {
+      "objects": 7,
+      "ids": 2,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "AdwWindowTitle": 1,
+        "GtkBox": 1,
+        "GtkLabel": 1,
+        "GtkScrolledWindow": 1,
+        "GtkSwitch": 1
+      }
+    },
+    "src/sshpilot/resources/ui/sshcopyid_window.ui": {
+      "objects": 7,
+      "ids": 3,
+      "signals": 0,
+      "classes": {
+        "AdwHeaderBar": 1,
+        "AdwToolbarView": 1,
+        "GtkBox": 1,
+        "GtkButton": 2,
+        "GtkImage": 1,
+        "GtkLabel": 1
+      }
+    },
+    "src/sshpilot/resources/ui/text_editor_window.ui": {
+      "objects": 1,
+      "ids": 1,
+      "signals": 0,
+      "classes": {
+        "AdwToolbarView": 1
+      }
+    },
+    "src/sshpilot/resources/ui/window.ui": {
+      "objects": 2,
+      "ids": 2,
+      "signals": 0,
+      "classes": {
+        "AdwToastOverlay": 1,
+        "GtkBox": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "after": {
+    "disabled": [
+      true,
+      false
+    ],
+    "expand": [
+      true,
+      true
+    ],
+    "hidden": [
+      false,
+      true
+    ],
+    "late": [
+      true,
+      true
+    ],
+    "shortcut": [
+      true,
+      true
+    ]
+  },
+  "events": [
+    "expand",
+    "late",
+    "shortcut"
+  ],
+  "initial": {
+    "disabled": [
+      true,
+      false
+    ],
+    "expand": [
+      true,
+      true
+    ],
+    "hidden": [
+      false,
+      true
+    ],
+    "shortcut": [
+      true,
+      true
+    ]
+  },
+  "version": "offscreen"
+}

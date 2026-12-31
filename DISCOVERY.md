@@ -18,6 +18,8 @@ See [Phase 14](PHASE14.md) for recovery lines, possible providers, inherited han
 
 [Phase 16](PHASE16.md) adds an optional Jedi worker for factory calls, framework entries and standard-library metadata operations. Install the trusted tools with `python3 -m pip install --only-binary=:all: -r requirements-python-analysis.txt`. Check the reader for inference status and omitted combinations. Replay with matching versions.
 
+[Phase 17](PHASE17.md) compares static providers and probes runtime and GUI evidence separately. The comparison tools remain experimental.
+
 The review/11 index reuses release files, functions, events, test references, reviewed steps and inventory operations. See [the assembler](portal/review_graph.py), [binding rules](portal/review_bindings.py), [traversal](portal/review_flows.py) and [reader](portal/review_navigation.py).
 
 | Report field | Meaning |

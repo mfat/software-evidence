@@ -192,6 +192,10 @@ Use [the boundary classifier and comparison protocol](PHASE10.md) to partition e
 
 [Research, implementation and fresh measurements](PHASE16.md). Project unambiguous factory and class declarations into Jedi, follow injected and inherited receivers, add framework hooks and standard-library metadata operations. Measure shared-site attribution separately from inventory expansion. Use source sampling and Parso checks before scoring. The blind queue is ready for independent review.
 
+### Phase 17 · Python analyzer evaluation
+
+[Paired comparisons and decisions](PHASE17.md) cover external graph and site providers, runtime traces, native GUI probes and commercial trial requirements. Retain the graph and prioritize independent entry review and a LibCST pilot. Licensed evaluations remain open.
+
 ## Acceptance and release discipline
 
 For each revision publish counts and denominators per framework, with supported scope and excluded files. Do not use a single trust score.

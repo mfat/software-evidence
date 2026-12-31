@@ -1,0 +1,35 @@
+{
+  "native_lexical": [
+    "direct",
+    "left",
+    "right",
+    "dead"
+  ],
+  "libcst": [
+    "direct",
+    "dead"
+  ],
+  "pyan": [
+    "direct",
+    "left",
+    "right",
+    "reference",
+    "dead"
+  ],
+  "code2flow": [
+    "direct",
+    "left",
+    "right",
+    "shadow",
+    "dead"
+  ],
+  "joern": [
+    "direct",
+    "left",
+    "right",
+    "shadow",
+    "dead",
+    "wrong_left",
+    "wrong_right"
+  ]
+}

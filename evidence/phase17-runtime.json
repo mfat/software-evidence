@@ -1,0 +1,29 @@
+{
+  "cancel": {
+    "appmap_calls": [
+      "select",
+      "cancel"
+    ],
+    "result": "cancelled",
+    "file_created": false,
+    "executed_lines": [
+      5,
+      7,
+      16
+    ]
+  },
+  "approve": {
+    "appmap_calls": [
+      "select",
+      "save"
+    ],
+    "result": "saved",
+    "file_created": true,
+    "executed_lines": [
+      5,
+      6,
+      11,
+      12
+    ]
+  }
+}

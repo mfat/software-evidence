@@ -13,7 +13,8 @@ An unfamiliar supported repository must work through the public onboarding, anal
 - Preserve the [Phase 14](PHASE14.md) generator and labels as regression evidence. Freeze the next generator before inspecting new repositories and lock labels before scoring. Report internal header candidates separately from public reachability. Keep target builds, plugins and dependencies out of compiler workers.
 - Treat [Phase 15](PHASE15.md) as regression data. Separate documented Python API candidates from explicit exports and runtime callers. Report coverage with and without those candidates. Use new repositories and prelocked pairs for fresh results. Check coordinates independently and review the source path and category.
 - Preserve [Phase 16](PHASE16.md) as regression evidence. Install requirements-python-analysis.txt in the trusted scanner interpreter for Jedi and Parso replay. Keep the Jedi input limited to synthetic declarations. Report inference omissions, changes on shared sites and new inventory separately. Keep automated parser agreement, source audits and independent reviewer decisions distinct.
-- Run tests.test_phase16, tests.test_phase15, tests.test_phase14, tests.test_phase13, tests.test_phase12, tests.test_generalization, tests.test_benchmark and the full suite. Require the portability CI checks. Keep release rehearsal separate from evidence about generalization.
+- Preserve [Phase 17](PHASE17.md) paired evidence. Separate supplied-start lookup, eligible entries, observed scenarios and inventory coverage. Never use benchmark labels or repository identities in production inference.
+- Run tests.test_phase17, tests.test_phase16, tests.test_phase15, tests.test_phase14, tests.test_phase13, tests.test_phase12, tests.test_generalization, tests.test_benchmark and the full suite. Require the portability CI checks. Keep release rehearsal separate from evidence about generalization.
 
 ## Existing evidence obligations
 
