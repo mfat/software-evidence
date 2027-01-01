@@ -63,6 +63,22 @@ def _shell(title, body):
     return shell.page(title, body, home='../', active='reviews', css=qa_page.REVIEW_STYLE)
 
 
+def _static(row):
+    """One line saying which static scanners ran and which were off."""
+    listed = row.get('static_scanners')
+    if not listed:
+        return 'Static scanners: not recorded.'
+    ran = [r['name'] for r in listed if r['enabled'] and r['files']]
+    idle = [r['name'] for r in listed if r['enabled'] and not r['files']]
+    off = [r['name'] for r in listed if not r['enabled']]
+    parts = ['Static scanners that ran: ' + (', '.join(e(n) for n in ran) if ran else 'none')]
+    if idle:
+        parts.append('on with nothing to read: ' + ', '.join(e(n) for n in idle))
+    if off:
+        parts.append('<b>switched off: ' + ', '.join(e(n) for n in off) + '</b>')
+    return ' · '.join(parts) + '.'
+
+
 def index(catalog):
     html = ['<p class="crumb"><a href="../index.html">Software evidence</a> / Source reviews</p>'
             f'<header class="card head" id="overview"><div class="row nw">{shell.tile("file-check")}<div>'
@@ -91,6 +107,7 @@ def index(catalog):
                     f'<h3><a href="{row["slug"]}/index.html">{e(row["repo"])} {e(row["tag"])}</a></h3>'
                     f'<p>Read by {who} · {state} · draws on {row["quoted_files"]} of {row["files"]} files</p>'
                     f'<div style="max-width:420px;margin:10px 0">{shell.meter(share, "ok" if judged else "warn")}</div>'
+                    f'<p class="small mute">{_static(row)}</p>'
                     f'<small><a href="{row["slug"]}/brief.json">Short data for AI agents</a> · '
                     f'<a href="{row["slug"]}/report.json">Full data</a>')
         if row['licence']:
@@ -173,6 +190,8 @@ def _entry(row, report, licence):
                 second_reader=qa_page.who(second['agent']) if second else None,
                 other_readers=[dict(name=qa_page.who(o['agent']), kind=o['agent'].get('kind', 'model'))
                                for o in report.get('others', ())],
+                static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
+                                 for r in report.get('scanners', ())],
                 reviewers=names, claims=len(claims),
                 unreviewed=sum(c['meaning'] == 'unreviewed' for c in claims), files=report['files'],
                 quoted_files=len({r['path'] for c in claims for r in c['citations']}),

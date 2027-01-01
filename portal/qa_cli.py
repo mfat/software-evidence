@@ -37,6 +37,11 @@ def parser(actions):
     compare.add_argument('--git', type=Path, required=True)
     compare.add_argument('--reader', action='append', nargs=3, metavar=('NAME','DISCOVERY','WORK'), required=True)
     compare.add_argument('--out', type=Path, default=Path('investigation'))
+    audit = commands.add_parser('audit', help='Check a published review against your own run')
+    audit.add_argument('review', type=Path, help='The published report.json, or the folder that holds it')
+    audit.add_argument('--git', type=Path, required=True, help='Your own clone of the project')
+    audit.add_argument('--response', type=Path, help='The original reply, to find statements that were left out')
+    audit.add_argument('--out', type=Path, help='New JSON file for the result')
     sources = commands.add_parser('scanners', help='List the static scanners, AI scanners and people in use')
     sources.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
     sources.add_argument('--git', type=Path, help='The target clone, to refuse scanners stored inside it')
@@ -115,6 +120,16 @@ def main(args):
         write(args.out, core.encode(result))
         print(qa_inventory.digest(result))
         return 0
+    if args.operation == 'audit':
+        from . import qa_audit
+        path = args.review / 'report.json' if args.review.is_dir() else args.review
+        # Every built-in static scanner is on. No settings file is read, least of all one from the project.
+        result = qa_audit.audit(protocol.load(path), args.git,
+                                protocol.load(args.response) if args.response else None)
+        if args.out:
+            write(args.out, core.encode(result))
+        print(qa_audit.summary(result))
+        return 2 if result['differences'] else 0
     if args.operation == 'scanners':
         from . import qa_config
         config = qa_config.load(args.config)

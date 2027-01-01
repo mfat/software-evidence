@@ -478,6 +478,80 @@ def _rely(report, evidence):
             f'{shell.meter(share)}<div class="people">{"".join(rows)}</div></div>{_legend(report)}</section>')
 
 
+def _coverage(report):
+    """Which scanners ran, which were off, and how complete the review is, in numbers that can be opened."""
+    agent = report['agent']
+    answers = report['answers']
+    claims = [c for a in answers for c in a['claims']]
+    rows = [f'<tr><th scope="row">{source(agent)}</th><td>{shell.chip("On", "ok")}</td>'
+            f'<td>{_count(len(claims), "statement")}'
+            + (f'<br><span class="small mute">{e(agent["settings"])}</span>' if agent.get('settings') else '')
+            + '</td></tr>']
+    for o in _others(report):
+        n = sum(len(x['claims']) for x in o['answers'])
+        rows.append(f'<tr><th scope="row">{source(o["agent"])}</th><td>{shell.chip("On", "ok")}</td>'
+                    f'<td>{_count(n, "statement")}'
+                    + (f'<br><span class="small mute">{e(o["agent"]["settings"])}</span>' if o['agent'].get('settings') else '')
+                    + '</td></tr>')
+    listed = report.get('scanners')
+    if listed is None:
+        rows.append(f'<tr><th scope="row">{SCANNER}</th><td>{shell.chip("Not recorded", "warn")}</td>'
+                    '<td>This report does not say which static scanners ran.</td></tr>')
+    for r in listed or ():
+        label = f'<span class="src scan">{shell.icon("scan-search", 14)}Static scanner · {e(r["name"])}</span>'
+        if not r['enabled']:
+            rows.append(f'<tr><th scope="row">{label}</th><td>{shell.chip("Off", "warn")}</td>'
+                        '<td>Switched off for this review. Its places are missing from this page.</td></tr>')
+        elif not r['files'] and not r['failed']:
+            rows.append(f'<tr><th scope="row">{label}</th><td>{shell.chip("On, nothing to read", "", "info")}</td>'
+                        '<td>This project has no file of a type it reads.</td></tr>')
+        else:
+            failed = f', <b>{r["failed"]:,} failed</b>' if r['failed'] else ''
+            rows.append(f'<tr><th scope="row">{label}</th><td>{shell.chip("On", "ok")}</td>'
+                        f'<td>{_count(r["files"], "file")} read{failed} · {_count(r["places"], "place")} found</td></tr>')
+    stats = report['analyzer']
+    scanned = sum(r['files'] for r in listed or ())
+    failed = stats.get('parse_failures', 0)
+    uncovered = stats.get('without_adapter', 0) + stats.get('scanner_off', 0)
+    cited = len({r['path'] for c in claims for r in c['citations']})
+    places = sum(a['static_sites'] for a in answers)
+    quoted = sum(c.get('scanner_places', 0) for c in claims)
+    open_own = sum(a.get('outside_own_sites', 0) for a in answers)
+    checked = sum(c['meaning'] != 'unreviewed' for c in claims)
+    left = report['counts']['rejected_claims']
+
+    def row(label, value, note, warn=False):
+        mark = ' class="c-warn"' if warn else ''
+        return f'<tr><th scope="row">{label}</th><td class="num"><strong{mark}>{value:,}</strong></td><td class="small mute">{note}</td></tr>'
+    table = ''.join((
+        row('Files in this version', report['files'] + len(report['skipped']), 'Every file of the pinned version.'),
+        row('Files that could not be read', len(report['skipped']),
+            'Binary or not text. <a href="#method">Listed under How this was checked</a>.', bool(report['skipped'])),
+        row('Files read by a static scanner', scanned, 'Files of a type an enabled static scanner reads.'),
+        row('Files no static scanner covers', uncovered,
+            'Other file types, or types whose static scanner was off. Only word searches and AI scanners saw them.',
+            bool(uncovered)),
+        row('Files a static scanner failed on', failed, 'Read errors are counted, never hidden.', bool(failed)),
+        row('Files quoted in statements', cited, 'The statements rest on these files only.'),
+        row('Places found by static scanners', places, 'Counted per question.'),
+        row('Places on quoted lines', quoted, 'A statement quotes the line the place is on.'),
+        row('Places in the project’s own code that no statement quotes', open_own,
+            '<a href="#more">Listed under Where there is more to check</a>.', bool(open_own)),
+        row('Statements shown', len(claims), 'Each with at least one confirmed quote.'),
+        row('Statements left out', left, 'A quote was not found in this version, so the statement is not shown.', bool(left)),
+        row('Statements checked by a reviewer', checked, 'A named reviewer recorded a verdict.', checked < len(claims)),
+    ))
+    return ('<section class="sec" id="coverage"><h2>What ran and how complete this is</h2>'
+            '<p class="help">First, every scanner and whether it was on. Then the numbers behind this review. '
+            'A publisher chooses the scanners. You can repeat the check with all of them on: '
+            '<code>python3 -m portal qa audit report.json --git CLONE</code>.</p>'
+            '<div class="card scroll"><table class="tbl stack"><thead><tr><th scope="col">Scanner</th>'
+            '<th scope="col">State</th><th scope="col">What it did</th></tr></thead><tbody>' + ''.join(rows)
+            + '</tbody></table></div><div class="card scroll" style="margin-top:16px"><table class="tbl">'
+            '<thead><tr><th scope="col">Measure</th><th scope="col" class="num">Count</th><th scope="col">Meaning</th>'
+            '</tr></thead><tbody>' + table + '</tbody></table></div></section>')
+
+
 def _table(report):
     """One row per question: the first statement and what is left to check."""
     rows = []
@@ -597,6 +671,7 @@ def _head(report, base, home):
 def _toc(report):
     rows = ['<nav class="card toc" aria-label="On this page"><h2>On this page</h2>'
             '<a href="#rely">How much to rely on it</a><a href="#sources">Where each part comes from</a>'
+            '<a href="#coverage">What ran and how complete</a>'
             '<a href="#summary">Summary by question</a>'
             '<a href="#more">Where there is more to check</a><a href="#questions">Answers in detail</a>'
             '<a href="#method">How this was checked</a><h2>Questions</h2>']
@@ -682,7 +757,7 @@ def render(report, context=None, home=None):
     agent = report['agent']
     evidence = Evidence(report['answers'], base + '/blob/' + commit + '/', context or {})
     head, root = _head(report, base, home)
-    html = [head, _rely(report, evidence), '<div class="cols">', _toc(report), '<div>', _table(report),
+    html = [head, _rely(report, evidence), _coverage(report), '<div class="cols">', _toc(report), '<div>', _table(report),
             _more(report), _glance(report),
             '<section class="sec" id="questions"><h2>Answers in detail</h2><p class="help">One card per question. '
             'Each statement shows its labels and the code it rests on.</p>']

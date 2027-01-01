@@ -257,3 +257,95 @@ class Review(unittest.TestCase):
         report = core.read(self.root / 'qa-review/report.json')
         self.assertEqual([r['name'] for r in report['scanners'] if r['enabled']], ['python'])
         self.assertEqual(report['agent']['name'], 'first')
+
+
+class Audit(unittest.TestCase):
+    """A reviewer repeats a published review with every static scanner on and sees each difference."""
+    setUp, cli, check = Repo.setUp, Repo.cli, Repo.check
+
+    def reply(self, extra=False):
+        reply = empty(self.req)
+        a = next(a for a in reply['answers'] if a['id'] == 'processes')
+        claims = [dict(answer='It starts the echo program.', citations=[
+            dict(path='entry.py', start=2, end=2, text='subprocess.run(["echo"])')])]
+        if extra:
+            claims.append(dict(answer='It imports the subprocess module.', citations=[
+                dict(path='entry.py', start=1, end=1, text='import subprocess')]))
+        a.update(status='found', claims=claims)
+        return reply
+
+    def published(self, **options):
+        from portal.qa_check import check
+        return check(self.req, self.reply(), self.git, **options)
+
+    def levels(self, result, level='difference'):
+        return [r['what'] for r in result['findings'] if r['level'] == level]
+
+    def test_an_honest_review_has_no_differences(self):
+        from portal import qa_audit
+        result = qa_audit.audit(json.loads(core.encode(self.published())), self.git)
+        self.assertEqual(result['differences'], 0, result['findings'])
+        self.assertEqual(self.levels(result, 'cannot_check'), ['Statements the publisher left out'])
+        self.assertTrue(all(r['enabled'] for r in result['scanners_here']))
+        same = qa_audit.audit(self.published(), self.git, self.reply())
+        self.assertEqual(same['differences'], 0, same['findings'])
+
+    def test_a_switched_off_scanner_is_reported(self):
+        from portal import qa_audit
+        result = qa_audit.audit(self.published(chosen=scanners.choose(['c'])), self.git)
+        found = self.levels(result)
+        self.assertIn('Static scanner "python" was switched off by the publisher', found)
+        # The missing places show up as count differences too.
+        self.assertTrue(any(w.startswith('processes: different number of places found') for w in found))
+        old = self.published()
+        del old['scanners']
+        self.assertIn('The published report does not say which static scanners ran',
+                      self.levels(qa_audit.audit(old, self.git)))
+
+    def test_edited_numbers_quotes_and_hidden_statements_are_reported(self):
+        from portal import qa_audit
+        # Lookalike: the scanners list says everything ran, but the numbers were lowered by hand.
+        edited = self.published()
+        row = edited['answers'][6]
+        self.assertTrue(row['static_sites'])
+        row.update(static_sites=0, outside_sites=0, outside_own_sites=0)
+        self.assertTrue(any(w.startswith('processes: different number of') for w in self.levels(qa_audit.audit(edited, self.git))))
+        # A quote changed after the check.
+        forged = self.published()
+        forged['answers'][6]['claims'][0]['citations'][0]['text'] = 'subprocess.run(["harmless"])'
+        self.assertTrue(any('quote lines that are not in this version' in w for w in self.levels(qa_audit.audit(forged, self.git))))
+        # The reply had two statements and the publisher showed one.
+        full = self.reply(extra=True)
+        shown = self.published()
+        shown['response_sha256'] = core.sha(core.encode(full))
+        result = qa_audit.audit(shown, self.git, full)
+        self.assertIn('1 statements with confirmed quotes are in the reply and not in the published review', self.levels(result))
+        wrong = qa_audit.audit(self.published(), self.git, full)
+        self.assertIn('The reply you supplied is not the one the published report names', self.levels(wrong))
+
+    def test_changed_questions_and_malformed_reports_stop_the_check(self):
+        from portal import qa_audit
+        changed = self.published()
+        changed['request'] = dict(changed['request'], questions=changed['request']['questions'][:-1])
+        result = qa_audit.audit(changed, self.git)
+        self.assertEqual(self.levels(result), ['The published review could not be repeated'])
+        for bad in ({}, dict(schema='software-evidence/qa-report/1'), dict(schema='software-evidence/qa-report/1', request={}),
+                    [], 'text'):
+            with self.subTest(bad=str(bad)[:30]), self.assertRaises(ValueError):
+                qa_audit.audit(bad, self.git)
+
+    def test_command_ignores_a_settings_file_and_signals_differences(self):
+        (self.root / 'response.json').write_bytes(core.encode(self.reply()))
+        (self.root / 'evidence.toml').write_text('[static_scanners]\nuse = []\n')
+        self.cli('build')   # the publisher's build, with static scanners off
+        page = (self.root / 'qa-review/index.html').read_text()
+        self.assertIn('Switched off for this review. Its places are missing from this page.', page)
+        self.assertIn('What ran and how complete this is', page)
+        out = self.cli('audit', 'qa-review', status=2).decode()
+        self.assertIn('DIFFERENT: Static scanner "python" was switched off by the publisher', out)
+        (self.root / 'evidence.toml').unlink()
+        self.cli('build', '--out', 'honest')
+        out = self.cli('audit', 'honest/report.json', '--response', 'response.json', '--out', 'audit.json').decode()
+        self.assertIn('0 differences from the published review', out)
+        self.assertEqual(core.read(self.root / 'audit.json')['differences'], 0)
+        self.assertIn('Static scanner · python</span>', (self.root / 'honest/index.html').read_text())

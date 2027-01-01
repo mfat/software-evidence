@@ -74,6 +74,18 @@ def _added(question, old_sites, new_sites, old_files, new_files, answer):
                 uncited=sum(not r['cited'] for r in added), examples=added[:LINES])
 
 
+def _ran(report):
+    return [dict(name=r['name'], enabled=r['enabled'], files=r['files']) for r in report.get('scanners', ())]
+
+
+def _state(side):
+    rows = side.get('scanners') or []
+    ran = [r['name'] for r in rows if r['enabled'] and r['files']]
+    off = [r['name'] for r in rows if not r['enabled']]
+    text = 'static scanners that ran: ' + (', '.join(e(n) for n in ran) if ran else 'none')
+    return text + (' · <b>switched off: ' + ', '.join(e(n) for n in off) + '</b>' if off else '')
+
+
 def compare(old, new, old_files, new_files, old_sites=None, new_sites=None):
     a, b = old['request'], new['request']
     core.require(a['repo'] == b['repo'], 'Different repositories')
@@ -109,9 +121,9 @@ def compare(old, new, old_files, new_files, old_sites=None, new_sites=None):
     counts = {key: sum(r['change'] == key for r in rows)
               for key in ('source_changed', 'reading_differs', 'calls_differ', 'unchanged')}
     return dict(schema='software-evidence/qa-diff/1', repo=a['repo'],
-                old=dict(tag=a['tag'], commit=a['commit'], agent=old['agent'],
+                old=dict(tag=a['tag'], commit=a['commit'], agent=old['agent'], scanners=_ran(old),
                          request_sha256=a['request_sha256'], response_sha256=old['response_sha256']),
-                new=dict(tag=b['tag'], commit=b['commit'], agent=new['agent'],
+                new=dict(tag=b['tag'], commit=b['commit'], agent=new['agent'], scanners=_ran(new),
                          request_sha256=b['request_sha256'], response_sha256=new['response_sha256']),
                 counts=counts, files_changed=len(changed), changed_examples=changed[:20], questions=rows)
 
@@ -145,6 +157,7 @@ def render(diff, home=None):
                 f'<a class="btn" rel="noreferrer" href="{base}/compare/{old["commit"]}...{new["commit"]}">'
                 f'{shell.icon("code")}Source changes</a>'
                 f'<a class="btn primary" href="diff.json">{shell.icon("download")}Full data</a></div></header>'
+                f'<p class="small mute" style="margin-top:10px">{name(old)} · {_state(old)}.<br>{name(new)} · {_state(new)}.</p>'
                 '<section class="sec"><h2>Questions by kind of change</h2><p class="help">Each of the '
                 f'{len(diff["questions"])} questions falls into one group. The groups are explained below.</p>'
                 '<div class="grid g4">')

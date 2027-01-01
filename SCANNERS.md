@@ -51,6 +51,21 @@ The report lists every static scanner, whether it ran, how many files it read an
 | javascript | .js .jsx .cjs .mjs | Node core API calls |
 | typescript | .ts .tsx .cts .mts | Node core API calls |
 
+## Check a published review
+
+A publisher chooses the scanners, the statements to show and the moment of publication. You do not have to take that on trust. From your own copy of this tool and a clone you fetched yourself:
+
+```sh
+python3 -m portal qa audit report.json --git CLONE
+python3 -m portal qa audit report.json --git CLONE --response response.json
+```
+
+The check reads no settings file, least of all one from the project. It repeats the review with every built-in static scanner on and lists each difference: a static scanner the publisher switched off, places missing from the published numbers, a quote that is not in that version, a changed question list, and, when you have the original reply, statements that were left out. It also lists later release tags in your clone. It exits with status 2 when anything differs.
+
+It cannot tell whether other AI scans were run and left unpublished, and it does not judge whether statements are right. Reviewer names stay self-reported. For both, run your own AI scanner.
+
+Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, places found, places no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+
 ## AI scanner settings
 
 | Setting | Meaning |

@@ -51,6 +51,8 @@ def guide(present, reviews=None, address=None):
             '- `source: ai_scanner` · the statement was written by an AI scanner, which is an AI model. `person_self_declared` means a person '
             'who named themselves. `uncited_own_code` and `scanner_places_on_cited_lines` come from '
             'static scanners, programs with fixed rules and no AI. They find places and explain nothing.', '',
+            '- `scanners` · each static scanner with `enabled` true or false. A scanner that was off, or that read no '
+            'file, means places are missing. Say so.', '',
             '## When you answer a person', ''] + [f'- {rule}' for rule in RULES] + ['']
     if catalog['reviews']:
         out += ['## Reviews', '',
