@@ -29,6 +29,16 @@ Open `review/index.html` locally. The page needs no scripts or network access. S
 
 Check and build exit with 1 for invalid inputs and 2 for rejected answers or reviewer judgments of incorrect. Code 2 still produces a report. Code 0 permits open questions and inconclusive assessments. Never use it as a safety or approval gate.
 
+## Read the overview
+
+Start with **Matches outside citations**. Select a question, then **Extra matches** to inspect the search and static call examples. A valid quote can coexist with other leads. Each affected question counts once, even if several searches or calls found additional evidence. Pattern counts refer to individual searches per question, including reader searches. The first five examples can include cited hits. Check the underlying tree for the full picture.
+
+**Check answers and coverage** links to rejected or uncertain answers, missing search scope, skipped-file warnings and incorrect or inconclusive reviewer decisions. Questions with no literal hits are counted separately. Absence remains unproven.
+
+Each claim has a local question and claim number. The first occurrence of an exact path, blob and line range shows its excerpt under **Matched source lines**. **Shared source** links later uses to the same excerpt. Follow the claim numbers below the excerpt to return to the interpretation you were reading. Overlapping ranges remain separate. The original response, JSON report and review bindings retain every citation.
+
+Branch links show nearby `if` and `else` syntax, a final return or exception when recognized, and the next statement after the conditional where available. A link to that statement does not mean the branch reaches it. A short header is displayed only if its line already appears in a checked excerpt. Other locations link to pinned source. The reader uses Python's AST and the optional Tree-sitter grammars for JavaScript, TypeScript and C. Unsupported, malformed, unusually nested or large files (over 250,000 characters) may lack these hints. They provide navigation only. Always inspect the actual control flow.
+
 ## Questions and response
 
 [15 standard questions](data/qa/questions.json) cover trust and installation. Add `--behavior` for [six questions](data/qa/behavior.json) about promises, implementation, reachable paths, failure handling, tests and gaps. Add `--questions extra.json` for up to 20 unique custom questions. For example, save this file separately.

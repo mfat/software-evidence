@@ -117,7 +117,7 @@ def _search(files, search, origin, cited):
                 outside_citations=outside, examples=examples)
 
 
-def check(req, reply, root):
+def check(req, reply, root, *, page_context=None):
     protocol.validate(req, reply)
     files, skipped, signals, stats = _sources(root, req)
     answers = []
@@ -159,6 +159,9 @@ def check(req, reply, root):
     counts.update(claims=sum(len(a['claims']) for a in answers),
                   rejected_claims=sum(a['rejected_claims'] for a in answers),
                   dropped_citations=sum(a['dropped_citations'] for a in answers))
+    if page_context is not None:
+        from .qa_context import landmarks
+        page_context.update(landmarks(files, answers))
     return dict(schema='software-evidence/qa-report/1', request=req, agent=reply['agent'],
                 response_sha256=core.sha(core.encode(reply)), counts=counts, answers=answers,
                 files=len(files), skipped=skipped, analyzer=stats)
