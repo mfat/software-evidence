@@ -2,7 +2,8 @@
 from collections import defaultdict
 from urllib.parse import quote
 
-from . import runtime_page, shell, tool
+from . import qa_reported, runtime_page, shell, tool
+from .architecture import CATEGORIES
 from .render import e
 
 # Page wording is for a person deciding whether to trust a project, not for its developers.
@@ -161,6 +162,56 @@ SCANNER = f'<span class="src scan">{shell.icon("scan-search", 14)}Static scanner
 def noun(agent):
     return 'AI scanner' if is_ai(agent) or nobody(agent) else 'person'
 TOOL = f'<span class="src tool">{shell.icon("circle-check", 14)}Tool check</span>'
+
+
+def reporter_source(r):
+    """The label on a reported call site: who pointed at the line and whether that is an AI agent."""
+    if r['kind'] == 'human':
+        return f'<span class="src person">{shell.icon("user-check", 14)}Person · {e(r["name"])}</span>'
+    model = f' {e(r["version"])}, model name self-reported' if r.get('version') else ''
+    return f'<span class="src ai">{shell.icon("bot", 14)}AI scanner · {e(r["name"])}{model}</span>'
+
+
+def _reported(report, base):
+    """Call sites an AI scanner or a person pointed at. Shown apart from what static scanners found."""
+    reported = report.get('reported')
+    if not reported:
+        return ''
+    shown, new, left = qa_reported.totals(reported)
+    rows = []
+    for r in reported:
+        for s in r['call_sites']:
+            if s['static_rules_total']:
+                static = (f'{SCANNER}<br><span class="small mute">Also found this line · '
+                          + ', '.join(e(rule) for rule in s['static_rules']) + '</span>')
+            else:
+                static = '<span class="small">No static scanner that ran found this line.</span>'
+            state = ('A statement quotes this line.' if s['quoted'] else
+                     '<b>No statement explains this line yet.</b>')
+            note = f'<br><span class="small">{e(s["note"])}</span>' if 'note' in s else ''
+            rows.append(f'<tr><th scope="row">{reporter_source(r)}</th>'
+                        f'<td>{_source(base, s["path"], s["line"])}<br><span class="small mute">{e(CATEGORIES[s["category"]])}</span></td>'
+                        f'<td><code>{e(s["text"].strip()[:300])}</code>{note}</td>'
+                        f'<td>{static}<br><span class="small">{state}</span></td></tr>')
+    out = []
+    for r in reported:
+        for s in r['left_out']:
+            out.append(f'<li>{reporter_source(r)} · {e(s["path"])} L{s["line"]} · {e(s["reason"])}</li>')
+    html = ['<section class="sec" id="reported"><h2>Call sites reported by an AI scanner or a person</h2>'
+            '<p class="help">A static scanner has fixed rules and misses calls it has no rule for. Here an AI scanner '
+            f'or a person pointed at such lines. {TOOL} {e(qa_reported.CHECKED)} These are counted apart from the '
+            'call sites static scanners found.</p>']
+    if rows:
+        html.append('<div class="card scroll"><table class="tbl stack"><thead><tr><th scope="col">Reported by</th>'
+                    '<th scope="col">Where · kind of call</th><th scope="col">The line</th>'
+                    '<th scope="col">Static scanners · statements</th></tr></thead><tbody>'
+                    + ''.join(rows) + '</tbody></table></div>')
+    if out:
+        html.append(f'<details><summary>{_count(left, "reported call site")} left out</summary>'
+                    '<p class="small">The line is not in this version or does not read as quoted, so it is not shown above.</p>'
+                    '<ul>' + ''.join(out) + '</ul></details>')
+    html.append('</section>')
+    return ''.join(html)
 
 
 def _scanners(report):
@@ -538,6 +589,15 @@ def _coverage(report):
             failed = f', <b>{r["failed"]:,} failed</b>' if r['failed'] else ''
             rows.append(f'<tr><th scope="row">{label}</th><td>{shell.chip("On", "ok")}</td>'
                         f'<td>{_count(r["files"], "file")} read{failed} · {_count(r['call_sites'], "call site")} found</td></tr>')
+    for r in report.get('reported', ()):
+        same = sum(bool(s['static_rules_total']) for s in r['call_sites'])
+        rows.append(f'<tr><th scope="row">{reporter_source(r)}</th><td>{shell.chip("Reported call sites", "", "list-checks")}</td>'
+                    f'<td>{_count(len(r["call_sites"]), "call site")} reported · {same} also found by a static scanner'
+                    + (f' · <b>{len(r["left_out"])} left out</b>' if r['left_out'] else '')
+                    + ' · <a href="#reported">see them</a></td></tr>')
+    for r in report.get('reported_not_used', ()):
+        rows.append(f'<tr><th scope="row"><span class="src ai">{shell.icon("bot", 14)}AI scanner · {e(r["name"])}</span></th>'
+                    f'<td>{shell.chip("Reported call sites not used", "warn")}</td><td>{e(r["reason"])}</td></tr>')
     rows.extend(runtime_page.rows(report.get('runtime')))
     stats = report['analyzer']
     scanned = sum(r['files'] for r in listed or ())
@@ -549,6 +609,7 @@ def _coverage(report):
     open_own = sum(a.get('outside_own_sites', 0) for a in answers)
     checked = sum(c['meaning'] != 'unreviewed' for c in claims)
     left = report['counts']['rejected_claims']
+    reported_n, reported_new, reported_left = qa_reported.totals(report.get('reported'))
 
     def row(label, value, note, warn=False):
         mark = ' class="c-warn"' if warn else ''
@@ -567,6 +628,13 @@ def _coverage(report):
         row('Call sites on quoted lines', quoted, 'A statement quotes the line the call site is on.'),
         row('Call sites in the project’s own code that no statement quotes', open_own,
             '<a href="#more">Listed under Where there is more to check</a>.', bool(open_own)),
+        *((row('Call sites reported by an AI scanner or a person', reported_n,
+               'Lines someone pointed at. The tool confirmed each line reads as quoted, not what it does. '
+               '<a href="#reported">Listed separately</a>.'),
+           row('Reported call sites no static scanner found', reported_new, 'What the fixed rules missed.'),
+           row('Reported call sites left out', reported_left,
+               'The line is not in this version or does not read as quoted.', bool(reported_left)))
+          if 'reported' in report else ()),
         row('Statements shown', len(claims), 'Each with at least one confirmed quote.'),
         row('Statements left out', left, 'A quote was not found in this version, so the statement is not shown.', bool(left)),
         row('Statements checked by a reviewer', checked, 'A named reviewer recorded a verdict.', checked < len(claims)),
@@ -728,6 +796,7 @@ def _toc(report):
     rows = ['<nav class="card toc" aria-label="On this page"><h2>On this page</h2>'
             '<a href="#rely">How much to rely on it</a><a href="#sources">Where each part comes from</a>'
             '<a href="#coverage">What ran and how complete</a>'
+            + ('<a href="#reported">Reported call sites</a>' if report.get('reported') else '')
             + ('<a href="#runtime">What it did when it was run</a>' if report.get('runtime') else '') +
             '<a href="#summary">Summary by question</a>'
             '<a href="#more">Where there is more to check</a><a href="#questions">Answers in detail</a>'
@@ -817,7 +886,7 @@ def render(report, context=None, home=None):
     agent = report['agent']
     evidence = Evidence(report['answers'], base + '/blob/' + commit + '/', context or {})
     head, root = _head(report, base, home)
-    html = [head, _rely(report, evidence), _coverage(report), runtime_page.section(report.get('runtime')), '<div class="cols">', _toc(report), '<div>', _table(report),
+    html = [head, _rely(report, evidence), _coverage(report), _reported(report, base + '/blob/' + commit + '/'), runtime_page.section(report.get('runtime')), '<div class="cols">', _toc(report), '<div>', _table(report),
             _more(report), _glance(report),
             '<section class="sec" id="questions"><h2>Answers in detail</h2><p class="help">One card per question. '
             'Each statement shows its labels and the code it rests on.</p>']

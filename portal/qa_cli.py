@@ -69,6 +69,8 @@ def parser(actions):
         p.add_argument('--git', type=Path, required=True)
         p.add_argument('--review', type=Path, action='append', default=[],
                        help='Separate reviewer decisions. Repeat for each reviewer')
+        p.add_argument('--reported', type=Path, action='append', default=[],
+                       help='Call sites reported by an AI scanner or a person, from qa report-site. Repeat for each reporter')
         if name == 'build':
             p.add_argument('--out', type=Path, default=Path('qa-review'))
             p.add_argument('--runtime', type=Path, help='A runtime report of the same version, from qa runtime')
@@ -77,6 +79,18 @@ def parser(actions):
                            help='A further AI scanner or person response to the same request. Repeat for more')
         else:
             p.add_argument('--out', type=Path, help='New JSON report file, default stdout')
+    site = commands.add_parser('report-site', help='Report a call site that no static scanner found')
+    site.add_argument('repo', metavar='OWNER/REPO')
+    site.add_argument('where', metavar='PATH:LINE', help='The line, for example src/net.go:41')
+    site.add_argument('category', help='The kind of call, for example network or process')
+    site.add_argument('--git', type=Path, required=True, help='A clone of the project')
+    site.add_argument('--commit', help='Full commit ID, default the commit in request.json, else the checked-out commit')
+    site.add_argument('--request', type=Path, default=Path('request.json'))
+    site.add_argument('--name', required=True, help='Short lower-case name of the AI scanner or person who reports it')
+    site.add_argument('--person', action='store_true', help='A person reports it. Without this it is labelled as an AI scanner')
+    site.add_argument('--model', help='For an AI scanner: the model name, shown as self-reported')
+    site.add_argument('--note', help='One line on what the call does')
+    site.add_argument('--out', type=Path, default=Path('reported.json'), help='The file to create or add to')
     sign = commands.add_parser('signoff', help='Write a review to fill in for every checked claim')
     sign.add_argument('response', type=Path, nargs='?', default=Path('response.json'))
     sign.add_argument('--request', type=Path, default=Path('request.json'))
@@ -142,6 +156,27 @@ def main(args):
             write(args.out, core.encode(result))
         print(qa_audit.summary(result))
         return 2 if result['differences'] else 0
+    if args.operation == 'report-site':
+        from . import qa_reported
+        commit = args.commit
+        if commit is None and args.request.is_file():
+            req = protocol.load(args.request)
+            core.require(isinstance(req.get('repo'), str) and req['repo'].casefold() == args.repo.casefold(),
+                         'The request is for another repository')
+            commit = req['commit']
+        if commit is None:
+            commit = inventory_git._git(args.git.resolve(), 'rev-parse', '--verify', 'HEAD^{commit}').decode('ascii').strip()
+        core.require(not (args.person and args.model), 'A model name is for an AI scanner')
+        data, dropped = qa_reported.add(args.out, args.repo, args.git, commit, args.where, args.category,
+                                        args.name, args.person, args.note, args.model)
+        last = data['call_sites'][-1]
+        print(f'{args.out}: {qa_reported.count(len(data["call_sites"]))} for commit {data["commit"][:12]}, reported by '
+              f'{"person" if args.person else "AI scanner"} {args.name}')
+        print(f'  added {last["path"]}:{last["line"]} · {last["category"]} · {last["text"].strip()[:100]}')
+        for old in dropped:
+            print(f'  dropped {old["path"]}:{old["line"]}: the line no longer reads as quoted at this commit')
+        print('Show it on the review page with: python3 -m portal qa build response.json --git CLONE --reported ' + str(args.out))
+        return 0
     if args.operation == 'scanners':
         from . import qa_config
         config = qa_config.load(args.config)
@@ -237,7 +272,9 @@ def main(args):
             config = qa_config.Config(tuple(args.static_scanner or ()), config.extra, config.readers, config.runtime)
         chosen = config.scanners(args.git)
     context = {} if args.operation == 'build' else None
-    report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context, chosen=chosen)
+    reported = [protocol.load(path) for path in getattr(args, 'reported', ())]
+    report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context, chosen=chosen,
+                            reported=reported)
     if args.operation == 'signoff':
         write(args.out, core.encode(qa_check.template(report, args.reviewer, args.kind)))
         print(args.out, report['counts']['claims'])
@@ -266,4 +303,9 @@ def main(args):
         write(args.out/'brief.json', core.encode(brief(report)))
         write(args.out/'index.html', qa_page.render(report, context).encode())
         print(args.out/'index.html')
-    return 2 if report['counts']['rejected'] or report.get('judgments', {}).get('incorrect') else 0
+    left = sum(len(r['left_out']) for r in report.get('reported', ()))
+    if left:
+        import sys
+        print(f'Reported call sites left out: {left}. The line is not in this version or does not read as quoted',
+              file=sys.stderr)
+    return 2 if report['counts']['rejected'] or report.get('judgments', {}).get('incorrect') or left else 0

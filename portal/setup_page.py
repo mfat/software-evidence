@@ -164,8 +164,10 @@ def agent_prompt(tool_repo, version, repo='OWNER/REPO'):
 5. Run:
    PYTHONPATH="${{TMPDIR:-/tmp}}/software-evidence" python3 -m portal qa agent-save {repo} .git/software-evidence/reply.json
    If it reports a quote that is not in the code, correct that statement and run it again.
-6. Show me the new file under .github/software-evidence/. When I agree, commit only that file and push.
-7. Tell me that the review page updates in a few minutes, and that every statement on it is labelled as written by an AI scanner."""
+6. Optional. The review's static scanners have fixed rules and miss calls they have no rule for, for example in a language they do not read. If you found such a call that matters, report each line. CATEGORY is one of network, process, credentials, file-write, plugin, clipboard:
+   PYTHONPATH="${{TMPDIR:-/tmp}}/software-evidence" python3 -m portal qa report-site {repo} PATH:LINE CATEGORY --git . --name {AGENT} --model YOUR_MODEL_NAME --note "one line on what the call does" --out .github/software-evidence/reported-{AGENT}.json
+7. Show me the new files under .github/software-evidence/. When I agree, commit only those files and push.
+8. Tell me that the review page updates in a few minutes, and that every statement on it is labelled as written by an AI scanner."""
 
 
 CSS = """

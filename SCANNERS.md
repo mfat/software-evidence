@@ -8,6 +8,8 @@ Everything that inspects code for Software Evidence is called a **scanner**. The
 
 A **person** can also write statements. Label: **Person · name**.
 
+No scanner finds everything. [When a scanner misses something](#when-a-scanner-misses-something) lists every way to close a gap.
+
 Every scanner is optional. You choose them in one settings file.
 
 ## Choose scanners
@@ -67,7 +69,75 @@ It also checks which version of the tool made the review. See [Which tool made a
 
 It cannot tell whether other AI scans were run and left unpublished, and it does not judge whether statements are right. Reviewer names stay self-reported. For both, run your own AI scanner.
 
-Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, call sites found, call sites no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, call sites found, call sites no statement quotes, [reported call sites](#4-report-a-call-site), statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+
+## When a scanner misses something
+
+A review page counts its own gaps under **What ran and how complete this is**. Four counts matter here: files no static scanner covers, files a static scanner failed on, call sites that no statement quotes, and whether runtime scanners ran. Each gap has its own fix. None of them makes a review provably complete, and a page never says it is.
+
+| What is missing | Why | Fix |
+|---|---|---|
+| Call sites in a whole language or file type | No static scanner reads those files | [Add a static scanner](#1-add-a-static-scanner) |
+| One kind of call in a language that is covered | The static scanner has no rule for it | [Add a static scanner](#1-add-a-static-scanner) with that rule, or [report the call site](#4-report-a-call-site) |
+| An explanation of a call site | No statement quotes the line | [Run another AI scanner or ask a person](#2-run-another-ai-scanner-or-ask-a-person) |
+| Behaviour that is not written as a plain call | Code built at run time, loaded plugins, downloaded code | [Run it](#3-run-the-program) |
+| A single line nobody's rules found | Rules are fixed, code is not | [Report the call site](#4-report-a-call-site) |
+
+### 1. Add a static scanner
+
+Write one Python module with the missing rules and list it under `extra` in `evidence.toml`. It can read a new file type or add rules for a type a built-in static scanner already reads. See [Write a static scanner](#write-a-static-scanner). This is the strongest fix: the rule runs on every file and every later version, and anyone can repeat it. `qa audit` cannot repeat an added static scanner the reviewer does not have, and says so.
+
+### 2. Run another AI scanner or ask a person
+
+A static scanner reports where a call is written and explains nothing. Statements come from AI scanners and people.
+
+- Add a second `[[ai_scanners]]` entry and pass its reply with `qa build --second`. Both are shown side by side.
+- Prefer an agent that reads the whole tree (`claude`, `codex`, your own agent). The `api` kind sees only short excerpts the tool picks.
+- Add a `[[people]]` entry. `qa scan` writes that person's instructions, and their reply is labelled **Person · name**.
+
+The page lists what is still open under **Where there is more to check**.
+
+### 3. Run the program
+
+`python3 -m portal qa runtime --git CLONE` runs the install step and a short start of the program in a locked-down container. Set your own start command with `launch = [...]` so the run reaches the part you care about. See [Runtime scanners](#runtime-scanners). One run shows one path. Code that did not run was not seen.
+
+### 4. Report a call site
+
+An AI scanner or a person points at one line that no static scanner found:
+
+```sh
+python3 -m portal qa report-site OWNER/REPO src/net.go:41 network --git CLONE \
+    --name claude --model opus --note "Opens a TCP connection to the update server."
+python3 -m portal qa report-site OWNER/REPO src/run.go:12 process --git CLONE --name ada --person --out ada.json
+python3 -m portal qa build response.json --git CLONE --reported reported.json --reported ada.json
+```
+
+`report-site` copies the text of the line from the pinned commit and writes or extends `reported.json`. One file holds one reporter. Without `--person` the reporter is labelled as an AI scanner. The category is one of the fixed categories listed under [Write a static scanner](#write-a-static-scanner).
+
+What the tool checks: the file is in this version and the line reads exactly as quoted. A line that fails is left out, counted, and makes `qa build` exit with status 2.
+
+What the tool does not check: that the line is the kind of call it is said to be. A comment that reads as quoted is accepted. So a reported call site
+
+- keeps the label of whoever reported it, **AI scanner · name** or **Person · name**,
+- is listed in its own section, **Call sites reported by an AI scanner or a person**, and counted apart from the call sites static scanners found. The static scanners' numbers do not change,
+- shows whether a static scanner also found that line and whether a statement quotes it.
+
+`report.json` carries the list under `reported`, `brief.json` under `reported_call_sites`. `qa audit` checks every reported line again in the reviewer's own clone and reports a changed quote as a difference. It cannot tell which reported lines a publisher left out.
+
+The file, when an agent writes it directly:
+
+```json
+{"schema": "software-evidence/reported-call-sites/1", "repo": "OWNER/REPO", "commit": "FULL_COMMIT_ID",
+ "reporter": {"name": "claude", "kind": "model", "version": "opus"},
+ "call_sites": [{"path": "src/net.go", "line": 41, "text": "\tconn, err := net.Dial(\"tcp\", host)",
+                 "category": "network", "note": "Opens a TCP connection to the update server."}]}
+```
+
+`text` is the whole line without its line ending, indentation included. `kind` is `model` or `human`. `note` and `version` are optional. At most 500 call sites per file.
+
+**In a hosted build.** Your own agent commits the file as `.github/software-evidence/reported-NAME.json`, where NAME is its `[[ai_scanners]]` name. `portal qa auto` uses it when the code is unchanged since the commit it names, and always labels it as an AI scanner. Otherwise the page lists it as **Reported call sites not used** with the reason. The agent instructions on the setup page include this step.
+
+A reported call site that keeps coming back is a missing rule. Turn it into a static scanner rule, which is path 1.
 
 ## Runtime scanners
 
@@ -270,7 +340,7 @@ Rules the tool enforces:
 Rules for you:
 
 - Read text only. Never import, build or run the target, and do not use the network or an AI model. A scanner that uses AI is an AI scanner and belongs under `[[ai_scanners]]`.
-- Report a call site only when the code shows it. Leave anything uncertain out. An AI scanner can still find it.
+- Report a call site only when the code shows it. Leave anything uncertain out. An AI scanner can still find it and [report the line](#4-report-a-call-site).
 - Keep project names, file paths and version pins out of it.
 - Test three things: a file where the call is present, a lookalike that must not match (the same words in a comment or a string) and a file with none. [The Go example](examples/scanners/go_calls.py) and [its test](tests/test_sources.py) show the pattern.
 
@@ -295,4 +365,4 @@ Earlier text and data said "reader" for an AI scanner. These still do, and mean 
 
 ## What is not here yet
 
-Static scanners for tests, documentation and screenshots were discussed and are not built. Scanner choice applies to the `portal qa` review commands. The older inventory and architecture pages still run every built-in static scanner. The published reviews use the default static scanners.
+Static scanners for tests, documentation and screenshots were discussed and are not built. Reported call sites are not yet read from a launched AI scanner's reply, a person cannot add them in a hosted build, and the comparison of two versions (`qa diff`) does not show them. Scanner choice applies to the `portal qa` review commands. The older inventory and architecture pages still run every built-in static scanner. The published reviews use the default static scanners.

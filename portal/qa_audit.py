@@ -5,7 +5,7 @@ reviewer repeats the check from a trusted copy of this tool and a clone they fet
 themselves, with every built-in static scanner on, and lists each difference. The published
 report is untrusted input. Nothing from the target or the publisher configures this run.
 """
-from . import core, inventory_git, qa_check, qa_protocol as protocol, scanners, tool
+from . import core, inventory_git, qa_check, qa_protocol as protocol, qa_reported, scanners, tool
 from .core import require
 
 SCHEMA = 'software-evidence/qa-audit/1'
@@ -54,7 +54,8 @@ def audit(published, root, reply=None, chosen=None):
     shown = rebuild(published)
     chosen = chosen or scanners.ALL
     try:
-        mine = qa_check.check(req, shown, root, chosen=chosen)
+        reported = qa_reported.rebuild(published['reported'], req) if 'reported' in published else None
+        mine = qa_check.check(req, shown, root, chosen=chosen, reported=reported)
     except (ValueError, KeyError, TypeError) as error:
         # A changed question list, a moved tag or malformed statements end the comparison here.
         add('difference', 'The published review could not be repeated', str(error)[:300])
@@ -107,6 +108,25 @@ def audit(published, root, reply=None, chosen=None):
         if theirs_a.get('result') != mine_a['result'] or theirs_a.get('flags') != mine_a['flags']:
             add('difference', f'{mine_a["id"]}: the published result or warnings differ',
                 f'published {theirs_a.get("result")} {theirs_a.get("flags")}, this run {mine_a["result"]} {mine_a["flags"]}')
+    # 3b. Call sites reported by an AI scanner or a person.
+    if 'reported' in published:
+        theirs_r = {r.get('name'): r for r in published['reported']}
+        shown_n, _, left_n = qa_reported.totals(published['reported'])
+        for r in mine.get('reported', ()):
+            if r['left_out']:
+                add('difference', f'{qa_reported.count(len(r["left_out"]))} reported by "{r["name"]}": the quoted line is not in this version',
+                    '; '.join(f'{s["path"]}:{s["line"]} {s["reason"]}' for s in r['left_out'][:5]))
+            before = {(s['path'], s['line'], s['category']): s for s in theirs_r[r['name']]['call_sites']}
+            for s in r['call_sites']:
+                old = before[s['path'], s['line'], s['category']]
+                if bool(old.get('static_rules_total')) != bool(s['static_rules_total']):
+                    add('difference', f'{s["path"]}:{s["line"]}: the published review and this run disagree on whether a static scanner found this line',
+                        f'published {old.get("static_rules")}, this run {s["static_rules"]}')
+                if old.get('quoted') != s['quoted'] or old.get('question') != s['question']:
+                    add('difference', f'{s["path"]}:{s["line"]}: the published details of this reported call site differ', '')
+        add('cannot_check', f'{qa_reported.count(shown_n)} reported by an AI scanner or a person, not by a static scanner',
+            qa_reported.CHECKED + ' Reporter names are self-reported. The published report says '
+            f'{left_n} reported call sites were left out, which cannot be checked without the original files.')
     # 4. The original reply, when the reviewer has it.
     if reply is None:
         left = published.get('counts', {}).get('rejected_claims')

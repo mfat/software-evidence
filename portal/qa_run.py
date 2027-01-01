@@ -15,6 +15,7 @@ import tempfile
 import time
 
 from . import core, qa_protocol as protocol
+from .architecture import CATEGORIES
 from .core import require
 
 REQUEST = 'SOFTWARE_EVIDENCE_REQUEST.json'
@@ -91,6 +92,13 @@ def prepare(req, reader, folder):
         if argv:
             how += ['', 'From a copy of the pinned commit that also holds request.json as ' + REQUEST + ':', '',
                     '    ' + shlex.join(argv) + ' > response.json']
+    how += ['', '## A call no static scanner found', '',
+            'A static scanner has fixed rules. When you find a call that matters on a line it has no rule for,',
+            'report the line. The tool copies the text of the line itself and shows it with your label:', '',
+            f'    python3 -m portal qa report-site {req["repo"]} PATH:LINE CATEGORY --git CLONE --name {reader.name}'
+            + (' --person' if reader.kind == 'human' else '') + ' --note "what the call does" --out reported.json', '',
+            'CATEGORY is one of: ' + ', '.join(CATEGORIES) + '.',
+            'Then add --reported reported.json to `python3 -m portal qa build`. See SCANNERS.md.']
     (home / 'HOWTO.md').write_text('\n'.join(how) + '\n', encoding='utf-8')
     (home / 'reader.json').write_bytes(core.encode(dict(identity=identity(reader), run=reader.run, command=argv)))
     return home

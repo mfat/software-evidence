@@ -16,13 +16,14 @@ SAMPLE = 5
 SCANNER = 8  # scanner call sites listed per statement
 
 
-def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
+def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None, found=None):
     commit = req['commit']
     if req['tag'] is not None:
         core.require(projects.local_tag(root, req['tag']) == commit, 'Release tag changed')
     files, skipped, signals = {}, [], defaultdict(list)
     stats = Counter()
     chosen = chosen or scanners.ALL
+    every = found  # every call site of every category, for callers that need more than the per-question lists
     used = defaultdict(lambda: dict(files=0, call_sites=0, failed=0))
     for name, oid, raw, reason in inventory_git.selected_files(root, commit, [], lambda p: True):
         if not reason:
@@ -49,6 +50,8 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
             used[scanner.name]['call_sites'] += len(found)
             stats['sites'] += len(found)
             for site in found:
+                if every is not None:
+                    every.append((name, site['line'], site['category'], site['rule']))
                 for topic in TOPICS.get(site['category'], ()):
                     signals[topic].append(dict(path=name, line=site['line'], rule=site['rule']))
         lang = adapter(name)
@@ -79,6 +82,8 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
         if calls is not None:
             calls.extend(data['calls'])
         for call in data['calls']:
+            if every is not None:
+                every.append((name, call['line'], call['category'], call['rule']))
             for topic in TOPICS.get(call['category'], ()):
                 signals[topic].append(dict(path=name, line=call['line'], rule=call['rule']))
     if usage is not None:
@@ -155,10 +160,11 @@ def _search(files, search, origin, cited):
                 examples=[dict(path=name, line=line) for _, _, name, line in rows[:SAMPLE]])
 
 
-def check(req, reply, root, *, page_context=None, sources=None, sites=None, chosen=None):
+def check(req, reply, root, *, page_context=None, sources=None, sites=None, chosen=None, reported=None):
+    """``reported`` is a list of files of call sites reported by an AI scanner or a person. See qa_reported."""
     protocol.validate(req, reply)
-    usage = []
-    files, skipped, signals, stats = _sources(root, req, chosen=chosen, usage=usage)
+    usage, every = [], []
+    files, skipped, signals, stats = _sources(root, req, chosen=chosen, usage=usage, found=every)
     if sources is not None:
         sources.update(files)
     if sites is not None:
@@ -214,9 +220,14 @@ def check(req, reply, root, *, page_context=None, sources=None, sites=None, chos
     if page_context is not None:
         from .qa_context import landmarks
         page_context.update(landmarks(files, answers))
-    return dict(schema='software-evidence/qa-report/1', request=req, agent=reply['agent'],
-                response_sha256=core.sha(core.encode(reply)), counts=counts, answers=answers,
-                files=len(files), skipped=skipped, analyzer=stats, scanners=usage, tool=dict(tool.current()))
+    report = dict(schema='software-evidence/qa-report/1', request=req, agent=reply['agent'],
+                  response_sha256=core.sha(core.encode(reply)), counts=counts, answers=answers,
+                  files=len(files), skipped=skipped, analyzer=stats, scanners=usage, tool=dict(tool.current()))
+    if reported:
+        # Kept apart from the static scanners' call sites and labelled with whoever reported them.
+        from . import qa_reported
+        report['reported'] = qa_reported.bind(reported, req, files, every, answers)
+    return report
 
 
 SEVERITY = ('unreviewed', 'supported', 'inconclusive', 'incorrect')

@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import core, inventory_git, qa_check, qa_config, qa_protocol as protocol, qa_run
+from . import core, inventory_git, qa_check, qa_config, qa_protocol as protocol, qa_reported, qa_run
 from .core import require
 
 # Under .github, so a review treats saved replies as project housekeeping and not as the project's own code.
@@ -134,6 +134,31 @@ def _saved(git, head, repo, reader):
     return (data['commit'], data['repo']), reply
 
 
+def reported_path(name):
+    return f'{FOLDER}/reported-{name}.json'
+
+
+def _reported(git, head, req, reader):
+    """Call sites the owner's agent reported and committed: (file, None), (None, why it is unusable) or (None, None)."""
+    raw = _blob(git, head, reported_path(reader.name))
+    if raw is None:
+        return None, None
+    try:
+        data = core.decode(raw)
+        stated = qa_reported.validate(data).get('version')
+        require(data['repo'].casefold() == req['repo'].casefold(), 'another repository')
+    except (ValueError, UnicodeDecodeError, RecursionError, KeyError, TypeError):
+        return None, 'The saved file of reported call sites is not in the expected form. Report them again.'
+    if not same_code(git, data['commit'], req['commit']):
+        return None, (f'The reported call sites describe an older version of the code ({data["commit"][:12]}). '
+                      'Report them again for the current version.')
+    # The name and kind come from the settings, so a committed file is always labelled as an AI scanner.
+    reporter = dict(name=reader.name, kind='model')
+    if stated:
+        reporter['version'] = stated
+    return dict(data, repo=req['repo'], commit=req['commit'], reporter=reporter), None
+
+
 # ---- the hosted run --------------------------------------------------------------------------
 
 def auto(repo, git, config, out, commit=None, summary=None):
@@ -179,7 +204,17 @@ def auto(repo, git, config, out, commit=None, summary=None):
     if not replies:
         replies = [(None, blank(req))]
     context = {}
-    report = qa_check.check(req, replies[0][1], git, page_context=context, chosen=chosen)
+    reported, reported_not_used = [], []
+    for reader in models:
+        if reader.run == 'manual':
+            data, reason = _reported(git, head, req, reader)
+            if data is not None:
+                reported.append(data)
+            elif reason:
+                reported_not_used.append(dict(name=reader.name, reason=reason))
+    report = qa_check.check(req, replies[0][1], git, page_context=context, chosen=chosen, reported=reported)
+    if reported_not_used:
+        report['reported_not_used'] = reported_not_used
     for _, reply in replies[1:]:
         qa_second.attach(report, qa_check.check(req, reply, git, chosen=chosen))
     if not_used:
@@ -192,11 +227,17 @@ def auto(repo, git, config, out, commit=None, summary=None):
     for n, (name, reply) in enumerate(replies):
         # The original replies, so anyone can repeat the check and see what was left out.
         files['response.json' if n == 0 else f'response-{name}.json'] = core.encode(reply)
+    for data in reported:
+        files[f'reported-{data["reporter"]["name"]}.json'] = core.encode(data)
     status = dict(schema=STATUS, repo=repo, commit=req['commit'], newest_commit=head,
                   ai_scanners=[name for name, _ in replies if name], not_used=not_used,
                   static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                                    for r in report['scanners']],
                   counts=report['counts'], tool=report['tool'])
+    if reported or reported_not_used:
+        shown, new, left = qa_reported.totals(report.get('reported'))
+        status['reported_call_sites'] = dict(shown=shown, not_found_by_a_static_scanner=new, left_out=left,
+                                             not_used=reported_not_used)
     files['status.json'] = core.encode(status)
     for name, raw in files.items():
         with (out / name).open('xb') as handle:
@@ -220,6 +261,11 @@ def describe(status):
             f'- Statements shown: {status["counts"]["claims"]} · left out because a quote was not found: '
             f'{status["counts"]["rejected_claims"]}']
     rows += [f'- **Not used: {row["name"]}.** {row["reason"]}' for row in status['not_used']]
+    if 'reported_call_sites' in status:
+        r = status['reported_call_sites']
+        rows.append(f'- Call sites reported by an AI scanner: {r["shown"]} shown, {r["not_found_by_a_static_scanner"]} of them '
+                    f'not found by a static scanner · left out because the line does not read as quoted: {r["left_out"]}')
+        rows += [f'- **Reported call sites not used: {row["name"]}.** {row["reason"]}' for row in r['not_used']]
     return '\n'.join(rows)
 
 

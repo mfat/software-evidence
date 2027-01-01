@@ -51,6 +51,11 @@ def brief(report):
     if 'scanners' in report:
         result['scanners'] = [dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                               for r in report['scanners']]
+    if 'reported' in report:
+        from . import qa_reported
+        # Reported by an AI scanner or a person. The tool checked only that each line exists and reads as quoted.
+        result['reported_call_sites'] = qa_reported.brief(report['reported'])
+        result['sources']['reported_call_sites'] = 'each names its reporter. ' + qa_reported.CHECKED
     if 'tool' in report:
         result['tool'] = report['tool']
     if 'runtime' in report:
