@@ -1,0 +1,84 @@
+# Try the hosted review on any public repository without touching it.
+# Runs the same command as the setup page's workflow and keeps the result as a download. Nothing is published.
+name: Trial review of a public repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Public repository to review, as OWNER/REPO
+        type: string
+        default: mfat/tvhplayer
+      model:
+        description: GitHub Models name for the free AI scanner. Empty runs static scanners only
+        type: string
+        default: openai/gpt-4o-mini
+  push:
+    branches: [main]
+    paths: ['.github/workflows/trial-review.yml']
+
+permissions: {}
+
+concurrency:
+  group: trial-review
+  cancel-in-progress: true
+
+env:
+  TARGET: ${{ inputs.repository || 'mfat/tvhplayer' }}
+  MODEL: ${{ github.event_name == 'push' && 'openai/gpt-4o-mini' || inputs.model }}
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      models: read
+    steps:
+      - name: Get the review tool at this commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tool
+          persist-credentials: false
+      - name: Get the project with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.TARGET }}
+          path: project
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the parsers for JavaScript, TypeScript and C
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python3" -m pip install --only-binary=:all: -r tool/requirements-parsers.txt
+      - name: Review the newest commit. The project's code is read, never run
+        working-directory: tool
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TARGET" | grep -Eq '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$'
+          printf '%s' "$MODEL" | grep -Eq '^([A-Za-z0-9][A-Za-z0-9._/:-]{0,99})?$'
+          : > "$RUNNER_TEMP/evidence.toml"
+          if [ -n "$MODEL" ]; then
+            printf '[[ai_scanners]]\nname = "github-ai"\nprogram = "api"\nprovider = "github"\nmodel = "%s"\nrun = "launch"\n' "$MODEL" > "$RUNNER_TEMP/evidence.toml"
+          fi
+          "$RUNNER_TEMP/venv/bin/python3" -B -m portal qa auto "$TARGET" --git ../project \
+            --config "$RUNNER_TEMP/evidence.toml" --out "$RUNNER_TEMP/site" --summary "$GITHUB_STEP_SUMMARY"
+          echo '--- status.json'; cat "$RUNNER_TEMP/site/status.json"
+          echo '--- answers'
+          "$RUNNER_TEMP/venv/bin/python3" - "$RUNNER_TEMP/site" <<'PY'
+          import json, sys
+          brief = json.load(open(sys.argv[1] + '/brief.json'))
+          for q in brief['questions']:
+              print(q['id'], q['status'], len(q['statements']), '|', q['limits'][:300])
+              for s in q['statements']:
+                  print('   -', s['text'], s['lines'])
+          PY
+      - name: Keep the result as a download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial-review
+          path: ${{ runner.temp }}/site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
