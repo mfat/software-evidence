@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from portal import core, qa_config, runtime, runtime_page, runtime_worker as worker
+from tests import test_qa
 from tests.test_qa import Repo, empty
 
 TRACE = textwrap.dedent(r'''
@@ -210,7 +211,7 @@ class Plan(unittest.TestCase):
     def test_node_project_runs_only_its_install_scripts(self):
         root, commit = self.repo({'package.json': json.dumps(dict(
             name='demo', scripts=dict(postinstall='node setup.js', test='jest', start='node server.js'),
-            bin=dict(demo='./cli.js')))})
+            bin=dict(demo='./cli.js'))), 'cli.js': '#!/usr/bin/env node\n'})
         steps, rows, deps = runtime.plan(root, commit)
         self.assertEqual(steps[0]['commands'], [['npm', 'run', 'postinstall']])
         self.assertEqual(steps[1]['commands'], [['node', './cli.js']])
@@ -220,6 +221,21 @@ class Plan(unittest.TestCase):
         steps, rows, _ = runtime.plan(root, commit)
         self.assertEqual([r['name'] for r in rows], ['install'])
         self.assertEqual(steps[0]['commands'], [['npm', 'run', 'start']])
+
+    def test_declared_program_is_started_with_the_interpreter_it_names(self):
+        def launch(files):
+            root, commit = self.repo(files)
+            steps, rows, _ = runtime.plan(root, commit, runtime.Settings(use=('launch', )))
+            return steps[0]['commands'][0] if steps else None
+        package = json.dumps(dict(name='demo', bin=dict(demo='bin/demo')))
+        self.assertEqual(launch({'package.json': package, 'bin/demo': '#!/usr/bin/env bash\necho hi\n'}), ['bash', 'bin/demo'])
+        self.assertEqual(launch({'package.json': package, 'bin/demo': '#!/usr/bin/env node\n'}), ['node', 'bin/demo'])
+        self.assertEqual(launch({'package.json': package, 'bin/demo': '#!/bin/sh\n'}), ['sh', 'bin/demo'])
+        # Lookalikes: an interpreter outside the fixed list, a file with no first line to go by, a missing file.
+        self.assertIsNone(launch({'package.json': package, 'bin/demo': '#!/usr/bin/perl -w\n'}))
+        self.assertIsNone(launch({'package.json': package, 'bin/demo': 'echo no shebang\n'}))
+        self.assertIsNone(launch({'package.json': package}))
+        self.assertEqual(launch({'package.json': json.dumps(dict(name='demo', bin='./cli.js')), 'cli.js': '// js\n'}), ['node', './cli.js'])
 
     def test_nothing_to_run_off_and_operator_command(self):
         root, commit = self.repo({'README.md': 'text\n', 'pyproject.toml': 'not toml [[['})
@@ -350,6 +366,40 @@ class Report(unittest.TestCase):
         self.assertEqual(result['differences'], 0)
         self.assertIn('The published review shows what the program did when it was run',
                       [r['what'] for r in result['findings'] if r['level'] == 'cannot_check'])
+
+
+class Site(unittest.TestCase):
+    """A runtime report from the job that ran project code is untrusted input to the published section."""
+    setUp, cli, check = Repo.setUp, Repo.cli, Repo.check
+    found, release, section = test_qa.ReviewSite.found, test_qa.ReviewSite.release, test_qa.ReviewSite.section
+
+    def test_a_bound_report_is_shown_and_any_other_is_left_out(self):
+        from portal import qa_site
+        self.section()
+        clones = {'outside/demo': self.git}
+        plain = qa_site.assemble(clones, self.store)
+        entry = core.decode(plain['catalog.json'])['reviews'][0]
+        self.assertIsNone(entry['runtime_scanners'])
+        self.assertIn('Runtime scanners: not run.', plain['index.html'].decode())
+        good = observed(self.req)
+        site = qa_site.assemble(clones, self.store, runtime=dict(demo=good))
+        entry = core.decode(site['catalog.json'])['reviews'][0]
+        self.assertEqual([(r['name'], r['state']) for r in entry['runtime_scanners']], [('install', 'ran'), ('launch', 'off')])
+        self.assertIn('Runtime scanners: install ran · launch switched off.', site['index.html'].decode())
+        self.assertIn('What it did when it was run', site['demo/index.html'].decode())
+        self.assertNotIn(b'<script>alert(1)</script>', site['demo/index.html'])
+        qa_site.publish({}, site, self.store)
+        # Lookalikes: a report of another version, a malformed one and one for an unselected slug are not shown.
+        for bad in (dict(demo=observed(self.req, commit='f' * 40)), dict(demo=dict(schema=runtime.SCHEMA)),
+                    dict(demo='text'), dict(other=good)):
+            self.assertEqual(qa_site.assemble(clones, self.store, runtime=bad)['demo/report.json'], plain['demo/report.json'])
+        # A published report whose runtime part was swapped for another version is refused.
+        report = core.decode(site['demo/report.json'])
+        report['runtime'] = observed(self.req, commit='f' * 40)
+        forged = dict(site, **{'demo/report.json': core.encode(report)})
+        forged['SHA256SUMS'] = core.inventory(forged)
+        with self.assertRaises(ValueError):
+            qa_site.publish({}, forged, self.store)
 
 
 if __name__ == '__main__':

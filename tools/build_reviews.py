@@ -24,6 +24,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True, help='New output directory')
     parser.add_argument('--clones', type=Path, help='Existing clones named OWNER__REPO. Default: fetch the tags')
+    parser.add_argument('--runtime', type=Path, help='Folder of runtime reports named SLUG.json, from tools.run_reviews_runtime')
     args = parser.parse_args(argv)
     plan = qa_site.selection()
     tags = {}
@@ -36,7 +37,18 @@ def main(argv=None):
         for repo, wanted in sorted(tags.items()):
             name = repo.replace('/', '__')
             clones[repo] = args.clones / name if args.clones else fetch(repo, wanted, Path(tmp) / name)
-        files = qa_site.assemble(clones)
+        observed = {}
+        if args.runtime and args.runtime.is_dir():
+            for row in plan['reviews']:
+                path = args.runtime / (row['slug'] + '.json')
+                if path.is_file() and path.stat().st_size <= 8 * 1024 * 1024:
+                    try:
+                        observed[row['slug']] = core.decode(path.read_bytes())
+                    except ValueError:
+                        print('Ignored an unreadable runtime report for', row['slug'])
+        files = qa_site.assemble(clones, runtime=observed)
+        shown = [r['slug'] for r in core.decode(files['catalog.json'])['reviews'] if r['runtime_scanners']]
+        print('Runtime reports shown for:', ', '.join(shown) or 'none', '· supplied:', ', '.join(sorted(observed)) or 'none')
     args.out.mkdir(mode=0o755)
     for name, raw in files.items():
         target = args.out / name

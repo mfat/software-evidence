@@ -126,6 +126,26 @@ def _table(data, *keys):
     return data if isinstance(data, dict) else {}
 
 
+RUNNERS = ('node', 'bash', 'sh', 'python3')
+
+
+def _runner(root, commit, name):
+    """The interpreter for a declared program file: the one its first line names, from a fixed list."""
+    raw = _file(root, commit, name[2:] if name.startswith('./') else name)
+    if raw is None:
+        return None
+    first = raw.split(b'\n', 1)[0].decode('utf-8', 'replace')
+    if first.startswith('#!'):
+        words = first[2:].replace('/', ' ').split()
+        for word in reversed(words):
+            if word in RUNNERS:
+                return word
+            if word == 'python':
+                return 'python3'
+        return None
+    return 'node' if name.endswith(('.js', '.cjs', '.mjs')) else None
+
+
 def dependencies(pyproject, requirements):
     """Declared Python dependencies that are a plain name and version. Everything else is skipped and counted."""
     rows = []
@@ -198,9 +218,10 @@ def plan(root, commit, chosen=Settings()):
             entry = package.get('bin')
             if isinstance(entry, dict) and entry:
                 entry = entry[sorted(entry)[0]]
-            if isinstance(entry, str) and RELATIVE.fullmatch(entry) and '..' not in entry:
-                command, origin = ['node', entry], 'the program the project declares in package.json'
-                control = dict(files={}, commands=[['node', '-e', '0']])
+            runner = _runner(root, commit, entry) if isinstance(entry, str) and RELATIVE.fullmatch(entry) and '..' not in entry else None
+            if runner:
+                command, origin = [runner, entry], 'the program the project declares in package.json'
+                control = dict(files={}, commands=[['node', '-e', '0']] if runner == 'node' else [[runner, '-c', 'true']])
             elif isinstance(_table(package, 'scripts').get('start'), str):
                 command, origin = ['npm', 'run', 'start'], 'the start script in package.json'
                 control = dict(files={'package.json': json.dumps(dict(name='empty-control', version='0.0.0',

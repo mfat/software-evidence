@@ -213,8 +213,32 @@ jobs:
         id: trials
         run: python3 -B -m tools.verification_trials --actions
 
+  runtime-reviews:
+    name: Run the reviewed versions in locked-down containers
+    # The only job that runs code from the reviewed projects. Its access is read-only, it cannot
+    # reach the site and it receives no secret. Its reports are untrusted input to the build.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the install and launch runtime scanners with the network cut off
+        run: python3 -B -m tools.run_reviews_runtime --engine docker --out "$RUNNER_TEMP/runtime-reviews"
+      - name: Hand the reports to the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-reviews-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-reviews
+          if-no-files-found: warn
+          retention-days: 7
+
   build:
-    needs: [rebuild, probes, regenerate, desktop, desktop-replay, behavior, behavior-replay]
+    needs: [rebuild, probes, regenerate, desktop, desktop-replay, behavior, behavior-replay, runtime-reviews]
     env:
       VERIFICATION_TRIALS: ${{ needs.behavior.outputs.trials }}
       VERIFICATION_REPLAY: ${{ needs.behavior-replay.outputs.trials }}
@@ -316,11 +340,18 @@ jobs:
           python3 -B -S -m tools.check_reader_privacy --site "$RUNNER_TEMP/onboarding"
           digest=$(sha256sum "$RUNNER_TEMP/onboarding/SHA256SUMS" | cut -d ' ' -f1)
           echo "manifest=$digest" | tee -a "$GITHUB_OUTPUT"
+      - name: Fetch the runtime reports of the reviewed versions
+        # Untrusted data from the job that ran project code. A missing download only means the pages say "not run".
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: runtime-reviews-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime-reviews
       - name: Rebuild the selected source reviews from fresh Git objects
         id: reviews
         # These pins belong to other projects. A moved or deleted tag must not block the evidence site.
         run: |
-          if python3 -B -m tools.build_reviews --out "$RUNNER_TEMP/reviews"; then
+          if python3 -B -m tools.build_reviews --runtime "$RUNNER_TEMP/runtime-reviews" --out "$RUNNER_TEMP/reviews"; then
             echo "dir=$RUNNER_TEMP/reviews" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Source reviews could not be rebuilt. This deployment omits them."

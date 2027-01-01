@@ -6,7 +6,7 @@ report binds to the stored reading, its digest reproduces and its pages hold no 
 from pathlib import Path
 import re
 
-from . import core, projects, qa_check, qa_diff, qa_page, qa_protocol as protocol, qa_second, shell
+from . import core, projects, qa_check, qa_diff, qa_page, qa_protocol as protocol, qa_second, runtime as live, shell
 from .core import DATA, decode, encode, require, sha
 from .qa_brief import brief
 from .render import e
@@ -79,6 +79,15 @@ def _static(row):
     return ' · '.join(parts) + '.'
 
 
+def _runtime(row):
+    """One line saying whether the program was run for this review."""
+    listed = row.get('runtime_scanners')
+    if not listed:
+        return 'Runtime scanners: not run. Everything here comes from reading the code.'
+    words = {'ran': 'ran', 'off': 'switched off', 'nothing_to_run': 'on with nothing to run'}
+    return 'Runtime scanners: ' + ' · '.join(f'{e(r["name"])} {words.get(r["state"], "unknown")}' for r in listed) + '.'
+
+
 def index(catalog):
     html = ['<p class="crumb"><a href="../index.html">Software evidence</a> / Source reviews</p>'
             f'<header class="card head" id="overview"><div class="row nw">{shell.tile("file-check")}<div>'
@@ -107,7 +116,7 @@ def index(catalog):
                     f'<h3><a href="{row["slug"]}/index.html">{e(row["repo"])} {e(row["tag"])}</a></h3>'
                     f'<p>Read by {who} · {state} · draws on {row["quoted_files"]} of {row["files"]} files</p>'
                     f'<div style="max-width:420px;margin:10px 0">{shell.meter(share, "ok" if judged else "warn")}</div>'
-                    f'<p class="small mute">{_static(row)}</p>'
+                    f'<p class="small mute">{_static(row)}<br>{_runtime(row)}</p>'
                     f'<small><a href="{row["slug"]}/brief.json">Short data for AI agents</a> · '
                     f'<a href="{row["slug"]}/report.json">Full data</a>')
         if row['licence']:
@@ -127,12 +136,17 @@ def index(catalog):
     html.append('<section class="sec method"><h2 id="method">How these were made</h2><p>Each review covers one exact version of a project. '
                 'An AI scanner answered the same 15 questions and quoted lines of code. The tool compared every '
                 'quote with the code of that version, ran its own searches and rebuilt these pages from the '
-                'stored answers. Quoted code stays under its project’s own licence.</p></section>')
+                'stored answers. Where a review says runtime scanners ran, the program was also run in a '
+                'locked-down container with the internet cut off, and what it tried to do is listed on its page. Quoted code stays under its project’s own licence.</p></section>')
     return _shell('Source reviews', ''.join(html)).encode()
 
 
-def assemble(clones, root=None):
-    """Replay every selected reading against its clone and return the standalone files."""
+def assemble(clones, root=None, runtime=None):
+    """Replay every selected reading against its clone and return the standalone files.
+
+    ``runtime`` maps a slug to a runtime report made elsewhere. It is untrusted: one that is malformed
+    or observed another version is left out, and the page then says the program was not run.
+    """
     root = root or ROOT
     plan = selection(root)
     files, reviews, comparisons = {}, [], []
@@ -152,6 +166,12 @@ def assemble(clones, root=None):
         require(not report['counts']['rejected'] and not report.get('judgments', {}).get('incorrect'),
                 'A selected review has rejected or incorrect claims')
         slug = row['slug']
+        observed = (runtime or {}).get(slug)
+        if observed is not None:
+            try:
+                report['runtime'] = live.bind(observed, req)
+            except (ValueError, KeyError, TypeError):
+                pass
         files[f'{slug}/report.json'] = encode(report)
         files[f'{slug}/brief.json'] = encode(brief(report))
         files[f'{slug}/index.html'] = qa_page.render(report, context, home='../index.html').encode()
@@ -193,6 +213,7 @@ def _entry(row, report, licence):
                 static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                                  for r in report.get('scanners', ())],
                 tool=report.get('tool'), reviewers=names, claims=len(claims),
+                runtime_scanners=live.brief(report['runtime']) if 'runtime' in report else None,
                 unreviewed=sum(c['meaning'] == 'unreviewed' for c in claims), files=report['files'],
                 quoted_files=len({r['path'] for c in claims for r in c['citations']}),
                 licence=f'licenses/{row["slug"]}.txt' if licence else None)
@@ -224,6 +245,8 @@ def publish(files, site, root=None):
                 and report['request']['request_sha256'] == reply['request_sha256'],
                 'Published review differs from the stored reading')
         require(not report['counts']['rejected'], 'Rejected claims in a published review')
+        if 'runtime' in report:
+            live.bind(report['runtime'], report['request'])
         require(site[f'{slug}/brief.json'] == encode(brief(report)), 'Short JSON differs from its report')
         licence = site.get(f'licenses/{slug}.txt')
         require(entry == _entry(row, report, licence), 'Catalog differs from a report')

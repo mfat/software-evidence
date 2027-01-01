@@ -114,6 +114,8 @@ prefetch = true                 # put plain declared Python dependencies in the 
 
 A review page lists each runtime scanner as on, off or on with nothing to run, and says **Not run** when there is no runtime report. Observations appear under **What it did when it was run**, each labelled as seen on one run. `qa audit` does not run the program. It tells the reviewer to repeat `qa runtime` and compare the kinds of behaviour, because runs can differ.
 
+On the published site, [a separate job](DEPLOY.md) runs both runtime scanners on every selected review. That job cannot change the site. The build shows a report only when it names exactly the reviewed version.
+
 [A workflow](.github/workflows/runtime-scanner.yml) runs both runtime scanners for real on made-up projects that misbehave on purpose and checks that each action is recorded: `python3 -m tools.check_runtime`.
 
 ## Which tool made a review
