@@ -125,7 +125,7 @@ class Repo(unittest.TestCase):
         self.assertNotIn('<script', page)
         self.assertIn('&lt;script&gt;', page)
         self.assertIn('&lt;tag&gt;', page)
-        self.assertIn('meaning unreviewed', page)
+        self.assertIn('Not checked by a reviewer yet', page)
         self.assertIn('/blob/'+self.req['commit']+'/entry.py#L3-L3', page)
         self.assertEqual(core.decode(self.cli('check')), core.read(self.root/'qa-review/report.json'))
         ref.update(text='mismatch')
@@ -178,7 +178,7 @@ class Repo(unittest.TestCase):
         self.assertEqual(result['answers'][0]['flags'], ['Files skipped'])
         (self.root/'response.json').write_bytes(core.encode(empty(self.req)))
         self.cli('build', '--latest-tag', 'v2')
-        self.assertIn('supplied release differs', (self.root/'qa-review/index.html').read_text())
+        self.assertIn('A newer version exists: v2. This page describes v1.', (self.root/'qa-review/index.html').read_text())
         subprocess.run(['git', 'tag', '-f', 'v1'], cwd=self.git, capture_output=True, check=True)
         self.cli('check', status=1)
 
@@ -216,10 +216,9 @@ class Repo(unittest.TestCase):
         report = self.check(reply)
         self.assertEqual(report['counts']['needs_review'], 0)
         page = render(report)
-        self.assertIn('2</strong>Questions with extra matches', page)
+        self.assertIn('2</strong>Questions with more to check', page)
         self.assertIn('href="#q-7">07 · Processes', page)
-        self.assertIn('1 search pattern with additional hits', page)
-        self.assertIn('1 static call outside quoted lines', page)
+        self.assertIn('did not quote: 1 search and 1 place in the code.', page)
         self.assertIn('3 citations · 2 repeated uses', page)
         self.assertEqual(page.count('<div class="source"'), 1)
         self.assertEqual(page.count('class="reuse" href="#src-1"'), 2)
@@ -267,8 +266,8 @@ class Repo(unittest.TestCase):
         self.cli('build', '--request', 'v2.json')
         page = (self.root/'qa-review/index.html').read_text()
         self.assertIn('elif display:', page)
-        self.assertIn('Return L3', page)
-        self.assertIn('After conditional', page)
+        self.assertIn('then stops (return) at <a href="#src-1" title="entry.py">line 3</a>', page)
+        self.assertIn('then carries on at', page)
         self.assertIn('entry.py#L6', page)
         self.assertNotIn('private_condition', page)
         self.assertNotIn('working tree', page)
@@ -335,14 +334,15 @@ class Product(unittest.TestCase):
         page = render(self.check(reply))
         glance = page[page.index('id="glance"'):page.index('aria-label="Review priorities"')]
         self.assertIn('It starts the echo program. <a href="#claim-7-1">7.1</a>', glance)
-        self.assertIn('Nobody has yet judged', glance)
+        self.assertIn('fixture 1 read this version of the code', glance)
+        self.assertIn('No reviewer has checked yet whether the statements are right.', glance)
         self.assertIn('Searched, nothing found', glance)
         self.assertIn('Telemetry</a>', glance)
         # A reader that found nothing while the tool did is called out, never listed as clean.
-        self.assertIn('Network</a> <b>but the tool found matches</b>', glance)
+        self.assertIn('Network</a> <b>but the tool found related code</b>', glance)
         self.assertNotIn('Telemetry</a> <b>', glance)
         self.assertIn('Not determined', glance)
-        self.assertIn('Shell</a> · coverage gap', glance)
+        self.assertIn('Shell</a> · reader unsure', glance)
 
     def test_branch_ending_is_stated_in_words(self):
         from portal import core
@@ -359,9 +359,12 @@ class Product(unittest.TestCase):
         (self.root/'response.json').write_bytes(core.encode(reply))
         self.cli('build', '--request', 'v2.json')
         page = (self.root/'qa-review/index.html').read_text()
-        self.assertIn('ends with <a href="#src-1" title="entry.py">Return L3</a>', page)
-        self.assertIn('no return or raise at its end, next statement', page)
-        self.assertEqual(page.count('no return or raise at its end'), 1)
+        self.assertIn('Runs only under <code>if a:</code> (<a href="#src-1" title="entry.py">line 2</a>)'
+                      ' · then stops (return) at <a href="#src-1" title="entry.py">line 3</a>', page)
+        # The branch that does not stop says where it goes next.
+        self.assertIn('Runs only under <code>elif b:</code> (<a href="#src-1" title="entry.py">line 4</a>)'
+                      ' · then carries on at <a href="#src-1" title="entry.py">line 6</a>', page)
+        self.assertEqual(page.count('then carries on'), 1)
 
     def test_second_reader_is_set_beside_the_first(self):
         from portal import core
@@ -400,8 +403,8 @@ class Product(unittest.TestCase):
         first, _, _ = self.found()
         report = attach(self.check(first), self.check(empty(self.req)))
         page = render(report)
-        self.assertIn('class="solo">one reader</span>', page)
-        self.assertIn('Only this reader</b> cited these lines', page)
+        self.assertIn('class="solo">one reader only</span>', page)
+        self.assertIn('Only this reader</b> quoted this code', page)
 
     def test_reviews_stay_separate(self):
         from portal import core
@@ -479,7 +482,7 @@ class Product(unittest.TestCase):
         page = (self.root/'qa-diff/index.html').read_text()
         self.assertIn('+ subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
         self.assertIn('- subprocess.run([&quot;echo&quot;])', page)
-        self.assertIn('Lines existed before, newly cited', page)
+        self.assertIn('Code existed before, newly quoted', page)
         self.assertNotIn('<script', page)
         # The same source read differently is never reported as a source change.
         again = reply(req2, [('Imports.', 1, 'import subprocess')])
@@ -511,8 +514,8 @@ class Product(unittest.TestCase):
         self.assertTrue(search['outside_citations'])
         self.assertEqual(search['outside_own_files'], 0)
         page = render(report)
-        self.assertIn('Extra matches in docs, tests or bundled files only', page)
-        self.assertIn('In documentation, tests or bundled files only', page)
+        self.assertIn('More to check, in docs or tests only', page)
+        self.assertIn('Only in documentation, tests or bundled files', page)
 
     def check_with(self, req, reply):
         from portal.qa_check import check
@@ -524,8 +527,8 @@ class Product(unittest.TestCase):
         req = self.release(self.file.read_text(), 'v2')
         reply, _, _ = self.found(req)
         page = render(self.check_with(req, reply))
-        self.assertIn('The reader quoted 1 file of 3 readable files.', page)
-        self.assertIn('Sample only · the tool found 2 more calls of this kind outside these lines, 2 in files', page)
+        self.assertIn('The statements draw on 1 of 3 files.', page)
+        self.assertIn('Partial · the tool found 2 more places in the code that do this kind of thing, 2 of them', page)
 
     def test_release_comparison_lists_new_calls_nobody_quoted(self):
         from portal import core
@@ -544,7 +547,7 @@ class Product(unittest.TestCase):
         self.assertEqual((row['calls']['added'], row['calls']['removed'], row['calls']['uncited']), (1, 0, 1))
         self.assertEqual(row['calls']['examples'][0]['path'], 'extra.py')
         page = (self.root/'qa-diff/index.html').read_text()
-        self.assertIn('1 new call, 1 not quoted by the reader', page)
+        self.assertIn('1 new place in the code, 1 not quoted by the reader', page)
         self.assertIn('subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
 
     def test_brief_for_agents_is_small_and_marks_unreviewed_text(self):
@@ -624,11 +627,11 @@ class ReviewSite(unittest.TestCase):
                                      'demo/report.json', 'demo/brief.json',
                                      'compare/demo-v1-v2/index.html', 'compare/demo-v1-v2/diff.json'})
         page = site['index.html'].decode()
-        self.assertIn('not a vulnerability', page.replace('Nothing here is a', 'not a'))
-        self.assertIn('none of 1 statement judged by a reviewer', page)
+        self.assertIn('Nothing here is a security assessment', page)
+        self.assertIn('no reviewer has checked its 1 statement', page)
         self.assertIn('second reader other 1', page)
         self.assertIn('href="../index.html">All source reviews', site['demo/index.html'].decode())
-        self.assertIn('supplied release differs', site['demo/index.html'].decode())
+        self.assertIn('A newer version exists: v2.', site['demo/index.html'].decode())
 
         def changed(name, raw):
             other = dict(site, **{name: raw})

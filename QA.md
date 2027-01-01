@@ -12,11 +12,11 @@ Use a reader of your choice to investigate a public repository. Compare its stat
 
 | File | For | Contents |
 |---|---|---|
-| `review/index.html` | A person | **At a glance** first, then one card per question with the quoted lines |
+| `review/index.html` | A person | **Summary** first, then one card per question with the quoted lines |
 | `review/brief.json` | Another program | Every statement with its line references and review state, no source text |
 | `review/report.json` | Replay and audit | The complete checked report |
 
-Read **At a glance** first. It lists the reader's statements, what was searched without a hit and what stayed open. Then open the cards you care about. Optional steps add a [second reader](#add-a-second-reader), [named reviews](#review-the-meaning-separately) and a [release comparison](#compare-two-releases). See the [product trial](QA-PRODUCT-TRIAL.md) for four worked repositories.
+Read **Summary** first. It lists the reader's statements, what was searched without a hit and what stayed open. Then open the cards you care about. Optional steps add a [second reader](#add-a-second-reader), [named reviews](#review-the-meaning-separately) and a [release comparison](#compare-two-releases). See the [product trial](QA-PRODUCT-TRIAL.md) for four worked repositories.
 
 ## Start a review
 
@@ -45,17 +45,17 @@ Check and build exit with 1 for invalid inputs and 2 for rejected answers or rev
 
 ## Read the overview
 
-**At a glance** comes first. Each statement links to its claim. It says whether anybody judged the meaning and how many of the readable files the reader quoted. On a large tree a reading is a sample: where the static scan saw more calls of the same kind, the line "Sample only" gives the count and how many sit in files that look like the project's own code. "Searched, nothing found" lists questions the reader answered `not_found`. It adds "but the tool found matches" when the tool's own searches hit the project's own code, and "matches in docs or tests only" otherwise. Absence remains unproven in every case.
+The page is worded for a person deciding whether to trust a project, not for its developers. **Summary** comes first. It names the reader. Each statement links to its claim. It says whether anybody judged the meaning and how many of the readable files the reader quoted. On a large tree a reading is a sample: where the static scan saw more calls of the same kind, the line "Partial" gives the count and how many sit in files that look like the project's own code. "Searched, nothing found" lists questions the reader answered `not_found`. It adds "but the tool found related code" when the tool's own searches hit the project's own code, and "related text in docs or tests only" otherwise. Absence remains unproven in every case.
 
 Extra matches are ranked. Uncited hits in files that look like the project's own code come before documentation, tests, utilities and bundled code. The role is a [path heuristic](portal/review_scope.py) and never removes a hit. Each search records `outside_own_files` and each answer `outside_own_sites`.
 
-A branch that does not end in a return or raise says so in words and links the next statement. A branch that ends the function says "ends with". Neither establishes what executes.
+Each quoted passage inside a condition says "Runs only under" with the condition. A branch that ends the function says "then stops". One that does not says "then carries on" and links the next line. Neither establishes what executes.
 
-Start with **Matches outside citations**. Select a question, then **Extra matches** to inspect the search and static call examples. A valid quote can coexist with other leads. Each affected question counts once, even if several searches or calls found additional evidence. Pattern counts refer to individual searches per question, including reader searches. The first five examples can include cited hits. Check the underlying tree for the full picture.
+Then see **More to check**. Select a question, then its **More to check** badge to inspect the search and static call examples. A valid quote can coexist with other leads. Each affected question counts once, even if several searches or calls found additional evidence. Pattern counts refer to individual searches per question, including reader searches. The first five examples can include cited hits. Check the underlying tree for the full picture.
 
-**Check answers and coverage** links to rejected or uncertain answers, missing search scope, skipped-file warnings and incorrect or inconclusive reviewer decisions. Questions with no literal hits are counted separately. Absence remains unproven.
+**Answers that need attention** links to rejected or uncertain answers, missing search scope, skipped-file warnings and incorrect or inconclusive reviewer decisions. Questions with no literal hits are counted separately. Absence remains unproven.
 
-Each claim has a local question and claim number. The first occurrence of an exact path, blob and line range shows its excerpt under **Matched source lines**. **Shared source** links later uses to the same excerpt. Follow the claim numbers below the excerpt to return to the interpretation you were reading. Overlapping ranges remain separate. The original response, JSON report and review bindings retain every citation.
+Each claim has a local question and claim number. The first occurrence of an exact path, blob and line range shows its excerpt under **Show the quoted code**. **Same code as** links later uses to the same excerpt. Follow the claim numbers below the excerpt to return to the interpretation you were reading. Overlapping ranges remain separate. The original response, JSON report and review bindings retain every citation.
 
 Branch links show nearby `if` and `else` syntax, a final return or exception when recognized, and the next statement after the conditional where available. A link to that statement does not mean the branch reaches it. A short header is displayed only if its line already appears in a checked excerpt. Other locations link to pinned source. The reader uses Python's AST and the optional Tree-sitter grammars for JavaScript, TypeScript and C. Unsupported, malformed, unusually nested or large files (over 250,000 characters) may lack these hints. They provide navigation only. Always inspect the actual control flow.
 
@@ -128,9 +128,9 @@ Both reviews are replayed first. The page opens with **What changed**, most chan
 
 | Label | Meaning |
 |---|---|
-| Quoted source changed | Some quoted lines exist in only one of the two commits. They are shown with + or - |
-| Same source, reading differs | Every quoted line exists in both commits and only one reader run cited it |
-| New or removed calls | The static scan found calls of this kind in one commit only. Calls nobody quoted are listed first |
+| Quoted code changed | Some quoted lines exist in only one of the two commits. They are shown with + or - |
+| Same code, described differently | Every quoted line exists in both commits and only one reader run cited it |
+| New or removed code of this kind | The static scan found calls of this kind in one commit only. Calls nobody quoted are listed first |
 | Unchanged | Same evidence and same calls |
 
 Quoted lines are compared by their words in the file of the same path, ignoring indentation and order. A renamed file reads as entirely new. The call comparison is independent of both readers and exists only for languages the scanner parses. A change outside quoted lines and outside recognized calls is invisible here. Use it to decide where to read, never as a statement that behavior did or did not change.

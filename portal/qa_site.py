@@ -17,10 +17,10 @@ FORMAT = 'software-evidence/qa-reviews/1'
 ROOT = DATA / 'qa/product'
 SLUG = r'[a-z0-9][a-z0-9.-]{0,63}'
 LICENSES = ('LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE', 'COPYING')
-CAUTION = ('These pages record what an AI reader said about one pinned release, with the source lines it '
-           'quoted. The tool confirmed that every quoted line exists at that commit. Whether the lines '
-           'support a statement is judged only where a reviewer is named. Nothing here is a vulnerability '
-           'assessment, a statement about safety or an endorsement by the project’s authors.')
+CAUTION = ('Each page records what an AI reader said about one fixed version of a project, with the lines '
+           'of code it quoted. A tool confirmed that every quoted line really exists in that version. '
+           'Whether a statement is right was checked only where a reviewer is named. Nothing here is a '
+           'security assessment, a statement about safety or an endorsement by the project’s authors.')
 
 
 def selection(root=None):
@@ -68,9 +68,9 @@ def _shell(title, body):
 def index(catalog):
     html = ['<header id="overview"><small class="eyebrow">Software Evidence / Source reviews</small>'
             '<h1>Source reviews</h1>'
-            f'<aside>{len(catalog["reviews"])} releases reviewed · {len(catalog["comparisons"])} release comparisons'
+            f'<aside>{len(catalog["reviews"])} versions reviewed · {len(catalog["comparisons"])} version comparisons'
             '</aside></header>', f'<nav><h2>Read this first</h2><p class="note">{e(CAUTION)}</p>'
-            '<small><a href="catalog.json">JSON</a> · <a href="../index.html">Software evidence</a></small></nav>',
+            '<small><a href="catalog.json">Full data</a> · <a href="../index.html">Software evidence</a></small></nav>',
             '<h2>Reviews</h2>']
     for row in catalog['reviews']:
         who = e(row['reader'])
@@ -78,28 +78,28 @@ def index(catalog):
             who += ' · second reader ' + e(row['second_reader'])
         judged = row['claims'] - row['unreviewed']
         total = qa_page._count(row['claims'], 'statement')
-        state = (f'{judged} of {total} judged by ' + e(', '.join(row['reviewers']))
-                 if row['reviewers'] else f'none of {total} judged by a reviewer')
+        state = (f'{judged} of {total} checked by ' + e(', '.join(row['reviewers']))
+                 if row['reviewers'] else f'no reviewer has checked its {total}')
         html.append(f'<article id="{row["slug"]}"><div class="status"><small>{e(row["repo"])}</small>'
                     f'<span class="badge">{e(row["tag"])}</span></div>'
                     f'<h3><a href="{row["slug"]}/index.html">{e(row["repo"])} {e(row["tag"])}</a></h3>'
-                    f'<p>Reader {who} · {state} · quoted {row["quoted_files"]} of {row["files"]} readable files</p>'
-                    f'<small><a href="{row["slug"]}/brief.json">Short JSON for agents</a> · '
-                    f'<a href="{row["slug"]}/report.json">Full report</a>')
+                    f'<p>Read by {who} · {state} · draws on {row["quoted_files"]} of {row["files"]} files</p>'
+                    f'<small><a href="{row["slug"]}/brief.json">Short data for AI agents</a> · '
+                    f'<a href="{row["slug"]}/report.json">Full data</a>')
         if row['licence']:
             html.append(f' · <a href="{row["licence"]}">Licence of the quoted source</a>')
         html.append('</small></article>')
     if catalog['comparisons']:
-        html.append('<h2>Release comparisons</h2>')
+        html.append('<h2>Version comparisons</h2>')
     for row in catalog['comparisons']:
         html.append(f'<article id="compare-{row["slug"]}"><h3><a href="compare/{row["slug"]}/index.html">'
                     f'{e(row["repo"])} {e(row["old_tag"])} → {e(row["tag"])}</a></h3>'
                     f'<p>{row["changed"]} of {row["questions"]} questions changed</p>'
-                    f'<small><a href="compare/{row["slug"]}/diff.json">JSON</a></small></article>')
-    html.append('<h2 id="method">How these were made</h2><p>Each release was pinned by tag and commit. A reader '
-                'answered the same 15 questions and quoted source lines. The tool compared every quote with the '
-                'Git objects, ran its own searches and rebuilt these pages from the stored readings. '
-                'Quoted source stays under its project’s own licence.</p>')
+                    f'<small><a href="compare/{row["slug"]}/diff.json">Full data</a></small></article>')
+    html.append('<h2 id="method">How these were made</h2><p>Each review covers one exact version of a project. '
+                'A reader answered the same 15 questions and quoted lines of code. The tool compared every '
+                'quote with the code of that version, ran its own searches and rebuilt these pages from the '
+                'stored answers. Quoted code stays under its project’s own licence.</p>')
     return _shell('Source reviews', ''.join(html)).encode()
 
 

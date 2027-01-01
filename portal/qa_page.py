@@ -4,8 +4,12 @@ from urllib.parse import quote
 
 from .render import e
 
-LABEL = {'coverage_gap': 'Coverage gap', 'needs_review': 'Needs review', 'citations_matched': 'Quotes match',
-         'rejected': 'Rejected support', 'no_search_hits': 'No literal hits'}
+# Page wording is for a person deciding whether to trust a project, not for its developers.
+LABEL = {'coverage_gap': 'Reader unsure', 'needs_review': 'Needs a look', 'citations_matched': 'Quotes confirmed',
+         'rejected': 'Quote not found', 'no_search_hits': 'Nothing found'}
+FLAG = {'Reader unsure': 'The reader was unsure', 'Empty search scope': 'A search covered no files',
+        'Files skipped': 'Some files could not be read',
+        'Missing or invalid support': 'A quote was not found in the code'}
 STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#162840;font:16px/1.55 system-ui}
 main{max-width:920px;margin:auto;padding:2rem 1rem 5rem;overflow-wrap:anywhere}
@@ -105,15 +109,15 @@ class Evidence:
                     if (i, j) not in self.users[key]:
                         self.users[key].append((i, j))
 
-    def _landmark(self, path, line, label):
-        # Link uncited landmarks to pinned Git without disclosing extra source.
+    def _line(self, path, line):
+        # Link unquoted lines to the pinned source without showing extra code.
         match = self.lines.get((path, line))
         if not match:
-            return label + ' ' + _source(self.base, path, line)
-        number, _ = match
-        return f'<a href="#src-{number}" title="{e(path)}">{label} L{line}</a>'
+            return _source(self.base, path, line)
+        return f'<a href="#src-{match[0]}" title="{e(path)}">line {line}</a>'
 
     def branches(self, refs):
+        """Say in plain words which condition guards the quoted code and where it goes next."""
         seen = set()
         rows = []
         for ref in refs:
@@ -123,24 +127,28 @@ class Evidence:
                     if (path, b) in seen:
                         continue
                     seen.add((path, b))
-                    label = 'Else for' if b.arm == 'else' else 'Branch'
-                    row = self._landmark(path, b.header, label)
                     match = self.lines.get((path, b.header))
+                    where = self._line(path, b.header)
                     if match and match[1] and len(match[1]) <= 100:
-                        row += ' <code>' + e(match[1]) + '</code>'
-                    if b.exit:
-                        row += ' · ends with ' + self._landmark(path, *b.exit)
+                        row = ('Runs only when this is false' if b.arm == 'else' else 'Runs only under')
+                        row += ' <code>' + e(match[1]) + '</code> (' + where + ')'
                     else:
-                        # Say it in words. A missing Return link is easy to overlook.
-                        row += ' · no return or raise at its end'
-                        if b.after:
-                            row += ', next statement ' + self._landmark(path, b.after, 'After conditional')
+                        row = ('Runs only when the condition is false at ' if b.arm == 'else'
+                               else 'Runs only under the condition at ') + where
+                    if b.exit:
+                        row += f' · then stops ({e(b.exit[1].lower())}) at ' + self._line(path, b.exit[0])
+                    elif b.after:
+                        # A branch that does not stop is easy to overlook.
+                        row += ' · then carries on at ' + self._line(path, b.after)
+                    else:
+                        row += ' · then carries on'
                     rows.append(row)
         if not rows:
             return ''
         extra = ''
         if len(rows) > 3:
-            extra = f'<details><summary>{len(rows)-3} more branches</summary>' + '<br>'.join(rows[3:]) + '</details>'
+            extra = (f'<details><summary>{_count(len(rows)-3, "more condition")}</summary>'
+                     + '<br>'.join(rows[3:]) + '</details>')
         return '<div class="branch">' + '<br>'.join(rows[:3]) + extra + '</div>'
 
     def excerpts(self, i, j, refs):
@@ -157,15 +165,15 @@ class Evidence:
             related = ''
             if len(users) > 1:
                 links = ', '.join(f'<a href="#claim-{q}-{c}">{q}.{c}</a>' for q, c in users)
-                related = '<small>Used by claims ' + links + '</small>'
+                related = '<small>Also used by statements ' + links + '</small>'
             blocks.append(f'<div class="source" id="src-{number}"><strong>S{number}</strong> · '
                           f'{link}<pre>{e(ref["text"])}</pre>{related}</div>')
         result = ''
         if blocks:
-            result = ('<details><summary>Matched source lines · ' + _count(len(blocks), 'excerpt') +
+            result = ('<details><summary>Show the quoted code · ' + _count(len(blocks), 'passage') +
                       '</summary>' + ''.join(blocks) + '</details>')
         if shared:
-            result += '<p class="note">Shared source · ' + ' &nbsp; '.join(shared) + '</p>'
+            result += '<p class="note">Same code as · ' + ' &nbsp; '.join(shared) + '</p>'
         return result
 
 
@@ -180,31 +188,33 @@ def _own(a):
 
 def _searches(i, q, a, base):
     patterns, sites = _outside(a)
-    title = 'Searches and static calls'
+    title = 'Searches the tool ran'
     if patterns or sites:
-        title = f'Outside citations · {_count(patterns, "search pattern")} · {_count(sites, "call")}'
+        title = f'Related code not quoted · {_count(patterns, "search")} · {_count(sites, "place")} in the code'
     html = [f'<details class="check"><summary>{title}</summary>',
-            f'<p id="checks-{i}">{e(q["evidence"])}</p>']
+            f'<p id="checks-{i}">The tool looked for: {e(q["evidence"])}</p>']
     if a['static_sites']:
-        html.append(f'<strong>{_count(a["static_sites"], "static call")} · {sites} outside citations</strong>')
-        html.append('<p>Examples outside citations</p>' if sites else '<p>Examples in citations</p>')
+        html.append(f'<strong>{_count(a["static_sites"], "place")} in the code of this kind · {sites} not quoted</strong>')
+        html.append('<p>Examples not quoted</p>' if sites else '<p>Examples, all quoted</p>')
         html.append('<ul>')
         for site in a['examples']:
             html.append(f'<li>{e(site["rule"])} · {_source(base, site["path"], site["line"])}</li>')
         html.append('</ul>')
-    html.append('<strong>Literal searches</strong><ul>')
+    html.append('<strong>Word searches</strong><ul>')
     for s in sorted(a['searches'], key=lambda s: not s['outside_citations']):
         links = ', '.join(_source(base, x['path'], x['line']) for x in s['examples'])
-        mark = '<b>Outside citations</b> · ' if s['outside_citations'] else ''
-        html.append(f'<li>{mark}{e(s["origin"])} · <code>{e(s["pattern"])}</code> in '
-                    f'{e(", ".join(s["paths"]))} · {s["matching_files"]}/{s["files"]} files {links}</li>')
-    html.append('</ul><small>Up to five examples per list. A search can include both cited and uncited hits.</small></details>')
+        mark = '<b>Not quoted</b> · ' if s['outside_citations'] else ''
+        who = 'by the reader' if s['origin'] == 'agent' else 'by the tool'
+        html.append(f'<li>{mark}<code>{e(s["pattern"])}</code> {who} in '
+                    f'{e(", ".join(s["paths"]))} · found in {s["matching_files"]} of {s["files"]} files {links}</li>')
+    html.append('</ul><small>Up to five examples each. A search can find both quoted and unquoted code. '
+                'A dot means the whole project.</small></details>')
     return ''.join(html)
 
 
 def _meaning(claim):
     if 'reviewer' not in claim:
-        return '<div class="note">meaning unreviewed</div>'
+        return '<div class="note">Not checked by a reviewer yet</div>'
     rows = [(claim.get('first_verdict', claim['meaning']), claim)] + [
         (r['verdict'], r) for r in claim.get('more_reviews', ())]
     html = []
@@ -220,23 +230,23 @@ def _card(i, q, a, evidence, second=None):
     html = [f'<article id="q-{i}"><div class="status"{anchor}><small>QUESTION {i:02}</small>'
             f'<span class="badge">{LABEL[a["result"]]}</span>']
     if any(_outside(a)):
-        where = 'Extra matches' if _own(a) else 'Extra matches in docs, tests or bundled files only'
+        where = 'More to check' if _own(a) else 'More to check, in docs or tests only'
         html.append(f'<a class="badge warn" href="#checks-{i}">{where}</a>')
     html.append(f'</div><h3>{e(q["question"])}</h3>')
     for flag in a['flags']:
         if flag != 'Additional candidates outside cited lines' or not any(_outside(a)):
-            html.append(f'<b>{e(flag)}</b> ')
+            html.append(f'<b>{e(FLAG.get(flag, flag))}</b> ')
     if a['status'] == 'not_found':
-        html.append('<p>The reader reported no finding. Absence remains unproven.</p>')
+        html.append('<p>The reader found nothing. That does not prove it is absent.</p>')
     if a['rejected_claims']:
-        html.append(f'<p>Withheld {a["rejected_claims"]} claims with missing or mismatched quotes.</p>')
+        html.append(f'<p>Left out {_count(a["rejected_claims"], "statement")} whose quotes were not found in the code.</p>')
     other = second['answers'][i-1] if second else None
     if other and other['status'] != a['status']:
         html.append(f'<p><b>Readers differ</b> · the second reader answered '
                     f'{e(other["status"].replace("_", " "))}.</p>')
     for j, claim in enumerate(a['claims'], 1):
         refs = claim['citations']
-        html.append(f'<section id="claim-{i}-{j}"><small>Claim {i}.{j}</small>'
+        html.append(f'<section id="claim-{i}-{j}"><small>Statement {i}.{j}</small>'
                     f'<p>{e(claim["answer"])}</p>' + _meaning(claim))
         if other:
             same = [other['claims'][k]['answer'] for k in other['overlaps'][j-1]]
@@ -244,21 +254,21 @@ def _card(i, q, a, evidence, second=None):
                 html.append('<div class="second"><small>Second reader on the same lines</small>' + ''.join(
                     f'<p>{e(text)}</p>' for text in same) + '</div>')
             else:
-                html.append('<p class="note"><b>Only this reader</b> cited these lines.</p>')
+                html.append('<p class="note"><b>Only this reader</b> quoted this code.</p>')
         html.append(evidence.branches(refs) + evidence.excerpts(i, j, refs) + '</section>')
     if other and other['only']:
-        html.append('<div class="second"><small>Only the second reader · quotes matched, shown as links</small>')
+        html.append('<div class="second"><small>Only the second reader · quotes confirmed, shown as links</small>')
         for k in other['only']:
             claim = other['claims'][k]
             links = ', '.join(_source(evidence.base, r['path'], r['start'], r['end']) for r in claim['citations'])
             html.append(f'<p>{e(claim["answer"])}<br><span class="note">{links}</span></p>')
         html.append('</div>')
     if other and other['rejected_claims']:
-        html.append(f'<p class="note">Withheld {other["rejected_claims"]} second-reader claims with '
-                    'missing or mismatched quotes.</p>')
-    html.append(f'<p class="note"><strong>Reader limits</strong> · {e(a["limits"])}</p>')
+        html.append(f'<p class="note">Left out {_count(other["rejected_claims"], "second-reader statement")} '
+                    'whose quotes were not found in the code.</p>')
+    html.append(f'<p class="note"><strong>What the reader did not check</strong> · {e(a["limits"])}</p>')
     html.append(_searches(i, q, a, evidence.base))
-    html.append('<small><a href="#overview">Back to overview</a> · '
+    html.append('<small><a href="#overview">Back to top</a> · '
                 '<a href="#method">How to repeat this check</a></small></article>')
     return ''.join(html)
 
@@ -273,32 +283,33 @@ def _overview(report, evidence):
                if a['result'] in ('rejected', 'coverage_gap')
                or any(flag != 'Additional candidates outside cited lines' for flag in a['flags'])
                or any(c['meaning'] in ('incorrect', 'inconclusive') for c in a['claims'])]
-    metrics = [(counts['claims'], 'Claims with exact quotes'), (len(evidence.refs), 'Distinct excerpts'),
-               (len(extra), 'Questions with extra matches'), (counts['coverage_gap'], 'Marked unsure')]
+    metrics = [(counts['claims'], 'Statements with confirmed quotes'), (len(evidence.refs), 'Code passages quoted'),
+               (len(extra), 'Questions with more to check'), (counts['coverage_gap'], 'Questions left unsure')]
     html = ['<div class="metrics">']
     for n, title in metrics:
         html.append(f'<div><strong>{n}</strong>{title}</div>')
     html.append('</div>')
     if counts['rejected']:
-        html.append(f'<em>Rejected answers · {counts["rejected"]}</em>')
+        html.append(f'<em>{_count(counts["rejected"], "answer")} with a quote that was not found in the code</em>')
     if counts['no_search_hits']:
-        html.append(f'<aside>{_count(counts["no_search_hits"], "question")} with no literal hits · '
-                    'absence remains unproven</aside>')
+        html.append(f'<aside>{_count(counts["no_search_hits"], "question")} where searches found nothing. '
+                    'That does not prove nothing is there.</aside>')
     if 'judgments' in report:
-        html.append('<p>Reviewer judgments · ' + ' · '.join(
+        html.append('<p>Reviewer verdicts · ' + ' · '.join(
             f'{n} {e(key)}' for key, n in sorted(report['judgments'].items())) + '</p>')
-    html.append(f'<aside>{evidence.total} citations · {evidence.total-len(evidence.refs)} repeated uses · '
-                f'{report["files"]} files searched · {len(report["skipped"])} skipped</aside>')
+    html.append(f'<aside>{_count(report["files"], "file")} searched · {len(report["skipped"])} could not be read</aside>')
     html.append(_people(report))
     if report['analyzer'].get('parse_failures'):
-        html.append(f'<em>Parser failures · {report["analyzer"]["parse_failures"]}</em>')
+        html.append(f'<aside>{_count(report["analyzer"]["parse_failures"], "file")} the tool could not analyse</aside>')
     comparison = report.get('comparison')
     if comparison and comparison['commit'] != report['request']['commit']:
-        html.append('<em>Review needed · supplied release differs</em><pre>python3 -m portal qa export '
-                    + e(report['request']['repo']) + ' --git CLONE --tag ' + e(comparison['tag']) +
-                    ' --out next-request.json</pre>')
+        html.append(f'<em>A newer version exists: {e(comparison["tag"])}. This page describes '
+                    f'{e(report["request"]["tag"] or "an older commit")}.</em>'
+                    '<details><summary>For maintainers · review the newer version</summary>'
+                    '<pre>python3 -m portal qa export ' + e(report['request']['repo']) + ' --git CLONE --tag '
+                    + e(comparison['tag']) + ' --out next-request.json</pre></details>')
     elif not comparison:
-        html.append('<aside>Newer releases were not checked.</aside>')
+        html.append('<aside>Newer versions were not checked.</aside>')
     html.append('</header>' + _glance(report) + '<nav aria-label="Review priorities">')
 
     def links(numbers):
@@ -306,21 +317,23 @@ def _overview(report, evidence):
             f'<a class="warn" href="#q-{i}">{i:02} · {e(answers[i-1]["id"].replace("-", " ").capitalize())}</a>'
             for i in numbers) + '</div>'
     if pending:
-        html.append('<h2>Check answers and coverage</h2>' + links(pending))
+        html.append('<h2>Answers that need attention</h2>' + links(pending))
     if extra:
         own = [i for i in extra if _own(answers[i-1])]
         rest = [i for i in extra if i not in own]
-        html.append('<h2>Matches outside citations</h2>'
-                    f'<p>{_count(patterns, "search pattern")} with additional hits · '
-                    f'{_count(sites, "static call")} outside quoted lines</p>' + links(own))
+        html.append('<h2>More to check</h2>'
+                    '<p>The tool’s own searches found related code that the reader did not quote: '
+                    f'{_count(patterns, "search")} and {_count(sites, "place")} in the code.</p>' + links(own))
         if rest:
-            html.append('<p class="note">In documentation, tests or bundled files only</p>' + links(rest))
+            html.append('<p class="note">Only in documentation, tests or bundled files</p>' + links(rest))
     else:
-        html.append('<h2>No matches outside citations</h2>')
-    html.append('<p class="note">Check each interpretation. Matching text alone cannot establish '
-                'meaning, execution or completeness.</p>'
-                '<small><a href="#glance">At a glance</a> · <a href="#questions">All questions</a> · <a href="#method">Method</a> · '
-                '<a href="report.json">JSON</a> · <a href="brief.json">Short JSON for agents</a></small></nav>')
+        html.append('<h2>Nothing more to check</h2><p class="note">The tool’s own searches found no related '
+                    'code beyond the quotes.</p>')
+    html.append('<p class="note">A confirmed quote shows that the code exists. It does not show when that code '
+                'runs, or that nothing else does the same job.</p>'
+                '<small><a href="#glance">Summary</a> · <a href="#questions">All questions</a> · '
+                '<a href="#method">How this was checked</a> · <a href="report.json">Full data</a> · '
+                '<a href="brief.json">Short data for AI agents</a></small></nav>')
     return ''.join(html)
 
 
@@ -337,41 +350,42 @@ def _glance(report):
                 if c['meaning'] in ('incorrect', 'inconclusive'):
                     mark = f' <b>{e(c["meaning"])}</b>'
                 elif c['meaning'] == 'supported':
-                    mark = ' <span class="ok">reviewed</span>'
+                    mark = ' <span class="ok">checked</span>'
                 if second and not second['answers'][i-1]['overlaps'][j-1]:
-                    mark += ' <span class="solo">one reader</span>'
+                    mark += ' <span class="solo">one reader only</span>'
                 rows.append(f'<li>{e(c["answer"])} <a href="#claim-{i}-{j}">{i}.{j}</a>{mark}</li>')
             extra = ''
             if second and second['answers'][i-1]['only']:
-                extra = (f'<li class="note">{_count(len(second["answers"][i-1]["only"]), "more claim")} '
+                extra = (f'<li class="note">{_count(len(second["answers"][i-1]["only"]), "more statement")} '
                          'from the second reader only</li>')
             if a['outside_sites']:
                 # A reading of a large tree is a sample. Say how much the tool saw beyond it.
-                extra += (f'<li class="note">Sample only · the tool found {_count(a["outside_sites"], "more call")} '
-                          f'of this kind outside these lines, {a.get("outside_own_sites", 0)} in files that '
-                          'look like the project’s own code</li>')
+                extra += (f'<li class="note">Partial · the tool found {_count(a["outside_sites"], "more place")} '
+                          f'in the code that do this kind of thing, {a.get("outside_own_sites", 0)} of them in the '
+                          'project’s own files</li>')
             found.append(f'<h3>{label}</h3><ul>{"".join(rows)}{extra}</ul>')
         elif a['result'] in ('no_search_hits', 'needs_review') and a['status'] == 'not_found':
             note = ''
             if _own(a):
-                note = ' <b>but the tool found matches</b>'
+                note = ' <b>but the tool found related code</b>'
             elif any(_outside(a)):
-                note = ' <span class="solo">matches in docs or tests only</span>'
+                note = ' <span class="solo">related text in docs or tests only</span>'
             nothing.append(label + note)
         else:
             open_.append(label + ' · ' + e(LABEL[a['result']].lower()))
     reviewed = any(c['meaning'] != 'unreviewed' for a in report['answers'] for c in a['claims'])
-    state = ('Statements marked reviewed were judged against their lines by a named reviewer.'
-             if reviewed else 'Nobody has yet judged whether the lines support these statements.')
+    state = ('Statements marked “checked” were compared with the quoted code by a named reviewer.'
+             if reviewed else 'No reviewer has checked yet whether the statements are right.')
     cited = len({r['path'] for a in report['answers'] for c in a['claims'] for r in c['citations']})
-    html = ['<div class="glance" id="glance"><h2>At a glance</h2>',
-            '<p class="note">What the reader says, in its own words. The tool confirmed that every '
-            f'quoted line exists at this commit. {state} The reader quoted {_count(cited, "file")} '
-            f'of {report["files"]} readable files.</p>']
+    who = e(' '.join(report['agent'].values()))
+    html = ['<div class="glance" id="glance"><h2>Summary</h2>',
+            f'<p class="note">{who} read this version of the code and wrote the statements below. A tool then '
+            f'confirmed that every line of code it quotes really exists in this version. {state} '
+            f'The statements draw on {cited} of {_count(report["files"], "file")}.</p>']
     html.extend(found)
     if nothing:
         html.append('<h3>Searched, nothing found</h3><p>' + ' · '.join(nothing) +
-                    '</p><p class="note">Absence remains unproven.</p>')
+                    '</p><p class="note">This does not prove it is absent.</p>')
     if open_:
         html.append('<h3>Not determined</h3><p>' + ' · '.join(open_) + '</p>')
     html.append('</div>')
@@ -384,7 +398,7 @@ def _people(report):
     if second:
         c = second['counts']
         rows.append(f'Second reader · {e(second["agent"]["name"])} {e(second["agent"]["version"])} · '
-                    f'{_count(c["shared_lines"], "claim")} on lines both cited · '
+                    f'{_count(c["shared_lines"], "statement")} on code both quoted · '
                     f'{c["only_first"]} only the first · {c["only_second"]} only the second · '
                     f'{_count(c["status_differs"], "question")} answered differently')
     for r in report.get('reviewers', ()):
@@ -417,7 +431,8 @@ def render(report, context=None, home=None):
         html.append(_card(i, q, a, evidence, report.get('second')))
     html.extend(['</div><h2 id="method">How this was checked</h2>',
                  f'<p>Reader · {e(agent["name"])} {e(agent["version"])} · Question list v1</p>',
-                 '<p>Exact lines were compared with Git blobs. Identical ranges share one excerpt. '
+                 f'<p>{evidence.total} citations · {evidence.total-len(evidence.refs)} repeated uses. '
+                 'Exact lines were compared with Git blobs. Identical ranges share one excerpt. '
                  'Case-insensitive literal searches cover readable UTF-8 files, including tests, '
                  'documentation and bundled code. Counts of patterns and calls are per question.</p>',
                  '<p>Branch links mark syntax near cited lines. A statement after a conditional '

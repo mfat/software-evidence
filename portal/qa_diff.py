@@ -116,11 +116,11 @@ def compare(old, new, old_files, new_files, old_sites=None, new_sites=None):
                 counts=counts, files_changed=len(changed), changed_examples=changed[:20], questions=rows)
 
 
-TITLE = {'source_changed': 'Quoted source changed', 'reading_differs': 'Same source, reading differs',
-         'calls_differ': 'New or removed calls', 'unchanged': 'Unchanged'}
-WORDS = {'source_added': 'Cites lines that are new', 'newly_cited': 'Lines existed before, newly cited',
-         'source_removed': 'Cites lines that are gone', 'no_longer_cited': 'Lines still exist, no longer cited',
-         'kept': 'Same evidence'}
+TITLE = {'source_changed': 'Quoted code changed', 'reading_differs': 'Same code, described differently',
+         'calls_differ': 'New or removed code of this kind', 'unchanged': 'Unchanged'}
+WORDS = {'source_added': 'Quotes code that is new', 'newly_cited': 'Code existed before, newly quoted',
+         'source_removed': 'Quotes code that is gone', 'no_longer_cited': 'Code still exists, no longer quoted',
+         'kept': 'Same quoted code'}
 
 
 def render(diff, home=None):
@@ -138,18 +138,17 @@ def render(diff, home=None):
             f'{name(old)} → {name(new)}</a><div class="metrics">']
     for key in ('source_changed', 'reading_differs', 'calls_differ', 'unchanged'):
         html.append(f'<div><strong>{diff["counts"][key]}</strong>{TITLE[key]}</div>')
-    html.append(f'</div><aside>{_count(diff["files_changed"], "file")} differ between the two commits · '
-                f'readers {e(old["agent"]["name"])} {e(old["agent"]["version"])} → '
+    html.append(f'</div><aside>{_count(diff["files_changed"], "file")} differ between the two versions · '
+                f'read by {e(old["agent"]["name"])} {e(old["agent"]["version"])}, then '
                 f'{e(new["agent"]["name"])} {e(new["agent"]["version"])}</aside></header>')
-    html.append('<nav><h2>How to read this</h2><p class="note">Each quoted passage was looked up in the '
-                'other commit, in the file of the same path. <strong>Source changed</strong> means some quoted '
-                'lines exist in only one of the two commits. Those lines are shown with + or -. '
-                '<strong>Reading differs</strong> means every quoted line exists in both and only one '
-                'reader run cited it. Neither proves a change in behavior. Lines are compared by their '
-                'words, ignoring indentation and order. A renamed file reads as entirely new. '
-                '<strong>New or removed calls</strong> comes from the tool’s own scan, independent of either '
-                'reader. It exists only for languages the scanner parses.</p>'
-                '<small><a href="diff.json">JSON</a>' +
+    html.append('<nav><h2>How to read this</h2><p class="note">This page compares what was found in two '
+                'versions. <strong>Quoted code changed</strong> means a line the reader quoted exists in only '
+                'one version. Such lines are shown with + or -. <strong>Same code, described differently</strong> '
+                'means the code is the same and only the reader’s choice of quotes changed. '
+                '<strong>New or removed code of this kind</strong> comes from the tool’s own scan, not from the '
+                'reader, and exists only for languages the tool can analyse. None of this proves that the '
+                'program behaves differently. A renamed file counts as entirely new.</p>'
+                '<small><a href="diff.json">Full data</a>' +
                 (f' · <a href="{e(home)}">All source reviews</a>' if home else '') + '</small></nav>')
     def weight(row):
         # Most change first: lines that differ in quoted passages plus new calls nobody quoted.
@@ -167,12 +166,12 @@ def render(diff, home=None):
                 parts.append(f'{_count(lines, "quoted line")} new, {gone} gone')
             calls = row.get('calls')
             if calls and (calls['added'] or calls['removed']):
-                parts.append(f'{_count(calls["added"], "new call")}, {calls["uncited"]} not quoted, '
+                parts.append(f'{_count(calls["added"], "new place")} in the code, {calls["uncited"]} not quoted, '
                              f'{calls["removed"]} removed')
             if row['status'][0] != row['status'][1]:
                 parts.append(f'reader status {row["status"][0]} → {row["status"][1]}')
             if row['change'] == 'reading_differs':
-                parts.append('same source, cited differently')
+                parts.append('same code, described differently')
             label = e(row['id'].replace('-', ' ').capitalize())
             html.append(f'<li><a href="#q-{i}">{label}</a> · {e(" · ".join(parts))}</li>')
         html.append('</ul></div>')
@@ -184,20 +183,20 @@ def render(diff, home=None):
         if row['status'][0] != row['status'][1]:
             html.append(f'<p><b>Reader status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
         if row['static_sites'][0] != row['static_sites'][1] or row.get('calls', {}).get('added'):
-            html.append(f'<p class="note">Calls of this kind found by the tool · {row["static_sites"][0]} → '
+            html.append(f'<p class="note">Places in the code that do this kind of thing · {row["static_sites"][0]} → '
                         f'{row["static_sites"][1]}</p>')
         calls = row.get('calls')
         if calls and calls['added']:
-            html.append(f'<section><small>New calls · {name(new)}</small><p><b>{_count(calls["added"], "new call")}'
-                        f', {calls["uncited"]} not quoted by the reader</b> · {calls["removed"]} removed</p><ul>')
+            html.append(f'<section><small>New in {name(new)}</small><p><b>{_count(calls["added"], "new place")} '
+                        f'in the code, {calls["uncited"]} not quoted by the reader</b> · {calls["removed"]} removed</p><ul>')
             for r in calls['examples']:
                 mark = '' if not r['cited'] else ' · quoted'
                 html.append(f'<li>{_source(base + "/blob/" + new["commit"] + "/", r["path"], r["line"])} · '
                             f'{e(r["rule"])}{mark}<br><code>{e(r["text"])}</code></li>')
             html.append('</ul>')
             if calls['added'] > len(calls['examples']):
-                html.append(f'<p class="note">{calls["added"] - len(calls["examples"])} more in diff.json counts. '
-                            'Uncited calls in the project’s own code are listed first.</p>')
+                html.append(f'<p class="note">{calls["added"] - len(calls["examples"])} more are counted but not '
+                            'listed. Unquoted code in the project’s own files comes first.</p>')
             html.append('</section>')
         for title, side, claims in (('After', new, row['after']), ('Before', old, row['before'])):
             shown = [c for c in claims if c['kind'] != 'kept']
@@ -218,10 +217,10 @@ def render(diff, home=None):
             html.append('</section>')
         kept = sum(c['kind'] == 'kept' for c in row['after'])
         if kept:
-            html.append(f'<p class="note">{_count(kept, "claim")} with the same evidence in both.</p>')
+            html.append(f'<p class="note">{_count(kept, "statement")} with the same quoted code in both versions.</p>')
         html.append('</article>')
-    html.append('<h2 id="method">How this was checked</h2><p>Both reviews were replayed against their '
-                'pinned commits first. This page compares what two reader runs cited. A reader can miss '
-                'a change, and a change outside the cited lines is invisible here. '
-                'This is not a vulnerability assessment.</p></main></html>')
+    html.append('<h2 id="method">How this was checked</h2><p>Both reviews were first checked again against '
+                'their own versions (pinned commits). This page compares what the reader quoted each time. '
+                'A reader can miss a change, and a change outside the quoted code is invisible here. '
+                'This is not a security assessment.</p></main></html>')
     return ''.join(html)

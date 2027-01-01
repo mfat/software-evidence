@@ -6,7 +6,7 @@
 
 ## What was added
 
-1. **At a glance.** The page opens with the reader's statements, what was searched without a hit and what stayed open. It states how many readable files the reader quoted.
+1. **Summary.** The page opens with the reader's statements, what was searched without a hit and what stayed open. It states how many readable files the reader quoted.
 2. **Plain branch wording.** A cited branch that does not end in a return or raise says so and links the next statement.
 3. **Ranked extra matches.** Uncited hits in files that look like the project's own code come before documentation, tests and bundled code.
 4. **Second reader.** `qa build --second` sets another reader's statements beside the first on the same lines and marks claims only one reader made.
@@ -18,7 +18,7 @@
 
 One reader, Claude Fable 5.2, answered all 15 standard questions for each pin. Its helper copied the quoted lines from the pinned commit. An existing Codex reading of datasette-publish-fly 1.4 served as the first reader there. It is stored with the others for the published page.
 
-| Repository | Pin | Language | Readable files | Files quoted | Claims | Citations | Words at a glance | Words on the page |
+| Repository | Pin | Language | Readable files | Files quoted | Claims | Citations | Words in the summary | Words on the page |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | simonw/datasette-publish-fly | 1.4 | Python | 13 | 8 | 32 | 89 | 824 | 6,654 |
 | tj/n | v12.0.0 | Bash | 45 | 4 | 45 | 66 | 800 | 4,416 |
@@ -58,9 +58,10 @@ Many of these are in tests and scripts. The page lists the project's own code fi
 
 A model read the rendered pages at phone width. This is no substitute for a person.
 
-- At a glance runs 377 to 1,131 words. The whole page runs 3,202 to 7,183 words plus excerpts.
+- The summary ran 377 to 1,131 words before the wording was simplified. The whole page runs 3,202 to 7,183 words plus excerpts.
 - Three defects were found and fixed: the release command in the header was white on a light box, the summary sat below the match list, and the comparison page put a one-line version change above 34 new network calls.
 - The offline layout check passed at 360 and 1,280 pixels for all four pages. The privacy heuristic flagged the SSH Pilot page because a quoted source line contains the address pattern `/users/…/keys`. Inspect such warnings, as before.
+- A first reader found the wording aimed at developers. The pages now use plain words: the summary names the reader, says a tool confirmed the quotes and says whether a reviewer checked the statements.
 - Pages stay long. A person will read the summary and open few cards. Whether that is enough is the open question.
 
 ## Reading the JSON
