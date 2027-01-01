@@ -1,0 +1,4 @@
+73129703268f5015556d2335886dd5da0e9c0a744ee2630a225cc25d783dac26
+files internal/pathutil/pathutil.go:52-70 Create checks candidate parent directories and attempts recursive creation with 0700 permission bits. It returns a file path or a list of failed directories in the error.
+implementation base_dirs.go:54-62 Runtime file creation considers existing unique runtime and temporary directories.
+personal-data internal/pathutil/pathutil.go:90-100 EnvPath reads and expands an environment value, using a fallback if the result is empty or relative.

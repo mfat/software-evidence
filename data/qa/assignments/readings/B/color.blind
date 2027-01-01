@@ -1,0 +1,4 @@
+c6c2eed8ba6542562a21af5b4448f5872b9c8ee6fa579db807c9427a16d322d5
+personal-data color.go:16-41 Global color suppression considers nonempty NO_COLOR, TERM=dumb and stdout terminal probes.
+implementation color.go:420-445 Wrapping returns plain text when disabled and otherwise appends resets specific to each attribute with a generic fallback.
+reachability color.go:518-548 Red routes through colorPrint, which ensures a trailing newline and selects Print or Printf by argument count.

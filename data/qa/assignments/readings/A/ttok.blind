@@ -1,0 +1,4 @@
+14599914b763f9ae8feb6a4afffddf30c20aab17e4292a697b5af16b6af1edc2
+implementation ttok/cli.py:80-96 File or standard input can precede prompt words, with digit sequences decoded in decode mode.
+failures ttok/cli.py:68-79 Conflicting flags or a missing model lookup raise Click exceptions.
+features ttok/cli.py:99-124 Token encoding supports slicing to a nonzero truncation limit and emitting decoded text, token values or a count.

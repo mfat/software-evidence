@@ -1,0 +1,4 @@
+3c10323cc8fc4f0d7aa94c9556f58559535731b00a19e8a0d1d51457bf959196
+files index.js:16-22 After the task callback, even on failure, cleanup requests forced recursive removal of its path with up to two retries.
+failures index.js:24-34 A truthy name paired with a non-null extension triggers an error instead of path generation.
+implementation index.js:46-53 Temporary writes select stream piping or file writing from the supplied data before a write task invokes runTask.

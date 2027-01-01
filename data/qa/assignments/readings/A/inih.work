@@ -1,0 +1,38 @@
+2bea9f3edfefa6f5917081b7eb8c463fe0a4bdcb4057d27b1ae44df48b04403e 28c9fe89c581b456ae21c34176a48fb5eacc93dfe224ac095257dc20e2e634c0
+G1 explained ini_parse opens the caller-supplied filename in read mode and returns -1 if it cannot be opened.
+G2 irrelevant Windows Unicode filename handling is caller guidance.
+G3 explained C and C++ README examples describe loading test.ini and extracting configuration values such as names and email addresses.
+G4 irrelevant README badges, links, dependency manager instructions and example clone commands are documentation.
+G5 auxiliary ini_dump prints usage and returns 1 for a missing filename.
+G6 auxiliary Example programs demonstrate INIReader, dumping entries, loading configuration and using X macros.
+G7 explained Meson defines inih_dep from the local ini.c library for the optional INIReader C++ target. Installation of libraries and headers depends on distro_install.
+G8 explained Stream parsing returns its recorded error, which the filename wrapper returns after closing the file.
+G9 auxiliary The fuzz utility reports required file argument and exits with status 1 when absent.
+G10 duplicate G1 Same read-only fopen occurrence, with no write mode.
+G11 auxiliary Standalone fuzz harness checks argc and calls parse on argv[1].
+G12 irrelevant Comments reference the project and an issue.
+G13 irrelevant host_machine.system queries the Meson target platform for Windows-specific flags.
+G14 irrelevant Fixture comments and baseline text discuss inline-comment parsing.
+G15 auxiliary C test mains feed files including absent and malformed input, allocation fixtures and string cases including long lines and CRLF to parser helpers.
+G16 auxiliary Scripts use gcc or tcc for configuration variants including allocator, multiline and comments, generate baseline text and remove built Unix test programs. CI checks the resulting tree with git diff --exit-code.
+Q1 search connect(
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 cite G16
+Q8 search popen(
+Q9 cite G16
+Q10 cite G7
+Q11 search sudo
+Q12 search dlopen(
+Q13 cite G7
+Q14 search VERIFY_NONE
+Q15 open INI values are caller-provided. README examples include names and email, but actual input fields are unconstrained.
+Q16 cite G3,D1,D2
+Q17 cite D2
+Q18 cite G6,D1
+Q19 cite D1,D3,G8
+Q20 cite G15,G16
+Q21 open Allocator variants do not establish a forced allocation failure covering the -2 reallocation return.

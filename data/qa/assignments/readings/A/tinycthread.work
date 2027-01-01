@@ -1,0 +1,33 @@
+d17a617b5b94360983f023c22d4b110fa6c706fbf70ff75f05f5ac24be299d16 15e1750823f4e3167455774264243bba3a5ee8d6234da317d86ac466e8221466
+G1 irrelevant Project homepage in README.
+G2 irrelevant History is a release history heading.
+G3 irrelevant Doxygen comments describe graphs of source relationships.
+G4 irrelevant Documentation generator option commentary.
+G5 explained The header documents thread-local storage with a compiler-specific _Thread_local fallback. It also resets a feature header macro to enable POSIX facilities.
+G6 irrelevant Doxygen settings comments link reference documents.
+G7 irrelevant Comments describe how optional Doxygen filters might invoke popen.
+G8 auxiliary Test makefile dependencies relate local objects to source files and tinycthread.h.
+G9 irrelevant Usage comment for invoking nmake.
+G10 auxiliary hello.c creates and joins a worker. test.c exercises arguments, return values, conditional TLS checking that the main value stays 1, mutex counting and condition variables.
+G11 auxiliary Both makefiles link test and library objects and provide cleanup targets for binaries and object files.
+Q1 search connect(
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 search system(
+Q8 search popen(
+Q9 cite G11
+Q10 cite G11
+Q11 search sudo
+Q12 search dlopen(
+Q13 search vendor/
+Q14 search VERIFY_NONE
+Q15 search getenv(
+Q16 cite G5,G10
+Q17 cite D1,D2
+Q18 cite D2,D1,G10
+Q19 cite D2,D3
+Q20 cite G10
+Q21 open The creation and join examples do not establish a check of the unconditional error returned by thrd_detach.

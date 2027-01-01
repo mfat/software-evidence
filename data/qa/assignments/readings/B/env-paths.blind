@@ -1,0 +1,4 @@
+f3b10746415249d59c6203305819d93b5b330a910d2cb848ac233d65c19a796e
+personal-data index.js:35-47 The Linux path builder uses XDG directory settings and inserts the home directory basename into the temporary path.
+implementation index.js:49-68 The exported function applies a default nodejs suffix then dispatches by platform.
+failures index.js:49-52 A non-string name raises a TypeError that reports the received type.

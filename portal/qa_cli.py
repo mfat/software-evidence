@@ -16,6 +16,15 @@ def parser(actions):
     export.add_argument('--behavior', action='store_true')
     export.add_argument('--questions', type=Path, help='Additional version 1 questions')
     export.add_argument('--out', type=Path, default=Path('request.json'))
+    assign = commands.add_parser('assign', help='Create complete assignments for a pinned request')
+    assign.add_argument('--request', type=Path, default=Path('request.json'))
+    assign.add_argument('--git', type=Path, required=True)
+    assign.add_argument('--out', type=Path, default=Path('assignments'))
+    compare = commands.add_parser('reconcile', help='Replay the assignment and compare reader work')
+    compare.add_argument('--request', type=Path, default=Path('request.json'))
+    compare.add_argument('--git', type=Path, required=True)
+    compare.add_argument('--reader', action='append', nargs=3, metavar=('NAME','DISCOVERY','WORK'), required=True)
+    compare.add_argument('--out', type=Path, default=Path('investigation'))
     for name in ('check', 'build'):
         p = commands.add_parser(name, help='Replay original inputs against local objects')
         p.add_argument('response', type=Path, nargs='?', default=Path('response.json'))
@@ -51,6 +60,23 @@ def export(args):
 def main(args):
     if args.operation == 'export':
         export(args)
+        return 0
+    if args.operation in ('assign', 'reconcile'):
+        from . import qa_inventory as inv, qa_readers, qa_desk
+        plan, files = inv.assign(protocol.load(args.request), args.git)
+        if args.operation == 'assign':
+            args.out.mkdir(mode=0o700)
+            write(args.out/'brief.txt', (inv.brief_text(plan['brief'])+'\n').encode())
+            write(args.out/'assignment.json', core.encode(plan))
+            write(args.out/'groups.txt', inv.worksheet(plan, files).encode())
+            print(plan['assignment_sha256'])
+            return 0
+        readers = [qa_readers.read(plan, files, *row) for row in args.reader]
+        report = qa_readers.reconcile(plan, readers)
+        args.out.mkdir(mode=0o700)
+        write(args.out/'report.json', core.encode(report))
+        write(args.out/'index.html', qa_desk.render(report).encode())
+        print(args.out/'index.html')
         return 0
     from . import qa_check
     req = protocol.load(args.request)

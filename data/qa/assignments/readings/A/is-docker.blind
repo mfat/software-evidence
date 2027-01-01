@@ -1,0 +1,5 @@
+387eddc56cc2c81b88c91e122b419ac1eed96b5084aa46bd0a555894aafbd2c8
+implementation index.js:5-29 Detection caches the logical OR of a /.dockerenv stat and a docker substring in /proc/self/cgroup.
+failures index.js:5-20 Each filesystem probe catches exceptions and returns false.
+reachability cli.js:2-5 The CLI calls isDocker and chooses exit code 0 for true or 2 for false.
+tests test.js:21-35 A skipped test stubs a failed stat and docker cgroup content and expects true.

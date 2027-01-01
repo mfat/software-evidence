@@ -1,0 +1,4 @@
+f3b10746415249d59c6203305819d93b5b330a910d2cb848ac233d65c19a796e
+personal-data index.js:5-31 The module captures home and temporary directories and Windows consults APPDATA and LOCALAPPDATA with home-based defaults.
+implementation index.js:36-47 Linux paths honor XDG overrides and use the home basename in the temporary path.
+reachability index.js:49-68 The exported function rejects non-string names and appends a truthy suffix before routing by platform.

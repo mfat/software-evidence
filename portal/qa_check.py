@@ -6,16 +6,16 @@ from .language_adapters import adapter
 
 # Candidate hints only. No effect, reachability or absence follows from a match.
 TOPICS = {
-    'network': ('network', 'telemetry', 'updates'),
-    'process': ('processes', 'shell', 'secrets-flow'),
-    'credentials': ('secrets-store',), 'logging': ('secrets-flow',),
+    'network': ('network',),
+    'process': ('processes',),
+    'credentials': ('secrets-store',),
     'clipboard': ('personal-data',), 'file-write': ('files',),
-    'plugin': ('dynamic-code',), 'file-open': ('files',),
+    'plugin': ('dynamic-code',),
 }
 SAMPLE = 5
 
 
-def _sources(root, req):
+def _sources(root, req, *, calls=None, failures=None):
     commit = req['commit']
     if req['tag'] is not None:
         core.require(projects.local_tag(root, req['tag']) == commit, 'Release tag changed')
@@ -39,12 +39,18 @@ def _sources(root, req):
             data = project_scan.scan('review', commit, [(name, oid, raw, '')])
         except (ValueError, AssertionError, RecursionError, OverflowError):
             stats['parse_failures'] += 1
+            if failures is not None:
+                failures.append(name)
             continue
         if data['counts']['skipped']:
             stats['parse_failures'] += 1
+            if failures is not None:
+                failures.append(name)
             continue
         stats['parsed'] += 1
         stats['sites'] += len(data['calls'])
+        if calls is not None:
+            calls.extend(data['calls'])
         for call in data['calls']:
             for topic in TOPICS.get(call['category'], ()):
                 signals[topic].append(dict(path=name, line=call['line'], rule=call['rule']))
@@ -136,16 +142,20 @@ def check(req, reply, root):
         if rejected or (a['status'] == 'found' and not claims):
             flags.append('Missing or invalid support')
             result = 'rejected'
+        elif a['status'] == 'unsure':
+            result = 'coverage_gap'
+        elif claims:
+            result = 'citations_matched'
         elif flags:
             result = 'needs_review'
         else:
-            result = 'citations_matched' if claims else 'no_search_hits'
+            result = 'no_search_hits'
         answers.append(dict(id=q['id'], status=a['status'], limits=a['limits'], claims=claims,
                             rejected_claims=rejected, dropped_citations=dropped, searches=searches,
                             static_sites=len(sites), outside_sites=len(uncovered),
                             examples=(uncovered or sites)[:SAMPLE], flags=flags, result=result))
     counts = {key: sum(a['result'] == key for a in answers)
-              for key in ('citations_matched', 'no_search_hits', 'needs_review', 'rejected')}
+              for key in ('citations_matched', 'no_search_hits', 'needs_review', 'rejected', 'coverage_gap')}
     counts.update(claims=sum(len(a['claims']) for a in answers),
                   rejected_claims=sum(a['rejected_claims'] for a in answers),
                   dropped_citations=sum(a['dropped_citations'] for a in answers))

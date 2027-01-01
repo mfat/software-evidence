@@ -1,0 +1,4 @@
+08e8e66c4921a76df30f9cc1badeb87f2ad5db23257c28c489b307c0f410d6ec
+secrets-flow llm_cmd.py:17-33 The registered command resolves a key when the model requires one and sets it on the model before submitting joined arguments. The provider destination is outside this function.
+shell llm_cmd.py:32-46 The model response becomes an editable prompt default and the submitted text reaches check_output with shell execution enabled.
+failures llm_cmd.py:43-49 A nonzero subprocess result prints its exit status and decoded combined output.

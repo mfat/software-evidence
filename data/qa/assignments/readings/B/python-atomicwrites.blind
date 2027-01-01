@@ -1,0 +1,4 @@
+71324d2ef389be3404ac19382deb9879031e5340a609f117a35047fe3ea53a08
+failures atomicwrites/__init__.py:165-179 Unsuccessful writes trigger an attempted rollback with rollback exceptions suppressed.
+files atomicwrites/__init__.py:181-194 Temporary files default to the destination directory and are reopened by name.
+implementation atomicwrites/__init__.py:196-211 Sync flushes and calls the fsync helper. Commit chooses replacement or move by overwrite mode and rollback unlinks the temporary path.

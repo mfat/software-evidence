@@ -1,0 +1,63 @@
+6af7cb9bc6bdaeefc8086030dcec768bd3fc524ccf819e66e9e4cc06c258c8ef c8b018be1cbb6582b0447fd1b2ec8d8b8bfb5cf8b8272af05ac37b291c703e01
+G1 irrelevant Documentation and license links include browser requirements and upstream binaries.
+G2 auxiliary README describes clipboard support, examples and bundled Linux xsel.
+G3 explained execa, is-wsl and is64bit use caret ranges along with development tools.
+G4 explained Browser sync calls and invalid Node input throw. Android checks Termux, whose helpers translate ENOENT and rethrow other failures. Linux combines primary and fallback errors.
+G5 irrelevant Android advice, a binary source comment and author links identify URLs only.
+G6 explained Browser text uses navigator.clipboard. Node delegates to xsel, pbcopy/pbpaste, termux-clipboard-set/get or a bundled architecture-specific Windows clipboard executable.
+G6.8 auxiliary Example imports the module, copies sample text and prints readback.
+G6.9 auxiliary Example imports the module, copies sample text and prints readback.
+G6.10 auxiliary Example imports the module, copies sample text and prints readback.
+G6.11 auxiliary Types and examples document sync and async transfers.
+G6.12 auxiliary Types and examples document sync and async transfers.
+G6.13 auxiliary Types and examples document sync and async transfers.
+G6.14 auxiliary Types and examples document sync and async transfers.
+G6.15 auxiliary Types and examples document sync and async transfers.
+G6.16 auxiliary Types and examples document sync and async transfers.
+G6.17 auxiliary Types and examples document sync and async transfers.
+G6.18 auxiliary Types and examples document sync and async transfers.
+G6.19 auxiliary Types and examples document sync and async transfers.
+G6.20 auxiliary Types and examples document sync and async transfers.
+G6.21 auxiliary Types and examples document sync and async transfers.
+G6.22 auxiliary Types and examples document sync and async transfers.
+G6.23 auxiliary Types and examples document sync and async transfers.
+G6.24 auxiliary Types and examples document sync and async transfers.
+G6.25 auxiliary Types and examples document sync and async transfers.
+G6.26 auxiliary Types and examples document sync and async transfers.
+G6.27 auxiliary Types and examples document sync and async transfers.
+G6.28 auxiliary Types and examples document sync and async transfers.
+G6.29 auxiliary Types and examples document sync and async transfers.
+G6.30 auxiliary Types and examples document sync and async transfers.
+G6.37 auxiliary Type tests exercise clipboard signatures.
+G6.38 auxiliary Type tests exercise clipboard signatures.
+G6.39 auxiliary Type tests exercise clipboard signatures.
+G6.40 auxiliary Type tests exercise clipboard signatures.
+G6.41 auxiliary Type tests exercise clipboard signatures.
+G6.54 irrelevant Comment identifies upstream Windows binaries.
+G6.58 auxiliary Package metadata identifies clipboard functionality.
+G6.59 auxiliary Package metadata identifies clipboard functionality.
+G6.60 auxiliary Package metadata identifies clipboard functionality.
+G6.61 auxiliary Package metadata identifies clipboard functionality.
+G7 irrelevant sudo apt install xsel appears in a troubleshooting message only.
+G8 auxiliary Helpers write then read samples with sync, async, ASCII and Unicode round-trip assertions.
+Q1 open Network behavior of the bundled executables is opaque.
+Q2 search listen(
+Q3 search telemetry
+Q4 search autoUpdate
+Q5 search keytar
+Q6 open Clipboard text enters external helpers but no specific secret content can be established.
+Q7 cite D2,G6
+Q8 search shell:
+Q9 search writeFile(
+Q10 search postinstall
+Q11 search setuid
+Q12 search eval(
+Q13 cite G2,G3,G6
+Q14 search rejectUnauthorized
+Q15 cite D1,D3,D4,G6
+Q16 cite G2,D1,D4
+Q17 cite D2,D4
+Q18 cite D3,D4,G6
+Q19 cite G4
+Q20 cite G8
+Q21 open Round-trip assertions in test.js leave double Linux helper failure unverified.

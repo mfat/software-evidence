@@ -1,0 +1,51 @@
+21df8bbf916bb3df4af4fab10205c836471ff7513c6c46406ae3d1207e6fba64 df834dd1dc8b3fe775d82248fac2d543c5f41b1de12b70901d1fcd4256cceb6d
+G1 auxiliary Documentation configuration checks READTHEDOCS to control theme warnings.
+G2 explained The temporary file prefix defaults to tempfile.gettempprefix().
+G3 explained The temporary file is reopened via io.open using its name and configured mode.
+G4 explained Non-Windows directory synchronization opens a directory descriptor and closes it in finally.
+G5 explained mkstemp creates the staged file in the selected directory, normally the destination parent.
+G6 explained Rollback unlinks the staged path.
+G7 explained Non-Windows no-overwrite move links the destination then unlinks the source and synchronizes affected directories.
+G8 explained Non-Windows replacement renames onto the destination and syncs its directory. The corresponding Windows branches use MoveFileExW with replacement only for replace.
+G9 auxiliary Working-directory test saves the current directory and verifies committed text by reading it back.
+G10 irrelevant Test code changes and restores the working directory within the same process.
+G11 auxiliary Setup reads the package for its version and README.rst for its description.
+G12 explained README describes overwrite control and Windows support, with caveats, and compares alternative libraries.
+G13 irrelevant README badges, documentation URLs and references to other implementations are hyperlinks.
+G14 irrelevant The word assertion describes a no-overwrite promise.
+G15 auxiliary Docs build exits for missing package information, falls back on a missing theme and checks Sphinx command error levels on Windows.
+G16 auxiliary Sphinx configuration points intersphinx at docs.python.org, while build scripts print installation guidance.
+G16.1 irrelevant Missing-Sphinx guidance contains a URL.
+G16.3 irrelevant The batch script echoes a documentation address.
+G17 explained Unavailable fcntl or fspath imports use None and rollback exceptions are suppressed.
+G18 explained AtomicWriter docstring describes the context manager for atomic writes.
+G19 auxiliary AppVeyor bootstrap downloads get-pip.py from bootstrap.pypa.io to C:/get-pip.py and invokes Python on it before installing tox.
+G19.2 irrelevant Comment links to Apple background on file synchronization.
+G19.3 irrelevant A commented Apple manual URL supplies context.
+G19.4 irrelevant Comment links to a project issue.
+G20 auxiliary AppVeyor configures tox for tests.
+G20.1 irrelevant Ignore pattern for pytest cache.
+G21 auxiliary Tests check EEXIST, rollback and cleanup, concurrent destination creation with both overwrite settings, propagation of the original error and writes in the working directory.
+G22 auxiliary Setup uses ast.literal_eval to parse the version literal matched in module text.
+G23 irrelevant Package metadata supplies a GitHub URL.
+Q1 cite G19,G16
+Q2 search listen(
+Q3 search sentry
+Q4 cite G19
+Q5 search keyring
+Q6 search api_key
+Q7 cite G19,G20
+Q8 search shell=True
+Q9 cite D1,D3,G7,G8
+Q10 cite G11,G22,G19
+Q11 search sudo
+Q12 cite G22
+Q13 search install_requires
+Q14 search verify=False
+Q15 cite G1
+Q16 cite G12,G7,G8
+Q17 cite D1,D2,D3
+Q18 cite D2,D3,G18
+Q19 cite G17,D2
+Q20 cite G21
+Q21 open The overwrite cases do not establish how tests handle Windows MoveFileExW failures.

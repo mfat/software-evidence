@@ -1,0 +1,38 @@
+617d6635b0014077a742f0b6b756b9616a0bff07147a22bcd4deb566d25fc85b c43709b30a0fa9c63ad9dddf8e04aeb88f124b61b02cc0aa070394e0955a647c
+G1 auxiliary README example checks environment load failure.
+G2 irrelevant README coverage claim gives no branch-level test evidence.
+G3 auxiliary README main example illustrates loading dotenv configuration.
+G4 irrelevant Documentation contains CI badges, provenance and release links.
+G5 auxiliary Examples read S3_BUCKET, SECRET_KEY and FOO_ENV through os.Getenv.
+G6 auxiliary Introductory prose discusses environment configuration storage.
+G7 explained CLI Exec dispatch loads variables then starts a chosen process rather than evaluating source in Go.
+G8 explained Parser, file read, load and serialization errors propagate. Exec stops on load failure and CLI errors reach log.Fatal.
+G9 explained The command entry parses file and overload options before dispatching the remaining command.
+G10 irrelevant Package comments link to project documentation.
+G11 auxiliary Comment illustrates reading loaded environment entries.
+G12 explained Exec builds an exec.Command from a supplied name and argument slice before running it.
+G13 auxiliary Tests check success and error paths including malformed lines, file failures and round trips.
+G14 auxiliary Environment tests compare loaded values and check that OPTION_A retains its existing setting.
+G15 auxiliary Multiline URL text is parser data. Nearby comments describe expected quoting, equals and inline-comment handling.
+G16 irrelevant CodeQL configuration comments contain help links.
+Q1 search net.Dial
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 cite D2,G5
+Q6 cite D1,D3
+Q7 cite D1,G12
+Q8 search sh -c
+Q9 cite D2
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search require (
+Q14 search InsecureSkipVerify
+Q15 cite D3
+Q16 cite G3,D1,D3
+Q17 cite D1,D3
+Q18 cite G9,D4,G12
+Q19 cite G8,D1
+Q20 cite G13,G14,G15
+Q21 open Environment tests leave ignored os.Setenv errors in loadFile unverified.

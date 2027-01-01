@@ -1,0 +1,4 @@
+14599914b763f9ae8feb6a4afffddf30c20aab17e4292a697b5af16b6af1edc2
+personal-data ttok/cli.py:80-88 The CLI defaults to stdin when prompt and input are absent and can prepend file text to prompt arguments.
+failures ttok/cli.py:68-79 Conflicting decode and encode flags or an unknown model raise a Click exception.
+implementation ttok/cli.py:98-124 A truthy truncation limit slices encoded tokens before printing token representations or decoded text.

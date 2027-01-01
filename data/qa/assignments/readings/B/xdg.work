@@ -1,0 +1,41 @@
+9218d23dc22b94e2567af2dd21c3f5d08caa552a63b2fa1b0974ca8b2a392870 c521a3cf02f5a35704314fc31ae4bc0f8b652fd1a32f208d840c80bf1c4ca334
+G1 irrelevant Contributor requirements concern review quality.
+G2 auxiliary README usage samples include error checks.
+G2.1 irrelevant A platform exception in prose is unrelated to failures.
+G3 irrelevant Feature request and contribution guidance describes no runtime capability.
+G4 irrelevant Contribution goals and a coverage badge cannot identify untested behavior.
+G5 auxiliary README main functions illustrate path and directory usage.
+G6 irrelevant Conduct, contribution and README links include badges, specifications and sample git commands only.
+G7 explained Creation tries candidate parents. Platform existence tests accept nil or ErrExist. Unix config open and scanning return errors and user directory initialization then uses empty defaults.
+G7.1 auxiliary Documentation snippets show callers checking path errors.
+G7.2 auxiliary Documentation snippets show callers checking path errors.
+G8 auxiliary Codecov settings configure reporting without demonstrating branch coverage.
+G9 auxiliary Package documentation shows sample main functions using the library.
+G10 irrelevant Documentation links to XDG and Windows directory specifications.
+G11 explained Helpers resolve home from platform settings, expand environment paths and split path lists. Initialization records the resolved home.
+G12 auxiliary Example tests check error returns from path creation and lookup functions.
+G13 auxiliary A fixture creates inputDir with 0700 permission bits and expects no error.
+G14 auxiliary CI runs Go tests with atomic coverage in coverage.txt and includes a coverage step.
+G15 auxiliary Platform tests read home, profile, drive and application-data variables and compare home resolution and fallbacks.
+G16 auxiliary Tests set, clear and unset an environment fixture to check single and list path fallbacks. Unix parsing fixtures create temporary files.
+Q1 search net.Dial
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 cite D1,G13
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search golang.org/x/sys v0.26.0
+Q14 search InsecureSkipVerify
+Q15 cite G11,D3
+Q16 cite G5,D1,D2
+Q17 cite D1,D2
+Q18 cite D2,D1
+Q19 cite G7,D1
+Q20 cite G15,G16
+Q21 open Home and environment assertions do not establish runtime file fallback when every parent fails to be created.

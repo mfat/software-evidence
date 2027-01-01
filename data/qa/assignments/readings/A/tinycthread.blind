@@ -1,0 +1,4 @@
+0dbb51ef3a8a285356c13e33510f07b468b6ecc2d110ecafabb769bd2fd95d59
+implementation source/tinycthread.c:333-353 The thread wrapper retrieves the saved callback and argument, frees the start record and invokes the callback.
+failures source/tinycthread.c:355-385 thrd_create reports thrd_nomem if allocation fails and frees the record on a null thread result.
+reachability source/tinycthread.c:396-401 thrd_detach ignores its handle and returns thrd_error.

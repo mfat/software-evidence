@@ -1,0 +1,28 @@
+0bf8d343b7c65f4c2d2994fbc256b76e8a040ed6fc2a6b14d7f10a49daedc374 00ecac333377bfe81d52b76afed19e1dff3f085ac6de7bf18b73d2fa4fba675a
+G1 irrelevant Coveralls badge alone cannot identify untested behavior.
+G2 auxiliary README illustrates checking stdout via IsTerminal and IsCygwinTerminal.
+G3 irrelevant Badges and references point to docs, coverage and another repository.
+G4 explained BSD, Solaris and TCGETS checks require a successful query. Plan 9 path and Windows fallback lookup failures return false.
+G5 irrelevant Implementation comments cite Solaris and Windows references.
+G6 auxiliary The test script initializes coverage.txt and appends profiles. CI invokes Codecov for report upload.
+Q1 search net.Dial
+Q2 search net.Listen
+Q3 cite G6
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 cite G6
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search golang.org/x/sys v0.6.0
+Q14 search InsecureSkipVerify
+Q15 search os.Getenv
+Q16 cite G2,D1,D2
+Q17 cite D1,D2
+Q18 cite G2,D1
+Q19 cite G4,D2
+Q20 cite D3
+Q21 open Windows name tests do not establish coverage for failing NtQueryObject in the fallback handle lookup.

@@ -1,0 +1,37 @@
+5ff42db6e6abf255806591206e8a91d19ef1809e8b69ed9b3cb103ae8c9a3473 b60d04d711f398c938b2d5e394467a0862c2e063fd355c9d68f4a7691ce863f2
+G1 irrelevant README contributor instructions mention dependency setup.
+G2 irrelevant Release and contribution links are documentation.
+G3 irrelevant RDoc coverage does not measure test behavior.
+G4 dependency Gemspec requires Ruby >=2.7.0 and adds fileutils without a fixed version. Its summary advertises Dir temporary path management.
+G5 irrelevant The features directory is excluded from packaged files.
+G6 explained Dir.mktmpdir makes the generated path with mode 0700 and block form attempts cleanup under ensure.
+G7 irrelevant Coverage directory exclusion.
+G8 auxiliary Gemfile declares rubygems.org for Bundler package retrieval. Runtime connections are not established by this setting.
+G8.2 irrelevant Gem homepage URL.
+G9 auxiliary When evaluated the gemspec launches git ls-files -z via IO.popen in the gem directory and filters the package file list.
+G10 auxiliary Rake selects test/**/test_*.rb for its test task.
+G11 auxiliary CI runs bundle install then rake test.
+G12 auxiliary The world-writable test removes its temporary non-directory fixture and changes permissions on the test directory.
+G13 auxiliary Core assertion helpers support checks for modifiable paths, permissions, environment fallback, safe cleanup, empty parents, home and prefix handling, traversal, mutation and Ractor use.
+G14 auxiliary Tag-driven publication targets RubyGems with release-gem and creates a GitHub release. The listed environment URL identifies the gem page. A workflow secret supplies GITHUB_TOKEN to the release step.
+Q1 cite G8,G14
+Q2 search TCPServer
+Q3 search telemetry
+Q4 search self_update
+Q5 open The release workflow references a GitHub secret. It does not show the secret store implementation.
+Q6 cite G14
+Q7 cite G9
+Q8 cite G9
+Q9 cite G6,D2
+Q10 cite G9,G11
+Q11 search sudo
+Q12 search eval(
+Q13 cite G4,G8
+Q14 search VERIFY_NONE
+Q15 cite D1,G13
+Q16 cite G4,D1
+Q17 cite D2,D3
+Q18 cite D2
+Q19 cite D1,D3
+Q20 cite G13
+Q21 open Traversal and permission checks leave retry exhaustion on repeated EEXIST uncertain.

@@ -1,0 +1,35 @@
+5cf0d3854e0ae963d8f8849c7109b2388965888f9ae4062ccc35aa474f7d4996 1529c111e0bf91a16c0200d8c6e8a71cd6f17a41d519435828f65981ef7899ae
+G1 auxiliary The wincolor README shows a consumer dependency declaration.
+G2 irrelevant The prose compares traits and handles no failure.
+G3 irrelevant README references point to crates, CI, licenses and documentation.
+G4 explained Windows dependency winapi-util uses 0.1.3. The nested wincolor manifest uses 0.1.1 and winapi 0.3. Cargo requirements are not exact locks and the main dev entry is commented out.
+G4.3 irrelevant API documentation mentions a caller requirement in prose.
+G5 irrelevant Documentation contrasts color modes and buffers without handling errors.
+G6 explained The nested winapi configuration selects minwindef and wincon features.
+G7 irrelevant Project metadata, comments, license text and API docs contain links.
+G7.10 auxiliary Example URL is encoded and compared as in-memory hyperlink bytes.
+G7.11 auxiliary Example URL is encoded and compared as in-memory hyperlink bytes.
+G8 auxiliary Tests cover Send, color parsing and errors, RGB and indexed escape output, reset, clearing and hyperlink output.
+G8.1 explained A Windows buffer without a console triggers an expect failure.
+G8.2 explained Output formatting asserts a prefix length at most seven.
+Q1 search TcpStream
+Q2 search TcpListener
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 search Command::new
+Q8 search sh -c
+Q9 search File::create
+Q10 search build.rs
+Q11 search sudo
+Q12 search libloading
+Q13 cite G4,G6
+Q14 search danger_accept_invalid
+Q15 cite D1
+Q16 cite D1,D2
+Q17 cite D2
+Q18 cite D1
+Q19 cite G8
+Q20 cite D3,G8
+Q21 open Color byte assertions leave the Windows console missing during buffered output unverified.

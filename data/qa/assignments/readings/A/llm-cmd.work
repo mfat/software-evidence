@@ -1,0 +1,39 @@
+bacdf46478f0e453bf6c9529fbc794ddeef0e6ddae14581ddfdea6d6f9847d02 ed511225b7e137ae2cb6dbeaf2bcff41b074513fdbe92cf86a31960c17d5d9c1
+G1 explained interactive_exec runs the submitted prompt through subprocess.check_output with shell enabled and merged stderr. Program selection depends on the submitted text.
+G2 irrelevant Development installation directions alone do not declare versions.
+G3 irrelevant Legal text about exceptions.
+G4 irrelevant README badges, LLM references and license URLs are documentation.
+G5 explained The README quotes command-generation instructions. The actual command is editable before execution.
+G6 irrelevant License language about claims.
+G7 dependency Project metadata registers llm_cmd with llm and declares unpinned llm, minimum prompt_toolkit and pygments versions and unpinned optional pytest.
+G8 explained Model-generated text reaches interactive_exec as editable shell input. The name is a helper function, with execution via subprocess.
+G9 explained CalledProcessError reports exit status and decoded captured output.
+G10 irrelevant GitHub project URL metadata.
+G11 explained The subprocess import supports shell execution, stderr redirection and CalledProcessError handling.
+G11.2 irrelevant This occurrence is a model instruction string.
+G12 explained The editable command is submitted with shell=True and stderr redirected to stdout.
+G13 irrelevant Ignored pytest cache.
+G14 auxiliary Test CI installs editable package with test extra and runs pytest.
+G15 auxiliary Plugin registration test expects llm_cmd among installed plugin names.
+G16 auxiliary Release jobs install editable test extras and separately install setuptools, wheel and build before invoking python -m build.
+Q1 open The selected llm provider controls whether a request leaves the machine and which host receives it.
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 open get_key delegates lookup to llm and the local plugin does not establish persistent key storage.
+Q6 cite D2,D4
+Q7 cite G1,D3
+Q8 cite D3,G12
+Q9 open The submitted shell program determines any filesystem changes.
+Q10 cite G16
+Q11 open Command text can vary and any elevation request depends on its contents.
+Q12 cite D3,G8
+Q13 cite G7
+Q14 search verify=False
+Q15 cite D2
+Q16 cite G5,D1,D3
+Q17 cite D1,D3
+Q18 cite G7,D1
+Q19 cite D4
+Q20 cite G15
+Q21 open Registration assertions leave command editing and failure output coverage unknown.

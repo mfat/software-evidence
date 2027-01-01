@@ -1,0 +1,5 @@
+73129703268f5015556d2335886dd5da0e9c0a744ee2630a225cc25d783dac26
+reachability xdg.go:89-116 Package initialization invokes Reload to read the home directory, initialize paths and publish globals.
+files internal/pathutil/pathutil.go:52-70 Create joins each candidate with the name, accepting an existing parent or attempting MkdirAll with 0700 before returning the path.
+failures internal/pathutil/pathutil.go:75-88 Search returns the first existing path or an error listing searched parent directories.
+personal-data internal/pathutil/pathutil.go:93-114 Environment path helpers expand and validate directory settings and use fallbacks for unusable values.

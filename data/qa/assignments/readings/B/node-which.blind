@@ -1,0 +1,4 @@
+abb8fc661029400b8c3675ced5833323ec5376da59fa98fed442d9e7f2749318
+personal-data lib/index.js:18-42 The lookup uses PATH and PATHEXT defaults, skips PATH for slashed commands and otherwise prepends the working directory on Windows.
+implementation lib/index.js:50-78 The async search checks executable candidates in order, returning the first or all matches, then null or an error on a miss.
+reachability bin/which.js:43-52 The CLI runs synchronous lookup for collected names and sets exit code one on thrown errors.

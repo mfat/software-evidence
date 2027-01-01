@@ -1,0 +1,37 @@
+f40b37fb85219b519de0dfd41a9612677eee11b84e4a4244bb3c6722c4f60064 adead3f4418de2c43b84fdde19e639915286c6c32e575d1312a47d09c8463392
+G1 explained The callback finally clause removes its temporary path recursively with force and two retries.
+G2 explained Creates a directory from a prefix and unique string under tempDir.
+G3 explained Synchronous write uses the generated temporary filename.
+G4 explained A stream pipeline opens its output path for writing.
+G5 auxiliary Buffer test checks readback of unicorn.
+G6 auxiliary Stream test checks readback of unicorn.
+G7 auxiliary Synchronous write test verifies readback of unicorn.
+G8 auxiliary Named text write test checks readback of unicorn.
+G9 irrelevant Contact and attribution URLs.
+G10 explained is-stream, temp-dir, type-fest and unique-string use caret ranges, as do development tools.
+G11 explained Combining name and extension triggers an argument error.
+G12 explained Async writes choose streaming or fsPromises.writeFile.
+G13 irrelevant Package funding and author links.
+G14 auxiliary Directory callback throws deliberately to check rejection and cleanup.
+G15 irrelevant Sponsor URL is funding metadata.
+Q1 search fetch(
+Q2 search createServer(
+Q3 search analytics
+Q4 search autoUpdate
+Q5 search keytar
+Q6 search password
+Q7 search spawn(
+Q8 search shell:
+Q9 cite D1,G2,G3,G4,G12
+Q10 search postinstall
+Q11 search sudo
+Q12 search eval(
+Q13 cite G10
+Q14 search rejectUnauthorized
+Q15 open The temp-dir implementation determining environment reads is outside the reviewed source.
+Q16 cite G12,D3
+Q17 cite D3,G4
+Q18 cite D3,G1
+Q19 cite D2,G14
+Q20 cite G5,G6,G7,G8,G14
+Q21 open Cleanup assertions leave failure of recursive removal after all retries unverified.

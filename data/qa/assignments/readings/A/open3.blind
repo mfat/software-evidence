@@ -1,0 +1,5 @@
+d8a2f3794b49a9c2c5ad5c9a17ad002e5ff503e71ac20e26427c426aeee8a13e
+reachability lib/open3.rb:164-183 popen3 configures three pipes and passes child and parent endpoints to popen_run.
+processes lib/open3.rb:465-479 popen_run spawns the supplied command, detaches a waiter and closes parent pipes and joins on block exit.
+failures lib/open3.rb:575-604 capture3 reads output streams concurrently, ignores broken input pipes and returns both outputs and status.
+implementation lib/open3.rb:1129-1172 pipeline_run rejects an empty list and wires successive commands with pipes before spawning and detaching each.

@@ -1,0 +1,39 @@
+57861151c82cf8eabc40d3d2779e71791ed47492febf78eb588fa24bfc6e35ce 5fa60f2baad635d187f357ba9126033934bfd1997899ae03033b79d9021ad180
+G1 auxiliary The isolated file test writes input.txt before invoking the CLI.
+G2 auxiliary Package setup reads the adjacent UTF-8 README as the long description.
+G3 irrelevant Developer installation guidance alone does not pin package versions.
+G4 irrelevant These are license exceptions, unrelated to tokenization errors.
+G5 auxiliary README help generation and usage show the prompt-oriented CLI interface.
+G6 irrelevant License, badges and tokenizer documentation links do not initiate requests.
+G7 irrelevant Asserted claims in the license are legal terms.
+G8 explained Missing models and tokenization ValueErrors become Click exceptions with a hint for disallowed special tokens.
+G9 explained Running the module invokes the imported CLI function.
+G10 irrelevant An ignored cache directory does not assert behavior.
+G11 auxiliary Test CI uses pip to install test extras before pytest and documentation checks.
+G12 irrelevant The issue URL is in a test comment.
+G13 irrelevant Click filesystem isolation creates test context without constructing a shell command.
+G14 auxiliary Tests assert counts, conversions, file and stdin handling, and both rejection and allowed encoding of special tokens.
+G15 auxiliary Publishing CI installs the test extra and packaging tools for the build job.
+G16 irrelevant The setup URLs are package metadata for GitHub pages.
+G17 explained Setup registers ttok.cli:cli and declares unversioned click and tiktoken dependencies plus pytest and cogapp for testing.
+Q1 open Tokenizer model lookup is delegated to tiktoken and its external traffic cannot be established here.
+Q2 search listen(
+Q3 search analytics
+Q4 search self_update
+Q5 search keyring
+Q6 search api_key
+Q7 search subprocess
+Q8 search shell=True
+Q9 cite G1
+Q10 cite G2,G15,G17
+Q11 search sudo
+Q12 search exec(
+Q13 cite G17
+Q14 search verify=False
+Q15 cite D1
+Q16 cite G5,D3
+Q17 cite D3
+Q18 cite G9,G17
+Q19 cite D2,G8
+Q20 cite G14
+Q21 open Zero truncation skips slicing in the CLI and the reviewed token assertions leave that boundary unverified.

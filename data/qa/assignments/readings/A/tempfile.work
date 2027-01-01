@@ -1,0 +1,56 @@
+6b0fa98f3c3cd738e4dd8e72842b22e899b3e13fd076c044ef305d9781277a15 9eb14b4fbddb43fb5f7edbe9e7652ae376f1bbb57f52fd72420f95e49bcfea6b
+G1 irrelevant Release history and a consumer Cargo example do not specify the current crate's resolved dependencies.
+G2 irrelevant Historical qualifications and license clauses are unrelated to error handling.
+G3 irrelevant Changelog feature headings and historical implementation notes.
+G4 explained README illustrates creating a temporary file then writing, seeking and reading it back.
+G5 irrelevant Release references, licenses, badges and API links are documentation.
+G6 auxiliary README example compares read-back data to Hello World.
+G6.1 irrelevant License language about asserted claims.
+G7 dependency Cargo uses compatible versions of cfg-if, fastrand, once_cell, platform-specific getrandom and rustix, a Windows windows-sys range >=0.52 through <=0.59, and development doc-comment.
+G8 explained Reopen rejects device or inode changes and has an unsupported WASI path. No-replace rename propagates unexpected errors and Windows persistence returns the last OS error on attribute failure.
+G8.1 irrelevant Source license comment.
+G8.2 irrelevant Qualification about global temporary directory configuration in documentation.
+G8.7 irrelevant Builder callback example and comparison of APIs are doc comments.
+G8.8 irrelevant Builder callback example and comparison of APIs are doc comments.
+G9 dependency Manifest selects once_cell std, optional getrandom enabled by default, rustix fs and Windows storage and foundation support. Nightly is a separate feature.
+G10 explained Unix persistence without overwrite can fall back to hard-linking the new path then discarding the result of unlinking the old one.
+G11 auxiliary Rust documentation examples bind local Unix sockets from caller-supplied Builder callbacks. The builder does not inherently open a listener.
+G12 irrelevant Cargo metadata, source license and documentation URLs and a registry allowlist identify resources and policy.
+G13 auxiliary A documentation example runs touch tmp inside a temporary directory.
+G14 auxiliary Documentation assertions illustrate naming, path lifetime, command success, read-back, builder options and spooled rollover. They are separate from observed executions.
+G15 irrelevant Test license clause.
+G16 auxiliary The tempdir test entry runs naming, removal, close, panic, path conversion and retention cases in temporary working directories.
+G17 auxiliary Unix tests pass UnixListener::bind callbacks to make and check socket creation and conflicts at temporary filesystem paths.
+G18 irrelevant Test license links.
+G19 auxiliary Thread spawns exercise cleanup, panics, ownership transfer and competing cleaners within the process.
+G20 auxiliary Tests assert temporary root override, name construction, read-back, path removal, persistence with and without overwrite, append, reopen and conversions to handles and paths.
+G21 auxiliary Checks dropping an existing path, changing directories, reassembling parts, retained files, builder callback retries, Unix sockets and initial in-memory spooling. Argument type examples include unreachable compile checks.
+G22 auxiliary Tests compare automatic and explicit rollover, retained cursor and content, relative and absolute seeks including invalid offsets and reads in both storage modes.
+G22.18 irrelevant Comment names helper callers.
+G22.32 irrelevant Negative absolute seek examples are commented out.
+G22.33 irrelevant Negative absolute seek examples are commented out.
+G23 auxiliary Cases cover short reads, overwrite and extension within memory or disk, rollover after extension, and zero-filled sparse gaps.
+G24 auxiliary Cases check sparse content, truncation and growth, cursor preservation and rollover, overflow, custom directory names and removal on drop.
+G25 auxiliary Cases cover close and keep behavior, panics, directory path conversions, basic unnamed file I/O, cleanup and concurrent removal attempts.
+G26 auxiliary CI explicitly builds wasm32-wasip1 and wasm32-wasip2 with the nightly feature.
+Q1 search TcpStream
+Q2 cite G17,G11
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 cite G13
+Q8 search sh -c
+Q9 cite D1,D2,D3,G10
+Q10 cite G26
+Q11 search sudo
+Q12 search libloading
+Q13 cite G7,G9
+Q14 search danger_accept_invalid
+Q15 search std::env::temp_dir
+Q16 cite G4,G20,G25,D3
+Q17 cite D3,G10
+Q18 cite D3,G21,G22
+Q19 cite G8,D2
+Q20 cite G20,G21,G22,G23,G24,G25
+Q21 open The persistence cases do not establish coverage for failing unlink after successful hard-link creation.

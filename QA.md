@@ -2,6 +2,8 @@
 
 Use a reader of your choice to investigate a public repository. Compare its statements with exact source text, independent searches and static call sites. The [first trial](QA-TRIAL.md) found that most additional matches still need manual triage. Keep the original request and response. A quote match establishes only where those words appear.
 
+[Give two readers complete investigation assignments](QA-ASSIGNMENTS.md) and compare their independent discoveries, relevance disputes and gaps. See the [20-repository benchmark](QA-BENCHMARK.md).
+
 ## Start a review
 
 Use Python 3.12 and Git in a trusted checkout of Software Evidence. Keep the target clone and all output outside the generator. Work in a fresh private directory for each run. This example uses a clone without a working tree. Replace OWNER/REPO and TAG with the public repository and release tag.

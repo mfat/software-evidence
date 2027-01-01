@@ -1,0 +1,122 @@
+[
+  {
+    "repo": "simonw/files-to-prompt",
+    "tag": "0.6",
+    "commit": "1b234ff6dccb2ca3e56b5c256696558fb85306dc",
+    "language": "Python"
+  },
+  {
+    "repo": "simonw/ttok",
+    "tag": "0.3",
+    "commit": "9ad9394c6b886d2ca26e53ea27205192325f3744",
+    "language": "Python"
+  },
+  {
+    "repo": "untitaker/python-atomicwrites",
+    "tag": "1.4.1",
+    "commit": "e05d8c985a10176ad43eefb9c4bfa6d7ab176719",
+    "language": "Python"
+  },
+  {
+    "repo": "tartley/colorama",
+    "tag": "0.4.6",
+    "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+    "language": "Python"
+  },
+  {
+    "repo": "simonw/llm-cmd",
+    "tag": "0.2a0",
+    "commit": "74fb986ee939808362e7a73a71b2e0edadded1bc",
+    "language": "Python"
+  },
+  {
+    "repo": "sindresorhus/is-docker",
+    "tag": "v3.0.0",
+    "commit": "8686c66ce485dfe45593dd77c5e9aadbc1491d38",
+    "language": "JavaScript"
+  },
+  {
+    "repo": "sindresorhus/tempy",
+    "tag": "v3.1.0",
+    "commit": "8ea92dea5afba7a038076b401f5ab583e354e26a",
+    "language": "JavaScript"
+  },
+  {
+    "repo": "sindresorhus/clipboardy",
+    "tag": "v4.0.0",
+    "commit": "06110f3e1a0cbf66dc86c87cf87d28fba772b7a1",
+    "language": "JavaScript"
+  },
+  {
+    "repo": "sindresorhus/env-paths",
+    "tag": "v3.0.0",
+    "commit": "f1729272888f45f6584e74dc4d0af3aecba9e7e8",
+    "language": "JavaScript"
+  },
+  {
+    "repo": "npm/node-which",
+    "tag": "v5.0.0",
+    "commit": "b8d11c791296a3baf44703352619621215189b0e",
+    "language": "JavaScript"
+  },
+  {
+    "repo": "mattn/go-isatty",
+    "tag": "v0.0.20",
+    "commit": "a7c02353c47bc4ec6b30dc9628154ae4fe760c11",
+    "language": "Go"
+  },
+  {
+    "repo": "fatih/color",
+    "tag": "v1.18.0",
+    "commit": "1c8d8706604ee5fb9a464e5097ba113101828a75",
+    "language": "Go"
+  },
+  {
+    "repo": "adrg/xdg",
+    "tag": "v0.5.3",
+    "commit": "aa865a51a1b35fd06925fd6b8604991e79e3167e",
+    "language": "Go"
+  },
+  {
+    "repo": "joho/godotenv",
+    "tag": "v1.5.1",
+    "commit": "3fc4292b58a67b78e1dbb6e47b4879a6cc602ec4",
+    "language": "Go"
+  },
+  {
+    "repo": "BurntSushi/termcolor",
+    "tag": "1.4.1",
+    "commit": "71f0921f1eeceda85487098588a1602979d52493",
+    "language": "Rust"
+  },
+  {
+    "repo": "Stebalien/tempfile",
+    "tag": "v3.15.0",
+    "commit": "e7a40e3731c609a06fe959c88e8f681e31f17079",
+    "language": "Rust"
+  },
+  {
+    "repo": "benhoyt/inih",
+    "tag": "r58",
+    "commit": "5cc5e2c24642513aaa5b19126aad42d0e4e0923e",
+    "language": "C"
+  },
+  {
+    "repo": "tinycthread/tinycthread",
+    "tag": "v1.1",
+    "commit": "8d1608be0e9b47d7d80c1ce28efa5608da5fd1b5",
+    "language": "C"
+  },
+  {
+    "repo": "ruby/tmpdir",
+    "tag": "v0.3.1",
+    "commit": "0245079c2489f9806f8556aa74e01540adaa3278",
+    "language": "Ruby"
+  },
+  {
+    "repo": "ruby/open3",
+    "tag": "v0.2.0",
+    "commit": "0db9a0afe7ef91db58ccba35128fcdea421829f6",
+    "language": "Ruby"
+  }
+]

@@ -1,0 +1,4 @@
+a60d2efae6f7e3c7ca581c6ec37b46bb9a07e3d3dc317ea02502cba3d9e9e49e
+personal-data src/lib.rs:292-337 Auto color checks TERM and NO_COLOR. Missing TERM suppresses color on the non-Windows path only.
+implementation src/lib.rs:343-359 Windows Auto does not force ANSI when TERM lookup fails or returns dumb or cygwin.
+tests src/lib.rs:2559-2571 The hyperlink test asserts exact escape bytes around a label and example URL in memory.

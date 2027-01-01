@@ -1,0 +1,34 @@
+5024c9d087f66fc935d67998372506f21241f8f7b1aaf286265ab76fcfba9bac 1d920ff1c7f67445c98d7344f448474607d33775396d5372fad85b1579880071
+G1 explained README describes suppression of color with NO_COLOR. The hyperlink is explanatory.
+G1.1 irrelevant Badges, ANSI references and screenshot links in the README.
+G1.2 irrelevant Badges, ANSI references and screenshot links in the README.
+G1.3 irrelevant Badges, ANSI references and screenshot links in the README.
+G1.5 irrelevant Contributors, Windows support and license links in the README.
+G1.6 irrelevant Contributors, Windows support and license links in the README.
+G1.7 irrelevant Contributors, Windows support and license links in the README.
+G2 explained Windows init returns if GetConsoleMode fails. Otherwise it attempts processed and virtual-terminal output and discards the setter result.
+G3 irrelevant A comment references Windows terminal documentation.
+G4 explained TERM=dumb or a nonempty NO_COLOR disables colors globally alongside stdout terminal checks.
+G5 auxiliary readRaw fails the test on io.ReadAll error.
+G6 auxiliary Table checks noColorIsSet against default, 1 and empty NO_COLOR, unsetting after cases.
+Q1 search http.Get(
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 search os.Create(
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search github.com/mattn/go-colorable v0.1.13
+Q14 search InsecureSkipVerify
+Q15 cite G4,D1
+Q16 cite G1,G4,D1
+Q17 cite D2
+Q18 cite D3,G2
+Q19 cite G2
+Q20 cite G6
+Q21 open Environment value tests do not settle whether GetConsoleMode errors are tested.

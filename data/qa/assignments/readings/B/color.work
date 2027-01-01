@@ -1,0 +1,28 @@
+5024c9d087f66fc935d67998372506f21241f8f7b1aaf286265ab76fcfba9bac f2a3e050efe383dd0e00cd7eac83cbcdbf953fcde0b9d8ac82521f4d06496455
+G1 irrelevant README badges, screenshots, references and credits do not access the network in the library.
+G2 explained Windows init returns on GetConsoleMode failure and ignores the result of setting processed output and VT mode.
+G3 irrelevant This is a Windows console documentation comment.
+G4 explained Default suppression uses TERM=dumb and nonempty NO_COLOR together with terminal detection.
+G5 auxiliary Test helper readRaw aborts the test on io.ReadAll failure.
+G6 auxiliary The NO_COLOR table expects true for 1 and false for the default and empty string.
+Q1 search net.Dial
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 search os.Create
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search github.com/mattn/go-colorable v0.1.13
+Q14 search InsecureSkipVerify
+Q15 cite D1,G4
+Q16 cite D1,D2
+Q17 cite D2
+Q18 cite D3
+Q19 cite G2
+Q20 cite G6
+Q21 open Environment tests leave failed Windows console mode changes unverified.

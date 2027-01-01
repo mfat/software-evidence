@@ -1,0 +1,4 @@
+00cc0dc17e8434201357e8d46fefc389a26ff7bbb58ef4d46aaaec6e78d9da51
+personal-data lib/tmpdir.rb:25-45 Dir.tmpdir checks environment-backed candidates, skipping unusable or unsafe paths and raising if none qualify.
+files lib/tmpdir.rb:97-119 mktmpdir creates with mode 0700 and block form schedules removal in ensure with a conditional parent safety check.
+failures lib/tmpdir.rb:159-187 Name creation filters prefix and suffix and retries collisions up to an optional limit before raising.

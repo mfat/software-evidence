@@ -1,0 +1,5 @@
+08e8e66c4921a76df30f9cc1badeb87f2ad5db23257c28c489b307c0f410d6ec
+reachability llm_cmd.py:17-33 The command hook joins arguments and sends the selected model response to interactive_exec.
+secrets-flow llm_cmd.py:21-32 For a model requiring credentials the key option and environment key name reach llm.get_key and the result is assigned to the model before prompting.
+shell llm_cmd.py:35-47 Generated text becomes an editable prompt default and submitted text reaches check_output with shell enabled.
+failures llm_cmd.py:43-49 A nonzero process exit prints the status and decoded output including redirected stderr.

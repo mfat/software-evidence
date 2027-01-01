@@ -1,0 +1,5 @@
+2bf8b99d36967a0b2486a77d860b128c3e41079557bef88aa654c388eaf5c140
+personal-data browser.js:5-17 Browser transfers use navigator.clipboard for text and reject synchronous operations.
+processes lib/linux.js:7-36 Linux requests xsel with clipboard arguments and retries the bundled binary on failure before raising a combined error.
+reachability index.js:8-35 Platform selection routes WSL to Windows and requires a specific Termux prefix on Android.
+implementation index.js:39-57 Writes validate string input before handing it to copy helpers and reads request preservation of the final newline.

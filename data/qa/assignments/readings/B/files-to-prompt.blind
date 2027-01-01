@@ -1,0 +1,4 @@
+bd643af4cb67e71573222216ee8f2b227bb90ba962bf802b677ffcc1159f8e6c
+files files_to_prompt/cli.py:299-318 The CLI combines argument and stdin paths and opens the requested UTF-8 output for overwrite before validating that every input exists.
+failures files_to_prompt/cli.py:114-120 Direct file reads that fail decoding produce a red stderr warning.
+implementation files_to_prompt/cli.py:121-125 Directory traversal filters both hidden files and hidden subdirectories unless requested.

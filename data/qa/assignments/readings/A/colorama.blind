@@ -1,0 +1,4 @@
+e6e2e060bd5e295825c0e7104430c5f8e0293ef27d498f496240483183f89171
+implementation colorama/initialise.py:37-62 init saves original output streams, calls wrap_stream for existing streams and registers an exit reset once.
+failures colorama/initialise.py:37-40 Disabling wrapping while requesting conversion, stripping or autoreset raises ValueError.
+reachability colorama/initialise.py:72-93 just_fix_windows_console skips other platforms and already handled streams, replacing Windows streams when conversion is requested by the adapter.

@@ -24,7 +24,7 @@ jobs:
       - name: Check adapter separation, unrelated repository replay and sample integrity
         run: python3 -m unittest -v tests.test_phase19 tests.test_phase18 tests.test_phase17 tests.test_phase16 tests.test_phase15 tests.test_phase14 tests.test_phase13 tests.test_phase12 tests.test_generalization tests.test_benchmark tests.test_project_scan
       - name: Check source claims, offline replay and trial accounting
-        run: python3 -m unittest -v tests.test_qa tests.test_qa_trial
+        run: python3 -m unittest -v tests.test_qa tests.test_qa_trial tests.test_qa_assign tests.test_assignment_trial
       - name: Exercise filtered compilation records in an isolated fixture
         run: |
           python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/llvm" -r requirements-clang.txt

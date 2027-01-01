@@ -1,0 +1,47 @@
+617d6635b0014077a742f0b6b756b9616a0bff07147a22bcd4deb566d25fc85b 2f74613dfd23953d93630c9e8be255daff9bb548f375bde89f371f20b2f92ec4
+G1 explained README demonstrates reporting a fatal error when Load cannot read .env.
+G2 irrelevant A general CI support statement cannot establish which branches are tested.
+G3 explained README illustrates loading .env in main and then reading keys from the environment.
+G4 irrelevant Project references, badges, compatibility and release links are documentation.
+G5 explained README consumers read S3_BUCKET, SECRET_KEY and FOO_ENV. These are sample names.
+G6 explained Documentation describes keeping configuration in the environment. It does not specify a protected credential store.
+G7 explained CLI calls the Go Exec helper with file list and caller-selected command arguments. It dispatches a process after loading variables.
+G8 explained File, parse, copy, load and write errors return to callers. CLI errors are fatal. loadFile enumerates current environment keys, applies missing values or overrides, and discards Setenv errors.
+G9 explained main parses help, file list and override flags before dispatching positional arguments.
+G10 irrelevant Go package comments cite the project and its predecessor.
+G11 irrelevant Package comment illustrates reading variables after loading.
+G12 explained exec.Command receives the command and arguments separately and runs after environment mutation. Child inheritance can include values from .env, depending on input.
+G13 auxiliary Tests check missing files, directory reads, parsing errors, expected successful values and round-trip error handling.
+G14 auxiliary Tests inspect loaded keys and expect OPTION_A to preserve an actual environment value.
+G15 auxiliary URL-list parser fixture supplies input and expected strings containing TCP URLs as data.
+G15.3 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.4 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.5 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.6 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.7 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.8 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.9 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.10 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G15.11 irrelevant Comments describe expected parsing examples or refer to round-trip assertions.
+G16 irrelevant CodeQL workflow comments reference documentation.
+Q1 open Any network contact by the caller-selected child depends on the executable and arguments.
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 cite D2,D4,G6
+Q6 cite G12,G5
+Q7 cite D1,G12
+Q8 open Exec passes separate arguments. The caller could explicitly choose a shell, but actual commands are unknown.
+Q9 cite D2
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search require (
+Q14 search InsecureSkipVerify
+Q15 cite G8,G14
+Q16 cite G3,G8,D1
+Q17 cite D1,D4,G8
+Q18 cite D3,G9
+Q19 cite G8,D3
+Q20 cite G13,G14,G15
+Q21 open Parsing and environment assertions leave child stdin forwarding and process exit handling coverage uncertain.
