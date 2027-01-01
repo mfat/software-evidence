@@ -1,0 +1,49 @@
+"""A compact JSON digest of one checked review, sized for another program to read whole."""
+SCHEMA = 'software-evidence/qa-brief/1'
+CAUTION = ('Every quoted line was matched to the pinned commit. Meaning is only as good as the '
+           'recorded reviews. A statement marked unreviewed is the reader’s word. Nothing here proves '
+           'absence, runtime behavior or safety. Replay before relying on it.')
+
+
+def brief(report):
+    req, second = report['request'], report.get('second')
+    rows = []
+    for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True)):
+        other = second['answers'][i] if second else None
+        statements = []
+        for j, c in enumerate(a['claims']):
+            row = dict(text=c['answer'], meaning=c['meaning'],
+                       lines=[f'{r["path"]}:{r["start"]}-{r["end"]}' for r in c['citations']])
+            if 'reviewer' in c:
+                row['reviews'] = [dict(reviewer=c['reviewer'], verdict=c.get('first_verdict', c['meaning']),
+                                       reason=c['reason'])] + [
+                    dict(reviewer=r['reviewer'], verdict=r['verdict'], reason=r['reason'])
+                    for r in c.get('more_reviews', ())]
+            if other:
+                row['second_reader_same_lines'] = [other['claims'][k]['answer'] for k in other['overlaps'][j]]
+            statements.append(row)
+        entry = dict(id=q['id'], question=q['question'], status=a['status'], result=a['result'],
+                     limits=a['limits'], statements=statements,
+                     uncited_own_code=dict(
+                         calls=a.get('outside_own_sites', 0),
+                         search_patterns=sum(bool(s.get('outside_own_files')) for s in a['searches'])),
+                     uncited_calls_total=a['outside_sites'])
+        if a['rejected_claims']:
+            entry['withheld_statements'] = a['rejected_claims']
+        if other:
+            entry['second_reader_status'] = other['status']
+            entry['second_reader_only'] = [other['claims'][k]['answer'] for k in other['only']]
+        rows.append(entry)
+    result = dict(schema=SCHEMA, caution=CAUTION, repo=req['repo'], tag=req['tag'], commit=req['commit'],
+                  request_sha256=req['request_sha256'], response_sha256=report['response_sha256'],
+                  reader=report['agent'], counts=report['counts'], judgments=report.get('judgments', {}),
+                  files=report['files'], skipped_files=len(report['skipped']), questions=rows,
+                  replay='python3 -m portal qa check response.json --request request.json --git CLONE')
+    if second:
+        result['second_reader'] = second['agent']
+    if 'reviewers' in report:
+        result['reviewers'] = report['reviewers']
+    if 'comparison' in report:
+        result['newer_release'] = dict(report['comparison'],
+                                       differs=report['comparison']['commit'] != req['commit'])
+    return result

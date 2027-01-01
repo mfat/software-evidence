@@ -1,0 +1,548 @@
+{
+ "request_sha256": "06ea5e7f85fef4dceeec6842094bb16ae3c2d5a91fec97aadaa362e31d23cefd",
+ "agent": {
+  "name": "Claude",
+  "version": "Fable 5.2"
+ },
+ "answers": [
+  {
+   "id": "network",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It sends HTTP requests to the URL given as the first command-line argument.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 140,
+       "end": 140,
+       "text": "\turl := flag.Args()[0]"
+      },
+      {
+       "path": "hey.go",
+       "start": 194,
+       "end": 194,
+       "text": "\treq, err := http.NewRequest(method, url, nil)"
+      }
+     ]
+    },
+    {
+     "answer": "Each worker sends the request with an http.Client and discards the response body.",
+     "citations": [
+      {
+       "path": "requester/requester.go",
+       "start": 184,
+       "end": 190,
+       "text": "\tresp, err := c.Do(req)\n\tif err == nil {\n\t\tsize = resp.ContentLength\n\t\tcode = resp.StatusCode\n\t\tio.Copy(io.Discard, resp.Body)\n\t\tresp.Body.Close()\n\t}"
+      }
+     ]
+    },
+    {
+     "answer": "An optional proxy address from the -x option is used for all requests.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 185,
+       "end": 192,
+       "text": "\tvar proxyURL *gourl.URL\n\tif *proxyAddr != \"\" {\n\t\tvar err error\n\t\tproxyURL, err = gourl.Parse(*proxyAddr)\n\t\tif err != nil {\n\t\t\tusageAndExit(err.Error())\n\t\t}\n\t}"
+      },
+      {
+       "path": "requester/requester.go",
+       "start": 247,
+       "end": 247,
+       "text": "\t\tProxy:               http.ProxyURL(b.ProxyAddr),"
+      }
+     ]
+    },
+    {
+     "answer": "It runs the number of concurrent workers set by -c, 50 by default.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 54,
+       "end": 54,
+       "text": "\tc = flag.Int(\"c\", 50, \"\")"
+      },
+      {
+       "path": "requester/requester.go",
+       "start": 257,
+       "end": 262,
+       "text": "\tfor i := 0; i < b.C; i++ {\n\t\tgo func() {\n\t\t\tb.runWorker(client, b.N/b.C)\n\t\t\twg.Done()\n\t\t}()\n\t}"
+      }
+     ]
+    }
+   ],
+   "limits": "The target is whatever URL the user passes. Test files were not examined.",
+   "searches": []
+  },
+  {
+   "id": "listening",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms in the pinned tree. Test files that start a local test server were not examined as product behavior.",
+   "searches": [
+    {
+     "pattern": "Listen(",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "ListenAndServe",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "net.Listen",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telemetry",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only. The load target itself receives every request.",
+   "searches": [
+    {
+     "pattern": "telemetry",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "analytics",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "sentry",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "tracking",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only. A hit in build files is about building the tool, not about the running program.",
+   "searches": [
+    {
+     "pattern": "update",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "selfupdate",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "go get",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "download",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secrets-store",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "A user name and password given with the -a option are split with a regular expression and kept in local variables.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 37,
+       "end": 37,
+       "text": "\tauthRegexp   = `^(.+):([^\\s].+)`"
+      },
+      {
+       "path": "hey.go",
+       "start": 164,
+       "end": 171,
+       "text": "\tvar username, password string\n\tif *authHeader != \"\" {\n\t\tmatch, err := parseInputWithRegexp(*authHeader, authRegexp)\n\t\tif err != nil {\n\t\t\tusageAndExit(err.Error())\n\t\t}\n\t\tusername, password = match[1], match[2]\n\t}"
+      }
+     ]
+    }
+   ],
+   "limits": "No line writing the credentials to a file was seen; that is not proof of absence.",
+   "searches": []
+  },
+  {
+   "id": "secrets-flow",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The user name and password are set as HTTP basic authentication on the request that is sent to the target.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 199,
+       "end": 201,
+       "text": "\tif username != \"\" || password != \"\" {\n\t\treq.SetBasicAuth(username, password)\n\t}"
+      }
+     ]
+    },
+    {
+     "answer": "Custom headers given with -H are set on the request.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 151,
+       "end": 157,
+       "text": "\tfor _, h := range hs {\n\t\tmatch, err := parseInputWithRegexp(h, headerRegexp)\n\t\tif err != nil {\n\t\t\tusageAndExit(err.Error())\n\t\t}\n\t\theader.Set(match[1], match[2])\n\t}"
+      },
+      {
+       "path": "hey.go",
+       "start": 222,
+       "end": 222,
+       "text": "\treq.Header = header"
+      }
+     ]
+    },
+    {
+     "answer": "When input does not match the expected pattern, the error message includes the input text.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 271,
+       "end": 277,
+       "text": "func parseInputWithRegexp(input, regx string) ([]string, error) {\n\tre := regexp.MustCompile(regx)\n\tmatches := re.FindStringSubmatch(input)\n\tif len(matches) < 1 {\n\t\treturn nil, fmt.Errorf(\"could not parse the provided input; input = %v\", input)\n\t}\n\treturn matches, nil"
+      }
+     ]
+    }
+   ],
+   "limits": "Only how the tool passes credentials on. Shell history and process listings are outside this repository.",
+   "searches": []
+  },
+  {
+   "id": "processes",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms for starting programs in Go. Build files call go and gsutil, which is not the running program.",
+   "searches": [
+    {
+     "pattern": "exec.Command",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "os/exec",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "syscall.Exec",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shell",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only, same scope as the process search.",
+   "searches": [
+    {
+     "pattern": "exec.Command",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "sh -c",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "bash -c",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It reads the request body from the file named with the -D option.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 177,
+       "end": 183,
+       "text": "\tif *bodyFile != \"\" {\n\t\tslurp, err := ioutil.ReadFile(*bodyFile)\n\t\tif err != nil {\n\t\t\terrAndExit(err.Error())\n\t\t}\n\t\tbodyAll = slurp\n\t}"
+      }
+     ]
+    },
+    {
+     "answer": "The report is written to standard output unless the caller supplies another writer.",
+     "citations": [
+      {
+       "path": "requester/requester.go",
+       "start": 102,
+       "end": 107,
+       "text": "func (b *Work) writer() io.Writer {\n\tif b.Writer == nil {\n\t\treturn os.Stdout\n\t}\n\treturn b.Writer\n}"
+      }
+     ]
+    }
+   ],
+   "limits": "No call that creates or deletes a file was seen in these two files; that is not proof of absence. Results go to standard output.",
+   "searches": []
+  },
+  {
+   "id": "install",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The Dockerfile fetches the project with go get and builds it inside a golang:1.15 image.",
+     "citations": [
+      {
+       "path": "Dockerfile",
+       "start": 1,
+       "end": 1,
+       "text": "FROM golang:1.15 as build"
+      },
+      {
+       "path": "Dockerfile",
+       "start": 17,
+       "end": 22,
+       "text": "RUN go get github.com/rakyll/hey\n\n# Build\nWORKDIR /go/src/github.com/rakyll/hey\nRUN go mod download\nRUN CGO_ENABLED=0 GOOS=linux go build -o /go/bin/hey hey.go"
+      }
+     ]
+    },
+    {
+     "answer": "The final image copies the binary and runs as the user appuser.",
+     "citations": [
+      {
+       "path": "Dockerfile",
+       "start": 26,
+       "end": 30,
+       "text": "FROM scratch\nCOPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/\nCOPY --from=build /etc/passwd /etc/passwd\nCOPY --from=build /etc/group /etc/group\nUSER appuser:appuser"
+      },
+      {
+       "path": "Dockerfile",
+       "start": 43,
+       "end": 44,
+       "text": "COPY --from=build /go/bin/${APPLICATION} /hey\nENTRYPOINT [\"/hey\"]"
+      }
+     ]
+    },
+    {
+     "answer": "The Makefile builds binaries for three systems and uploads them to a storage bucket with gsutil.",
+     "citations": [
+      {
+       "path": "Makefile",
+       "start": 3,
+       "end": 9,
+       "text": "release:\n\tGOOS=windows GOARCH=amd64 go build -o ./bin/$(binary)_windows_amd64\n\tGOOS=linux GOARCH=amd64 go build -o ./bin/$(binary)_linux_amd64\n\tGOOS=darwin GOARCH=amd64 go build -o ./bin/$(binary)_darwin_amd64\n\nupload:\n\tgsutil -m cp -r ./bin/* gs://hey-releases/"
+      }
+     ]
+    }
+   ],
+   "limits": "Build files only. No build was run.",
+   "searches": []
+  },
+  {
+   "id": "privileges",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only.",
+   "searches": [
+    {
+     "pattern": "sudo",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "setuid",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "CAP_",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "chmod",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dynamic-code",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only. A text template used to format the report is data formatting, and was not examined in depth.",
+   "searches": [
+    {
+     "pattern": "plugin.Open",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "reflect.",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "eval(",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "template.New",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dependencies",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It requires golang.org/x/net at a fixed version and golang.org/x/text as an indirect dependency.",
+     "citations": [
+      {
+       "path": "go.mod",
+       "start": 3,
+       "end": 5,
+       "text": "require golang.org/x/net v0.48.0\n\nrequire golang.org/x/text v0.33.0 // indirect"
+      }
+     ]
+    },
+    {
+     "answer": "The request code imports http2 from golang.org/x/net.",
+     "citations": [
+      {
+       "path": "requester/requester.go",
+       "start": 29,
+       "end": 29,
+       "text": "\t\"golang.org/x/net/http2\""
+      }
+     ]
+    }
+   ],
+   "limits": "Declared modules only. The go.sum file and transitive modules were not checked.",
+   "searches": []
+  },
+  {
+   "id": "weakened-checks",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The HTTP transport is created with InsecureSkipVerify set to true, so TLS certificates of the target are not verified.",
+     "citations": [
+      {
+       "path": "requester/requester.go",
+       "start": 239,
+       "end": 243,
+       "text": "\ttr := &http.Transport{\n\t\tTLSClientConfig: &tls.Config{\n\t\t\tInsecureSkipVerify: true,\n\t\t\tServerName:         b.Request.Host,\n\t\t},"
+      }
+     ]
+    },
+    {
+     "answer": "The TLS server name is taken from the request’s Host value, which the -host option can override.",
+     "citations": [
+      {
+       "path": "requester/requester.go",
+       "start": 242,
+       "end": 242,
+       "text": "\t\t\tServerName:         b.Request.Host,"
+      },
+      {
+       "path": "hey.go",
+       "start": 203,
+       "end": 206,
+       "text": "\t// set host header if set\n\tif *hostHeader != \"\" {\n\t\treq.Host = *hostHeader\n\t}"
+      }
+     ]
+    }
+   ],
+   "limits": "Only the transport setup was read. This applies to every HTTPS target, with no option seen to turn checking back on; the absence of such an option is not proven.",
+   "searches": []
+  },
+  {
+   "id": "personal-data",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It reads the file named with -D and sends its content as the request body.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 177,
+       "end": 183,
+       "text": "\tif *bodyFile != \"\" {\n\t\tslurp, err := ioutil.ReadFile(*bodyFile)\n\t\tif err != nil {\n\t\t\terrAndExit(err.Error())\n\t\t}\n\t\tbodyAll = slurp\n\t}"
+      },
+      {
+       "path": "hey.go",
+       "start": 226,
+       "end": 226,
+       "text": "\t\tRequestBody:        bodyAll,"
+      }
+     ]
+    },
+    {
+     "answer": "It adds a User-Agent header identifying itself as hey/0.0.1.",
+     "citations": [
+      {
+       "path": "hey.go",
+       "start": 38,
+       "end": 38,
+       "text": "\theyUA        = \"hey/0.0.1\""
+      },
+      {
+       "path": "hey.go",
+       "start": 208,
+       "end": 214,
+       "text": "\tua := header.Get(\"User-Agent\")\n\tif ua == \"\" {\n\t\tua = heyUA\n\t} else {\n\t\tua += \" \" + heyUA\n\t}\n\theader.Set(\"User-Agent\", ua)"
+      }
+     ]
+    }
+   ],
+   "limits": "Only inputs the user names on the command line were seen being read.",
+   "searches": []
+  }
+ ]
+}

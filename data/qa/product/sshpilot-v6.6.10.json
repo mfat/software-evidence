@@ -1,0 +1,818 @@
+{
+ "request_sha256": "c1cc74c0d77401a26c056edc967b9ebf8d83d6db3ff1116fd45dd32fe62cfa04",
+ "agent": {
+  "name": "Claude",
+  "version": "Fable 5.2"
+ },
+ "answers": [
+  {
+   "id": "network",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The update check requests https://api.github.com/repos/mfat/sshpilot/releases/latest with a five-second timeout.",
+     "citations": [
+      {
+       "path": "src/sshpilot/update_checker.py",
+       "start": 19,
+       "end": 19,
+       "text": "GITHUB_API_URL = \"https://api.github.com/repos/mfat/sshpilot/releases/latest\""
+      },
+      {
+       "path": "src/sshpilot/update_checker.py",
+       "start": 88,
+       "end": 91,
+       "text": "        request = Request(GITHUB_API_URL, headers=headers)\n        \n        with urlopen(request, timeout=5, context=_ssl_context()) as response:\n            data = json.loads(response.read().decode('utf-8'))"
+      }
+     ]
+    },
+    {
+     "answer": "The plugin registry is fetched from a plugins.json file on raw.githubusercontent.com in the mfat/sshpilot-plugins repository.",
+     "citations": [
+      {
+       "path": "src/sshpilot/plugins/registry_client.py",
+       "start": 20,
+       "end": 21,
+       "text": "DEFAULT_REGISTRY_URL = (\n    \"https://raw.githubusercontent.com/mfat/sshpilot-plugins/main/plugins.json\")"
+      },
+      {
+       "path": "src/sshpilot/plugins/registry_client.py",
+       "start": 50,
+       "end": 54,
+       "text": "def _read_url(url: str, timeout: int, limit: int = 64 * 1024 * 1024) -> bytes:\n    req = urllib.request.Request(url, headers={\"User-Agent\": _user_agent()})\n    try:\n        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx()) as resp:\n            data = resp.read(limit + 1)"
+      }
+     ]
+    },
+    {
+     "answer": "Importing public keys builds an address on api.github.com, gitlab.com or launchpad.net from the user name given.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/keys/public_key_import.py",
+       "start": 143,
+       "end": 150,
+       "text": "    quoted = quote(username, safe=\"\")\n    if provider == \"gh\":\n        url = f\"https://api.github.com/users/{quoted}/keys\"\n    elif provider == \"gl\":\n        url = f\"https://gitlab.com/{quoted}.keys\"\n    else:\n        url = f\"https://launchpad.net/~{quoted}/+sshkeys\"\n    return PublicKeySource(provider, username, url)"
+      }
+     ]
+    },
+    {
+     "answer": "The Bitwarden setup lists releases on api.github.com and downloads the command-line tool from github.com/bitwarden/clients.",
+     "citations": [
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 69,
+       "end": 71,
+       "text": "_GITHUB_CLI_RELEASES = (\n    \"https://api.github.com/repos/bitwarden/clients/releases?per_page=100\"\n)"
+      },
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 169,
+       "end": 173,
+       "text": "def _cli_download_url(version: str, asset_name: str) -> str:\n    return (\n        f\"https://github.com/bitwarden/clients/releases/download/\"\n        f\"cli-v{version}/{asset_name}\"\n    )"
+      }
+     ]
+    },
+    {
+     "answer": "Self-update refuses any address or redirect that is not https.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 127,
+       "end": 139,
+       "text": "def _open(url: str, accept: str = \"*/*\"):\n    from .update_checker import _ssl_context\n\n    if urlsplit(url).scheme != \"https\":\n        raise UpdateError(f\"not an https address: {url}\")\n    request = Request(\n        url, headers={\"User-Agent\": f\"sshPilot/{__version__}\", \"Accept\": accept}\n    )\n    response = urlopen(request, timeout=_TIMEOUT, context=_ssl_context())\n    if urlsplit(response.geturl()).scheme != \"https\":\n        response.close()\n        raise UpdateError(\"redirected away from https\")\n    return response"
+      }
+     ]
+    }
+   ],
+   "limits": "Only the app’s own HTTPS requests that were found by search. SSH connections themselves go to whatever hosts the user configures. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "listening",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The background daemon listens on a Unix socket. Where Unix sockets are unavailable it listens on a TCP port instead.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/server.py",
+       "start": 621,
+       "end": 635,
+       "text": "        if transport_endpoint.USES_TCP_ENDPOINT:\n            listener, tcp_port = transport_endpoint.create_tcp_listener()\n        else:\n            listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n        gate_terminal_evidence = False\n        self._readiness_manager = None\n        try:\n            if transport_endpoint.USES_TCP_ENDPOINT:\n                # Listen before publishing so a client that reads the file\n                # can always connect.\n                listener.listen()\n                self._publish_tcp_endpoint(tcp_port)\n            else:\n                self._bind_unix_socket(listener)\n                listener.listen()"
+      },
+      {
+       "path": "src/sshpilot/api/transport/endpoint.py",
+       "start": 30,
+       "end": 31,
+       "text": "#: True where endpoints are loopback TCP plus a published token.\nUSES_TCP_ENDPOINT = sys.platform == \"win32\" or not hasattr(socket, \"AF_UNIX\")"
+      }
+     ]
+    },
+    {
+     "answer": "That TCP listener binds to 127.0.0.1 on a port chosen by the system.",
+     "citations": [
+      {
+       "path": "src/sshpilot/api/transport/endpoint.py",
+       "start": 138,
+       "end": 146,
+       "text": "def create_tcp_listener() -> Tuple[socket.socket, int]:\n    \"\"\"Bind an ephemeral loopback listener; return it and its port.\"\"\"\n\n    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n    if hasattr(socket, \"SO_EXCLUSIVEADDRUSE\"):\n        # Windows: forbid another process from binding over our port.\n        listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)\n    listener.bind((\"127.0.0.1\", 0))\n    return listener, int(listener.getsockname()[1])"
+      }
+     ]
+    },
+    {
+     "answer": "A second listener, named askpass, is opened. On the Unix-socket path its socket file is set to mode 0600.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/interaction_broker.py",
+       "start": 350,
+       "end": 356,
+       "text": "            self._askpass_helper_path = self._private_dir / \"askpass\"\n            self._write_helper_launcher()\n            self._askpass_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n            self._askpass_listener.bind(str(self._askpass_socket_path))\n            os.chmod(self._askpass_socket_path, 0o600, follow_symlinks=False)\n            self._askpass_address = str(self._askpass_socket_path)\n        self._askpass_listener.listen(askpass_queue_limit)"
+      }
+     ]
+    },
+    {
+     "answer": "Before starting a local port forward it test-binds the chosen address, using 0.0.0.0 when the bind host means any address.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/forward_runtime.py",
+       "start": 604,
+       "end": 613,
+       "text": "    def _check_bind_available(self, record: _ForwardRecord) -> None:\n        if record.forward_type is ForwardType.REMOTE:\n            return  # The bind happens on the remote host; nothing local to check.\n        host = record.bind_host\n        target = \"0.0.0.0\" if host in _BIND_ANY_HOSTS else host\n        family = socket.AF_INET6 if \":\" in target else socket.AF_INET\n        probe = socket.socket(family, socket.SOCK_STREAM)\n        try:\n            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n            probe.bind((target, record.bind_port))"
+      }
+     ]
+    }
+   ],
+   "limits": "Listeners found by search for socket calls. Port forwards the user defines are opened by ssh, not listed here. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "telemetry",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "Crash diagnostics are written to a local crash.log file in the app’s state folder.",
+     "citations": [
+      {
+       "path": "src/sshpilot/main.py",
+       "start": 2543,
+       "end": 2551,
+       "text": "        from .platform_utils import get_state_dir\n        log_dir = get_state_dir()\n        os.makedirs(log_dir, exist_ok=True)\n        path = os.path.join(log_dir, 'crash.log')\n        # Preserve a crash report left behind by the previous run.\n        previous_crash = _rotate_previous_crash_log(log_dir)\n        # Fresh log for this run so the next startup's detection stays clean.\n        _crash_log_fp = open(path, \"w\", encoding=\"utf-8\", buffering=1)\n        faulthandler.enable(file=_crash_log_fp, all_threads=True)"
+      }
+     ]
+    },
+    {
+     "answer": "Report a Problem copies a diagnostic bundle to the clipboard and tells the user to paste it into an issue page.",
+     "citations": [
+      {
+       "path": "src/sshpilot/window.py",
+       "start": 1406,
+       "end": 1431,
+       "text": "    def on_report_problem_action(self, action=None, param=None):\n        \"\"\"Copy a diagnostic bundle (incl. crash report), then confirm before\n        opening the new-issue page so the user can paste it.\"\"\"\n        try:\n            from .log_viewer import build_report_bundle\n            crash_path = getattr(self, '_pending_crash_report', None)\n            bundle = build_report_bundle(crash_path)\n        except Exception as exc:\n            logger.error(\"Could not build problem report: %s\", exc, exc_info=True)\n            bundle = ''\n        copied = False\n        try:\n            display = self.get_display() or Gdk.Display.get_default()\n            if display is not None and bundle:\n                display.get_clipboard().set(bundle)\n                copied = True\n        except Exception as exc:\n            logger.error(\"Could not copy report to clipboard: %s\", exc)\n\n        heading = _(\"Report a Problem\")\n        if copied:\n            body = _(\n                \"Diagnostic information has been copied to your clipboard.\\n\\n\"\n                \"Press OK to open the issue page, then paste (Ctrl+V) it into \"\n                \"the report.\"\n            )"
+      }
+     ]
+    },
+    {
+     "answer": "When building a diagnostics archive, configuration values whose keys look like passwords, tokens or keys are replaced with a placeholder.",
+     "citations": [
+      {
+       "path": "src/sshpilot/log_viewer.py",
+       "start": 295,
+       "end": 312,
+       "text": "_SECRET_KEY_RE = re.compile(\n    r'(pass(word|phrase)?|secret|token|credential|api[_-]?key|private[_-]?key)', re.I)\n\n\ndef _redact_config(obj):\n    \"\"\"Recursively replace secret-ish values with a placeholder.\"\"\"\n    if isinstance(obj, dict):\n        out = {}\n        for key, value in obj.items():\n            if isinstance(key, str) and _SECRET_KEY_RE.search(key):\n                out[key] = \"***REDACTED***\"\n            else:\n                out[key] = _redact_config(value)\n        return out\n    if isinstance(obj, list):\n        return [_redact_config(item) for item in obj]\n    if isinstance(obj, str) and 'PRIVATE KEY-----' in obj:\n        return \"***REDACTED***\""
+      }
+     ]
+    }
+   ],
+   "limits": "No code that uploads usage data was found by searching for telemetry and analytics terms; that is not proof of absence. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": [
+    {
+     "pattern": "telemetry",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "analytics",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "sentry_sdk",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "posthog",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "After startup it checks for updates when the setting updates.check_on_startup is on, and that setting defaults to on.",
+     "citations": [
+      {
+       "path": "src/sshpilot/window.py",
+       "start": 1732,
+       "end": 1738,
+       "text": "        # Check for updates if enabled in preferences.\n        try:\n            from .installer_update_choice import apply_installer_choice\n            apply_installer_choice(self.config)\n            check_on_startup = self.config.get_setting('updates.check_on_startup', True)\n            if check_on_startup:\n                logger.debug(\"Checking for updates on startup\")"
+      }
+     ]
+    },
+    {
+     "answer": "Only the AppImage and the Windows installer build replace themselves. Other builds get no self-update kind.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 78,
+       "end": 85,
+       "text": "def install_kind() -> Optional[str]:\n    \"\"\"How this copy can update itself, or ``None`` when it must not.\"\"\"\n    if is_windows():\n        return WINDOWS_INSTALLER if _is_windows_install() else None\n    target = _appimage_path()\n    if target and os.access(os.path.dirname(target), os.W_OK):\n        return APPIMAGE\n    return None"
+      }
+     ]
+    },
+    {
+     "answer": "A downloaded update must match the size and SHA-256 published with the release, or it is rejected.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 252,
+       "end": 276,
+       "text": "def _download(asset, partial, sha256, on_progress, cancel) -> None:\n    size = int(asset[\"size\"])\n    digest = hashlib.sha256()\n    done = 0\n    shown = -1\n    with _open(asset[\"browser_download_url\"]) as response, open(partial, \"wb\") as out:\n        while True:\n            if cancel.is_set():\n                raise UpdateCancelled()\n            chunk = response.read(_CHUNK)\n            if not chunk:\n                break\n            done += len(chunk)\n            if done > size:\n                raise UpdateError(\"the download is larger than published\")\n            digest.update(chunk)\n            out.write(chunk)\n            percent = done * 100 // size\n            if percent != shown:\n                shown = percent\n                on_progress(percent)\n    if cancel.is_set():\n        raise UpdateCancelled()\n    if done != size or digest.hexdigest() != sha256:\n        raise UpdateError(\"the download does not match its published checksum\")"
+      }
+     ]
+    },
+    {
+     "answer": "The module’s own note says that checksum comes from the same release, so it detects a broken file and not a release published by someone else.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 14,
+       "end": 15,
+       "text": "The checksum comes from the same release as the download. It catches a broken\nor incomplete file, not a release published by someone else."
+      }
+     ]
+    },
+    {
+     "answer": "Plugin packages are written to disk only when their SHA-256 matches the checksum file downloaded beside them.",
+     "citations": [
+      {
+       "path": "src/sshpilot/plugins/registry_client.py",
+       "start": 135,
+       "end": 148,
+       "text": "def download_package(download_url: str, checksum_url: str, dest: str,\n                     timeout: int = DOWNLOAD_TIMEOUT) -> str:\n    \"\"\"Download the package to ``dest`` only if its SHA-256 matches the sibling\n    checksum asset. Returns the verified hash; raises RegistryError otherwise.\"\"\"\n    expected = _parse_checksum(_read_url(checksum_url, timeout))\n    if not expected:\n        raise RegistryError(_(\"Could not read the package checksum.\"))\n    data = _read_url(download_url, timeout)\n    actual = hashlib.sha256(data).hexdigest()\n    if actual != expected:\n        raise RegistryError(_(\"Checksum mismatch — refusing to install.\"))\n    with open(dest, \"wb\") as fh:\n        fh.write(data)\n    return actual"
+      }
+     ]
+    }
+   ],
+   "limits": "Update and download paths found by search. Package-manager updates are outside the app. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "secrets-store",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The secret backend setting defaults to auto.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/settings/defaults.py",
+       "start": 83,
+       "end": 89,
+       "text": "        'secrets': {\n            # Secret storage backend: 'auto' (platform default), 'libsecret',\n            # 'keyring', 'pass', 'bitwarden' (the bw CLI; covers self-hosted\n            # Vaultwarden too), 'agent' ('agent' = don't store secrets), or a\n            # registered custom backend. (Legacy 'vaultwarden' migrates to\n            # 'bitwarden'.)\n            'backend': 'auto',"
+      }
+     ]
+    },
+    {
+     "answer": "Under auto, Linux tries libsecret and then keyring. macOS and Windows use keyring.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/secrets/policy.py",
+       "start": 50,
+       "end": 57,
+       "text": "def platform_default_order(*, platform: Optional[str] = None) -> List[str]:\n    \"\"\"Backend probe order for ``auto`` selection.\"\"\"\n    plat = (platform or sys.platform).lower()\n    if plat.startswith(\"darwin\") or plat.startswith(\"win\"):\n        # keyring maps to the Keychain / Windows Credential Manager.\n        return [SecretBackendName.KEYRING.value]\n    # Linux / other: prefer libsecret, then keyring.\n    return [SecretBackendName.LIBSECRET.value, SecretBackendName.KEYRING.value]"
+      }
+     ]
+    },
+    {
+     "answer": "The libsecret backend stores a secret with Secret.password_store_sync in the default collection.",
+     "citations": [
+      {
+       "path": "src/sshpilot/secret_storage.py",
+       "start": 591,
+       "end": 600,
+       "text": "    def store(self, spec: SecretSpec, secret: str) -> bool:\n        Secret = _get_secret()\n        if Secret is None:\n            return False\n        try:\n            Secret.password_store_sync(\n                get_schema(),\n                spec.attributes,\n                Secret.COLLECTION_DEFAULT,\n                spec.label,"
+      }
+     ]
+    },
+    {
+     "answer": "The keyring backend stores a secret with keyring.set_password.",
+     "citations": [
+      {
+       "path": "src/sshpilot/secret_storage.py",
+       "start": 703,
+       "end": 708,
+       "text": "        keyring = _get_keyring()\n        if keyring is None:\n            return False\n        try:\n            keyring.set_password(spec.keyring_service, spec.keyring_account, secret)\n            return True"
+      }
+     ]
+    }
+   ],
+   "limits": "Backends named in settings and the two store calls found. The Bitwarden, pass and KeePass paths were not read. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "secrets-flow",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "An askpass listener is opened, and on the Unix-socket path its socket file is restricted to the owner.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/interaction_broker.py",
+       "start": 350,
+       "end": 356,
+       "text": "            self._askpass_helper_path = self._private_dir / \"askpass\"\n            self._write_helper_launcher()\n            self._askpass_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n            self._askpass_listener.bind(str(self._askpass_socket_path))\n            os.chmod(self._askpass_socket_path, 0o600, follow_symlinks=False)\n            self._askpass_address = str(self._askpass_socket_path)\n        self._askpass_listener.listen(askpass_queue_limit)"
+      }
+     ]
+    },
+    {
+     "answer": "The diagnostic bundle copied for bug reports goes to the clipboard, where other programs can read it.",
+     "citations": [
+      {
+       "path": "src/sshpilot/window.py",
+       "start": 1416,
+       "end": 1421,
+       "text": "        copied = False\n        try:\n            display = self.get_display() or Gdk.Display.get_default()\n            if display is not None and bundle:\n                display.get_clipboard().set(bundle)\n                copied = True"
+      }
+     ]
+    },
+    {
+     "answer": "Configuration copied into a diagnostics archive has secret-looking keys and private key text replaced.",
+     "citations": [
+      {
+       "path": "src/sshpilot/log_viewer.py",
+       "start": 295,
+       "end": 312,
+       "text": "_SECRET_KEY_RE = re.compile(\n    r'(pass(word|phrase)?|secret|token|credential|api[_-]?key|private[_-]?key)', re.I)\n\n\ndef _redact_config(obj):\n    \"\"\"Recursively replace secret-ish values with a placeholder.\"\"\"\n    if isinstance(obj, dict):\n        out = {}\n        for key, value in obj.items():\n            if isinstance(key, str) and _SECRET_KEY_RE.search(key):\n                out[key] = \"***REDACTED***\"\n            else:\n                out[key] = _redact_config(value)\n        return out\n    if isinstance(obj, list):\n        return [_redact_config(item) for item in obj]\n    if isinstance(obj, str) and 'PRIVATE KEY-----' in obj:\n        return \"***REDACTED***\""
+      }
+     ]
+    }
+   ],
+   "limits": "Two flows found by search. How passwords travel from the store to ssh was not traced end to end. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "processes",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "SSH sessions are started by building an argument list that begins with the ssh executable.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/ssh/launch.py",
+       "start": 162,
+       "end": 173,
+       "text": "    _validate_request(req)\n    argv: List[str] = [req.executable or \"ssh\"]\n\n    if req.config_file:\n        argv.extend([\"-F\", str(req.config_file)])\n\n    if req.batch_mode or req.launch_mode == LaunchMode.BATCH:\n        if \"BatchMode=yes\" not in argv:\n            argv.extend([\"-o\", \"BatchMode=yes\"])\n\n    if req.host_key_mode is not None:\n        argv.extend([\"-o\", f\"StrictHostKeyChecking={req.host_key_mode.value}\"])"
+      }
+     ]
+    },
+    {
+     "answer": "A user-defined pre-connection command is run through sh -lc, or through flatpak-spawn --host sh -lc inside Flatpak.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/pre_connection_command.py",
+       "start": 658,
+       "end": 661,
+       "text": "        if os.path.exists(\"/.flatpak-info\"):\n            spawner = shutil.which(\"flatpak-spawn\")\n            if spawner:\n                return [spawner, \"--host\", \"sh\", \"-lc\", command]"
+      },
+      {
+       "path": "src/sshpilot/daemon/pre_connection_command.py",
+       "start": 682,
+       "end": 684,
+       "text": "        if sys.platform == \"win32\":\n            return windows_cmd_command_line(command)\n        return [shutil.which(\"sh\") or \"/bin/sh\", \"-lc\", command]"
+      }
+     ]
+    },
+    {
+     "answer": "Inside Flatpak the Bitwarden tool is installed by running a bash script on the host that calls curl or wget.",
+     "citations": [
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 195,
+       "end": 226,
+       "text": "def _install_bw_binary_on_host(url: str, dest: str) -> None:\n    script = f\"\"\"\nset -euo pipefail\ndest={shlex.quote(dest)}\nurl={shlex.quote(url)}\nmkdir -p \"$(dirname \"$dest\")\"\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nif command -v curl >/dev/null 2>&1; then\n  curl -fsSL -o \"$tmp/bw.zip\" \"$url\"\nelif command -v wget >/dev/null 2>&1; then\n  wget -qO \"$tmp/bw.zip\" \"$url\"\nelse\n  echo \"Need curl or wget on the host.\" >&2\n  exit 1\nfi\nif command -v unzip >/dev/null 2>&1; then\n  unzip -q -o \"$tmp/bw.zip\" -d \"$tmp\"\nelse\n  python3 -c 'import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' \"$tmp/bw.zip\" \"$tmp\"\nfi\nbin=$(find \"$tmp\" -maxdepth 2 -type f \\\\( -name bw -o -name bw.exe \\\\) | head -n1)\nif [ -z \"$bin\" ]; then\n  echo \"Archive did not contain bw.\" >&2\n  exit 1\nfi\ninstall -m755 \"$bin\" \"$dest\"\n\"\"\"\n    result = subprocess.run(\n        _host_argv(\"bash\", \"-c\", script),\n        capture_output=True, text=True, timeout=_INSTALL_TIMEOUT, check=False,\n    )"
+      }
+     ]
+    },
+    {
+     "answer": "After an AppImage update it starts the new AppImage as a separate process.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 354,
+       "end": 367,
+       "text": "def _launch_appimage() -> None:\n    target = _appimage_path()\n    if target is None:\n        raise UpdateError(\"the AppImage is gone\")\n    # A new process, not exec: the AppImage runtime's keep-alive pipe would\n    # survive an exec and keep the old image mounted for the new one's life.\n    subprocess.Popen(\n        [target, *(arg for arg in sys.argv[1:] if arg in _KEPT_OPTIONS)],\n        env=appimage_env.host_environment(os.environ),\n        cwd=appimage_env.host_cwd(),\n        stdin=subprocess.DEVNULL,\n        start_new_session=True,\n        close_fds=True,\n    )"
+      }
+     ]
+    },
+    {
+     "answer": "Inside Flatpak an agent script is started on the host with flatpak-spawn --host bash -c.",
+     "citations": [
+      {
+       "path": "src/sshpilot/agent_client.py",
+       "start": 207,
+       "end": 221,
+       "text": "        # Execute via flatpak-spawn\n        cmd = [\n            flatpak_spawn,\n            '--host',\n        ]\n        if pty_socket_fd is not None:\n            # Hands the socket to the host process at the same fd number, so\n            # the agent can pass the PTY master back through it.\n            cmd.append(f'--forward-fd={pty_socket_fd}')\n        cmd += [\n            f'--env=SSHPILOT_AGENT={agent_b64}',\n            'bash',\n            '-c',\n            wrapper_script\n        ]"
+      }
+     ]
+    }
+   ],
+   "limits": "A sample of process launches. The tool counted 476 static process call sites in this tree. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "shell",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The pre-connection command text is passed whole to a login shell.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/pre_connection_command.py",
+       "start": 682,
+       "end": 684,
+       "text": "        if sys.platform == \"win32\":\n            return windows_cmd_command_line(command)\n        return [shutil.which(\"sh\") or \"/bin/sh\", \"-lc\", command]"
+      }
+     ]
+    },
+    {
+     "answer": "The Bitwarden host install script inserts the destination path and URL after quoting them with shlex.quote.",
+     "citations": [
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 196,
+       "end": 199,
+       "text": "    script = f\"\"\"\nset -euo pipefail\ndest={shlex.quote(dest)}\nurl={shlex.quote(url)}"
+      }
+     ]
+    },
+    {
+     "answer": "The Flatpak agent wrapper is a shell string containing the Python executable and shell-joined arguments.",
+     "citations": [
+      {
+       "path": "src/sshpilot/agent_client.py",
+       "start": 197,
+       "end": 202,
+       "text": "        args_str = shlex.join(agent_args)\n        \n        # Create bash script that decodes and runs the agent\n        wrapper_script = (\n            f'''{python_exec} -c \"import base64,sys;exec(base64.b64decode('${{SSHPILOT_AGENT}}').decode())\" {args_str}'''\n        )"
+      }
+     ]
+    }
+   ],
+   "limits": "Places where a shell string is built, found by search. Whether each input is trusted was not assessed. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "files",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "A comment in the backup code states that the app reads ~/.ssh/config as a tree and writes it per host.",
+     "citations": [
+      {
+       "path": "src/sshpilot/backup_manager.py",
+       "start": 344,
+       "end": 345,
+       "text": "# The app READS ~/.ssh/config as a tree (Include-resolved) and WRITES it surgically per host,\n# so backups must treat it as a tree too — not one opaque blob. These helpers gather/split it"
+      }
+     ]
+    },
+    {
+     "answer": "The Flatpak build is granted read and write access to ~/.ssh, creating it if needed.",
+     "citations": [
+      {
+       "path": "flatpak/io.github.mfat.sshpilot.yaml",
+       "start": 19,
+       "end": 19,
+       "text": "  - --filesystem=~/.ssh:create"
+      }
+     ]
+    },
+    {
+     "answer": "An AppImage update copies the new file beside the running one, checks its hash, and renames it over the old file.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 303,
+       "end": 311,
+       "text": "        mode = os.stat(target).st_mode & 0o777\n        # The cache may be on another file system: copy, then rename.\n        shutil.copyfile(update.path, new)\n        if _file_sha256(new) != update.sha256:\n            raise UpdateError(\"the copied file does not match its checksum\")\n        os.chmod(new, mode | 0o500)\n        with open(new, \"rb\") as handle:\n            os.fsync(handle.fileno())\n        os.replace(new, target)"
+      }
+     ]
+    },
+    {
+     "answer": "The Bitwarden tool is unpacked from a downloaded zip into an install folder and made executable.",
+     "citations": [
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 183,
+       "end": 192,
+       "text": "    data = _fetch_url(url, timeout=_INSTALL_TIMEOUT)\n    install_dir = os.path.dirname(dest)\n    os.makedirs(install_dir, exist_ok=True)\n    with zipfile.ZipFile(io.BytesIO(data)) as zf:\n        member = next((n for n in zf.namelist() if os.path.basename(n) in (\"bw\", \"bw.exe\")), None)\n        if member is None:\n            raise RuntimeError(_(\"Downloaded archive did not contain a bw executable.\"))\n        with zf.open(member) as src, open(dest, \"wb\") as out:\n            shutil.copyfileobj(src, out)\n    os.chmod(dest, 0o755)"
+      }
+     ]
+    },
+    {
+     "answer": "Update downloads go into a download folder, and other downloads there are removed.",
+     "citations": [
+      {
+       "path": "src/sshpilot/self_update.py",
+       "start": 231,
+       "end": 242,
+       "text": "    folder = download_dir()\n    makedirs_private(folder)\n    discard_downloads(keep=name)\n    path = os.path.join(folder, name)\n    prepared = PreparedUpdate(version, kind, path, sha256)\n    if os.path.isfile(path) and _file_sha256(path) == sha256:\n        return prepared\n\n    partial = path + \".part\"\n    try:\n        _download(asset, partial, sha256, on_progress, cancel)\n        os.replace(partial, path)"
+      }
+     ]
+    }
+   ],
+   "limits": "A few write paths. The tool counted 2,930 static file-write call sites in this tree, most in tests and resources. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "install",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The Python package is built with setuptools.",
+     "citations": [
+      {
+       "path": "pyproject.toml",
+       "start": 1,
+       "end": 3,
+       "text": "[build-system]\nrequires = [\"setuptools\"]\nbuild-backend = \"setuptools.build_meta\""
+      }
+     ]
+    },
+    {
+     "answer": "A Meson build file also defines the project at version 6.6.10.",
+     "citations": [
+      {
+       "path": "meson.build",
+       "start": 1,
+       "end": 5,
+       "text": "project('sshpilot',\n  version: '6.6.10',  # keep in sync with src/sshpilot/__init__.py (scripts/bump-version.sh bumps both)\n  license: 'GPL-3.0-or-later',\n  meson_version: '>= 0.59.0',\n)"
+      }
+     ]
+    },
+    {
+     "answer": "The Debian package build depends on meson, ninja and GTK 4 development packages.",
+     "citations": [
+      {
+       "path": "debian/control",
+       "start": 5,
+       "end": 18,
+       "text": "Build-Depends: debhelper-compat (= 13),\n               dh-python,\n               python3-all,\n               meson (>= 0.59),\n               ninja-build,\n               blueprint-compiler,\n               libgtk-4-dev,\n               libadwaita-1-dev,\n               libglib2.0-dev-bin,\n               libglib2.0-bin,\n               gettext,\n               desktop-file-utils,\n               appstream,\n               libgtk-4-bin,"
+      }
+     ]
+    },
+    {
+     "answer": "The Flatpak build compiles bundled libraries from pinned Git commits, such as libcbor.",
+     "citations": [
+      {
+       "path": "flatpak/io.github.mfat.sshpilot.yaml",
+       "start": 31,
+       "end": 43,
+       "text": "modules:\n  - name: libcbor\n    buildsystem: cmake-ninja\n    config-opts:\n      - -DCMAKE_BUILD_TYPE=Release\n      - -DBUILD_SHARED_LIBS=ON\n      - -DWITH_EXAMPLES=OFF\n      - -DWITH_TESTS=OFF\n    sources:\n      - type: git\n        url: https://github.com/PJK/libcbor.git\n        tag: v0.13.0\n        commit: 9826a4315116a588f7416912db9da6fcecd8da11"
+      }
+     ]
+    }
+   ],
+   "limits": "Build metadata only. No build was run, and the many CI workflows were not read.",
+   "searches": []
+  },
+  {
+   "id": "privileges",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The Flatpak manifest grants network access, the SSH agent socket, all devices, and access to ~/.ssh.",
+     "citations": [
+      {
+       "path": "flatpak/io.github.mfat.sshpilot.yaml",
+       "start": 11,
+       "end": 21,
+       "text": "finish-args:\n  - --share=network\n  - --share=ipc\n  - --socket=fallback-x11\n  - --socket=wayland\n  - --socket=ssh-auth\n  # Sound from RDP sessions shown in a tab (gtk4-frdp, FreeRDP rdpsnd).\n  - --socket=pulseaudio\n  - --filesystem=~/.ssh:create\n  - --talk-name=org.freedesktop.Flatpak\n  - --device=all"
+      }
+     ]
+    },
+    {
+     "answer": "It also grants talking to org.freedesktop.Flatpak, which the code uses to run commands on the host outside the sandbox.",
+     "citations": [
+      {
+       "path": "flatpak/io.github.mfat.sshpilot.yaml",
+       "start": 20,
+       "end": 20,
+       "text": "  - --talk-name=org.freedesktop.Flatpak"
+      },
+      {
+       "path": "src/sshpilot/daemon/pre_connection_command.py",
+       "start": 652,
+       "end": 661,
+       "text": "        ``flatpak-spawn --host`` is how Remmina solves the same problem, and\n        the permission it needs (``--talk-name=org.freedesktop.Flatpak``) is\n        already in our manifest. The shell is left unqualified in that case so\n        the *host* resolves it, which is also what makes ``-lc`` source the\n        host's profile rather than the sandbox's.\n        \"\"\"\n        if os.path.exists(\"/.flatpak-info\"):\n            spawner = shutil.which(\"flatpak-spawn\")\n            if spawner:\n                return [spawner, \"--host\", \"sh\", \"-lc\", command]"
+      }
+     ]
+    }
+   ],
+   "limits": "Sandbox permissions and host access found. No line running sudo or pkexec for the app itself was found by search; that is not proof of absence. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "dynamic-code",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "User plugins are loaded by executing the __init__.py file found in each plugin folder.",
+     "citations": [
+      {
+       "path": "src/sshpilot/plugins/loader.py",
+       "start": 351,
+       "end": 368,
+       "text": "        init_py = child / \"__init__.py\"\n        if not init_py.is_file():\n            logger.error(\"User plugin %r has no __init__.py\", pid)\n            continue\n        instance = None\n        try:\n            module_name = f\"sshpilot_user_plugin_{pid}\"\n            spec = importlib.util.spec_from_file_location(\n                module_name, init_py,\n                submodule_search_locations=[str(child)])\n            module = importlib.util.module_from_spec(spec)\n            # Register before exec: the standard importlib pattern. Without it,\n            # anything that looks the module up by name during import fails —\n            # e.g. @dataclass on Python 3.14 resolves annotations via\n            # sys.modules[cls.__module__], which would otherwise be missing.\n            sys.modules[module_name] = module\n            try:\n                spec.loader.exec_module(module)  # type: ignore[union-attr]"
+      }
+     ]
+    },
+    {
+     "answer": "The Flatpak agent is sent as base64 text in an environment variable and run on the host with Python’s exec.",
+     "citations": [
+      {
+       "path": "src/sshpilot/agent_client.py",
+       "start": 200,
+       "end": 205,
+       "text": "        wrapper_script = (\n            f'''{python_exec} -c \"import base64,sys;exec(base64.b64decode('${{SSHPILOT_AGENT}}').decode())\" {args_str}'''\n        )\n        \n        # Store agent code in environment variable format\n        self._agent_env = {'SSHPILOT_AGENT': agent_b64}"
+      },
+      {
+       "path": "src/sshpilot/agent_client.py",
+       "start": 216,
+       "end": 220,
+       "text": "        cmd += [\n            f'--env=SSHPILOT_AGENT={agent_b64}',\n            'bash',\n            '-c',\n            wrapper_script"
+      }
+     ]
+    },
+    {
+     "answer": "A Bitwarden executable taken from a downloaded archive is written to disk and made executable.",
+     "citations": [
+      {
+       "path": "src/sshpilot/bitwarden_setup.py",
+       "start": 186,
+       "end": 192,
+       "text": "    with zipfile.ZipFile(io.BytesIO(data)) as zf:\n        member = next((n for n in zf.namelist() if os.path.basename(n) in (\"bw\", \"bw.exe\")), None)\n        if member is None:\n            raise RuntimeError(_(\"Downloaded archive did not contain a bw executable.\"))\n        with zf.open(member) as src, open(dest, \"wb\") as out:\n            shutil.copyfileobj(src, out)\n    os.chmod(dest, 0o755)"
+      }
+     ]
+    }
+   ],
+   "limits": "Plugin loading and one exec call found by search. Built-in plugins and what plugins may do were not read. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "dependencies",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "Runtime dependencies are declared with minimum versions and no upper limits, including cryptography, keyring, psutil, certifi and PyYAML.",
+     "citations": [
+      {
+       "path": "pyproject.toml",
+       "start": 21,
+       "end": 28,
+       "text": "dependencies = [\n    \"PyGObject>=3.42\",\n    \"pycairo>=1.20.0\",\n    \"cryptography>=42.0\",\n    \"keyring>=24.3\",\n    \"psutil>=5.9.0\",\n    \"certifi>=2023.7.22\",\n    \"PyYAML>=6.0\","
+      }
+     ]
+    },
+    {
+     "answer": "paramiko is listed for tests only, with a comment that it is not a runtime dependency.",
+     "citations": [
+      {
+       "path": "pyproject.toml",
+       "start": 45,
+       "end": 54,
+       "text": "# Test-only: test_combined_auth.py uses paramiko as a mock SSH server to\n# validate the native auth path. paramiko is NOT a runtime dependency — the\n# file manager uses the native OpenSSH `ssh -s sftp` subprocess.\ntest = [\n    \"pytest>=7.0\",\n    \"pytest-cov\",\n    \"pytest-xdist\",\n    \"jsonschema\",\n    \"paramiko>=3.4\",\n]"
+      }
+     ]
+    },
+    {
+     "answer": "requirements.txt says pyproject.toml is the authoritative list.",
+     "citations": [
+      {
+       "path": "requirements.txt",
+       "start": 1,
+       "end": 5,
+       "text": "# Runtime dependencies for a source checkout.\n#\n# pyproject.toml [project.dependencies] is authoritative for packaging; this\n# file exists only because it must NOT list PyGObject/pycairo (see below).\n# Keep the two in sync when you add a runtime dependency."
+      }
+     ]
+    }
+   ],
+   "limits": "Declared Python dependencies only. System libraries, bundled subprojects and resources were not inventoried.",
+   "searches": []
+  },
+  {
+   "id": "weakened-checks",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "By default the app sends no StrictHostKeyChecking option, leaving the choice to the user’s SSH configuration.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/settings/defaults.py",
+       "start": 216,
+       "end": 218,
+       "text": "            # Empty = \"do not configure\": no StrictHostKeyChecking option is\n            # sent and OpenSSH resolves it from the user's SSH config.\n            'strict_host_key_checking': '',"
+      },
+      {
+       "path": "src/sshpilot/core/settings/ssh_overrides.py",
+       "start": 357,
+       "end": 359,
+       "text": "    strict_host_value = str(ssh_cfg.get(\"strict_host_key_checking\") or \"\").strip()\n    if strict_host_value:\n        overrides.extend([\"-o\", f\"StrictHostKeyChecking={strict_host_value}\"])"
+      }
+     ]
+    },
+    {
+     "answer": "The accepted explicit values include no, which turns host key checking off when the user selects it.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/settings/ssh_overrides.py",
+       "start": 54,
+       "end": 55,
+       "text": "# Explicit host-key-checking values accepted by OpenSSH.\nEXPLICIT_HOST_KEY_VALUES = frozenset({\"accept-new\", \"yes\", \"no\", \"ask\"})"
+      }
+     ]
+    },
+    {
+     "answer": "When resolving the mode for a prompt, a missing or unrecognized value falls back to accept-new, and the value off is treated as no.",
+     "citations": [
+      {
+       "path": "src/sshpilot/daemon/interaction_broker.py",
+       "start": 659,
+       "end": 665,
+       "text": "        raw = found or effective.get(\"stricthostkeychecking\") or \"accept-new\"\n        mode = str(raw).strip().lower()\n        if mode == \"off\":\n            return \"no\"\n        if mode in {\"accept-new\", \"yes\", \"no\", \"ask\"}:\n            return mode\n        return \"accept-new\""
+      }
+     ]
+    },
+    {
+     "answer": "HTTPS requests for updates use Python’s default SSL context, preferring the certifi bundle when it is installed.",
+     "citations": [
+      {
+       "path": "src/sshpilot/update_checker.py",
+       "start": 24,
+       "end": 36,
+       "text": "def _ssl_context() -> ssl.SSLContext:\n    \"\"\"Build an SSL context for HTTPS requests.\n\n    Prefers certifi's CA bundle when available so that frozen/relocated\n    builds (notably the macOS PyInstaller bundle, which ships no system CA\n    store) can verify TLS certificates. Falls back to the stdlib default\n    context, which is correct on Linux/system-Python installs.\n    \"\"\"\n    try:\n        import certifi\n        return ssl.create_default_context(cafile=certifi.where())\n    except Exception:\n        return ssl.create_default_context()"
+      }
+     ]
+    }
+   ],
+   "limits": "Host-key handling and update integrity only. TLS settings elsewhere were not searched exhaustively. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  },
+  {
+   "id": "personal-data",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It reads the user’s SSH configuration file when exporting a backup.",
+     "citations": [
+      {
+       "path": "src/sshpilot/backup_manager.py",
+       "start": 913,
+       "end": 920,
+       "text": "        ssh_config_path = self.get_ssh_config_path()\n        if not options['ssh_config']:\n            export_data['ssh_config'] = ''\n        elif ssh_config_path and os.path.exists(ssh_config_path):\n            try:\n                with open(ssh_config_path, encoding='utf-8') as f:\n                    export_data['ssh_config'] = f.read()\n                logger.info(f\"Exported SSH config from {ssh_config_path}\")"
+      }
+     ]
+    },
+    {
+     "answer": "Update requests send a User-Agent header with the app version.",
+     "citations": [
+      {
+       "path": "src/sshpilot/update_checker.py",
+       "start": 83,
+       "end": 86,
+       "text": "        headers = {\n            'User-Agent': f'sshPilot/{__version__}',\n            'Accept': 'application/vnd.github.v3+json'\n        }"
+      }
+     ]
+    },
+    {
+     "answer": "Key import sends the chosen user name to GitHub, GitLab or Launchpad as part of the address.",
+     "citations": [
+      {
+       "path": "src/sshpilot/core/keys/public_key_import.py",
+       "start": 143,
+       "end": 150,
+       "text": "    quoted = quote(username, safe=\"\")\n    if provider == \"gh\":\n        url = f\"https://api.github.com/users/{quoted}/keys\"\n    elif provider == \"gl\":\n        url = f\"https://gitlab.com/{quoted}.keys\"\n    else:\n        url = f\"https://launchpad.net/~{quoted}/+sshkeys\"\n    return PublicKeySource(provider, username, url)"
+      }
+     ]
+    }
+   ],
+   "limits": "Data access found by search. Terminal contents and remote files the user opens were not examined. This reading sampled a 317,000-line code base through searches. It is not a complete inventory.",
+   "searches": []
+  }
+ ]
+}

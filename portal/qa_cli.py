@@ -98,11 +98,11 @@ def main(args):
     req = protocol.load(args.request)
     if args.operation == 'diff':
         from . import qa_diff
-        before, after = {}, {}
+        before, after, was, now = {}, {}, {}, {}
         old = qa_check.check(protocol.load(args.old_request), protocol.load(args.old_response),
-                             args.git, sources=before)
-        new = qa_check.check(req, protocol.load(args.response), args.git, sources=after)
-        result = qa_diff.compare(old, new, before, after)
+                             args.git, sources=before, sites=was)
+        new = qa_check.check(req, protocol.load(args.response), args.git, sources=after, sites=now)
+        result = qa_diff.compare(old, new, before, after, was, now)
         args.out.mkdir(mode=0o700)
         write(args.out/'diff.json', core.encode(result))
         write(args.out/'index.html', qa_diff.render(result).encode())
@@ -131,6 +131,8 @@ def main(args):
             qa_second.attach(report, qa_check.check(req, protocol.load(args.second), args.git))
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
+        from .qa_brief import brief
+        write(args.out/'brief.json', core.encode(brief(report)))
         write(args.out/'index.html', qa_page.render(report, context).encode())
         print(args.out/'index.html')
     return 2 if report['counts']['rejected'] or report.get('judgments', {}).get('incorrect') else 0

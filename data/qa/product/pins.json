@@ -1,0 +1,80 @@
+[
+ {
+  "repo": "simonw/datasette-publish-fly",
+  "tag": "1.3.1",
+  "commit": "00706375914175493b4ba136d78ae505c29852c3",
+  "request_sha256": "bfd1b1f7a98d68809f6bd84bb8bd6fd276d4e0c43b5cbd1d1ba4db4b9f91a646",
+  "response": "datasette-publish-fly-1.3.1.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 32,
+  "citations": 41
+ },
+ {
+  "repo": "simonw/datasette-publish-fly",
+  "tag": "1.4",
+  "commit": "a14b34ade8965ffeb2afc25026ce77bd9b76f640",
+  "request_sha256": "d689b8f1b8f4cfcfac8443d79810186a08755fc243090c8dea4405ddb6caa821",
+  "response": "datasette-publish-fly-1.4.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 32,
+  "citations": 40
+ },
+ {
+  "repo": "tj/n",
+  "tag": "v12.0.0",
+  "commit": "443f75e6bb425f1a2d6e36c4b2032e6e9b6e1e99",
+  "request_sha256": "984fb2c62975b3d3e2be222eca0756947925648c8348261bea1dbb3fade74756",
+  "response": "n-v12.0.0.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 45,
+  "citations": 66
+ },
+ {
+  "repo": "rakyll/hey",
+  "tag": "v0.1.5",
+  "commit": "e64ec7a3ad1ef8bc828fe61e1fb324cc2e74c604",
+  "request_sha256": "06ea5e7f85fef4dceeec6842094bb16ae3c2d5a91fec97aadaa362e31d23cefd",
+  "response": "hey-v0.1.5.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 19,
+  "citations": 29
+ },
+ {
+  "repo": "mfat/sshpilot",
+  "tag": "v6.6.10",
+  "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+  "request_sha256": "c1cc74c0d77401a26c056edc967b9ebf8d83d6db3ff1116fd45dd32fe62cfa04",
+  "response": "sshpilot-v6.6.10.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 56,
+  "citations": 64
+ },
+ {
+  "repo": "mfat/sshpilot",
+  "tag": "v6.6.11",
+  "commit": "5a0032eff1f4b6aa613bfea07dfccbd342cb9328",
+  "request_sha256": "fc5f2a56f482e8446f3fd5f6429273a99462efe24ffdf479d0144a7c645d7c5b",
+  "response": "sshpilot-v6.6.11.json",
+  "reader": {
+   "name": "Claude",
+   "version": "Fable 5.2"
+  },
+  "claims": 56,
+  "citations": 64
+ }
+]

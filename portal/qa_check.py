@@ -84,11 +84,17 @@ def _claims(answer, files, digest):
     return kept, rejected, dropped
 
 
+def _own(path):
+    """True for a path that looks like the project's own code. A path heuristic, never a filter."""
+    from .qa_inventory import role
+    from .review_scope import FIRST
+    return role(path) == FIRST
+
+
 def _search(files, search, origin, cited):
     needle = search['pattern'].casefold()
     count = hits = 0
-    examples = []
-    outside = False
+    rows = []
     for name, (_, _, body) in files.items():
         if not any(p == '.' or name == p or name.startswith(p + '/') for p in search['paths']):
             continue
@@ -97,12 +103,12 @@ def _search(files, search, origin, cited):
             continue
         hits += 1
         # One example per matching file, prefer a line outside the submitted ranges.
-        offset, line, first = 0, 1, None
+        offset, line, first, beyond = 0, 1, None, False
         while (pos := body.find(needle, offset)) >= 0:
             line += body.count('\n', offset, pos)
             first = first or line
             if (name, line) not in cited:
-                outside = True
+                beyond = True
                 break
             offset = body.find('\n', pos)
             if offset < 0:
@@ -111,17 +117,21 @@ def _search(files, search, origin, cited):
             line += 1
         else:
             line = first
-        if len(examples) < SAMPLE:
-            examples.append(dict(path=name, line=line))
+        rows.append((beyond, beyond and _own(name), name, line))
+    # Show uncited hits in the project's own code before documentation, tests and bundled code.
+    rows.sort(key=lambda r: (not r[1], not r[0]))
     return dict(search, origin=origin, files=count, matching_files=hits,
-                outside_citations=outside, examples=examples)
+                outside_citations=any(r[0] for r in rows), outside_own_files=sum(r[1] for r in rows),
+                examples=[dict(path=name, line=line) for _, _, name, line in rows[:SAMPLE]])
 
 
-def check(req, reply, root, *, page_context=None, sources=None):
+def check(req, reply, root, *, page_context=None, sources=None, sites=None):
     protocol.validate(req, reply)
     files, skipped, signals, stats = _sources(root, req)
     if sources is not None:
         sources.update(files)
+    if sites is not None:
+        sites.update(signals)
     answers = []
     for q, a in zip(req['questions'], reply['answers'], strict=True):
         claims, rejected, dropped = _claims(a, files, req['request_sha256'])
@@ -131,7 +141,9 @@ def check(req, reply, root, *, page_context=None, sources=None):
                     for p in q['patterns']]
         searches.extend(_search(files, s, 'agent', cited) for s in a['searches'])
         sites = signals[q['id']] if q['group'] == 'trust' else []
-        uncovered = [s for s in sites if (s['path'], s['line']) not in cited]
+        uncovered = sorted((s for s in sites if (s['path'], s['line']) not in cited),
+                           key=lambda s: not _own(s['path']))
+        own_sites = sum(_own(s['path']) for s in uncovered)
         flags = []
         if a['status'] == 'unsure':
             flags.append('Reader unsure')
@@ -155,6 +167,7 @@ def check(req, reply, root, *, page_context=None, sources=None):
         answers.append(dict(id=q['id'], status=a['status'], limits=a['limits'], claims=claims,
                             rejected_claims=rejected, dropped_citations=dropped, searches=searches,
                             static_sites=len(sites), outside_sites=len(uncovered),
+                            outside_own_sites=own_sites,
                             examples=(uncovered or sites)[:SAMPLE], flags=flags, result=result))
     counts = {key: sum(a['result'] == key for a in answers)
               for key in ('citations_matched', 'no_search_hits', 'needs_review', 'rejected', 'coverage_gap')}

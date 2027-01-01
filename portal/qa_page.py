@@ -34,6 +34,7 @@ header{background:#102e40;color:white;border:none;padding:1.6rem 1.8rem}
 header a,header small{color:#afe7df}header aside{color:#c7d8e0}
 header h1{font-size:clamp(1.55rem,4vw,2.35rem);margin:.3em 0}
 header em{font-style:normal;color:#ffcf8d;font-weight:650}
+header pre{background:#0a212f;color:#e8f3f7;border:1px solid #416071}
 a{text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
 .eyebrow{font-size:.75rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;border-block:1px solid #416071;
@@ -172,6 +173,11 @@ def _outside(a):
     return sum(s['outside_citations'] for s in a['searches']), a['outside_sites']
 
 
+def _own(a):
+    """Uncited matches in files that look like the project's own code."""
+    return sum(s.get('outside_own_files', 0) for s in a['searches']) + a.get('outside_own_sites', 0)
+
+
 def _searches(i, q, a, base):
     patterns, sites = _outside(a)
     title = 'Searches and static calls'
@@ -214,7 +220,8 @@ def _card(i, q, a, evidence, second=None):
     html = [f'<article id="q-{i}"><div class="status"{anchor}><small>QUESTION {i:02}</small>'
             f'<span class="badge">{LABEL[a["result"]]}</span>']
     if any(_outside(a)):
-        html.append(f'<a class="badge warn" href="#checks-{i}">Extra matches</a>')
+        where = 'Extra matches' if _own(a) else 'Extra matches in docs, tests or bundled files only'
+        html.append(f'<a class="badge warn" href="#checks-{i}">{where}</a>')
     html.append(f'</div><h3>{e(q["question"])}</h3>')
     for flag in a['flags']:
         if flag != 'Additional candidates outside cited lines' or not any(_outside(a)):
@@ -301,15 +308,19 @@ def _overview(report, evidence):
     if pending:
         html.append('<h2>Check answers and coverage</h2>' + links(pending))
     if extra:
+        own = [i for i in extra if _own(answers[i-1])]
+        rest = [i for i in extra if i not in own]
         html.append('<h2>Matches outside citations</h2>'
                     f'<p>{_count(patterns, "search pattern")} with additional hits · '
-                    f'{_count(sites, "static call")} outside quoted lines</p>' + links(extra))
+                    f'{_count(sites, "static call")} outside quoted lines</p>' + links(own))
+        if rest:
+            html.append('<p class="note">In documentation, tests or bundled files only</p>' + links(rest))
     else:
         html.append('<h2>No matches outside citations</h2>')
     html.append('<p class="note">Check each interpretation. Matching text alone cannot establish '
                 'meaning, execution or completeness.</p>'
                 '<small><a href="#glance">At a glance</a> · <a href="#questions">All questions</a> · <a href="#method">Method</a> · '
-                '<a href="report.json">JSON</a></small></nav>')
+                '<a href="report.json">JSON</a> · <a href="brief.json">Short JSON for agents</a></small></nav>')
     return ''.join(html)
 
 
@@ -334,18 +345,29 @@ def _glance(report):
             if second and second['answers'][i-1]['only']:
                 extra = (f'<li class="note">{_count(len(second["answers"][i-1]["only"]), "more claim")} '
                          'from the second reader only</li>')
+            if a['outside_sites']:
+                # A reading of a large tree is a sample. Say how much the tool saw beyond it.
+                extra += (f'<li class="note">Sample only · the tool found {_count(a["outside_sites"], "more call")} '
+                          f'of this kind outside these lines, {a.get("outside_own_sites", 0)} in files that '
+                          'look like the project’s own code</li>')
             found.append(f'<h3>{label}</h3><ul>{"".join(rows)}{extra}</ul>')
         elif a['result'] in ('no_search_hits', 'needs_review') and a['status'] == 'not_found':
-            hits = any(_outside(a))
-            nothing.append(label + (' <b>but the tool found matches</b>' if hits else ''))
+            note = ''
+            if _own(a):
+                note = ' <b>but the tool found matches</b>'
+            elif any(_outside(a)):
+                note = ' <span class="solo">matches in docs or tests only</span>'
+            nothing.append(label + note)
         else:
             open_.append(label + ' · ' + e(LABEL[a['result']].lower()))
     reviewed = any(c['meaning'] != 'unreviewed' for a in report['answers'] for c in a['claims'])
     state = ('Statements marked reviewed were judged against their lines by a named reviewer.'
              if reviewed else 'Nobody has yet judged whether the lines support these statements.')
+    cited = len({r['path'] for a in report['answers'] for c in a['claims'] for r in c['citations']})
     html = ['<div class="glance" id="glance"><h2>At a glance</h2>',
             '<p class="note">What the reader says, in its own words. The tool confirmed that every '
-            f'quoted line exists at this commit. {state}</p>']
+            f'quoted line exists at this commit. {state} The reader quoted {_count(cited, "file")} '
+            f'of {report["files"]} readable files.</p>']
     html.extend(found)
     if nothing:
         html.append('<h3>Searched, nothing found</h3><p>' + ' · '.join(nothing) +

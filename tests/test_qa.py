@@ -490,3 +490,99 @@ class Product(unittest.TestCase):
         self.assertEqual(core.read(self.root/'two/diff.json')['questions'][6]['change'], 'reading_differs')
         self.cli('diff', 'a.json', 'a.json', '--old-request', 'v2.json', '--request', 'v2.json',
                  '--out', 'same', status=1)
+
+    def test_own_code_is_listed_before_documentation(self):
+        from portal.qa_page import render
+        (self.git/'README.md').write_text('Call subprocess yourself.\n')
+        (self.git/'tests').mkdir()
+        (self.git/'tests'/'test_entry.py').write_text('import subprocess\n')
+        req = self.release(self.file.read_text(), 'v2')
+        reply, a, _ = self.found(req)
+        search = next(s for s in self.check_with(req, reply)['answers'][6]['searches'] if s['pattern'] == 'subprocess')
+        # The uncited import on line 1 of entry.py outranks the README and the test file.
+        self.assertEqual(search['examples'][0], dict(path='entry.py', line=1))
+        self.assertEqual(search['outside_own_files'], 1)
+        self.assertEqual(search['matching_files'], 3)
+        # A reader that cites every own-code hit leaves matches in documentation and tests only.
+        a['claims'][0]['citations'] = [dict(path='entry.py', start=1, end=2,
+                                            text='import subprocess\nsubprocess.run(["echo"])')]
+        report = self.check_with(req, reply)
+        search = next(s for s in report['answers'][6]['searches'] if s['pattern'] == 'subprocess')
+        self.assertTrue(search['outside_citations'])
+        self.assertEqual(search['outside_own_files'], 0)
+        page = render(report)
+        self.assertIn('Extra matches in docs, tests or bundled files only', page)
+        self.assertIn('In documentation, tests or bundled files only', page)
+
+    def check_with(self, req, reply):
+        from portal.qa_check import check
+        return check(req, reply, self.git)
+
+    def test_summary_states_how_much_was_read(self):
+        from portal.qa_page import render
+        (self.git/'more.py').write_text('import subprocess\nsubprocess.run(["ls"])\nsubprocess.call(["id"])\n')
+        req = self.release(self.file.read_text(), 'v2')
+        reply, _, _ = self.found(req)
+        page = render(self.check_with(req, reply))
+        self.assertIn('The reader quoted 1 file of 3 readable files.', page)
+        self.assertIn('Sample only · the tool found 2 more calls of this kind outside these lines, 2 in files', page)
+
+    def test_release_comparison_lists_new_calls_nobody_quoted(self):
+        from portal import core
+        req1 = self.release('import subprocess\nsubprocess.run(["echo"])\n', 'v2')
+        (self.git/'extra.py').write_text('import subprocess\nsubprocess.run(["curl", "example.org"])\n')
+        req2 = self.release('import subprocess\n\n\nsubprocess.run(["echo"])\n', 'v3')
+        for name, req, line in (('a.json', req1, 2), ('b.json', req2, 4)):
+            reply, a, ref = self.found(req)
+            ref.update(start=line, end=line)
+            (self.root/name).write_bytes(core.encode(reply))
+        self.cli('diff', 'a.json', 'b.json', '--old-request', 'v2.json', '--request', 'v3.json')
+        row = core.read(self.root/'qa-diff/diff.json')['questions'][6]
+        # The quoted call only moved. The reader's evidence is unchanged, the tree is not.
+        self.assertEqual([c['kind'] for c in row['after']], ['kept'])
+        self.assertEqual(row['change'], 'calls_differ')
+        self.assertEqual((row['calls']['added'], row['calls']['removed'], row['calls']['uncited']), (1, 0, 1))
+        self.assertEqual(row['calls']['examples'][0]['path'], 'extra.py')
+        page = (self.root/'qa-diff/index.html').read_text()
+        self.assertIn('1 new call, 1 not quoted by the reader', page)
+        self.assertIn('subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
+
+    def test_brief_for_agents_is_small_and_marks_unreviewed_text(self):
+        from portal import core
+        first, _, _ = self.found()
+        second, _, _ = self.found(answer='It never starts a program.')
+        second['agent']['name'] = 'other'
+        for name, body in (('response.json', first), ('b.json', second)):
+            (self.root/name).write_bytes(core.encode(body))
+        self.cli('build', '--second', 'b.json')
+        brief = core.read(self.root/'qa-review/brief.json')
+        self.assertEqual(brief['schema'], 'software-evidence/qa-brief/1')
+        row = brief['questions'][6]
+        self.assertEqual(row['statements'][0]['meaning'], 'unreviewed')
+        self.assertEqual(row['statements'][0]['lines'], ['entry.py:2-2'])
+        self.assertEqual(row['statements'][0]['second_reader_same_lines'], ['It never starts a program.'])
+        self.assertEqual(row['uncited_own_code'], dict(calls=0, search_patterns=1))
+        self.assertIn('Nothing here proves absence', brief['caution'])
+        self.assertNotIn('text', row['statements'][0]['lines'][0])
+        # The digest carries no source excerpts. Those stay in the full report.
+        self.assertNotIn('subprocess.run', (self.root/'qa-review/brief.json').read_text())
+        self.assertLess(len((self.root/'qa-review/brief.json').read_bytes()),
+                        len((self.root/'qa-review/report.json').read_bytes()) // 2)
+
+
+class ProductTrial(unittest.TestCase):
+    def test_stored_readings_match_their_pins(self):
+        from portal import core
+        root = core.DATA/'qa/product'
+        pins = core.read(root/'pins.json')
+        self.assertEqual(len({(p['repo'], p['tag']) for p in pins}), 6)
+        for pin in pins:
+            with self.subTest(pin=pin['response']):
+                req = protocol.request(pin['repo'], pin['tag'], pin['commit'])
+                self.assertEqual(req['request_sha256'], pin['request_sha256'])
+                reply = core.read(root/pin['response'])
+                protocol.validate(req, reply)
+                claims = [c for a in reply['answers'] for c in a['claims']]
+                self.assertEqual(len(claims), pin['claims'])
+                self.assertEqual(sum(len(c['citations']) for c in claims), pin['citations'])
+                self.assertFalse([a['id'] for a in reply['answers'] if a['status'] == 'unsure'])

@@ -4,6 +4,20 @@ Use a reader of your choice to investigate a public repository. Compare its stat
 
 [Give two readers complete investigation assignments](QA-ASSIGNMENTS.md) and compare their independent discoveries, relevance disputes and gaps. See the [20-repository benchmark](QA-BENCHMARK.md).
 
+## The short path
+
+1. `portal qa export OWNER/REPO --git target --tag TAG` pins one release and writes `request.json`.
+2. Give `request.json` and read-only source to a reader of your choice. Save its reply as `response.json`.
+3. `portal qa build response.json --git target --out review` checks every quote and writes three files.
+
+| File | For | Contents |
+|---|---|---|
+| `review/index.html` | A person | **At a glance** first, then one card per question with the quoted lines |
+| `review/brief.json` | Another program | Every statement with its line references and review state, no source text |
+| `review/report.json` | Replay and audit | The complete checked report |
+
+Read **At a glance** first. It lists the reader's statements, what was searched without a hit and what stayed open. Then open the cards you care about. Optional steps add a [second reader](#add-a-second-reader), [named reviews](#review-the-meaning-separately) and a [release comparison](#compare-two-releases). See the [product trial](QA-PRODUCT-TRIAL.md) for four worked repositories.
+
 ## Start a review
 
 Use Python 3.12 and Git in a trusted checkout of Software Evidence. Keep the target clone and all output outside the generator. Work in a fresh private directory for each run. This example uses a clone without a working tree. Replace OWNER/REPO and TAG with the public repository and release tag.
@@ -30,6 +44,12 @@ Open `review/index.html` locally. The page needs no scripts or network access. S
 Check and build exit with 1 for invalid inputs and 2 for rejected answers or reviewer judgments of incorrect. Code 2 still produces a report. Code 0 permits open questions and inconclusive assessments. Never use it as a safety or approval gate.
 
 ## Read the overview
+
+**At a glance** comes first. Each statement links to its claim. It says whether anybody judged the meaning and how many of the readable files the reader quoted. On a large tree a reading is a sample: where the static scan saw more calls of the same kind, the line "Sample only" gives the count and how many sit in files that look like the project's own code. "Searched, nothing found" lists questions the reader answered `not_found`. It adds "but the tool found matches" when the tool's own searches hit the project's own code, and "matches in docs or tests only" otherwise. Absence remains unproven in every case.
+
+Extra matches are ranked. Uncited hits in files that look like the project's own code come before documentation, tests, utilities and bundled code. The role is a [path heuristic](portal/review_scope.py) and never removes a hit. Each search records `outside_own_files` and each answer `outside_own_sites`.
+
+A branch that does not end in a return or raise says so in words and links the next statement. A branch that ends the function says "ends with". Neither establishes what executes.
 
 Start with **Matches outside citations**. Select a question, then **Extra matches** to inspect the search and static call examples. A valid quote can coexist with other leads. Each affected question counts once, even if several searches or calls found additional evidence. Pattern counts refer to individual searches per question, including reader searches. The first five examples can include cited hits. Check the underlying tree for the full picture.
 
@@ -80,6 +100,40 @@ An operator may save a separate assessment as JSON. Copy the two digests and the
   "decisions": [{"id":"COPY_CLAIM_ID","verdict":"inconclusive","reason":"The setting default is outside this excerpt."}]
 }
 ```
+
+Run `python3 -m portal qa signoff response.json --git target --reviewer NAME --out review.json` to get a file with every checked claim. Each verdict starts as `TODO`, which the checker refuses, so an untouched file cannot pass as a review. Add `--kind model` for a model. The default kind is `human`.
+
+Repeat `--review` for each reviewer. Reviews stay separate. The page shows every reviewer's verdict and reason under the claim, and the claim's overall state is the most severe verdict any reviewer gave. One reviewer name counts once. A model agreeing with a reader is weaker evidence than a person reading the lines, and far weaker when both are the same model.
+
+## Add a second reader
+
+Give the same `request.json` to a second reader, ideally a different model, without showing it the first reply. Then build with both.
+
+```sh
+python3 -m portal qa build response.json --second other.json --git target --out review
+```
+
+The first reply stays the subject of the page. Under each claim the page shows what the second reader said about the same lines. Claims whose lines only one reader cited are marked. A different status on a question is reported as "Readers differ". The tool counts shared lines. It never calls them agreement, because two readers can quote one line and say opposite things. Read both statements.
+
+## Compare two releases
+
+Review both releases, then compare them with one clone that holds both commits.
+
+```sh
+python3 -m portal qa diff old-response.json response.json \
+  --old-request old-request.json --request request.json --git target --out compare
+```
+
+Both reviews are replayed first. The page opens with **What changed**, most change first.
+
+| Label | Meaning |
+|---|---|
+| Quoted source changed | Some quoted lines exist in only one of the two commits. They are shown with + or - |
+| Same source, reading differs | Every quoted line exists in both commits and only one reader run cited it |
+| New or removed calls | The static scan found calls of this kind in one commit only. Calls nobody quoted are listed first |
+| Unchanged | Same evidence and same calls |
+
+Quoted lines are compared by their words in the file of the same path, ignoring indentation and order. A renamed file reads as entirely new. The call comparison is independent of both readers and exists only for languages the scanner parses. A change outside quoted lines and outside recognized calls is invisible here. Use it to decide where to read, never as a statement that behavior did or did not change.
 
 ## Reproduction and limits
 

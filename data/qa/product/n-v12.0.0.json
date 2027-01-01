@@ -1,0 +1,823 @@
+{
+ "request_sha256": "984fb2c62975b3d3e2be222eca0756947925648c8348261bea1dbb3fade74756",
+ "agent": {
+  "name": "Claude",
+  "version": "Fable 5.2"
+ },
+ "answers": [
+  {
+   "id": "network",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "By default it downloads from https://nodejs.org/dist and https://nodejs.org/download. Environment variables N_NODE_MIRROR, NODE_MIRROR and N_NODE_DOWNLOAD_MIRROR replace these.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 75,
+       "end": 79,
+       "text": "N_NODE_MIRROR=${N_NODE_MIRROR:-${NODE_MIRROR:-https://nodejs.org/dist}}\nN_NODE_MIRROR=${N_NODE_MIRROR%/}\nreadonly N_NODE_MIRROR\n\nN_NODE_DOWNLOAD_MIRROR=${N_NODE_DOWNLOAD_MIRROR:-https://nodejs.org/download}"
+      }
+     ]
+    },
+    {
+     "answer": "Downloads and index lookups are made by running curl, or wget when curl is not installed.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 896,
+       "end": 904,
+       "text": "function do_get() {\n  if command -v curl &> /dev/null; then\n    curl \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\"\n  else\n    abort \"curl or wget command required\"\n  fi\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 912,
+       "end": 921,
+       "text": "function do_get_index() {\n  if command -v curl &> /dev/null; then\n    # --silent to suppress progress et al\n    curl --silent \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\"\n  else\n    abort \"curl or wget command required\"\n  fi\n}"
+      }
+     ]
+    },
+    {
+     "answer": "It fetches the file index.tab from the mirror to look up available versions.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1333,
+       "end": 1336,
+       "text": "display_remote_index() {\n  local index_url=\"${g_mirror_url}/index.tab\"\n  # tail to remove header line\n  do_get_index \"${index_url}\" | tail -n +2 | cut -f 1,3,10"
+      }
+     ]
+    },
+    {
+     "answer": "It downloads a Node.js archive whose address is built from the mirror, the version and the platform.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1117,
+       "end": 1122,
+       "text": "function tarball_url() {\n  local version=\"$1\"\n  local ext=gz\n  [ \"$N_USE_XZ\" = \"true\" ] && ext=\"xz\"\n  echo \"${g_mirror_url}/v${version}/node-v${version}-$(display_tarball_platform).tar.${ext}\"\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 863,
+       "end": 864,
+       "text": "  log fetch \"$(display_masked_url \"${url}\")\"\n  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -"
+      }
+     ]
+    },
+    {
+     "answer": "The doctor command tests whether the mirror answers.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1752,
+       "end": 1753,
+       "text": "  printf \"\\nChecking mirror is reachable...\\n\"\n  if is_ok \"${N_NODE_MIRROR}/\"; then"
+      },
+      {
+       "path": "bin/n",
+       "start": 1826,
+       "end": 1826,
+       "text": "    doctor) show_diagnostics; exit ;;"
+      }
+     ]
+    }
+   ],
+   "limits": "Hosts are defaults and can be replaced by environment variables. What curl, wget or npx contact after redirects was not traced.",
+   "searches": []
+  },
+  {
+   "id": "listening",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms only. The Node.js programs it installs can open ports; they are outside this repository.",
+   "searches": [
+    {
+     "pattern": "listen",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "nc -l",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "socat",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "bind(",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telemetry",
+   "status": "not_found",
+   "claims": [],
+   "limits": "Literal terms across the pinned tree only. The mirror operator sees each download request.",
+   "searches": [
+    {
+     "pattern": "telemetry",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "analytics",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "sentry",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "tracking",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "metrics",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "updates",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "Its install step downloads a Node.js archive and unpacks it into the cache directory.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 857,
+       "end": 864,
+       "text": "  log mkdir \"$dir\"\n  mkdir -p \"$dir\" || abort \"sudo required (or change ownership, or define N_PREFIX)\"\n  touch \"$dir/n.lock\"\n\n  cd \"${dir}\" || abort \"Failed to cd to ${dir}\"\n\n  log fetch \"$(display_masked_url \"${url}\")\"\n  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -"
+      }
+     ]
+    },
+    {
+     "answer": "Activation copies the cached node binary into the bin folder of the install prefix.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 753,
+       "end": 757,
+       "text": "  mkdir -p \"$N_PREFIX/bin\"\n  # Remove old node to avoid potential problems with firewall getting confused on Darwin by overwrite.\n  rm -f \"$N_PREFIX/bin/node\"\n  # Copy bin items by hand, in case user has installed global npm modules into cache.\n  cp -f \"$dir/bin/node\" \"$N_PREFIX/bin\""
+      }
+     ]
+    },
+    {
+     "answer": "For a version range in package.json that it cannot parse itself, it runs npx semver@7 with npm_config_yes=true set.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1207,
+       "end": 1215,
+       "text": "    command -v npx &> /dev/null || abort \"an active version of npx is required to use complex 'engine' ranges from package.json\"\n    [[ \"$OFFLINE\" != \"true\" ]] || abort \"offline: an internet connection is required for looking up complex 'engine' ranges from package.json\"\n    verbose_log \"resolving\" \"${range}\"\n    local version_per_line=\"$(n lsr --all)\"\n    local versions_one_line=$(echo \"${version_per_line}\" | tr '\\n' ' ')\n    # Using semver@7 so works with older versions of node.\n    # The \"env -C /\" is to avoid npx being restricted by devEngines, assume no package.json in root.\n    # shellcheck disable=SC2086\n    version=$(env -C / npm_config_yes=true npx --quiet semver@7 -r \"${range}\" ${versions_one_line} | tail -n 1)"
+      }
+     ]
+    }
+   ],
+   "limits": "Whether npx downloads the semver package depends on npm, which is outside this repository. No code updating n itself was looked for beyond these lines. What the downloaded Node.js and npm do later is outside this repository.",
+   "searches": []
+  },
+  {
+   "id": "secrets-store",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It reads an optional user name and password from the HTTP_USER and HTTP_PASSWORD environment variables and adds them to the curl and wget options.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 121,
+       "end": 127,
+       "text": "if [ -n \"$HTTP_USER\" ];then\n  if [ -z \"$HTTP_PASSWORD\" ]; then\n    abort \"Must specify HTTP_PASSWORD when supplying HTTP_USER\"\n  fi\n  CURL_OPTIONS+=( \"-u $HTTP_USER:$HTTP_PASSWORD\" )\n  WGET_OPTIONS+=( \"--http-password=$HTTP_PASSWORD\"\n                \"--http-user=$HTTP_USER\" )"
+      }
+     ]
+    }
+   ],
+   "limits": "No line writing these values to a file was seen; that is not proof of absence. Credentials inside a mirror URL or a curl or wget config file are handled by those tools.",
+   "searches": []
+  },
+  {
+   "id": "secrets-flow",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The user name and password are passed to curl and wget as command-line arguments.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 125,
+       "end": 127,
+       "text": "  CURL_OPTIONS+=( \"-u $HTTP_USER:$HTTP_PASSWORD\" )\n  WGET_OPTIONS+=( \"--http-password=$HTTP_PASSWORD\"\n                \"--http-user=$HTTP_USER\" )"
+      },
+      {
+       "path": "bin/n",
+       "start": 898,
+       "end": 900,
+       "text": "    curl \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\""
+      }
+     ]
+    },
+    {
+     "answer": "Before printing a download address it replaces a password embedded in the URL with asterisks.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 204,
+       "end": 206,
+       "text": "display_masked_url() {\n  echo \"$1\" | sed -r 's/(https?:\\/\\/[^:]+):([^@]+)@/\\1:****@/'\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 863,
+       "end": 863,
+       "text": "  log fetch \"$(display_masked_url \"${url}\")\""
+      }
+     ]
+    },
+    {
+     "answer": "The doctor command prints proxy environment variables as they are and warns that its output may contain passwords.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1566,
+       "end": 1566,
+       "text": "  echo \"Note: some output may contain passwords. Redact before sharing.\""
+      },
+      {
+       "path": "bin/n",
+       "start": 1622,
+       "end": 1624,
+       "text": "  [[ -n \"${http_proxy}\" ]] && echo \"http_proxy: ${http_proxy}\"\n  # shellcheck disable=SC2154\n  [[ -n \"${https_proxy}\" ]] && echo \"https_proxy: ${https_proxy}\""
+      }
+     ]
+    }
+   ],
+   "limits": "Whether command-line arguments are visible to other users depends on the system. Output of curl and wget themselves was not examined.",
+   "searches": []
+  },
+  {
+   "id": "processes",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It runs curl or wget to download.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 896,
+       "end": 904,
+       "text": "function do_get() {\n  if command -v curl &> /dev/null; then\n    curl \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\"\n  else\n    abort \"curl or wget command required\"\n  fi\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 912,
+       "end": 921,
+       "text": "function do_get_index() {\n  if command -v curl &> /dev/null; then\n    # --silent to suppress progress et al\n    curl --silent \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\"\n  else\n    abort \"curl or wget command required\"\n  fi\n}"
+      }
+     ]
+    },
+    {
+     "answer": "It pipes the downloaded archive into tar.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 864,
+       "end": 864,
+       "text": "  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -"
+      }
+     ]
+    },
+    {
+     "answer": "The run, as and use commands replace n with the cached node binary of the chosen version.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 999,
+       "end": 1003,
+       "text": "function run_with_version() {\n  find_cached_version \"$1\"\n  shift # remove version from parameters\n  exec \"${g_cached_version}/bin/node\" \"$@\"\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 1824,
+       "end": 1824,
+       "text": "    run|as|use) shift; run_with_version \"$@\"; exit ;;"
+      }
+     ]
+    },
+    {
+     "answer": "The exec command runs any command the user gives, with the chosen version first in PATH.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1010,
+       "end": 1014,
+       "text": "function exec_with_version() {\n  find_cached_version \"$1\"\n  shift # remove version from parameters\n  PATH=\"${g_cached_version}/bin:$PATH\" exec \"$@\"\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 1825,
+       "end": 1825,
+       "text": "    exec) shift; exec_with_version \"$@\"; exit ;;"
+      }
+     ]
+    },
+    {
+     "answer": "After activation it runs the installed node, and sometimes npm, with --version.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 780,
+       "end": 793,
+       "text": "  local active_node=\"$(command -v node)\"\n  if [[ -e \"${active_node}\" && -e \"${installed_node}\" && \"${active_node}\" != \"${installed_node}\" ]]; then\n    # Installed and active are different which might be a PATH problem. List both to give user some clues.\n    log \"installed\" \"$(\"${installed_node}\" --version) to ${installed_node}\"\n    log \"active\" \"$(\"${active_node}\" --version) at ${active_node}\"\n  else\n    local npm_version_str=\"\"\n    local installed_npm=\"${N_PREFIX}/bin/npm\"\n    local active_npm=\"$(command -v npm)\"\n    if [[ -z \"${N_PRESERVE_NPM}\" && -e \"${active_npm}\" && -e \"${installed_npm}\" && \"${active_npm}\" = \"${installed_npm}\" ]]; then\n      npm_version_str=\" (with npm $(npm --version))\"\n    fi\n\n    log \"installed\" \"$(\"${installed_node}\" --version)${npm_version_str}\""
+      }
+     ]
+    },
+    {
+     "answer": "To read package.json it runs jq, or node -e when jq is missing, and for complex ranges npx.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1153,
+       "end": 1154,
+       "text": "  if command -v jq &> /dev/null; then\n    range=\"$(jq -r '"
+      },
+      {
+       "path": "bin/n",
+       "start": 1167,
+       "end": 1169,
+       "text": "  elif command -v node &> /dev/null; then\n    # Using javascript syntax that works back to node 0.12.18\n    range=\"$(node -e \""
+      },
+      {
+       "path": "bin/n",
+       "start": 1215,
+       "end": 1215,
+       "text": "    version=$(env -C / npm_config_yes=true npx --quiet semver@7 -r \"${range}\" ${versions_one_line} | tail -n 1)"
+      }
+     ]
+    },
+    {
+     "answer": "When paxctl-ng or paxctl is installed it runs it on the node binary.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 681,
+       "end": 699,
+       "text": "disable_pax_mprotect() {\n  test -z \"$1\" && abort \"binary required\"\n  local binary=\"$1\"\n\n  # try to disable mprotect via XATTR_PAX header\n  local PAXCTL=\"$(PATH=\"/sbin:/usr/sbin:$PATH\" command -v paxctl-ng 2>&1)\"\n  local PAXCTL_ERROR=1\n  if [ -x \"$PAXCTL\" ]; then\n    $PAXCTL -l && $PAXCTL -m \"$binary\" >/dev/null 2>&1\n    PAXCTL_ERROR=\"$?\"\n  fi\n\n  # try to disable mprotect via PT_PAX header\n  if [ \"$PAXCTL_ERROR\" != 0 ]; then\n    PAXCTL=\"$(PATH=\"/sbin:/usr/sbin:$PATH\" command -v paxctl 2>&1)\"\n    if [ -x \"$PAXCTL\" ]; then\n      $PAXCTL -Cm \"$binary\" >/dev/null 2>&1\n    fi\n  fi"
+      }
+     ]
+    }
+   ],
+   "limits": "Main programs only. Small helpers such as sed, cut, find, cp and uname are also used and not listed.",
+   "searches": []
+  },
+  {
+   "id": "shell",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The exec command passes the user’s own arguments straight to exec.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1010,
+       "end": 1014,
+       "text": "function exec_with_version() {\n  find_cached_version \"$1\"\n  shift # remove version from parameters\n  PATH=\"${g_cached_version}/bin:$PATH\" exec \"$@\"\n}"
+      }
+     ]
+    },
+    {
+     "answer": "The path of the package.json it found is pasted inside the JavaScript text given to node -e, between single quotes.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1169,
+       "end": 1171,
+       "text": "    range=\"$(node -e \"\n      const fs = require('fs');\n      const package = JSON.parse(fs.readFileSync('${filepath}', 'utf8'));"
+      }
+     ]
+    },
+    {
+     "answer": "The version range read from package.json is passed to npx semver as a quoted argument.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1215,
+       "end": 1215,
+       "text": "    version=$(env -C / npm_config_yes=true npx --quiet semver@7 -r \"${range}\" ${versions_one_line} | tail -n 1)"
+      }
+     ]
+    },
+    {
+     "answer": "The first line of .n-node-version, .node-version or .nvmrc becomes the version to look up.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1129,
+       "end": 1139,
+       "text": "function get_file_node_version() {\n  g_target_node=\n  local filepath=\"$1\"\n  verbose_log \"found\" \"${filepath}\"\n  # read returns a non-zero status but does still work if there is no line ending\n  local version\n  <\"${filepath}\" read -r version\n  # trim possible trailing \\d from a Windows created file\n  version=\"${version%%[[:space:]]}\"\n  verbose_log \"read\" \"${version}\"\n  g_target_node=\"${version}\""
+      },
+      {
+       "path": "bin/n",
+       "start": 1225,
+       "end": 1233,
+       "text": "function get_nvmrc_version() {\n  g_target_node=\n  local filepath=\"$1\"\n  verbose_log \"found\" \"${filepath}\"\n  local version\n  <\"${filepath}\" read -r version\n  # remove trailing comment, after #\n  version=\"$(echo \"${version}\" | sed 's/[[:space:]]*#.*//')\"\n  verbose_log \"read\" \"${version}\""
+      },
+      {
+       "path": "bin/n",
+       "start": 1278,
+       "end": 1283,
+       "text": "    if [[ -e \"${parent}/.n-node-version\" ]]; then\n      get_file_node_version \"${parent}/.n-node-version\"\n    elif [[ -e \"${parent}/.node-version\" ]]; then\n      get_file_node_version \"${parent}/.node-version\"\n    elif [[ -e \"${parent}/.nvmrc\" ]]; then\n      get_nvmrc_version \"${parent}/.nvmrc\""
+      }
+     ]
+    }
+   ],
+   "limits": "Only places where outside text reaches a command were looked at, and not exhaustively.",
+   "searches": []
+  },
+  {
+   "id": "files",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The install prefix defaults to /usr/local and the cache to the folder n/versions under it. N_PREFIX and N_CACHE_PREFIX change both.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 66,
+       "end": 73,
+       "text": "N_PREFIX=\"${N_PREFIX-/usr/local}\"\nN_PREFIX=${N_PREFIX%/}\nreadonly N_PREFIX\n\nN_CACHE_PREFIX=\"${N_CACHE_PREFIX-${N_PREFIX}}\"\nN_CACHE_PREFIX=${N_CACHE_PREFIX%/}\nCACHE_DIR=\"${N_CACHE_PREFIX}/n/versions\"\nreadonly N_CACHE_PREFIX CACHE_DIR"
+      }
+     ]
+    },
+    {
+     "answer": "Installing creates a version folder in the cache and unpacks the archive there.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 857,
+       "end": 864,
+       "text": "  log mkdir \"$dir\"\n  mkdir -p \"$dir\" || abort \"sudo required (or change ownership, or define N_PREFIX)\"\n  touch \"$dir/n.lock\"\n\n  cd \"${dir}\" || abort \"Failed to cd to ${dir}\"\n\n  log fetch \"$(display_masked_url \"${url}\")\"\n  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -"
+      }
+     ]
+    },
+    {
+     "answer": "Activation copies lib, bin, include and share content into the prefix. It deletes the existing node binary first, and deletes the existing npm folder before copying the new one.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 738,
+       "end": 745,
+       "text": "  mkdir -p \"$N_PREFIX/lib\"\n  # Copy everything except node_modules.\n  find \"$dir/lib\" -mindepth 1 -maxdepth 1 \\! -name node_modules -exec cp -fR \"{}\" \"$N_PREFIX/lib\" \\;\n  if [[ -z \"${N_PRESERVE_NPM}\" ]]; then\n    mkdir -p \"$N_PREFIX/lib/node_modules\"\n    # Copy just npm, skipping possible added global modules after download. Clean copy to avoid version change problems.\n    clean_copy_folder \"$dir/lib/node_modules/npm\" \"$N_PREFIX/lib/node_modules/npm\"\n  fi"
+      },
+      {
+       "path": "bin/n",
+       "start": 753,
+       "end": 757,
+       "text": "  mkdir -p \"$N_PREFIX/bin\"\n  # Remove old node to avoid potential problems with firewall getting confused on Darwin by overwrite.\n  rm -f \"$N_PREFIX/bin/node\"\n  # Copy bin items by hand, in case user has installed global npm modules into cache.\n  cp -f \"$dir/bin/node\" \"$N_PREFIX/bin\""
+      },
+      {
+       "path": "bin/n",
+       "start": 768,
+       "end": 776,
+       "text": "  mkdir -p \"$N_PREFIX/include\"\n  find \"$dir/include\" -mindepth 1 -maxdepth 1 -exec cp -fR \"{}\" \"$N_PREFIX/include\" \\;\n\n  # share\n  mkdir -p \"$N_PREFIX/share\"\n  # Copy everything except man, at it is a symlink on some Linux (e.g. archlinux).\n  find \"$dir/share\" -mindepth 1 -maxdepth 1 \\! -name man -exec cp -fR \"{}\" \"$N_PREFIX/share\" \\;\n  mkdir -p \"$N_PREFIX/share/man\"\n  find \"$dir/share/man\" -mindepth 1 -maxdepth 1 -exec cp -fR \"{}\" \"$N_PREFIX/share/man\" \\;"
+      },
+      {
+       "path": "bin/n",
+       "start": 706,
+       "end": 712,
+       "text": "clean_copy_folder() {\n  local source=\"$1\"\n  local target=\"$2\"\n  if [[ -d \"${source}\" ]]; then\n    rm -rf \"${target}\"\n    cp -fR \"${source}\" \"${target}\"\n  fi"
+      }
+     ]
+    },
+    {
+     "answer": "The rm command deletes the cache folder of each named version, and prune deletes every cached version except the active one.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 935,
+       "end": 937,
+       "text": "      local dir=\"${CACHE_DIR}/${g_mirror_folder_name}/${version}\"\n      if [[ -s \"${dir}\" ]]; then\n        rm -rf \"${dir}\""
+      },
+      {
+       "path": "bin/n",
+       "start": 955,
+       "end": 958,
+       "text": "  for folder_and_version in $(display_versions_paths); do\n    if [[ \"${folder_and_version}\" != \"${g_active_node}\" ]]; then\n      echo \"${folder_and_version}\"\n      rm -rf \"${CACHE_DIR:?}/${folder_and_version}\""
+      }
+     ]
+    },
+    {
+     "answer": "The uninstall command asks for confirmation, then deletes node, npm, npx, corepack and related files from the prefix.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1521,
+       "end": 1528,
+       "text": "  while true; do\n      read -r -p \"Do you wish to delete node and npm from ${N_PREFIX}? \" yn\n      case $yn in\n          [Yy]* ) break ;;\n          [Nn]* ) exit ;;\n          * ) echo \"Please answer yes or no.\";;\n      esac\n  done"
+      },
+      {
+       "path": "bin/n",
+       "start": 1532,
+       "end": 1542,
+       "text": "  delete_with_echo \"${N_PREFIX}/bin/node\"\n  delete_with_echo \"${N_PREFIX}/bin/npm\"\n  delete_with_echo \"${N_PREFIX}/bin/npx\"\n  delete_with_echo \"${N_PREFIX}/bin/corepack\"\n  delete_with_echo \"${N_PREFIX}/include/node\"\n  delete_with_echo \"${N_PREFIX}/lib/dtrace/node.d\"\n  delete_with_echo \"${N_PREFIX}/lib/node_modules/npm\"\n  delete_with_echo \"${N_PREFIX}/lib/node_modules/corepack\"\n  delete_with_echo \"${N_PREFIX}/share/doc/node\"\n  delete_with_echo \"${N_PREFIX}/share/man/man1/node.1\"\n  delete_with_echo \"${N_PREFIX}/share/systemtap/tapset/node.stp\""
+      }
+     ]
+    }
+   ],
+   "limits": "Paths depend on N_PREFIX and N_CACHE_PREFIX. Files written by the unpacked Node.js and npm are outside this repository.",
+   "searches": []
+  },
+  {
+   "id": "install",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The npm package installs one command, n, pointing at the script bin/n.",
+     "citations": [
+      {
+       "path": "package.json",
+       "start": 24,
+       "end": 29,
+       "text": "  \"bin\": {\n    \"n\": \"bin/n\"\n  },\n  \"files\": [\n    \"bin/n\"\n  ],"
+      }
+     ]
+    },
+    {
+     "answer": "package.json defines a test script and no install-time scripts.",
+     "citations": [
+      {
+       "path": "package.json",
+       "start": 34,
+       "end": 36,
+       "text": "  \"scripts\": {\n    \"test\": \"test/bin/run-all-tests\"\n  },"
+      }
+     ]
+    },
+    {
+     "answer": "The Makefile install target copies bin/n into PREFIX/bin, /usr/local by default.",
+     "citations": [
+      {
+       "path": "Makefile",
+       "start": 1,
+       "end": 5,
+       "text": "PREFIX ?= /usr/local\n\ninstall: bin/n\n\tmkdir -p \"$(PREFIX)/bin\"\n\tcp bin/n \"$(PREFIX)/bin/n\""
+      }
+     ]
+    }
+   ],
+   "limits": "Package metadata and Makefile only. The README also describes piping the script from the network into bash; that path was not examined.",
+   "searches": []
+  },
+  {
+   "id": "privileges",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "If it cannot create the cache folder it stops with a message that sudo is required.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 857,
+       "end": 858,
+       "text": "  log mkdir \"$dir\"\n  mkdir -p \"$dir\" || abort \"sudo required (or change ownership, or define N_PREFIX)\""
+      }
+     ]
+    },
+    {
+     "answer": "Its permission suggestions tell the user to run n with sudo or to choose a writeable prefix. These lines only print text.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1549,
+       "end": 1556,
+       "text": "function show_permission_suggestions() {\n  echo \"Suggestions:\"\n  echo \"- run n with sudo, or\"\n  if [[ \"${N_CACHE_PREFIX}\" == \"${N_PREFIX}\" ]]; then\n    echo \"- define N_PREFIX to a writeable location, or\"\n  else\n    echo \"- define N_PREFIX and N_CACHE_PREFIX to writeable locations, or\"\n  fi"
+      }
+     ]
+    }
+   ],
+   "limits": "No line that itself runs sudo was seen; that is not proof of absence. Writing to the default prefix /usr/local usually needs elevated rights, which the user must supply.",
+   "searches": []
+  },
+  {
+   "id": "dynamic-code",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "It downloads executable Node.js binaries and can run them directly.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 864,
+       "end": 864,
+       "text": "  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -"
+      },
+      {
+       "path": "bin/n",
+       "start": 999,
+       "end": 1003,
+       "text": "function run_with_version() {\n  find_cached_version \"$1\"\n  shift # remove version from parameters\n  exec \"${g_cached_version}/bin/node\" \"$@\"\n}"
+      }
+     ]
+    },
+    {
+     "answer": "It runs a JavaScript snippet with node -e to read package.json.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1167,
+       "end": 1183,
+       "text": "  elif command -v node &> /dev/null; then\n    # Using javascript syntax that works back to node 0.12.18\n    range=\"$(node -e \"\n      const fs = require('fs');\n      const package = JSON.parse(fs.readFileSync('${filepath}', 'utf8'));\n      const runtime = package.devEngines && package.devEngines.runtime;\n      const runtimes = Array.isArray(runtime) ? runtime : runtime ? [runtime] : [];\n      var found;\n      for (var i = 0; i < runtimes.length; i++) {\n        if (runtimes[i].name === 'node' && runtimes[i].version != null) {\n          found = runtimes[i];\n          break;\n        }\n      }\n      const range = (found && found.version) || (package.engines && package.engines.node);\n      if (range) console.log(range);\n    \")\""
+      }
+     ]
+    },
+    {
+     "answer": "It can run the semver package through npx.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1215,
+       "end": 1215,
+       "text": "    version=$(env -C / npm_config_yes=true npx --quiet semver@7 -r \"${range}\" ${versions_one_line} | tail -n 1)"
+      }
+     ]
+    }
+   ],
+   "limits": "The downloaded Node.js binaries and npm packages are outside this repository and were not examined.",
+   "searches": []
+  },
+  {
+   "id": "dependencies",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "Development dependencies are bats with a caret range, and bats-assert and bats-support taken from GitHub with no fixed commit.",
+     "citations": [
+      {
+       "path": "package.json",
+       "start": 37,
+       "end": 41,
+       "text": "  \"devDependencies\": {\n    \"bats\": \"^1.2.1\",\n    \"bats-assert\": \"github:bats-core/bats-assert\",\n    \"bats-support\": \"github:bats-core/bats-support\"\n  },"
+      }
+     ]
+    },
+    {
+     "answer": "A package-lock.json is present and records resolved versions with integrity hashes.",
+     "citations": [
+      {
+       "path": "package-lock.json",
+       "start": 1,
+       "end": 11,
+       "text": "{\n  \"name\": \"n\",\n  \"version\": \"12.0.0\",\n  \"lockfileVersion\": 1,\n  \"requires\": true,\n  \"dependencies\": {\n    \"bats\": {\n      \"version\": \"1.2.1\",\n      \"resolved\": \"https://registry.npmjs.org/bats/-/bats-1.2.1.tgz\",\n      \"integrity\": \"sha512-2fcPDRQa/Kvh6j1IcCqsHpT5b9ObMzRzw6abC7Bg298PX8Qdh9VRkvO2WJUEhdyfjq2rLBCOAWdcv0tS4+xTUA==\",\n      \"dev\": true"
+      }
+     ]
+    },
+    {
+     "answer": "At run time it stops if neither curl nor wget is installed.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 896,
+       "end": 903,
+       "text": "function do_get() {\n  if command -v curl &> /dev/null; then\n    curl \"${CURL_OPTIONS[@]}\" \"$@\"\n  elif command -v wget &> /dev/null; then\n    wget \"${WGET_OPTIONS[@]}\" \"$@\"\n  else\n    abort \"curl or wget command required\"\n  fi"
+      }
+     ]
+    }
+   ],
+   "limits": "Declared development dependencies only. The script’s real run-time needs are system programs such as bash, curl or wget, and tar.",
+   "searches": []
+  },
+  {
+   "id": "weakened-checks",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "The --insecure option adds --insecure to curl and --no-check-certificate to wget, turning off certificate checking.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 189,
+       "end": 192,
+       "text": "function set_insecure() {\n  CURL_OPTIONS+=( \"--insecure\" )\n  WGET_OPTIONS+=( \"--no-check-certificate\" )\n}"
+      },
+      {
+       "path": "bin/n",
+       "start": 1787,
+       "end": 1787,
+       "text": "    --insecure) set_insecure ;;"
+      }
+     ]
+    },
+    {
+     "answer": "In the install function the download is piped straight into tar and then activated. These cited lines contain no checksum or signature step.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 854,
+       "end": 880,
+       "text": "  local url=\"$(tarball_url \"$version\")\"\n  is_ok \"${url}\" || abort \"download preflight failed for '$version' ($(display_masked_url \"${url}\"))\"\n\n  log mkdir \"$dir\"\n  mkdir -p \"$dir\" || abort \"sudo required (or change ownership, or define N_PREFIX)\"\n  touch \"$dir/n.lock\"\n\n  cd \"${dir}\" || abort \"Failed to cd to ${dir}\"\n\n  log fetch \"$(display_masked_url \"${url}\")\"\n  do_get \"${url}\" | tar \"$tarflag\" --strip-components=1 --no-same-owner -f -\n  pipe_results=( \"${PIPESTATUS[@]}\" )\n  if [[ \"${pipe_results[0]}\" -ne 0 ]]; then\n    abort \"failed to download archive for $version\"\n  fi\n  if [[ \"${pipe_results[1]}\" -ne 0 ]]; then\n    abort \"failed to extract archive for $version\"\n  fi\n  [ \"$GET_SHOWS_PROGRESS\" = \"true\" ] && erase_line\n  rm -f \"$dir/n.lock\"\n\n  disable_pax_mprotect bin/node\n\n  if [[ \"$DOWNLOAD\" == \"false\" ]]; then\n    activate \"${g_mirror_folder_name}/$version\"\n  fi\n}"
+      }
+     ]
+    },
+    {
+     "answer": "When a paxctl tool is present it tries to switch off the MPROTECT memory protection for the node binary.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 681,
+       "end": 699,
+       "text": "disable_pax_mprotect() {\n  test -z \"$1\" && abort \"binary required\"\n  local binary=\"$1\"\n\n  # try to disable mprotect via XATTR_PAX header\n  local PAXCTL=\"$(PATH=\"/sbin:/usr/sbin:$PATH\" command -v paxctl-ng 2>&1)\"\n  local PAXCTL_ERROR=1\n  if [ -x \"$PAXCTL\" ]; then\n    $PAXCTL -l && $PAXCTL -m \"$binary\" >/dev/null 2>&1\n    PAXCTL_ERROR=\"$?\"\n  fi\n\n  # try to disable mprotect via PT_PAX header\n  if [ \"$PAXCTL_ERROR\" != 0 ]; then\n    PAXCTL=\"$(PATH=\"/sbin:/usr/sbin:$PATH\" command -v paxctl 2>&1)\"\n    if [ -x \"$PAXCTL\" ]; then\n      $PAXCTL -Cm \"$binary\" >/dev/null 2>&1\n    fi\n  fi"
+      }
+     ]
+    }
+   ],
+   "limits": "The searches for checksum and signature terms returned nothing in the tree; that is not proof that no integrity check exists.",
+   "searches": [
+    {
+     "pattern": "SHASUMS",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "sha256",
+     "paths": [
+      "."
+     ]
+    },
+    {
+     "pattern": "gpg",
+     "paths": [
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "personal-data",
+   "status": "found",
+   "claims": [
+    {
+     "answer": "For the auto label it looks for .n-node-version, .node-version or .nvmrc in the current folder and then in each parent folder.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1272,
+       "end": 1289,
+       "text": "function get_auto_version() {\n  g_target_node=\n  # Search for a version control file first\n  local parent\n  parent=\"${PWD}\"\n  while [[ -n \"${parent}\" ]]; do\n    if [[ -e \"${parent}/.n-node-version\" ]]; then\n      get_file_node_version \"${parent}/.n-node-version\"\n    elif [[ -e \"${parent}/.node-version\" ]]; then\n      get_file_node_version \"${parent}/.node-version\"\n    elif [[ -e \"${parent}/.nvmrc\" ]]; then\n      get_nvmrc_version \"${parent}/.nvmrc\"\n    else\n      parent=${parent%/*}\n      continue\n    fi\n    break\n  done"
+      }
+     ]
+    },
+    {
+     "answer": "For the engine label it reads package.json from the current folder or the nearest parent that has one.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1249,
+       "end": 1262,
+       "text": "function get_engine_version() {\n  g_target_node=\n  local error_message=\"${1-package.json not found}\"\n  local parent\n  parent=\"${PWD}\"\n  while [[ -n \"${parent}\" ]]; do\n    if [[ -e \"${parent}/package.json\" ]]; then\n      get_package_engine_version \"${parent}/package.json\"\n    else\n      parent=${parent%/*}\n      continue\n    fi\n    break\n  done"
+      }
+     ]
+    },
+    {
+     "answer": "The doctor command prints the PATH variable and proxy settings.",
+     "citations": [
+      {
+       "path": "bin/n",
+       "start": 1613,
+       "end": 1613,
+       "text": "  [[ -n \"${N_PREFIX}\" ]] && echo \"PATH: ${PATH}\""
+      },
+      {
+       "path": "bin/n",
+       "start": 1622,
+       "end": 1624,
+       "text": "  [[ -n \"${http_proxy}\" ]] && echo \"http_proxy: ${http_proxy}\"\n  # shellcheck disable=SC2154\n  [[ -n \"${https_proxy}\" ]] && echo \"https_proxy: ${https_proxy}\""
+      }
+     ]
+    }
+   ],
+   "limits": "Only what the script reads or prints. What curl, wget, npm or Node.js read is outside this repository.",
+   "searches": []
+  }
+ ]
+}

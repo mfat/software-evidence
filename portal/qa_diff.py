@@ -3,7 +3,10 @@
 A reader cites different lines on different days. So every difference is first tested
 against the source itself: was the quoted text present at the other commit or not?
 """
+from collections import Counter
+
 from . import core
+from .qa_check import _own
 from .render import e
 from .qa_page import STYLE, REVIEW_STYLE, _source, _count
 
@@ -45,7 +48,33 @@ def _claims(answer, cited_other, tree_other, side):
     return rows
 
 
-def compare(old, new, old_files, new_files):
+def _calls(sites, files):
+    """Each static call as its file, rule and the words on its line. Line numbers move."""
+    rows = Counter()
+    where = {}
+    for s in sites:
+        text = files[s['path']][1].split('\n')[s['line']-1].strip()
+        key = (s['path'], s['rule'], text)
+        rows[key] += 1
+        where.setdefault(key, s['line'])
+    return rows, where
+
+
+def _added(question, old_sites, new_sites, old_files, new_files, answer):
+    before, _ = _calls(old_sites.get(question, ()), old_files)
+    after, where = _calls(new_sites.get(question, ()), new_files)
+    cited = {(r['path'], n) for c in answer['claims'] for r in c['citations']
+             for n in range(r['start'], r['end']+1)}
+    added = [dict(path=path, line=where[path, rule, text], rule=rule, text=text[:200],
+                  cited=(path, where[path, rule, text]) in cited)
+             for (path, rule, text), n in (after - before).items()]
+    # Uncited calls in the project's own code first.
+    added.sort(key=lambda r: (r['cited'], not _own(r['path']), r['path'], r['line']))
+    return dict(added=len(added), removed=sum((before - after).values()),
+                uncited=sum(not r['cited'] for r in added), examples=added[:LINES])
+
+
+def compare(old, new, old_files, new_files, old_sites=None, new_sites=None):
     a, b = old['request'], new['request']
     core.require(a['repo'] == b['repo'], 'Different repositories')
     core.require(a['commit'] != b['commit'], 'Same commit twice')
@@ -67,9 +96,14 @@ def compare(old, new, old_files, new_files):
             change = 'calls_differ'
         else:
             change = 'unchanged'
-        rows.append(dict(id=q['id'], question=q['question'], change=change,
-                         status=[x['status'], y['status']], result=[x['result'], y['result']],
-                         static_sites=[x['static_sites'], y['static_sites']], before=before, after=after))
+        row = dict(id=q['id'], question=q['question'], change=change,
+                   status=[x['status'], y['status']], result=[x['result'], y['result']],
+                   static_sites=[x['static_sites'], y['static_sites']], before=before, after=after)
+        if old_sites is not None and new_sites is not None and q['group'] == 'trust':
+            row['calls'] = _added(q['id'], old_sites, new_sites, old_files, new_files, y)
+            if change in ('unchanged', 'calls_differ'):
+                row['change'] = 'calls_differ' if row['calls']['added'] or row['calls']['removed'] else 'unchanged'
+        rows.append(row)
     changed = sorted(p for p in set(old_files) | set(new_files)
                      if old_files.get(p, (None,))[0] != new_files.get(p, (None,))[0])
     counts = {key: sum(r['change'] == key for r in rows)
@@ -82,8 +116,8 @@ def compare(old, new, old_files, new_files):
                 counts=counts, files_changed=len(changed), changed_examples=changed[:20], questions=rows)
 
 
-TITLE = {'source_changed': 'Source changed', 'reading_differs': 'Same source, reading differs',
-         'calls_differ': 'Call count differs', 'unchanged': 'Unchanged'}
+TITLE = {'source_changed': 'Quoted source changed', 'reading_differs': 'Same source, reading differs',
+         'calls_differ': 'New or removed calls', 'unchanged': 'Unchanged'}
 WORDS = {'source_added': 'Cites lines that are new', 'newly_cited': 'Lines existed before, newly cited',
          'source_removed': 'Cites lines that are gone', 'no_longer_cited': 'Lines still exist, no longer cited',
          'kept': 'Same evidence'}
@@ -112,19 +146,58 @@ def render(diff):
                 'lines exist in only one of the two commits. Those lines are shown with + or -. '
                 '<strong>Reading differs</strong> means every quoted line exists in both and only one '
                 'reader run cited it. Neither proves a change in behavior. Lines are compared by their '
-                'words, ignoring indentation and order. A renamed file reads as entirely new.</p>'
+                'words, ignoring indentation and order. A renamed file reads as entirely new. '
+                '<strong>New or removed calls</strong> comes from the tool’s own scan, independent of either '
+                'reader. It exists only for languages the scanner parses.</p>'
                 '<small><a href="diff.json">JSON</a></small></nav>')
-    order = ('source_changed', 'reading_differs', 'calls_differ', 'unchanged')
-    for i, row in sorted(enumerate(diff['questions'], 1), key=lambda x: order.index(x[1]['change'])):
+    def weight(row):
+        # Most change first: lines that differ in quoted passages plus new calls nobody quoted.
+        lines = sum(r.get('changed', 0) for side in ('before', 'after') for c in row[side] for r in c['citations'])
+        return row['change'] == 'unchanged', -(lines + row.get('calls', {}).get('uncited', 0))
+    ranked = sorted(enumerate(diff['questions'], 1), key=lambda x: weight(x[1]))
+    changed = [(i, row) for i, row in ranked if row['change'] != 'unchanged']
+    if changed:
+        html.append('<div class="glance" id="glance"><h2>What changed</h2><ul>')
+        for i, row in changed:
+            parts = []
+            lines = sum(r.get('changed', 0) for c in row['after'] for r in c['citations'])
+            gone = sum(r.get('changed', 0) for c in row['before'] for r in c['citations'])
+            if lines or gone:
+                parts.append(f'{_count(lines, "quoted line")} new, {gone} gone')
+            calls = row.get('calls')
+            if calls and (calls['added'] or calls['removed']):
+                parts.append(f'{_count(calls["added"], "new call")}, {calls["uncited"]} not quoted, '
+                             f'{calls["removed"]} removed')
+            if row['status'][0] != row['status'][1]:
+                parts.append(f'reader status {row["status"][0]} → {row["status"][1]}')
+            if row['change'] == 'reading_differs':
+                parts.append('same source, cited differently')
+            label = e(row['id'].replace('-', ' ').capitalize())
+            html.append(f'<li><a href="#q-{i}">{label}</a> · {e(" · ".join(parts))}</li>')
+        html.append('</ul></div>')
+    for i, row in ranked:
         quiet = row['change'] == 'unchanged'
         html.append(f'<article id="q-{i}"><div class="status"><small>QUESTION {i:02}</small>'
                     f'<span class="badge{"" if quiet else " warn"}">{TITLE[row["change"]]}</span></div>'
                     f'<h3>{e(row["question"])}</h3>')
         if row['status'][0] != row['status'][1]:
             html.append(f'<p><b>Reader status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
-        if row['static_sites'][0] != row['static_sites'][1]:
-            html.append(f'<p class="note">Static calls found by the tool · {row["static_sites"][0]} → '
+        if row['static_sites'][0] != row['static_sites'][1] or row.get('calls', {}).get('added'):
+            html.append(f'<p class="note">Calls of this kind found by the tool · {row["static_sites"][0]} → '
                         f'{row["static_sites"][1]}</p>')
+        calls = row.get('calls')
+        if calls and calls['added']:
+            html.append(f'<section><small>New calls · {name(new)}</small><p><b>{_count(calls["added"], "new call")}'
+                        f', {calls["uncited"]} not quoted by the reader</b> · {calls["removed"]} removed</p><ul>')
+            for r in calls['examples']:
+                mark = '' if not r['cited'] else ' · quoted'
+                html.append(f'<li>{_source(base + "/blob/" + new["commit"] + "/", r["path"], r["line"])} · '
+                            f'{e(r["rule"])}{mark}<br><code>{e(r["text"])}</code></li>')
+            html.append('</ul>')
+            if calls['added'] > len(calls['examples']):
+                html.append(f'<p class="note">{calls["added"] - len(calls["examples"])} more in diff.json counts. '
+                            'Uncited calls in the project’s own code are listed first.</p>')
+            html.append('</section>')
         for title, side, claims in (('After', new, row['after']), ('Before', old, row['before'])):
             shown = [c for c in claims if c['kind'] != 'kept']
             if not shown:

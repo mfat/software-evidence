@@ -4,6 +4,18 @@
 
 **Public preview.** See the [v1 roadmap and release criteria](ROADMAP.md) for the supported scope, verified baseline and remaining work.
 
+## What it does
+
+Software Evidence helps you decide whether to trust a project. It pins one release, asks a reader of your choice 15 fixed questions about it (network, secrets, programs launched, files, install steps and more), and checks every line the reader quotes against the source. You get one offline page to read and a JSON file for other programs.
+
+```sh
+python3 -m portal qa export OWNER/REPO --git target --tag TAG
+# give request.json to your reader, save its reply as response.json
+python3 -m portal qa build response.json --git target --out review
+```
+
+It shows where the quoted words are. It never proves absence, runtime behavior or safety. [Follow the short path](QA.md#the-short-path) · [Four worked repositories and what the trial found](QA-PRODUCT-TRIAL.md)
+
 New here? [Read a real report](https://mfat.github.io/software-evidence/guide/reports/) in the browser or [build your first report](https://mfat.github.io/software-evidence/guide/start/) with Python and Git. The [CLI reference](https://mfat.github.io/software-evidence/guide/cli/) and [troubleshooting guide](https://mfat.github.io/software-evidence/guide/troubleshooting/) cover the next steps.
 
 ## Start a code review
