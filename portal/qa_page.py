@@ -2,6 +2,7 @@
 from collections import defaultdict
 from urllib.parse import quote
 
+from . import shell
 from .render import e
 
 # Page wording is for a person deciding whether to trust a project, not for its developers.
@@ -31,51 +32,84 @@ def _source(base, path, line, end=None):
         f'–{end}' if end is not None else '') + '</a>'
 
 
+# Shared by the review page, the comparison page and the list of reviews. Colours come from portal.shell.
 REVIEW_STYLE = """
-body{background:#f3f6f8;color:#172d3d}
-main{max-width:1030px;padding-top:1.4rem}
-header{background:#102e40;color:white;border:none;padding:1.6rem 1.8rem}
-header a,header small{color:#afe7df}header aside{color:#c7d8e0}
-header h1{font-size:clamp(1.55rem,4vw,2.35rem);margin:.3em 0}
-header em{font-style:normal;color:#ffcf8d;font-weight:650}
-header pre{background:#0a212f;color:#e8f3f7;border:1px solid #416071}
-a{text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
-.eyebrow{font-size:.75rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;border-block:1px solid #416071;
-padding:.8rem 0;margin:1.2rem 0 .8rem;font-size:.9rem;color:#dbeaf2}
-.metrics strong{display:block;color:white;font-size:1.8rem;line-height:1.15}
-nav{padding:1.1rem 1.4rem;border:1px solid #dbe0e8;border-radius:12px;background:#fff}
-nav h2{margin:0;font-size:1.18rem}.jump+h2{margin-top:1.2rem}
-.jump{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.65rem}
-.jump a,.badge{font-size:.87rem;border-radius:5px;background:#e8f2f4;color:#155368;
-padding:.2rem .5rem;font-weight:650}
-.jump a{text-decoration:none}.jump a:hover{text-decoration:underline}
-.warn,.jump a.warn{color:#814212;background:#fff1db}
-.status{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
-h3{font-size:1.23rem;line-height:1.35}
-article{padding:1.4rem}article:target,section:target,.source:target,.check p:target{
-outline:3px solid #16847e;outline-offset:3px}
-[id]{scroll-margin-top:1.25rem}
-section{padding:.95rem 0;border-top:1px solid #dde6ec}
-section p{margin:.2em 0 .5em}section details{margin-bottom:0}
-section summary{color:#145aba;font-size:.93rem}
-.branch{padding:.45rem .75rem;margin:.55rem 0;background:#eff7f6;border-left:3px solid #23837d;
-color:#214844;font-size:.9rem}
-.branch code{font-weight:600}.branch a{color:#0e5a69}
-.note{font-size:.91rem;color:#41596a}
-.glance{padding:1.1rem 1.4rem;border:1px solid #dbe0e8;border-radius:12px;background:#fff;margin:.8rem 0}
-.glance h2{margin:0;font-size:1.18rem}.glance h3{font-size:1rem;margin:1rem 0 .2rem}
-.glance ul{margin:.2rem 0;padding-left:1.2rem}.glance li{margin:.3rem 0}
-.ok,.solo{font-size:.78rem;border-radius:4px;padding:.05rem .35rem;background:#e4f3ea;color:#1c5a33}
-.solo{background:#eef0f6;color:#44506b}
-.second{margin:.5rem 0;padding:.45rem .75rem;border-left:3px solid #6b6fb3;background:#f3f3fb;font-size:.93rem}
-.source{margin:.75em 0;padding:.3em}.source pre{margin:.3em 0}
-.check{border-top:1px solid #dde6ec;padding-top:.9rem}
-.check li{margin:.4rem 0}.check ul{padding-left:1.2rem}
-:focus-visible{outline:3px solid #c96b13;outline-offset:2px}
-@media(max-width:650px){main{padding:.5rem .7rem 3rem}header,nav,article{padding:1rem}
-.metrics{grid-template-columns:repeat(2,1fr)}.metrics strong{font-size:1.5rem}h3{font-size:1.08rem}}
+.head{padding:22px 24px}.head h1{font-size:clamp(1.45rem,3.6vw,2.1rem);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.head h1 .chip{font-size:.8125rem;letter-spacing:0}.head .acts{margin-top:16px}.head .alert{margin-top:14px;display:block}
+.head em{display:block;font-style:normal;font-weight:600;color:var(--se-amber);margin-top:10px}
+.head aside,.people aside{color:var(--se-muted);font-size:.875rem;margin-top:6px}
+.cols{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:36px}
+.cols>div>.sec:first-child{margin-top:0}
+.toc{position:sticky;top:16px;padding:12px;font-size:.875rem;max-height:calc(100vh - 32px);overflow:auto}
+.toc h2{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--se-muted);margin:10px 8px 6px}
+.toc a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--se-ink)}
+.toc a:hover{background:var(--se-soft);text-decoration:none}.toc a svg{color:var(--se-muted)}
+.toc a .n{margin-left:auto;color:var(--se-muted)}
+.rely b{display:block;font-size:1.7rem;line-height:1.1}.rely .stat{align-items:flex-start}
+.rely strong{display:block;margin-top:2px}.rely p{font-size:.8125rem;color:var(--se-muted)}
+.cover{padding:16px 20px;margin-top:16px}.cover .row{justify-content:space-between;margin-bottom:10px}
+.bars{padding:14px 20px}.bars .r{display:grid;grid-template-columns:minmax(130px,200px) minmax(0,1fr) 92px;gap:14px;
+align-items:center;padding:7px 0;color:var(--se-ink)}.bars .r:hover{text-decoration:none}
+.bars .r span{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem}
+.bars .r small{color:var(--se-muted);text-align:right}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.jump a,.badge{display:inline-flex;align-items:center;font-size:.8125rem;font-weight:600;border-radius:999px;
+padding:3px 10px;background:var(--se-greensoft);color:var(--se-green)}
+.warn,.jump a.warn,.badge.warn{background:var(--se-ambersoft);color:var(--se-amber)}
+.badge.quiet{background:var(--se-fill);color:var(--se-muted)}
+article{background:var(--se-surface);border:1px solid var(--se-line);border-radius:12px;padding:20px 22px;margin:14px 0}
+article h3{font-size:1.15rem;line-height:1.35;margin:10px 0 6px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status small{color:var(--se-muted);font-weight:600;letter-spacing:.04em;font-size:.78rem}
+article section{padding:14px 0 12px;border-top:1px solid var(--se-line);margin-top:10px}
+article section>small:first-child{color:var(--se-muted);font-weight:600}
+article section p{margin:.25em 0 .5em}
+article>small,nav.lead small{color:var(--se-muted)}
+article:target,article section:target,.source:target,.check p:target{outline:2px solid var(--se-accent);outline-offset:3px}
+b{color:var(--se-amber)}th b,a b,.stat b,.rely b{color:inherit}
+summary{cursor:pointer;font-weight:600;color:var(--se-accent);font-size:.9rem}
+details{margin:.6rem 0}
+main pre{margin:.5em 0;padding:12px 14px;border-radius:8px;background:var(--se-code);color:var(--se-codeink);
+white-space:pre-wrap;tab-size:4;font-size:.8125rem;line-height:1.55}
+.branch{padding:8px 12px;margin:8px 0;background:var(--se-tealsoft);border-left:3px solid var(--se-teal);
+border-radius:0 6px 6px 0;font-size:.875rem}.branch code{font-weight:600}
+.note{font-size:.9rem;color:var(--se-muted)}
+.glance{padding:6px 20px}.glance>summary{padding:10px 0;font-size:1rem}
+.glance h3{font-size:1rem;margin:1rem 0 .2rem}.glance ul{margin:.2rem 0;padding-left:1.2rem}.glance li{margin:.35rem 0}
+.ok,.solo{font-size:.75rem;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--se-greensoft);color:var(--se-green)}
+.solo{background:var(--se-fill);color:var(--se-muted)}
+.second{margin:.5rem 0;padding:8px 12px;border-left:3px solid var(--se-vio);background:var(--se-viosoft);
+border-radius:0 6px 6px 0;font-size:.93rem}.second small{color:var(--se-vio);font-weight:600}
+.source{margin:.75em 0;padding:.3em}.source small{color:var(--se-muted)}
+.check{border-top:1px solid var(--se-line);padding-top:.8rem}.check li{margin:.4rem 0}.check ul{padding-left:1.2rem}
+.check small{color:var(--se-muted)}
+nav.lead{padding:18px 20px;margin-top:16px}nav.lead h2{font-size:1.1rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.metrics div{padding:14px 16px;border:1px solid var(--se-line);border-radius:10px;background:var(--se-surface);
+font-size:.875rem;color:var(--se-muted)}.metrics strong{display:block;font-size:1.6rem;line-height:1.15;color:var(--se-ink)}
+.method p{margin:.5em 0;max-width:820px}.method ul{padding-left:1.2rem}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media(max-width:650px){.head,article{padding:16px}.bars .r{grid-template-columns:minmax(0,1fr) 84px}
+.bars .r span{grid-column:1/-1}}
+@media print{details>*{display:block}article{break-inside:avoid}.toc{display:none}}
 """
+
+# icon and colour per standard question
+TOPIC = {'network': ('globe', ''), 'listening': ('plug', ''), 'telemetry': ('activity', 'vio'),
+         'updates': ('refresh-cw', 'teal'), 'secrets-store': ('key-round', 'vio'),
+         'secrets-flow': ('key-round', 'vio'), 'processes': ('terminal', 'rose'), 'shell': ('terminal', 'rose'),
+         'files': ('folder-open', 'rose'), 'install': ('hard-drive-download', 'teal'),
+         'privileges': ('shield-alert', 'warn'), 'dynamic-code': ('code', 'warn'),
+         'dependencies': ('boxes', 'teal'), 'weakened-checks': ('unplug', 'warn'),
+         'personal-data': ('eye', 'vio')}
+
+
+def _topic(q):
+    return TOPIC.get(q['id'], ('circle-help', ''))
+
+
+def _name(q):
+    return q['id'].replace('-', ' ').capitalize()
 
 
 def _key(ref):
@@ -83,7 +117,7 @@ def _key(ref):
 
 
 def _count(n, noun):
-    return f'{n} {noun}' + ('' if n == 1 else 's')
+    return f'{n:,} {noun}' + ('' if n == 1 else 'es' if noun.endswith('ch') else 's')
 
 
 class Evidence:
@@ -227,7 +261,8 @@ def _meaning(claim):
 
 def _card(i, q, a, evidence, second=None):
     anchor = f' id="{q["id"]}"' if q['group'] != 'custom' else ''
-    html = [f'<article id="q-{i}"><div class="status"{anchor}><small>QUESTION {i:02}</small>'
+    html = [f'<article id="q-{i}"><div class="status"{anchor}><span class="c-{_topic(q)[1] or "accent"}">'
+            f'{shell.icon(_topic(q)[0])}</span><small>QUESTION {i:02}</small>'
             f'<span class="badge">{LABEL[a["result"]]}</span>']
     if any(_outside(a)):
         where = 'More to check' if _own(a) else 'More to check, in docs or tests only'
@@ -268,14 +303,86 @@ def _card(i, q, a, evidence, second=None):
                     'whose quotes were not found in the code.</p>')
     html.append(f'<p class="note"><strong>What the reader did not check</strong> · {e(a["limits"])}</p>')
     html.append(_searches(i, q, a, evidence.base))
-    html.append('<small><a href="#overview">Back to top</a> · '
+    html.append('<small><a href="#summary">Back to the summary</a> · '
                 '<a href="#method">How to repeat this check</a></small></article>')
     return ''.join(html)
 
 
-def _overview(report, evidence):
-    answers = report['answers']
+def _rely(report, evidence):
+    """Three checks, weakest first, then how much of the code the statements draw on."""
     counts = report['counts']
+    claims = [c for a in report['answers'] for c in a['claims']]
+    total = counts['claims'] + counts['rejected_claims']
+    checked = sum(c['meaning'] != 'unreviewed' for c in claims)
+    quoted = 100 * counts['claims'] / total if total else 0
+    seen = 100 * checked / len(claims) if claims else 0
+    left = (f' {_count(counts["rejected_claims"], "statement")} left out because a quote was not found.'
+            if counts['rejected_claims'] else '')
+    if 'judgments' in report:
+        verdicts = 'Reviewer verdicts · ' + ' · '.join(f'{n} {e(k)}' for k, n in sorted(report['judgments'].items()))
+    else:
+        verdicts = 'No reviewer has confirmed the statements yet.'
+    cited = len({r['path'] for c in claims for r in c['citations']})
+    share = 100 * cited / report['files'] if report['files'] else 0
+    reading = 'a partial reading' if share < 50 else 'most files quoted'
+    rows = [f'<aside>{_count(report["files"], "file")} searched · {len(report["skipped"])} could not be read</aside>',
+            _people(report)]
+    if report['analyzer'].get('parse_failures'):
+        rows.append(f'<aside>{_count(report["analyzer"]["parse_failures"], "file")} the tool could not analyse</aside>')
+    if counts['no_search_hits']:
+        rows.append(f'<aside>{_count(counts["no_search_hits"], "question")} where searches found nothing. '
+                    'That does not prove nothing is there.</aside>')
+    if not report.get('comparison'):
+        rows.append('<aside>Newer versions were not checked.</aside>')
+    return ('<section class="sec rely" id="rely"><h2>How much to rely on this review</h2>'
+            '<p class="help">Three checks, from weakest to strongest. Only the last one means someone confirmed '
+            'the answers are right.</p><div class="grid g3">'
+            f'<div class="card stat">{shell.tile("message-square-text", "vio")}<div><b>{counts["claims"]}</b>'
+            '<strong>Statements written</strong><p>Short facts the AI reader wrote about this version.</p></div></div>'
+            f'<div class="card stat">{shell.ring(quoted, "green", "Share of quotes confirmed")}<div>'
+            f'<b class="c-ok">{counts["claims"]} of {total}</b><strong>Quotes confirmed</strong>'
+            f'<p>Every quoted line of code exists in this exact version.{left}</p></div></div>'
+            f'<div class="card stat">{shell.ring(seen, "ambermid", "Share checked by a reviewer")}<div>'
+            f'<b class="c-{"ok" if checked else "warn"}">{checked} of {len(claims)}</b>'
+            f'<strong>Checked by a reviewer</strong><p>{verdicts}</p></div></div></div>'
+            '<div class="card cover"><div class="row"><strong>How much of the code was read</strong>'
+            f'<span class="small mute">{cited:,} of {_count(report["files"], "file")} quoted · {reading}</span></div>'
+            f'{shell.meter(share)}<div class="people">{"".join(rows)}</div></div></section>')
+
+
+def _table(report):
+    """One row per question: the first statement and what is left to check."""
+    rows = []
+    for i, (q, a) in enumerate(zip(report['request']['questions'], report['answers'], strict=True), 1):
+        mark, tone = _topic(q)
+        if a['claims']:
+            more = len(a['claims']) - 1
+            short = e(a['claims'][0]['answer']) + (
+                f' <a class="small" href="#q-{i}">+{more} more</a>' if more else '')
+        elif a['status'] == 'not_found':
+            short = '<span class="mute">The reader found nothing. That does not prove it is absent.</span>'
+        else:
+            short = '<span class="mute">' + e(LABEL[a['result']]) + '</span>'
+        if a.get('outside_own_sites'):
+            left = shell.chip(_count(a['outside_own_sites'], 'more place'), 'warn', href=f'#checks-{i}')
+        elif _own(a):
+            left = shell.chip('Related text not quoted', 'warn', href=f'#checks-{i}')
+        elif any(_outside(a)):
+            left = shell.chip('In docs or tests only', '', 'info', href=f'#checks-{i}')
+        else:
+            left = shell.chip('Nothing further found', '', 'circle-check')
+        rows.append(f'<tr><th scope="row"><a class="row nw" href="#q-{i}">'
+                    f'<span class="c-{tone or "accent"}">{shell.icon(mark)}</span>{e(_name(q))}</a></th>'
+                    f'<td>{short}</td><td data-l="Still to check">{left}</td></tr>')
+    return ('<section class="sec" id="summary"><h2>Summary by question</h2>'
+            '<p class="help">The short answer to each question. Open a question to read every statement and '
+            'the code behind it.</p><div class="card"><table class="tbl stack"><thead><tr><th scope="col">Question</th>'
+            '<th scope="col">Short answer</th><th scope="col">Still to check</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table></div></section>')
+
+
+def _more(report):
+    answers, questions = report['answers'], report['request']['questions']
     extra = [i for i, a in enumerate(answers, 1) if any(_outside(a))]
     sites = sum(a['outside_sites'] for a in answers)
     patterns = sum(_outside(a)[0] for a in answers)
@@ -283,58 +390,84 @@ def _overview(report, evidence):
                if a['result'] in ('rejected', 'coverage_gap')
                or any(flag != 'Additional candidates outside cited lines' for flag in a['flags'])
                or any(c['meaning'] in ('incorrect', 'inconclusive') for c in a['claims'])]
-    metrics = [(counts['claims'], 'Statements with confirmed quotes'), (len(evidence.refs), 'Code passages quoted'),
-               (len(extra), 'Questions with more to check'), (counts['coverage_gap'], 'Questions left unsure')]
-    html = ['<div class="metrics">']
-    for n, title in metrics:
-        html.append(f'<div><strong>{n}</strong>{title}</div>')
-    html.append('</div>')
-    if counts['rejected']:
-        html.append(f'<em>{_count(counts["rejected"], "answer")} with a quote that was not found in the code</em>')
-    if counts['no_search_hits']:
-        html.append(f'<aside>{_count(counts["no_search_hits"], "question")} where searches found nothing. '
-                    'That does not prove nothing is there.</aside>')
-    if 'judgments' in report:
-        html.append('<p>Reviewer verdicts · ' + ' · '.join(
-            f'{n} {e(key)}' for key, n in sorted(report['judgments'].items())) + '</p>')
-    html.append(f'<aside>{_count(report["files"], "file")} searched · {len(report["skipped"])} could not be read</aside>')
-    html.append(_people(report))
-    if report['analyzer'].get('parse_failures'):
-        html.append(f'<aside>{_count(report["analyzer"]["parse_failures"], "file")} the tool could not analyse</aside>')
-    comparison = report.get('comparison')
-    if comparison and comparison['commit'] != report['request']['commit']:
-        html.append(f'<em>A newer version exists: {e(comparison["tag"])}. This page describes '
-                    f'{e(report["request"]["tag"] or "an older commit")}.</em>'
-                    '<details><summary>For maintainers · review the newer version</summary>'
-                    '<pre>python3 -m portal qa export ' + e(report['request']['repo']) + ' --git CLONE --tag '
-                    + e(comparison['tag']) + ' --out next-request.json</pre></details>')
-    elif not comparison:
-        html.append('<aside>Newer versions were not checked.</aside>')
-    html.append('</header>' + _glance(report) + '<nav aria-label="Review priorities">')
 
     def links(numbers):
         return '<div class="jump">' + ''.join(
-            f'<a class="warn" href="#q-{i}">{i:02} · {e(answers[i-1]["id"].replace("-", " ").capitalize())}</a>'
-            for i in numbers) + '</div>'
-    if pending:
-        html.append('<h2>Answers that need attention</h2>' + links(pending))
+            f'<a class="warn" href="#q-{i}">{i:02} · {e(_name(questions[i-1]))}</a>' for i in numbers) + '</div>'
+    html = ['<section class="sec" id="more"><h2>Where there is more to check</h2>']
     if extra:
         own = [i for i in extra if _own(answers[i-1])]
         rest = [i for i in extra if i not in own]
-        html.append('<h2>More to check</h2>'
-                    '<p>The tool’s own searches found related code that the reader did not quote: '
-                    f'{_count(patterns, "search")} and {_count(sites, "place")} in the code.</p>' + links(own))
+        html.append('<p class="help">The tool’s own searches found related code that the reader did not quote: '
+                    f'{_count(patterns, "search")} and {_count(sites, "place")} in the code. '
+                    f'That covers {_count(len(extra), "question")} with more to check. A longer bar means more '
+                    'unread code. It is not a risk score.</p>')
+        ranked = sorted((i for i in own if answers[i-1].get('outside_own_sites')),
+                        key=lambda i: -answers[i-1]['outside_own_sites'])
+        if ranked:
+            top = answers[ranked[0]-1]['outside_own_sites']
+            html.append('<div class="card bars">')
+            for i in ranked:
+                mark, tone = _topic(questions[i-1])
+                n = answers[i-1]['outside_own_sites']
+                html.append(f'<a class="r" href="#checks-{i}"><span><i class="c-{tone or "accent"}">{shell.icon(mark)}</i>'
+                            f'{e(_name(questions[i-1]))}</span>{shell.meter(100 * n / top, tone)}'
+                            f'<small>{_count(n, "place")}</small></a>')
+            html.append('</div>')
+        words = [i for i in own if i not in ranked]
+        if words:
+            html.append('<p class="note">Related words found in the project’s own files, not quoted</p>' + links(words))
         if rest:
             html.append('<p class="note">Only in documentation, tests or bundled files</p>' + links(rest))
     else:
-        html.append('<h2>Nothing more to check</h2><p class="note">The tool’s own searches found no related '
-                    'code beyond the quotes.</p>')
+        html.append('<p class="help">Nothing more to check. The tool’s own searches found no related code '
+                    'beyond the quotes.</p>')
+    if pending:
+        html.append('<h3 style="margin-top:18px">Answers that need attention</h3>' + links(pending))
     html.append('<p class="note">A confirmed quote shows that the code exists. It does not show when that code '
-                'runs, or that nothing else does the same job.</p>'
-                '<small><a href="#glance">Summary</a> · <a href="#questions">All questions</a> · '
-                '<a href="#method">How this was checked</a> · <a href="report.json">Full data</a> · '
-                '<a href="brief.json">Short data for AI agents</a></small></nav>')
+                'runs, or that nothing else does the same job.</p></section>')
     return ''.join(html)
+
+
+def _head(report, base, home):
+    req, counts = report['request'], report['counts']
+    commit, agent = req['commit'], report['agent']
+    tag = req['tag'] or 'Commit only'
+    root = home[:-len('index.html')] + '../' if home else None
+    acts = [f'<a class="btn" rel="noreferrer" href="{base}/tree/{commit}">{shell.icon("code")}Source code</a>']
+    if root:
+        acts.append(f'<a class="btn ai" href="{e(root)}{shell.AGENTS_PAGE}">{shell.icon("bot")}Ask your AI agent</a>')
+    acts += [f'<a class="btn" href="brief.json">{shell.icon("file-text")}Short data for AI agents</a>',
+             f'<a class="btn primary" href="report.json">{shell.icon("download")}Full data</a>']
+    html = []
+    if home:
+        html.append(f'<p class="crumb"><a href="{e(home)}">All source reviews</a> / {e(req["repo"])} / {e(tag)}</p>')
+    html.append(f'<header class="card head" id="overview"><div class="row nw">{shell.tile("package")}<div>'
+                f'<h1>{e(req["repo"])} <span class="chip">{e(tag)}</span></h1>'
+                f'<p class="small mute">Code review of one version · read by {e(agent["name"])} {e(agent["version"])} · '
+                f'<a rel="noreferrer" href="{base}/tree/{commit}">{e(tag)} · {commit}</a></p></div></div>'
+                f'<div class="row acts">{"".join(acts)}</div>')
+    comparison = report.get('comparison')
+    if comparison and comparison['commit'] != commit:
+        html.append(f'<div class="alert"><strong>A newer version exists: {e(comparison["tag"])}. This page describes '
+                    f'{e(req["tag"] or "an older commit")}.</strong>'
+                    '<details><summary>For maintainers · review the newer version</summary>'
+                    '<pre>python3 -m portal qa export ' + e(req['repo']) + ' --git CLONE --tag '
+                    + e(comparison['tag']) + ' --out next-request.json</pre></details></div>')
+    if counts['rejected']:
+        html.append(f'<em>{_count(counts["rejected"], "answer")} with a quote that was not found in the code</em>')
+    html.append('</header>')
+    return ''.join(html), root
+
+
+def _toc(report):
+    rows = ['<nav class="card toc" aria-label="On this page"><h2>On this page</h2>'
+            '<a href="#rely">How much to rely on it</a><a href="#summary">Summary by question</a>'
+            '<a href="#more">Where there is more to check</a><a href="#questions">Answers in detail</a>'
+            '<a href="#method">How this was checked</a><h2>Questions</h2>']
+    for i, (q, a) in enumerate(zip(report['request']['questions'], report['answers'], strict=True), 1):
+        rows.append(f'<a href="#q-{i}">{shell.icon(_topic(q)[0], 16)}{e(_name(q))}<span class="n">{len(a["claims"])}</span></a>')
+    return ''.join(rows) + '</nav>'
 
 
 def _glance(report):
@@ -378,7 +511,7 @@ def _glance(report):
              if reviewed else 'No reviewer has checked yet whether the statements are right.')
     cited = len({r['path'] for a in report['answers'] for c in a['claims'] for r in c['citations']})
     who = e(' '.join(report['agent'].values()))
-    html = ['<div class="glance" id="glance"><h2>Summary</h2>',
+    html = ['<details class="card glance" id="glance"><summary>Every statement in one list</summary>',
             f'<p class="note">{who} read this version of the code and wrote the statements below. A tool then '
             f'confirmed that every line of code it quotes really exists in this version. {state} '
             f'The statements draw on {cited} of {_count(report["files"], "file")}.</p>']
@@ -388,7 +521,7 @@ def _glance(report):
                     '</p><p class="note">This does not prove it is absent.</p>')
     if open_:
         html.append('<h3>Not determined</h3><p>' + ' · '.join(open_) + '</p>')
-    html.append('</div>')
+    html.append('</details>')
     return ''.join(html)
 
 
@@ -407,29 +540,27 @@ def _people(report):
 
 
 def render(report, context=None, home=None):
+    """``home`` is the address of the list of reviews when the page is part of the published site."""
     req = report['request']
     base = 'https://github.com/' + req['repo']
     commit = req['commit']
     agent = report['agent']
-    tag = req['tag'] or 'Commit only'
     evidence = Evidence(report['answers'], base + '/blob/' + commit + '/', context or {})
-    html = ['<!doctype html><html lang="en"><meta charset="utf-8">',
-            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-            """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">""",
-            f'<title>Source review · {e(req["repo"])}</title><style>{STYLE}{REVIEW_STYLE}</style><main>',
-            '<header id="overview"><small class="eyebrow">Software Evidence / Source review</small>',
-            f'<h1>{e(req["repo"])}</h1><a href="{base}/tree/{commit}">{e(tag)} · {commit}</a>',
-            _overview(report, evidence), '<div id="questions">']
-    if home:
-        html.insert(len(html)-1, f'<p class="note"><a href="{e(home)}">All source reviews</a></p>')
+    head, root = _head(report, base, home)
+    html = [head, _rely(report, evidence), '<div class="cols">', _toc(report), '<div>', _table(report),
+            _more(report), _glance(report),
+            '<section class="sec" id="questions"><h2>Answers in detail</h2><p class="help">One card per question. '
+            'Each statement shows its labels and the code it rests on.</p>']
     group = None
     for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True), 1):
         if group != q['group']:
             group = q['group']
-            html.append('<h2>' + {'trust': 'Trust questions', 'behavior': 'Features and tests',
-                                   'custom': 'Reviewer questions'}[group] + '</h2>')
+            html.append('<h3 class="eyebrow mute" style="margin-top:18px">' + {
+                'trust': 'Trust questions', 'behavior': 'Features and tests',
+                'custom': 'Reviewer questions'}[group] + '</h3>')
         html.append(_card(i, q, a, evidence, report.get('second')))
-    html.extend(['</div><h2 id="method">How this was checked</h2>',
+    html.extend(['</section><section class="sec method" id="method"><h2>How this was checked</h2>',
+                 '<p class="help">What the tool did, what it cannot see and how to repeat the check yourself.</p>',
                  f'<p>Reader · {e(agent["name"])} {e(agent["version"])} · Question list v1</p>',
                  f'<p>{evidence.total} citations · {evidence.total-len(evidence.refs)} repeated uses. '
                  'Exact lines were compared with Git blobs. Identical ranges share one excerpt. '
@@ -444,5 +575,6 @@ def render(report, context=None, home=None):
     html.extend(f'<li>{e(x["path"])} · {e(x["reason"])}</li>' for x in report['skipped'])
     html.extend(['</ul></details><p>Use the original request, response and pinned clone.</p>',
                  '<pre>python3 -m portal qa check response.json --request request.json --git CLONE</pre>',
-                 f'<small>Request SHA-256 · {req["request_sha256"]}</small></main></html>'])
-    return ''.join(html)
+                 f'<small class="mute">Request SHA-256 · {req["request_sha256"]}</small></section></div></div>'])
+    return shell.page('Source review · ' + req['repo'], ''.join(html), home=root, active='reviews',
+                      css=REVIEW_STYLE)

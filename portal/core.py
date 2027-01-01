@@ -235,19 +235,34 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         files.update(handbook.render())
         catalog['guide'] = 'guide/index.html'
     files['catalog.json'] = encode(catalog)
-    files['index.html'] = page(cards, snapshot, declarations, mode, explorer=scans is not None,
-                               pilot=pilot is not None, agents=agent_inputs is not None,
-                               automatic=auto_history is not None, generated=generated_tests is not None,
-                               desktop=desktop_tests is not None, repositories=repositories,
-                               show_trials=verification_trials is not None, show_releases=with_releases,
-                               show_history='history' in catalog, show_guide=with_guide,
-                               show_recovery=recovery_data is not None, show_onboarding=onboarding_site is not None,
-                               show_reviews=reviews_site is not None,
-                               show_comparison='comparison' in catalog.get('release_history', {}))
+    from . import assistants, home, shell
+    present = dict(answers=bool(cards), explorer=scans is not None, pilot=pilot is not None,
+                   agents=agent_inputs is not None, automatic=auto_history is not None,
+                   generated=generated_tests is not None, desktop=desktop_tests is not None,
+                   repositories=bool(repositories), trials=verification_trials is not None,
+                   releases=with_releases, history='history' in catalog, guide=with_guide,
+                   recovery=recovery_data is not None, onboarding=onboarding_site is not None,
+                   reviews=reviews_site is not None,
+                   comparison='comparison' in catalog.get('release_history', {}))
+    # The public address comes from the publisher profiles, never from the generator.
+    address = None
+    if profiles:
+        address = next(iter(profiles.values()))['base_url'].rstrip('/') + '/'
+    files['index.html'] = home.render(present, reviews_site, address)
+    files[shell.ICON_LICENCE] = (BASE / shell.ICON_LICENCE).read_bytes()
+    files[assistants.PAGE] = assistants.render(present, reviews_site, address)
+    files[assistants.GUIDE] = assistants.guide(present, reviews_site, address)
+    files['answers.html'] = shell.wrap(
+        page(cards, snapshot, declarations, mode, explorer=present['explorer'], pilot=present['pilot'],
+             agents=present['agents'], automatic=present['automatic'], generated=present['generated'],
+             desktop=present['desktop'], repositories=repositories, show_trials=present['trials'],
+             show_releases=with_releases, show_history=present['history'], show_guide=with_guide,
+             show_recovery=present['recovery'], show_onboarding=present['onboarding'],
+             show_reviews=present['reviews'], show_comparison=present['comparison']), '', 'evidence')
     for row, digest, raw in cards:
         key = row['project']
-        files[f'{key}/claims/{digest}/index.html'] = page([(row, digest, raw)], snapshot,
-                                                          declarations, mode, single=True)
+        files[f'{key}/claims/{digest}/index.html'] = shell.wrap(
+            page([(row, digest, raw)], snapshot, declarations, mode, single=True), '../../../', 'evidence')
     files['SHA256SUMS'] = inventory(files)
     return files
 

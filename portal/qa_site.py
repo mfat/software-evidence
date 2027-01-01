@@ -6,7 +6,7 @@ report binds to the stored reading, its digest reproduces and its pages hold no 
 from pathlib import Path
 import re
 
-from . import core, projects, qa_check, qa_diff, qa_page, qa_protocol as protocol, qa_second
+from . import core, projects, qa_check, qa_diff, qa_page, qa_protocol as protocol, qa_second, shell
 from .core import DATA, decode, encode, require, sha
 from .qa_brief import brief
 from .render import e
@@ -59,19 +59,21 @@ def _licence(sources):
 
 
 def _shell(title, body):
-    return ('<!doctype html><html lang="en"><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"""
-            f'<title>{e(title)}</title><style>{qa_page.STYLE}{qa_page.REVIEW_STYLE}</style><main>{body}</main></html>')
+    # The section is always published one level below the combined site.
+    return shell.page(title, body, home='../', active='reviews', css=qa_page.REVIEW_STYLE)
 
 
 def index(catalog):
-    html = ['<header id="overview"><small class="eyebrow">Software Evidence / Source reviews</small>'
+    html = ['<p class="crumb"><a href="../index.html">Software evidence</a> / Source reviews</p>'
+            f'<header class="card head" id="overview"><div class="row nw">{shell.tile("file-check")}<div>'
             '<h1>Source reviews</h1>'
-            f'<aside>{len(catalog["reviews"])} versions reviewed · {len(catalog["comparisons"])} version comparisons'
-            '</aside></header>', f'<nav><h2>Read this first</h2><p class="note">{e(CAUTION)}</p>'
-            '<small><a href="catalog.json">Full data</a> · <a href="../index.html">Software evidence</a></small></nav>',
-            '<h2>Reviews</h2>']
+            f'<p class="small mute">{len(catalog["reviews"])} versions reviewed · '
+            f'{len(catalog["comparisons"])} version comparisons</p></div></div>'
+            f'<div class="row acts"><a class="btn ai" href="../{shell.AGENTS_PAGE}">{shell.icon("bot")}Ask your AI agent</a>'
+            f'<a class="btn primary" href="catalog.json">{shell.icon("download")}Full data</a></div>'
+            f'<div class="alert"><strong>Read this first.</strong> {e(CAUTION)}</div></header>',
+            '<section class="sec"><h2>Reviews</h2><p class="help">One card per reviewed version. Each says who read '
+            'the code, how many statements a reviewer has checked and how much of the code the statements draw on.</p>']
     for row in catalog['reviews']:
         who = e(row['reader'])
         if row.get('second_reader'):
@@ -80,26 +82,32 @@ def index(catalog):
         total = qa_page._count(row['claims'], 'statement')
         state = (f'{judged} of {total} checked by ' + e(', '.join(row['reviewers']))
                  if row['reviewers'] else f'no reviewer has checked its {total}')
+        share = 100 * judged / row['claims'] if row['claims'] else 0
         html.append(f'<article id="{row["slug"]}"><div class="status"><small>{e(row["repo"])}</small>'
-                    f'<span class="badge">{e(row["tag"])}</span></div>'
+                    f'<span class="badge quiet">{e(row["tag"])}</span></div>'
                     f'<h3><a href="{row["slug"]}/index.html">{e(row["repo"])} {e(row["tag"])}</a></h3>'
                     f'<p>Read by {who} · {state} · draws on {row["quoted_files"]} of {row["files"]} files</p>'
+                    f'<div style="max-width:420px;margin:10px 0">{shell.meter(share, "ok" if judged else "warn")}</div>'
                     f'<small><a href="{row["slug"]}/brief.json">Short data for AI agents</a> · '
                     f'<a href="{row["slug"]}/report.json">Full data</a>')
         if row['licence']:
             html.append(f' · <a href="{row["licence"]}">Licence of the quoted source</a>')
         html.append('</small></article>')
+    html.append('</section>')
     if catalog['comparisons']:
-        html.append('<h2>Version comparisons</h2>')
+        html.append('<section class="sec"><h2>Version comparisons</h2><p class="help">What changed between two '
+                    'reviewed versions of the same project.</p>')
     for row in catalog['comparisons']:
         html.append(f'<article id="compare-{row["slug"]}"><h3><a href="compare/{row["slug"]}/index.html">'
                     f'{e(row["repo"])} {e(row["old_tag"])} → {e(row["tag"])}</a></h3>'
                     f'<p>{row["changed"]} of {row["questions"]} questions changed</p>'
                     f'<small><a href="compare/{row["slug"]}/diff.json">Full data</a></small></article>')
-    html.append('<h2 id="method">How these were made</h2><p>Each review covers one exact version of a project. '
+    if catalog['comparisons']:
+        html.append('</section>')
+    html.append('<section class="sec method"><h2 id="method">How these were made</h2><p>Each review covers one exact version of a project. '
                 'A reader answered the same 15 questions and quoted lines of code. The tool compared every '
                 'quote with the code of that version, ran its own searches and rebuilt these pages from the '
-                'stored answers. Quoted code stays under its project’s own licence.</p>')
+                'stored answers. Quoted code stays under its project’s own licence.</p></section>')
     return _shell('Source reviews', ''.join(html)).encode()
 
 

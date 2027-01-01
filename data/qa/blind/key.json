@@ -1,0 +1,22 @@
+{
+  "is-number": 0,
+  "is-odd": 1,
+  "is-even": 1,
+  "repeat-string": 1,
+  "arr-flatten": 1,
+  "is-glob": 0,
+  "queue-microtask": 0,
+  "run-parallel": 1,
+  "is-stream": 0,
+  "is-plain-obj": 0,
+  "escape-string-regexp": 0,
+  "strip-final-newline": 1,
+  "array-differ": 0,
+  "array-union": 1,
+  "p-limit": 1,
+  "p-try": 0,
+  "p-defer": 1,
+  "p-timeout": 1,
+  "yocto-queue": 0,
+  "decamelize": 1
+}

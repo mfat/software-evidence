@@ -3,6 +3,7 @@ from html import escape as e
 from pathlib import Path
 import re
 
+from . import shell
 from .case_plans import INTEGRATIONS
 from .core import DIGEST, OID, PROJECT, require
 
@@ -180,6 +181,7 @@ Run these commands from the evidence repository.</p>
 <a class="top" href="#top">Back to both apps ↑</a></section>'''
 
 
+@shell.dressed('../', 'tests')
 def render(report):
     origin, suites = report['origin'], report['suites']
     revision, run, attempt = origin['revision'], origin['run'], origin['attempt']

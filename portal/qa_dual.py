@@ -3,7 +3,8 @@
 import ast
 import re
 
-from . import core, qa_inventory as inv, qa_protocol as protocol
+from . import qa_inventory as inv
+from . import qa_protocol as protocol
 from .core import require
 from .language_adapters import adapter
 
@@ -89,30 +90,30 @@ def prepare(req, root, paths=()):
             chunk = lines[offset : offset + WIDTH]
             if any(s.strip() for s in chunk):
                 tasks.append(
-                    dict(
-                        id=len(tasks),
-                        path=path,
-                        blob=oid,
-                        scope=inv.role(path),
-                        start=offset + 1,
-                        lines=chunk,
-                        syntax=buckets.get(offset // WIDTH, []),
-                        hits=hints.get((path, offset // WIDTH), []),
-                    )
+                    {
+                        "id": len(tasks),
+                        "path": path,
+                        "blob": oid,
+                        "scope": inv.role(path),
+                        "start": offset + 1,
+                        "lines": chunk,
+                        "syntax": buckets.get(offset // WIDTH, []),
+                        "hits": hints.get((path, offset // WIDTH), []),
+                    }
                 )
                 require(len(tasks) <= inv.MAX_SITES, "Split review scope")
     require(tasks, "No reviewable text")
-    data = dict(
-        version=1,
-        request=req,
-        assignment=plan["assignment_sha256"],
-        tasks=tasks,
-        parsing=status,
-        skipped=plan["brief"]["skipped"],
-        failures=plan["parse_failures"],
-        outside=sorted(files.keys() - selected),
-        inventory=plan["counts"],
-    )
+    data = {
+        "version": 1,
+        "request": req,
+        "assignment": plan["assignment_sha256"],
+        "tasks": tasks,
+        "parsing": status,
+        "skipped": plan["brief"]["skipped"],
+        "failures": plan["parse_failures"],
+        "outside": sorted(files.keys() - selected),
+        "inventory": plan["counts"],
+    }
     return dict(data, binding=inv.digest(data))
 
 
@@ -200,7 +201,7 @@ def find(pack, draft):
                     quote=excerpt(lines, task["path"], item["start"], item["end"]),
                 )
             )
-    return dict(draft=draft, refs=refs, searches=searches)
+    return {"draft": draft, "refs": refs, "searches": searches}
 
 
 def interpret(seal, reply, lines):
@@ -291,7 +292,7 @@ def pairs(readings):
             index.setdefault(key, []).append(j)
     for i, c in enumerate(left):
         for j in sorted({j for k in keys(c, lrefs) for j in index.get(k, ())}):
-            yield dict(id=f"{i}/{j}", signal=relation(c, right[j]))
+            yield {"id": f"{i}/{j}", "signal": relation(c, right[j])}
 
 
 def observed(pack, coverage):
@@ -301,7 +302,12 @@ def observed(pack, coverage):
     protocol.fields(coverage, "commit blobs report")
     require(coverage["commit"] == pack["request"]["commit"], "Wrong runtime revision")
     blobs = {t["path"]: t["blob"] for t in pack["tasks"]}
-    files = coverage["report"]["files"]
+    report = coverage["report"]
+    require(
+        isinstance(report, dict) and isinstance(report.get("files"), dict),
+        "Expected coverage.py files",
+    )
+    files = report["files"]
     require(
         files
         and coverage["blobs"] == {p: blobs.get(p) for p in files}
@@ -311,6 +317,10 @@ def observed(pack, coverage):
     lines = source(pack)
     hits = set()
     for path, row in files.items():
+        require(
+            isinstance(row, dict) and isinstance(row.get("executed_lines"), list),
+            "Missing runtime lines",
+        )
         for n in row["executed_lines"]:
             require(type(n) is int and (path, n) in lines, "Unknown runtime line")
             hits.add((path, n))
@@ -331,7 +341,7 @@ def compare(pack, inputs, coverage=None, judgments=None):
         people.append(draft["reader"])
         claims = interpret(seal, reply, lines)
         readings.append((claims, seal["refs"]))
-        evidence.append(dict(seal=seal, reply=reply))
+        evidence.append({"seal": seal, "reply": reply})
         for unit in draft["units"]:
             if unit["status"] != "found":
                 queue.append([role, "unit", unit["id"], unit["status"]])
@@ -346,7 +356,7 @@ def compare(pack, inputs, coverage=None, judgments=None):
             if re.search(
                 r"\b(always|all|never|every|only|none|unconditionally)\b",
                 " ".join(c[k] for k in ("subject", "property", "condition", "value")),
-                re.I,
+                re.IGNORECASE,
             ):
                 reasons.append("absolute wording")
             touched = set()
@@ -410,13 +420,44 @@ def compare(pack, inputs, coverage=None, judgments=None):
             for i in range(len(claims))
             if i not in paired
         )
-    return dict(
-        binding=binding,
-        readers=evidence,
-        pairs=matches,
-        judgments=judgments,
-        queue=queue,
-        scope={k: v for k, v in pack.items() if k != "tasks"},
-        runtime=inv.digest(coverage) if coverage else None,
-        warning="Agreement is not verification. Coverage is supplied line evidence only.",
-    )
+    # Keep raw pair signals for replay. A compatible review moves low-risk pairs
+    # out of the residual list, but cannot dismiss a direct polarity conflict.
+    residual = [
+        item
+        for item in queue
+        if item[0] != "pair"
+        or item[2] == "contradiction"
+        or decisions.get(item[1], {}).get("verdict")
+        not in ("equivalent", "complementary", "unrelated")
+    ]
+    quoted = {
+        (refs[i]["path"], n)
+        for claims, refs in readings
+        for c in claims
+        for i in c["refs"]
+        for n in range(refs[i]["start"], refs[i]["end"] + 1)
+    }
+    leads = []
+    for task in pack["tasks"]:
+        missing = sorted(
+            {
+                row[0]
+                for group in ("syntax", "hits")
+                for row in task[group]
+                if (task["path"], row[0]) not in quoted
+            }
+        )
+        if missing:
+            leads.append({"unit": task["id"], "path": task["path"], "lines": missing})
+    return {
+        "residual": residual,
+        "unquoted": leads,
+        "binding": binding,
+        "readers": evidence,
+        "pairs": matches,
+        "judgments": judgments,
+        "queue": queue,
+        "scope": {k: v for k, v in pack.items() if k != "tasks"},
+        "runtime": inv.digest(coverage) if coverage else None,
+        "warning": "Agreement is not verification. Coverage is supplied line evidence only.",
+    }

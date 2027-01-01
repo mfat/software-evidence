@@ -16,6 +16,8 @@ python3 -m portal qa build response.json --git target --out review
 
 It shows where the quoted words are. It never proves absence, runtime behavior or safety. [Read the published source reviews](https://mfat.github.io/software-evidence/reviews/) · [Follow the short path](QA.md#the-short-path) · [Four worked repositories and what the trial found](QA-PRODUCT-TRIAL.md)
 
+[Run a bounded dual-reader review](QA-DUAL.md) · [See the independent discovery trial](QA-DUAL-TRIAL.md)
+
 New here? [Read a real report](https://mfat.github.io/software-evidence/guide/reports/) in the browser or [build your first report](https://mfat.github.io/software-evidence/guide/start/) with Python and Git. The [CLI reference](https://mfat.github.io/software-evidence/guide/cli/) and [troubleshooting guide](https://mfat.github.io/software-evidence/guide/troubleshooting/) cover the next steps.
 
 ## Start a code review
@@ -201,6 +203,15 @@ python3 -m portal verify --project sshpilot --git ../sshpilot
 A local refresh reads the public GitHub API anonymously. The scheduled workflow explicitly supplies a short-lived GitHub job token for that step. It checks tag targets, current default branch and release trees, unique pinned blobs, public issue states and published advisory IDs. It rejects redirects, truncated trees, unexpected blob identities, mismatched excerpts and moved tags. A failed core lookup leaves the prior snapshot intact. Unknown advisory data is stored as null. The pilot limits a refresh to 48 requests and 8 MiB per API response. GitHub may rate-limit anonymous requests.
 
 When a new release appears or a cited file differs on the default branch, readers see **Review needed**. Unchanged files can still behave differently because of other code. A new release never inherits an old result automatically. For this pilot one version per app is active at a time. Use the [publication procedure](ARCHITECTURE.md#preserve-releases-and-corrections) before changing the active release or correcting a record. Publication requires the current index and declaration to have an archive entry.
+
+## The website
+
+Every page shares one top bar, one palette for light and dark screens and the same footer. [portal/shell.py](portal/shell.py) holds them. New pages are built with `shell.page`. Pages from older generators keep their layout and pass through `shell.wrap`, which maps their fixed colours to the shared palette. The three retained release pages under `releases/` keep their recorded bytes and are not restyled.
+
+- The front page ([portal/home.py](portal/home.py)) says what the site is, lists the reviewed projects and links every section that was built. The question reader moved to `answers.html`.
+- [For AI agents](https://mfat.github.io/software-evidence/for-ai-agents.html) ([portal/assistants.py](portal/assistants.py)) gives one-line prompts for AI assistants. `llms.txt` at the site root tells an assistant where the data is and how to report it.
+- The site name, repository and public address shown in the bar come from [data/site.json](data/site.json) and the publisher profiles.
+- After any change to page output, rebuild [evidence/frozen.sha256](evidence/frozen.sha256) with Python 3.12 and the locked packages, then run `python3 -B -m tools.frozen_build`. The 5B rehearsal keeps its own manifest in `evidence/5b`.
 
 ## For agents
 

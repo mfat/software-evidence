@@ -1,0 +1,826 @@
+{
+ "arr-flatten": {
+  "binding": "69d7526dce04eb3c4db9946e85ac306f63d155a4088dc5e4fd4712f9b0058da2",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (finite shallow nesting of ordinary dense arrays) versus return (ordinary nested arrays [1,[2,[3]],4]).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (finite shallow nesting of ordinary dense arrays) versus return (one sparse slot with no inherited element).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: hole handling (missing index without inherited value) versus return (ordinary nested arrays [1,[2,[3]],4]).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Same consequence for one sparse slot with no inherited element: [undefined].",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "array-differ": {
+  "binding": "dcd85fe956039e95b87acbf1ec47e7cfe6081e04c6f0ca674eec44c5abe34126",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (ordinary arrays) versus return (([1,2,1],[2])).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (ordinary arrays) versus return (([1],[[1]])).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: duplicate handling (repeated elements absent from exclusions) versus return (([1,2,1],[2])).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: duplicate handling (repeated elements absent from exclusions) versus return (([1],[[1]])).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "array-union": {
+  "binding": "5b7c2bd129fa4ec7da9ea9591f63f61b579bb868cb6b9791f4dc5023cf753f43",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (ordinary dense arrays) versus return (([2,1],[1,3])).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (ordinary dense arrays) versus return (two arrays each containing the same array reference x).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: nesting (array argument containing a nested array) versus return (([2,1],[1,3])).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: nesting (array argument containing a nested array) versus return (two arrays each containing the same array reference x).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "decamelize": {
+  "binding": "245a01c0b1726f6635f24a8af27b8a9030c4d20179d2b68d3fca09294d2aa739",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: error (non-string text or separator with ordinary options) versus exception (text is a string and separator is a number).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: error (non-string text or separator with ordinary options) versus return (text is fooBar with default options).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: error (non-string text or separator with ordinary options) versus return (text is userIDs with default options).",
+    "verdict": "complementary"
+   },
+   "0/3": {
+    "reason": "Compatible scope or example: error (non-string text or separator with ordinary options) versus return (text is A with preserveConsecutiveUppercase true).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (single letter with combining marks and default options) versus exception (text is a string and separator is a number).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (single letter with combining marks and default options) versus return (text is fooBar with default options).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: return (single letter with combining marks and default options) versus return (text is userIDs with default options).",
+    "verdict": "complementary"
+   },
+   "1/3": {
+    "reason": "Compatible scope or example: return (single letter with combining marks and default options) versus return (text is A with preserveConsecutiveUppercase true).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (input fooBar with default options) versus exception (text is a string and separator is a number).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Same consequence for text is fooBar with default options: foo_bar.",
+    "verdict": "equivalent"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: return (input fooBar with default options) versus return (text is userIDs with default options).",
+    "verdict": "complementary"
+   },
+   "2/3": {
+    "reason": "Compatible scope or example: return (input fooBar with default options) versus return (text is A with preserveConsecutiveUppercase true).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: return (input fooURL with preserveConsecutiveUppercase true and default separator) versus exception (text is a string and separator is a number).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: return (input fooURL with preserveConsecutiveUppercase true and default separator) versus return (text is fooBar with default options).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Compatible scope or example: return (input fooURL with preserveConsecutiveUppercase true and default separator) versus return (text is userIDs with default options).",
+    "verdict": "complementary"
+   },
+   "3/3": {
+    "reason": "Compatible scope or example: return (input fooURL with preserveConsecutiveUppercase true and default separator) versus return (text is A with preserveConsecutiveUppercase true).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "escape-string-regexp": {
+  "binding": "de535106937d4125d2379d23aa6e5c17a14b88c0f11c635f9f717488bd8306ff",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: error (non-string argument) versus exception (input is a boxed String).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: error (non-string argument) versus return (input is a-b-c).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: error (non-string argument) versus return (input is a.b).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: hyphen replacement (string containing hyphens) versus return (input is a-b-c).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: hyphen replacement (string containing hyphens) versus return (input is a.b).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: period replacement (string containing periods) versus return (input is a-b-c).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: period replacement (string containing periods) versus return (input is a.b).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-even": {
+  "binding": "5f03393e28812a6d8e2272d6932dbbc0ea9bc1544e58d762089f5f0a0faa3e29",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (isOdd returns normally) versus return (isOdd returns a truthy value).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (isOdd returns normally) versus exception (isOdd throws synchronously).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: error (isOdd throws synchronously) versus return (isOdd returns a truthy value).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Same consequence for isOdd throws synchronously: same thrown value propagates.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-glob": {
+  "binding": "bfa59d1260705fb67241d0e9e585a39094ff4c4aa4fd39afa5a37958cf9d5253",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (empty string or non-string) versus return (empty string).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (empty string or non-string) versus return (input [a] with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: return (empty string or non-string) versus return (input ? with strict false and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "0/3": {
+    "reason": "Compatible scope or example: return (empty string or non-string) versus return (input consists of a backslash followed by * with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (default options and input ? with falsy isExtglob result) versus return (empty string).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (default options and input ? with falsy isExtglob result) versus return (input [a] with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: return (default options and input ? with falsy isExtglob result) versus return (input ? with strict false and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "1/3": {
+    "reason": "Compatible scope or example: return (default options and input ? with falsy isExtglob result) versus return (input consists of a backslash followed by * with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (strict false and input ? with falsy isExtglob result) versus return (empty string).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: return (strict false and input ? with falsy isExtglob result) versus return (input [a] with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Same consequence for input ? with strict false and isExtglob false: true.",
+    "verdict": "equivalent"
+   },
+   "2/3": {
+    "reason": "Compatible scope or example: return (strict false and input ? with falsy isExtglob result) versus return (input consists of a backslash followed by * with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: return (default options and input consisting of a backslash followed by a star with falsy isExtglob result) versus return (empty string).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: return (default options and input consisting of a backslash followed by a star with falsy isExtglob result) versus return (input [a] with default options and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Compatible scope or example: return (default options and input consisting of a backslash followed by a star with falsy isExtglob result) versus return (input ? with strict false and isExtglob false).",
+    "verdict": "complementary"
+   },
+   "3/3": {
+    "reason": "Same consequence for input consists of a backslash followed by * with default options and isExtglob false: false.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-number": {
+  "binding": "0c1754f178a28c5a9178c7654bd0539e7a290d8e77d5f61f91f0dea50b911624",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (primitive number) versus return (primitive positive infinity).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (primitive number) versus return (string containing only spaces).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: return (primitive number) versus return (string 0x10).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (whitespace-only string) versus return (primitive positive infinity).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (whitespace-only string) versus return (string containing only spaces).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: return (whitespace-only string) versus return (string 0x10).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (nonblank string) versus return (primitive positive infinity).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: return (nonblank string) versus return (string containing only spaces).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: return (nonblank string) versus return (string 0x10).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-odd": {
+  "binding": "5f440d71b85202c1bb791faecc70624150358b5fcade2e1f6458dc7204d06770",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: error (isNumber rejects the result of Math.abs by returning false) versus return (input -3 and isNumber accepts 3).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: error (isNumber rejects the result of Math.abs by returning false) versus exception (input 1.5 and isNumber accepts it).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: error (isNumber rejects the result of Math.abs by returning false) versus exception (isNumber rejects the computed magnitude).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: error (nonintegral absolute value accepted by isNumber) versus return (input -3 and isNumber accepts 3).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: error (nonintegral absolute value accepted by isNumber) versus exception (input 1.5 and isNumber accepts it).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: error (nonintegral absolute value accepted by isNumber) versus exception (isNumber rejects the computed magnitude).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: error (unsafe integer absolute value accepted by isNumber) versus return (input -3 and isNumber accepts 3).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: error (unsafe integer absolute value accepted by isNumber) versus exception (input 1.5 and isNumber accepts it).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: error (unsafe integer absolute value accepted by isNumber) versus exception (isNumber rejects the computed magnitude).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: return (safe integer accepted after taking absolute value) versus return (input -3 and isNumber accepts 3).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: return (safe integer accepted after taking absolute value) versus exception (input 1.5 and isNumber accepts it).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Compatible scope or example: return (safe integer accepted after taking absolute value) versus exception (isNumber rejects the computed magnitude).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-plain-obj": {
+  "binding": "145c2a965f57ef58ad9ace63192a71e649598430a647c87fa904693e792508bd",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (null or non-object) versus return (empty object created with null prototype).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (null or non-object) versus return (ordinary object with own Symbol.iterator set to undefined).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (null prototype object without iterator or toStringTag symbols) versus return (empty object created with null prototype).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (null prototype object without iterator or toStringTag symbols) versus return (ordinary object with own Symbol.iterator set to undefined).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (object inheriting Symbol.iterator from an otherwise eligible prototype) versus return (empty object created with null prototype).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: return (object inheriting Symbol.iterator from an otherwise eligible prototype) versus return (ordinary object with own Symbol.iterator set to undefined).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "is-stream": {
+  "binding": "aa13d319de278a0663c0e9125c481d1cdd78e5c0883aa47db5338907cc4010f4",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: isStream return (object with pipe function and both open flags undefined) versus return (plain object with only a pipe method and default options).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: isStream return (object with pipe function and both open flags undefined) versus return (object with pipe method and both readable and writable false by default).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: isStream return (object with pipe function and both open flags undefined) versus return (object passes both directional predicates but lacks _transform).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: isWritableStream return (checkOpen false and missing writable boolean) versus return (plain object with only a pipe method and default options).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: isWritableStream return (checkOpen false and missing writable boolean) versus return (object with pipe method and both readable and writable false by default).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: isWritableStream return (checkOpen false and missing writable boolean) versus return (object passes both directional predicates but lacks _transform).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: isReadableStream return (otherwise valid readable with destroyed true) versus return (plain object with only a pipe method and default options).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: isReadableStream return (otherwise valid readable with destroyed true) versus return (object with pipe method and both readable and writable false by default).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: isReadableStream return (otherwise valid readable with destroyed true) versus return (object passes both directional predicates but lacks _transform).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Same consequence for object passes both directional predicates but lacks _transform: false.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "p-defer": {
+  "binding": "fe4a45c2486d4f3cc67cfae4294848a5c2e7cc90ecbfd8fb87d53d78bc7af8b5",
+  "decisions": {
+   "0/0": {
+    "reason": "Same consequence for call with native Promise: record containing the promise and its executor resolve and reject functions.",
+    "verdict": "equivalent"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (normal call) versus identity (two separate calls).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: identity (two separate calls) versus result (call with native Promise).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: identity (two separate calls) versus identity (two separate calls).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "p-limit": {
+  "binding": "b79aecc394579673bfd993935f8aa76c8707ef0594a49e7bc4d412264372cc4a",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: error (concurrency is zero or a positive fraction) versus exception (concurrency is 1.5).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: error (concurrency is zero or a positive fraction) versus pending promise treatment (rejectOnClear true with work still queued).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: slot release (scheduled function rejects) versus active count (running function rejects and no pending work remains).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: slot release (scheduled function rejects) versus pending promise treatment (rejectOnClear true with work still queued).",
+    "verdict": "complementary"
+   },
+   "1/3": {
+    "reason": "Compatible scope or example: slot release (scheduled function rejects) versus rejection (iteration throws after some promises were scheduled).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: clearQueue (rejectOnClear true and pending items) versus exception (concurrency is 1.5).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: clearQueue (rejectOnClear true and pending items) versus active count (running function rejects and no pending work remains).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Same consequence for rejectOnClear true with work still queued: rejects each queued promise using the same AbortSignal.abort().reason.",
+    "verdict": "equivalent"
+   },
+   "2/3": {
+    "reason": "Compatible scope or example: clearQueue (rejectOnClear true and pending items) versus rejection (iteration throws after some promises were scheduled).",
+    "verdict": "complementary"
+   },
+   "3/3": {
+    "reason": "Compatible scope or example: map rejection (iteration throws after scheduling work) versus rejection (iteration throws after some promises were scheduled).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "p-timeout": {
+  "binding": "8cb7c69c0372f1dc15c454805577acbdc71b06c7ec505f0fcf1e0366b61a6c1d",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: rejection (valid options and already aborted signal with null reason) versus timer scheduling (valid options with milliseconds greater than 2147483647 and no signal).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: rejection (valid options and already aborted signal with null reason) versus rejection (milliseconds zero with an already aborted signal).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: rejection (valid options and already aborted signal with null reason) versus settlement (timer wins with message false and no fallback).",
+    "verdict": "complementary"
+   },
+   "0/3": {
+    "reason": "Compatible scope or example: rejection (valid options and already aborted signal with null reason) versus timer cleanup (a previous clear succeeded and no timer was reassigned).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Same consequence for valid options with milliseconds greater than 2147483647 and no signal: no timer scheduled.",
+    "verdict": "equivalent"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: timer creation (valid delay above 2147483647 with no signal) versus rejection (milliseconds zero with an already aborted signal).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: timer creation (valid delay above 2147483647 with no signal) versus settlement (timer wins with message false and no fallback).",
+    "verdict": "complementary"
+   },
+   "1/3": {
+    "reason": "Compatible scope or example: timer creation (valid delay above 2147483647 with no signal) versus timer cleanup (a previous clear succeeded and no timer was reassigned).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: timeout outcome (timer wins with no fallback and message false) versus timer scheduling (valid options with milliseconds greater than 2147483647 and no signal).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: timeout outcome (timer wins with no fallback and message false) versus rejection (milliseconds zero with an already aborted signal).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Same consequence for timer wins with message false and no fallback: fulfills with undefined.",
+    "verdict": "equivalent"
+   },
+   "2/3": {
+    "reason": "Compatible scope or example: timeout outcome (timer wins with no fallback and message false) versus timer cleanup (a previous clear succeeded and no timer was reassigned).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: clear (undefined timer handle) versus timer scheduling (valid options with milliseconds greater than 2147483647 and no signal).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: clear (undefined timer handle) versus rejection (milliseconds zero with an already aborted signal).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Compatible scope or example: clear (undefined timer handle) versus settlement (timer wins with message false and no fallback).",
+    "verdict": "complementary"
+   },
+   "3/3": {
+    "reason": "Compatible scope or example: clear (undefined timer handle) versus timer cleanup (a previous clear succeeded and no timer was reassigned).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "p-try": {
+  "binding": "098c875f1bac84e94a8a217e919bd45dda0254dba463b9dfce7c9021e100d071",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (callback returns a plain value) versus fulfillment (callback returns a plain number).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (callback returns a plain value) versus rejection (callback throws synchronously).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: error (callback throws synchronously) versus fulfillment (callback returns a plain number).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Same consequence for callback throws synchronously: same thrown value.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "queue-microtask": {
+  "binding": "fbac0233d8af7bad57c463e33fb59e97223062cad57221a7764ca0e7533bfb67",
+  "decisions": {
+   "0/0": {
+    "reason": "Same consequence for native queueMicrotask callable and window defined: native function bound to window.",
+    "verdict": "equivalent"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: export (queueMicrotask is a function and window exists) versus error handling (native function unavailable and callback throws).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: scheduling (no native function) versus export (native queueMicrotask callable and window defined).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: scheduling (no native function) versus error handling (native function unavailable and callback throws).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: error (fallback callback throws) versus export (native queueMicrotask callable and window defined).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Same consequence for native function unavailable and callback throws: schedules a zero-delay timer to rethrow the error.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "repeat-string": {
+  "binding": "bbd51ef8376ead1087130dd34b18863f66355699a169eee1c306a2b3e3742dab",
+  "decisions": {
+   "0/0": {
+    "reason": "Same consequence for non-string input and count 1: TypeError.",
+    "verdict": "equivalent"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: error (non-string input even with count one) versus return (input ab and count 2).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: error (non-string input even with count one) versus return (input ab and count zero).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (string with count two) versus exception (non-string input and count 1).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (string with count two) versus return (input ab and count 2).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: return (string with count two) versus return (input ab and count zero).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (same cached string and nonnegative integer count whose requested length fits cache) versus exception (non-string input and count 1).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: return (same cached string and nonnegative integer count whose requested length fits cache) versus return (input ab and count 2).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: return (same cached string and nonnegative integer count whose requested length fits cache) versus return (input ab and count zero).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "run-parallel": {
+  "binding": "4bc06c36bd9fb19bdd5dce87a47d3e28d50cdd36d1031989ce3e32797fa5bc40",
+  "decisions": {
+   "0/0": {
+    "reason": "Same consequence for empty array and supplied callback: queues callback with null and an empty array via queueMicrotask.",
+    "verdict": "equivalent"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: callback (empty task array) versus completion (first error arrives after dispatch has returned with other tasks outstanding and callback still set).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: callback (empty task array) versus result placement (object task at ordinary key k calls back with value v).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: result placement (object tasks with ordinary keys) versus completion (empty array and supplied callback).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: result placement (object tasks with ordinary keys) versus completion (first error arrives after dispatch has returned with other tasks outstanding and callback still set).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Same consequence for object task at ordinary key k calls back with value v: stores v at results[k].",
+    "verdict": "equivalent"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: completion (first truthy error arrives after dispatch returns with no prior completion) versus completion (empty array and supplied callback).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Same consequence for first error arrives after dispatch has returned with other tasks outstanding and callback still set: invokes callback in that error handler without waiting for remaining tasks.",
+    "verdict": "equivalent"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: completion (first truthy error arrives after dispatch returns with no prior completion) versus result placement (object task at ordinary key k calls back with value v).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "strip-final-newline": {
+  "binding": "da8b0ae24d20bb033c75603b77b7647df6765db4a565d1bdb86bdc0cb1290246",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: return (string ending in two LF characters) versus return (string ending in two CRLF pairs).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: return (string ending in two LF characters) versus return (Uint8Array ending in CR alone).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: return (string ending in two LF characters) versus exception (Uint16Array input).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: return (string ending in lone CR) versus return (string ending in two CRLF pairs).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: return (string ending in lone CR) versus return (Uint8Array ending in CR alone).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: return (string ending in lone CR) versus exception (Uint16Array input).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: return (Uint8Array ending in CRLF) versus return (string ending in two CRLF pairs).",
+    "verdict": "complementary"
+   },
+   "2/1": {
+    "reason": "Compatible scope or example: return (Uint8Array ending in CRLF) versus return (Uint8Array ending in CR alone).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: return (Uint8Array ending in CRLF) versus exception (Uint16Array input).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: error (ordinary Uint16Array) versus return (string ending in two CRLF pairs).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: error (ordinary Uint16Array) versus return (Uint8Array ending in CR alone).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Same consequence for Uint16Array input: Error.",
+    "verdict": "equivalent"
+   }
+  },
+  "reviewer": "model-review"
+ },
+ "yocto-queue": {
+  "binding": "c99fde04206f371f39df9e914a30adb7a2c1145852827184d2ea920acfa0c2d7",
+  "decisions": {
+   "0/0": {
+    "reason": "Compatible scope or example: dequeue (nonempty queue) versus return (two enqueues of A then B on a new queue).",
+    "verdict": "complementary"
+   },
+   "0/1": {
+    "reason": "Compatible scope or example: dequeue (nonempty queue) versus size change (empty queue).",
+    "verdict": "complementary"
+   },
+   "0/2": {
+    "reason": "Compatible scope or example: dequeue (nonempty queue) versus size (fully consumed generator without intervening mutations).",
+    "verdict": "complementary"
+   },
+   "0/3": {
+    "reason": "Compatible scope or example: dequeue (nonempty queue) versus state change (nonempty queue).",
+    "verdict": "complementary"
+   },
+   "1/0": {
+    "reason": "Compatible scope or example: dequeue (empty queue) versus return (two enqueues of A then B on a new queue).",
+    "verdict": "complementary"
+   },
+   "1/1": {
+    "reason": "Compatible scope or example: dequeue (empty queue) versus size change (empty queue).",
+    "verdict": "complementary"
+   },
+   "1/2": {
+    "reason": "Compatible scope or example: dequeue (empty queue) versus size (fully consumed generator without intervening mutations).",
+    "verdict": "complementary"
+   },
+   "2/0": {
+    "reason": "Compatible scope or example: iteration (ordinary traversal without concurrent changes) versus return (two enqueues of A then B on a new queue).",
+    "verdict": "complementary"
+   },
+   "2/2": {
+    "reason": "Compatible scope or example: iteration (ordinary traversal without concurrent changes) versus size (fully consumed generator without intervening mutations).",
+    "verdict": "complementary"
+   },
+   "2/3": {
+    "reason": "Compatible scope or example: iteration (ordinary traversal without concurrent changes) versus state change (nonempty queue).",
+    "verdict": "complementary"
+   },
+   "3/0": {
+    "reason": "Compatible scope or example: drain (advancing generator on nonempty queue) versus return (two enqueues of A then B on a new queue).",
+    "verdict": "complementary"
+   },
+   "3/1": {
+    "reason": "Compatible scope or example: drain (advancing generator on nonempty queue) versus size change (empty queue).",
+    "verdict": "complementary"
+   },
+   "3/2": {
+    "reason": "Compatible scope or example: drain (advancing generator on nonempty queue) versus size (fully consumed generator without intervening mutations).",
+    "verdict": "complementary"
+   },
+   "3/3": {
+    "reason": "Compatible scope or example: drain (advancing generator on nonempty queue) versus state change (nonempty queue).",
+    "verdict": "complementary"
+   }
+  },
+  "reviewer": "model-review"
+ }
+}

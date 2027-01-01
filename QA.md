@@ -1,5 +1,7 @@
 # Review source claims at one commit
 
+For a bounded dual-reader investigation, [start with the two-pass workflow](QA-DUAL.md) and [check its measured limits](QA-DUAL-TRIAL.md).
+
 Use a reader of your choice to investigate a public repository. Compare its statements with exact source text, independent searches and static call sites. The [first trial](QA-TRIAL.md) found that most additional matches still need manual triage. Keep the original request and response. A quote match establishes only where those words appear.
 
 [Give two readers complete investigation assignments](QA-ASSIGNMENTS.md) and compare their independent discoveries, relevance disputes and gaps. See the [20-repository benchmark](QA-BENCHMARK.md).
@@ -137,7 +139,7 @@ Quoted lines are compared by their words in the file of the same path, ignoring 
 
 ## Publish reviews
 
-The combined site can carry a **Source reviews** section. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
+The combined site can carry a **Source reviews** section. Its front page, a page for AI agents and a root `llms.txt` link each review’s `brief.json`. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
 
 ```sh
 python3 -B -m tools.build_reviews --out reviews

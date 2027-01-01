@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from . import shell
 from .agent_page import APPS, REPO, RUNS
 from .core import DIGEST, OID, require
 from .render import icon
@@ -184,6 +185,7 @@ def _navigation(groups, archive):
 </aside>'''
 
 
+@shell.dressed('../', 'evidence')
 def render(report) -> bytes:
     """Use the report's newest-first order within each app, including repeats."""
     entries = report['entries']

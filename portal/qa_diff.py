@@ -5,7 +5,7 @@ against the source itself: was the quoted text present at the other commit or no
 """
 from collections import Counter
 
-from . import core
+from . import core, shell
 from .qa_check import _own
 from .render import e
 from .qa_page import STYLE, REVIEW_STYLE, _source, _count
@@ -129,27 +129,37 @@ def render(diff, home=None):
 
     def name(side):
         return e(side['tag'] or side['commit'][:12])
-    html = ['<!doctype html><html lang="en"><meta charset="utf-8">',
-            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-            """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">""",
-            f'<title>Release comparison · {e(diff["repo"])}</title><style>{STYLE}{REVIEW_STYLE}</style><main>',
-            '<header id="overview"><small class="eyebrow">Software Evidence / Release comparison</small>',
-            f'<h1>{e(diff["repo"])}</h1><a href="{base}/compare/{old["commit"]}...{new["commit"]}">'
-            f'{name(old)} → {name(new)}</a><div class="metrics">']
-    for key in ('source_changed', 'reading_differs', 'calls_differ', 'unchanged'):
-        html.append(f'<div><strong>{diff["counts"][key]}</strong>{TITLE[key]}</div>')
-    html.append(f'</div><aside>{_count(diff["files_changed"], "file")} differ between the two versions · '
+    root = home[:-len('index.html')] + '../' if home else None
+    tones = {'source_changed': 'warn', 'reading_differs': 'vio', 'calls_differ': 'rose', 'unchanged': 'ok'}
+    marks = {'source_changed': 'file-code', 'reading_differs': 'message-square-text', 'calls_differ': 'scan-search',
+             'unchanged': 'circle-check'}
+    html = []
+    if home:
+        html.append(f'<p class="crumb"><a href="{e(home)}">All source reviews</a> / {e(diff["repo"])} / '
+                    f'{name(old)} → {name(new)}</p>')
+    html.append(f'<header class="card head" id="overview"><div class="row nw">{shell.tile("git-compare-arrows")}<div>'
+                f'<h1>{e(diff["repo"])} <span class="chip">{name(old)} → {name(new)}</span></h1>'
+                f'<p class="small mute">What changed between two reviewed versions · '
+                f'{_count(diff["files_changed"], "file")} differ between the two versions · '
                 f'read by {e(old["agent"]["name"])} {e(old["agent"]["version"])}, then '
-                f'{e(new["agent"]["name"])} {e(new["agent"]["version"])}</aside></header>')
-    html.append('<nav><h2>How to read this</h2><p class="note">This page compares what was found in two '
+                f'{e(new["agent"]["name"])} {e(new["agent"]["version"])}</p></div></div><div class="row acts">'
+                f'<a class="btn" rel="noreferrer" href="{base}/compare/{old["commit"]}...{new["commit"]}">'
+                f'{shell.icon("code")}Source changes</a>'
+                f'<a class="btn primary" href="diff.json">{shell.icon("download")}Full data</a></div></header>'
+                '<section class="sec"><h2>Questions by kind of change</h2><p class="help">Each of the '
+                f'{len(diff["questions"])} questions falls into one group. The groups are explained below.</p>'
+                '<div class="grid g4">')
+    for key in ('source_changed', 'reading_differs', 'calls_differ', 'unchanged'):
+        html.append(f'<div class="card stat">{shell.tile(marks[key], tones[key])}<div><b>{diff["counts"][key]}</b>'
+                    f'<span>{TITLE[key]}</span></div></div>')
+    html.append('</div></section>')
+    html.append('<nav class="card lead"><h2>How to read this</h2><p class="note">This page compares what was found in two '
                 'versions. <strong>Quoted code changed</strong> means a line the reader quoted exists in only '
                 'one version. Such lines are shown with + or -. <strong>Same code, described differently</strong> '
                 'means the code is the same and only the reader’s choice of quotes changed. '
                 '<strong>New or removed code of this kind</strong> comes from the tool’s own scan, not from the '
                 'reader, and exists only for languages the tool can analyse. None of this proves that the '
-                'program behaves differently. A renamed file counts as entirely new.</p>'
-                '<small><a href="diff.json">Full data</a>' +
-                (f' · <a href="{e(home)}">All source reviews</a>' if home else '') + '</small></nav>')
+                'program behaves differently. A renamed file counts as entirely new.</p></nav>')
     def weight(row):
         # Most change first: lines that differ in quoted passages plus new calls nobody quoted.
         lines = sum(r.get('changed', 0) for side in ('before', 'after') for c in row[side] for r in c['citations'])
@@ -157,7 +167,8 @@ def render(diff, home=None):
     ranked = sorted(enumerate(diff['questions'], 1), key=lambda x: weight(x[1]))
     changed = [(i, row) for i, row in ranked if row['change'] != 'unchanged']
     if changed:
-        html.append('<div class="glance" id="glance"><h2>What changed</h2><ul>')
+        html.append('<section class="sec" id="glance"><h2>What changed</h2><p class="help">The questions with '
+                    'changes, most change first. Each links to its details.</p><div class="card pad"><ul style="margin:0;padding-left:1.2rem">')
         for i, row in changed:
             parts = []
             lines = sum(r.get('changed', 0) for c in row['after'] for r in c['citations'])
@@ -174,11 +185,13 @@ def render(diff, home=None):
                 parts.append('same code, described differently')
             label = e(row['id'].replace('-', ' ').capitalize())
             html.append(f'<li><a href="#q-{i}">{label}</a> · {e(" · ".join(parts))}</li>')
-        html.append('</ul></div>')
+        html.append('</ul></div></section>')
+    html.append('<section class="sec"><h2>Every question</h2><p class="help">One card per question, with the '
+                'changed code and the statements that rest on it.</p>')
     for i, row in ranked:
         quiet = row['change'] == 'unchanged'
         html.append(f'<article id="q-{i}"><div class="status"><small>QUESTION {i:02}</small>'
-                    f'<span class="badge{"" if quiet else " warn"}">{TITLE[row["change"]]}</span></div>'
+                    f'<span class="badge{" quiet" if quiet else " warn"}">{TITLE[row["change"]]}</span></div>'
                     f'<h3>{e(row["question"])}</h3>')
         if row['status'][0] != row['status'][1]:
             html.append(f'<p><b>Reader status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
@@ -219,8 +232,9 @@ def render(diff, home=None):
         if kept:
             html.append(f'<p class="note">{_count(kept, "statement")} with the same quoted code in both versions.</p>')
         html.append('</article>')
-    html.append('<h2 id="method">How this was checked</h2><p>Both reviews were first checked again against '
+    html.append('</section><section class="sec method"><h2 id="method">How this was checked</h2><p>Both reviews were first checked again against '
                 'their own versions (pinned commits). This page compares what the reader quoted each time. '
                 'A reader can miss a change, and a change outside the quoted code is invisible here. '
-                'This is not a security assessment.</p></main></html>')
-    return ''.join(html)
+                'This is not a security assessment.</p></section>')
+    return shell.page('Release comparison · ' + diff['repo'], ''.join(html), home=root, active='reviews',
+                      css=REVIEW_STYLE)

@@ -52,7 +52,7 @@ class OutputChecks(unittest.TestCase):
         build(self.root, self.data, self.snap, no_trust=True)
         self.assertEqual(verify(self.root)['declarations'], 'off')
         self.assertFalse(list(self.root.rglob('trust.md')))
-        self.assertNotIn('example.invalid', (self.root/'index.html').read_text(encoding='utf-8'))
+        self.assertNotIn('example.invalid', (self.root/'answers.html').read_text(encoding='utf-8'))
         with self.assertRaises(ValueError):
             verify(self.root, trust=True)
 
@@ -112,7 +112,8 @@ class OutputChecks(unittest.TestCase):
 
     def test_reader_links_and_downloads(self):
         build(self.root, self.data, self.snap)
-        pages = list(self.root.rglob('index.html'))
+        # The question reader and one page per answer. The front page is checked in tests.test_shell.
+        pages = [self.root/'answers.html'] + [p for p in self.root.rglob('index.html') if p.parent != self.root]
         self.assertEqual(len(pages),7)
         for path in pages:
             parsed = Scan()
@@ -136,7 +137,9 @@ class OutputChecks(unittest.TestCase):
                     self.assertTrue(a['download'].endswith('.json'))
                     self.assertEqual(len(list(self.root.glob('*/records/'+sha(raw)+'.json'))),1)
                 elif not url.startswith('https://github.com/'):
-                    self.assertEqual((path.parent/url.split('#')[0]).resolve(),self.root/'index.html')
+                    self.assertIn((path.parent/url.split('#')[0]).resolve(),
+                                  {self.root/name for name in ('index.html','answers.html','for-ai-agents.html',
+                                                               'licenses/lucide.txt')})
 
     def test_replacing_html_and_sums_detected(self):
         build(self.root, self.data, self.snap)
@@ -155,7 +158,7 @@ class OutputChecks(unittest.TestCase):
         self.assertEqual(report['publisher_profile'], 'not_supplied')
         self.assertNotIn('history', read(self.root / 'catalog.json'))
         self.assertFalse((self.root / 'history').exists())
-        html = (self.root / 'index.html').read_text()
+        html = (self.root / 'answers.html').read_text()
         self.assertNotIn('href="history/index.html"', html)
         links = Scan()
         links.feed(html)
@@ -209,13 +212,13 @@ class OutputChecks(unittest.TestCase):
             for ref in refs:
                 claim = self.root/key/'claims'/ref['digest']/'index.html'
                 self.assertIn('href="../../trust.md"', claim.read_text(encoding='utf-8'))
-            self.assertIn('href="'+path+'"', (self.root/'index.html').read_text(encoding='utf-8'))
+            self.assertIn('href="'+path+'"', (self.root/'answers.html').read_text(encoding='utf-8'))
             self.snap[key]['checked_at'] = '2027-01-01T12:34:56+00:00'
             self.snap[key]['main_files'].clear()
         build(self.root, self.data, self.snap, profiles=profiles)
         for key, raw in old.items():
             self.assertEqual((self.root/key/'trust.md').read_bytes(), raw)
-        self.assertIn('Review needed', (self.root/'index.html').read_text(encoding='utf-8'))
+        self.assertIn('Review needed', (self.root/'answers.html').read_text(encoding='utf-8'))
 
     def test_github_bytes(self):
         raw=b'first\nsecond\nthird'

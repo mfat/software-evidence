@@ -150,7 +150,7 @@ def render_card(record, digest, raw, state, decl, mode, single):
         trust = ('<h3>TRUST.md</h3><p>Publisher declaration. No assessments are issued.</p>'
                  + download(decl, key+'-trust.md', 'Download TRUST.md')
                  + ' &nbsp; ' + ext(url, 'Open public declaration'))
-    back = (f'<a class="button" href="../../../index.html#{issue}">All questions</a>' if single else
+    back = (f'<a class="button" href="../../../answers.html#{issue}">All questions</a>' if single else
             f'<button class="menu" aria-label="Browse questions" aria-expanded="false">{icon("menu")}</button>')
     alert = (f'<div class="warning"><b>Review needed</b> · {e(info)}</div>' if review else '')
     artifacts = download(raw,issue+'.json','Record JSON','button export')

@@ -33,7 +33,7 @@
   let key, project, revision, view, release, rows, counts, page, filters, byNote;
   const anchor = (f,c) => f.url+'#L'+c.line+'-L'+c.end;
   const label = (f,c) => f.path+':'+c.line;
-  const qlink = id => '../index.html#'+id;
+  const qlink = id => '../answers.html#'+id;
 
   const automatic=report.automatic;
   const extraStatus={fact:'Source check matched',pending:'Awaiting explanation',queue:'Agent queue',investigation:'Release investigations'};

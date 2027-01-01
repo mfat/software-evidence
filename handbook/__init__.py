@@ -1,4 +1,5 @@
 """Render the public guide using only reviewed, local files and the standard library."""
+from portal import shell
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -150,9 +151,10 @@ def render():
         for anchor, label, text in sections:
             index.append([path + ('#' + anchor if anchor else ''), PAGES[slug][0],
                           label.strip(), ' '.join(text.split())])
-        files['guide/' + path] = page(slug, body, sections)
-    for asset in ('guide.css', 'layers.svg'):
-        files['guide/' + asset] = (HERE / asset).read_bytes()
+        depth = path.count('/') + 1
+        files['guide/' + path] = shell.wrap(page(slug, body, sections), '../' * depth, 'docs', linked=True)
+    files['guide/guide.css'] = shell.sheet((HERE / 'guide.css').read_bytes())
+    files['guide/layers.svg'] = (HERE / 'layers.svg').read_bytes()
     script = (HERE / 'guide.js').read_text(encoding='utf-8')
     files['guide/guide.js'] = ('const sections = ' + json.dumps(index) + ';\n' + script).encode()
     return files

@@ -1,5 +1,6 @@
 """The guide ships with the verified publication, separate from legacy snapshots."""
 from html.parser import HTMLParser
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -50,7 +51,8 @@ class Handbook(TestCase):
                         path += 'index.html'
                     self.assertIn(path, files.keys(), link)
                     if target.fragment:
-                        self.assertIn(target.fragment, pages[path].ids, link)
+                        ids = pages[path].ids if path in pages else re.findall(r'id="([^"]+)"', files[path].decode())
+                        self.assertIn(target.fragment, ids, link)
 
     def test_reproduces_and_rejects_a_rehashed_document(self):
         with TemporaryDirectory() as tmp:

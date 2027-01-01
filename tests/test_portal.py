@@ -40,7 +40,7 @@ class TestPortal(unittest.TestCase):
         pin=build(self.root,self.data,self.snapshot)
         self.assertEqual(idx.read_bytes(),before)
         self.assertNotEqual(pin,self.pin)
-        self.assertIn('Review needed',(self.root/'index.html').read_text())
+        self.assertIn('Review needed',(self.root/'answers.html').read_text())
 
     def test_invalid_inputs_preserve_build(self):
         for field,bad in [('blob','1'*40),('path','../bad'),('lines',[1,5000]),('excerpt','')]:
@@ -66,7 +66,7 @@ class TestPortal(unittest.TestCase):
         bad = '<script>alert(1)</script>'
         self.data['entries'][0]['summary']=bad
         build(self.root,self.data,self.snapshot)
-        html=(self.root/'index.html').read_text()
+        html=(self.root/'answers.html').read_text()
         self.assertNotIn(bad,html)
         self.assertIn('&lt;script&gt;',html)
 

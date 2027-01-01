@@ -3,7 +3,10 @@
 import argparse
 import json
 from pathlib import Path
-from portal import qa_dual as dual, qa_protocol as protocol, core
+
+from portal import core
+from portal import qa_dual as dual
+from portal import qa_protocol as protocol
 from portal.qa_inventory import digest
 
 DATA = Path(__file__).resolve().parents[1] / "data/qa/blind"
@@ -21,15 +24,20 @@ def control(a):
 
 def load_inputs(pack, name, role, folder):
     rows = json.loads((folder / f"{name}.json").read_text())
-    draft = dict(binding=pack["binding"], role=role, reader=role, units=rows["units"])
+    draft = {
+        "binding": pack["binding"],
+        "role": role,
+        "reader": role,
+        "units": rows["units"],
+    }
     seal = dual.find(pack, draft)
     return [
         draft,
-        dict(
-            seal=digest(seal),
-            claims=rows["claims"],
-            unresolved=rows.get("unresolved", {}),
-        ),
+        {
+            "seal": digest(seal),
+            "claims": rows["claims"],
+            "unresolved": rows.get("unresolved", {}),
+        },
     ]
 
 

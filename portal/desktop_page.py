@@ -4,6 +4,7 @@ from html import escape as e
 from pathlib import Path
 import re
 
+from . import shell
 from .core import DIGEST, OID, PROJECT, TAG, require
 
 APPS = {'sshpilot': 'SSH Pilot', 'flickterm': 'Flickterm'}
@@ -88,6 +89,7 @@ def _section(key, app, revision):
 <a class="top" href="#top">Back to results ↑</a></section>'''
 
 
+@shell.dressed('../', 'tests')
 def render(report):
     origin, projects = report['origin'], report['projects']
     run, attempt, revision = origin['run'], origin['attempt'], origin['revision']

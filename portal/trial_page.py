@@ -2,6 +2,7 @@
 from html import escape as e
 from pathlib import Path
 
+from . import shell
 from .core import require
 from .project_identity import validate_origin
 from .verification_page import _CHECKS, _LABELS
@@ -74,6 +75,9 @@ def _run(origin):
             f'Use a trusted copy of <a href="{root}/tree/{revision}">{origin["repo"]}</a> at <code>{revision}</code>.')
 
 
+# A local run is not part of the published site and links nowhere else.
+@shell.dressed(lambda report: '../' if report['origin'] else None, 'tests',
+               external=lambda report: bool(report['origin']))
 def render(report):
     """Render already checked trial results. Never reconstruct a verdict from the exit code."""
     rows = {row['scenario']:row for row in report['trials']}

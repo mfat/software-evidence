@@ -2,6 +2,7 @@
 from html import escape as e
 import re
 
+from . import shell
 from . import project_identity as identity
 from .core import DIGEST, require
 from .release_page import CSS, _time
@@ -58,6 +59,7 @@ def _site(key, name, record):
 <details><summary>Compare SHA-256 hashes</summary><dl>{hashes}</dl></details></article>"""
 
 
+@shell.dressed('../', 'tests', external=lambda report: bool(report['origin']))
 def render(report):
     origin = report['origin']
     identity.validate_origin(origin)

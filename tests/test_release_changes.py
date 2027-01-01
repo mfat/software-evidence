@@ -37,7 +37,7 @@ class Publication(TestCase):
             self.assertEqual(side['observed_at'], original['observed_at'])
         for url in Reader((site / link['page']).read_bytes()).links:
             if not url.startswith(('https://', '#')):
-                self.assertTrue((site / 'releases' / url).is_file(), url)
+                self.assertTrue((site / 'releases' / url.split('#')[0]).is_file(), url)
 
     def test_cli_reproduces_the_published_comparison_and_works_without_an_issue(self):
         cmd = [sys.executable, '-B', '-S', '-m', 'portal', 'releases', 'compare', '--archive', str(self.root),

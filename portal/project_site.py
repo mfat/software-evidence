@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 
-from . import core, projects, project_agent, project_page, project_identity, reader_page
+from . import core, projects, project_agent, project_page, project_identity, reader_page, shell
 from .core import decode, encode, require, sha
 
 FORMAT='software-evidence/repositories/1'
@@ -106,6 +106,8 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
                 'Select one release source match per project')
     files={}
     records={}
+    # A named collection is only ever published as a section of the combined site.
+    inside=nested or collection is not None
     for key,report in sorted(reports.items()):
         projects.validate(report)
         require(report['origin']==next(iter(reports.values()))['origin'],'Mixed workflow origins')
@@ -150,12 +152,16 @@ def render(reports, *, nested=False, tests=None, show_trials=False, collection=N
             data['review.html']=review_page.render(report,tests.get(key))
         data['index.html']=project_page.render(report,tests.get(key),answers,collection=collection,selected=selected,
                                                declaration=key in declarations)
+        for name in data:
+            if name.endswith('.html'):
+                data[name]=shell.wrap(data[name],'../../' if inside else None,'evidence',top='../index.html')
         files.update({key+'/'+name:b for name,b in data.items()})
         records[key]=dict(project=p, snapshot=report['snapshot'], current_freshness='unknown',
                           runtime_scope=project_page.runtime_scope(report, tests.get(key)),
                           counts=report['release']['counts'],
                           files={name:dict(path=key+'/'+name,sha256=sha(raw)) for name,raw in data.items()})
-    files['index.html']=directory(reports,nested,tests,show_trials,observations,answer_lists,declarations)
+    files['index.html']=shell.wrap(directory(reports,nested,tests,show_trials,observations,answer_lists,declarations),
+                                   '../' if inside else None,'evidence')
     catalog = dict(schema=FORMAT,projects=records)
     if collection is not None:
         catalog['collection'] = collection

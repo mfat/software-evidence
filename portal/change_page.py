@@ -3,6 +3,7 @@ from html import escape as e
 import re
 from urllib.parse import quote
 
+from . import shell
 from . import projects
 from .behavior_page import _path
 from .core import OID, require
@@ -163,6 +164,7 @@ The command checks local Git objects against the saved release list. To fetch fr
 </details></section>"""
 
 
+@shell.dressed('../', 'evidence')
 def render(report):
     pair, trace = report['pair'], report['trace']
     project = pair['project']

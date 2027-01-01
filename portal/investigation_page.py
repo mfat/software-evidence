@@ -3,6 +3,7 @@ from html import escape as e
 from pathlib import Path
 from urllib.parse import quote
 
+from . import shell
 from . import generated, investigations
 from .core import encode, require, sha
 
@@ -112,6 +113,7 @@ containing this release next to the evidence repository. Run this command from t
 {''.join(rows)}<a class="top" href="#top">Back to both apps ↑</a></section>'''
 
 
+@shell.dressed('../', 'tests')
 def render(report, *, show_generated=False):
     receipt = report['execution']
     origin = receipt['origin']
