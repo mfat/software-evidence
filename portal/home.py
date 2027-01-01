@@ -114,11 +114,11 @@ def _reviews(reviews):
         elif compare:
             notes.append(f'<a href="reviews/compare/{e(compare["slug"])}/index.html">Changes since {e(compare["old_tag"])}</a>')
         if row['second_reader']:
-            notes.append('Two readers compared')
+            notes.append('Two AI scanners compared')
         rows.append(
             f'<tr><th scope="row"><div class="proj">{tile("package")}<div>'
             f'<a href="reviews/{e(row["slug"])}/index.html">{e(row["repo"])}</a>'
-            f'<small>Read by {"AI agent " if row.get("reader_kind", "model") == "model" else "a person, "}'
+            f'<small>Read by {"AI scanner " if row.get("reader_kind", "model") == "model" else "a person, "}'
             f'{e(row["reader"])}</small></div></div></th><td data-l="Version">{e(row["tag"] or row["commit"][:10])}</td>'
             f'<td class="num" data-l="Statements">{row["claims"]}</td><td style="min-width:170px">{meter(share, tone)}'
             f'<div class="small c-{tone}" style="font-weight:600;margin-top:6px">{done} of {row["claims"]}{who}</div></td>'
@@ -129,7 +129,7 @@ def _reviews(reviews):
     stats = ('<div class="grid g4" style="margin-top:24px">'
              f'<div class="card stat">{tile("package")}<div><b>{len(rows)}</b><span>projects reviewed</span></div></div>'
              f'<div class="card stat">{tile("message-square-text", "vio")}<div><b>{claims}</b>'
-             '<span>statements about their code, written by AI agents unless labelled otherwise</span></div></div>'
+             '<span>statements about their code, written by AI scanners unless labelled otherwise</span></div></div>'
              f'<div class="card stat">{ring(quoted, "green", "Share of quotes confirmed")}<div><b>{quoted:.0f}%</b>'
              '<span>of quotes confirmed by the tool</span></div></div>'
              f'<div class="card stat">{ring(seen, "ambermid", "Share checked by a reviewer")}<div><b>{seen:.0f}%</b>'
@@ -162,12 +162,12 @@ def render(present, reviews=None, address=None):
             '<h3>{title}</h3><p class="mute">{text}</p></div>')
     arrow = icon('arrow-right', 22)
     steps = arrow.join((
-        step.format(tile=tile('message-square-text', 'vio'), tone='vio', n=1, title='An AI reader writes statements',
+        step.format(tile=tile('message-square-text', 'vio'), tone='vio', n=1, title='An AI scanner writes statements',
                     text='It studies the code and writes short facts, one at a time, quoting the lines it relied on.'),
         step.format(tile=tile('circle-check', 'ok'), tone='ok', n=2, title='A tool confirms every quote',
                     text='Each quoted line must exist in that exact version. Invented or outdated quotes are rejected.'),
         step.format(tile=tile('user-check', 'teal'), tone='teal', n=3, title='A reviewer checks the meaning',
-                    text='A named reviewer compares each statement with the code. Until then it is the reader’s word.')))
+                    text='A named reviewer compares each statement with the code. Until then it is the AI scanner’s word.')))
     evidence = ''.join(_card('Evidence', tone, href, name, mark, text)
                        for key, href, mark, tone, name, text in EVIDENCE if present.get(key))
     tests = ''.join(_card('Test results', tone, href, name, mark, text)

@@ -1,7 +1,7 @@
 """Check source identity, literal search results and independent static signals."""
 from collections import Counter, defaultdict
 
-from . import core, inventory_git, projects, project_scan, qa_protocol as protocol
+from . import core, inventory_git, projects, project_scan, qa_protocol as protocol, scanners
 from .language_adapters import adapter
 
 # Candidate hints only. No effect, reachability or absence follows from a match.
@@ -16,12 +16,14 @@ SAMPLE = 5
 SCANNER = 8  # scanner places listed per statement
 
 
-def _sources(root, req, *, calls=None, failures=None):
+def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
     commit = req['commit']
     if req['tag'] is not None:
         core.require(projects.local_tag(root, req['tag']) == commit, 'Release tag changed')
     files, skipped, signals = {}, [], defaultdict(list)
     stats = Counter()
+    chosen = chosen or scanners.ALL
+    used = defaultdict(lambda: dict(files=0, places=0, failed=0))
     for name, oid, raw, reason in inventory_git.selected_files(root, commit, [], lambda p: True):
         if not reason:
             try:
@@ -33,28 +35,55 @@ def _sources(root, req, *, calls=None, failures=None):
             skipped.append(dict(path=name, reason=reason))
             continue
         files[name] = (oid, text, text.casefold())
-        if not adapter(name):
+        for scanner in chosen.extra(name):
+            # A registered scanner that fails on a file stays visible as a failure.
+            try:
+                places = scanners.rows(scanner, name, text)
+            except Exception:
+                stats['parse_failures'] += 1
+                used[scanner.name]['failed'] += 1
+                if failures is not None:
+                    failures.append(name)
+                continue
+            used[scanner.name]['files'] += 1
+            used[scanner.name]['places'] += len(places)
+            stats['sites'] += len(places)
+            for place in places:
+                for topic in TOPICS.get(place['category'], ()):
+                    signals[topic].append(dict(path=name, line=place['line'], rule=place['rule']))
+        lang = adapter(name)
+        if not lang:
             stats['without_adapter'] += 1
+            continue
+        if not chosen.on(lang.name):
+            stats['scanner_off'] += 1
             continue
         try:
             data = project_scan.scan('review', commit, [(name, oid, raw, '')])
         except (ValueError, AssertionError, RecursionError, OverflowError):
             stats['parse_failures'] += 1
+            used[lang.name]['failed'] += 1
             if failures is not None:
                 failures.append(name)
             continue
         if data['counts']['skipped']:
             stats['parse_failures'] += 1
+            used[lang.name]['failed'] += 1
             if failures is not None:
                 failures.append(name)
             continue
         stats['parsed'] += 1
         stats['sites'] += len(data['calls'])
+        used[lang.name]['files'] += 1
+        used[lang.name]['places'] += len(data['calls'])
         if calls is not None:
             calls.extend(data['calls'])
         for call in data['calls']:
             for topic in TOPICS.get(call['category'], ()):
                 signals[topic].append(dict(path=name, line=call['line'], rule=call['rule']))
+    if usage is not None:
+        usage.extend(dict(name=s.name, builtin=s.builtin, enabled=chosen.on(s.name), about=s.about,
+                          **used[s.name]) for s in sorted(chosen.available.values(), key=lambda s: s.name))
     return files, skipped, signals, dict(stats)
 
 
@@ -126,9 +155,10 @@ def _search(files, search, origin, cited):
                 examples=[dict(path=name, line=line) for _, _, name, line in rows[:SAMPLE]])
 
 
-def check(req, reply, root, *, page_context=None, sources=None, sites=None):
+def check(req, reply, root, *, page_context=None, sources=None, sites=None, chosen=None):
     protocol.validate(req, reply)
-    files, skipped, signals, stats = _sources(root, req)
+    usage = []
+    files, skipped, signals, stats = _sources(root, req, chosen=chosen, usage=usage)
     if sources is not None:
         sources.update(files)
     if sites is not None:
@@ -186,7 +216,7 @@ def check(req, reply, root, *, page_context=None, sources=None, sites=None):
         page_context.update(landmarks(files, answers))
     return dict(schema='software-evidence/qa-report/1', request=req, agent=reply['agent'],
                 response_sha256=core.sha(core.encode(reply)), counts=counts, answers=answers,
-                files=len(files), skipped=skipped, analyzer=stats)
+                files=len(files), skipped=skipped, analyzer=stats, scanners=usage)
 
 
 SEVERITY = ('unreviewed', 'supported', 'inconclusive', 'incorrect')

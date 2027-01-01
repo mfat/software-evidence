@@ -1,4 +1,4 @@
-"""Explicit export, offline replay and static rendering. No model is invoked."""
+"""Explicit export, offline replay and static rendering. A model is started only by `qa scan --launch`."""
 from pathlib import Path
 
 from . import core, projects, inventory_git, qa_protocol as protocol
@@ -37,8 +37,20 @@ def parser(actions):
     compare.add_argument('--git', type=Path, required=True)
     compare.add_argument('--reader', action='append', nargs=3, metavar=('NAME','DISCOVERY','WORK'), required=True)
     compare.add_argument('--out', type=Path, default=Path('investigation'))
+    sources = commands.add_parser('scanners', help='List the static scanners, AI scanners and people in use')
+    sources.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
+    sources.add_argument('--git', type=Path, help='The target clone, to refuse scanners stored inside it')
+    read = commands.add_parser('scan', help='Prepare each configured AI scanner and person, and start the ones set to launch')
+    read.add_argument('--request', type=Path, default=Path('request.json'))
+    read.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
+    read.add_argument('--git', type=Path, required=True)
+    read.add_argument('--out', type=Path, default=Path('scans'))
+    read.add_argument('--launch', action='store_true', help='Start AI scanners whose run setting is launch')
     for name in ('check', 'build'):
         p = commands.add_parser(name, help='Replay original inputs against local objects')
+        p.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
+        p.add_argument('--static-scanner', action='append', help='Run only this static scanner. Repeat for more')
+        p.add_argument('--no-static-scanners', action='store_true', help='Run no static scanner')
         p.add_argument('response', type=Path, nargs='?', default=Path('response.json'))
         p.add_argument('--request', type=Path, default=Path('request.json'))
         p.add_argument('--git', type=Path, required=True)
@@ -48,7 +60,7 @@ def parser(actions):
             p.add_argument('--out', type=Path, default=Path('qa-review'))
             p.add_argument('--latest-tag', help='Explicit comparison with a local release tag')
             p.add_argument('--second', type=Path, action='append', default=[],
-                           help='A further reader response to the same request. Repeat for more readers')
+                           help='A further AI scanner or person response to the same request. Repeat for more')
         else:
             p.add_argument('--out', type=Path, help='New JSON report file, default stdout')
     sign = commands.add_parser('signoff', help='Write a review to fill in for every checked claim')
@@ -103,6 +115,42 @@ def main(args):
         write(args.out, core.encode(result))
         print(qa_inventory.digest(result))
         return 0
+    if args.operation == 'scanners':
+        from . import qa_config
+        config = qa_config.load(args.config)
+        chosen = config.scanners(args.git)
+        print('Static scanners')
+        for scanner in sorted(chosen.available.values(), key=lambda s: s.name):
+            state = 'on ' if chosen.on(scanner.name) else 'off'
+            kind = 'built-in' if scanner.builtin else 'added'
+            print(f'  {state} {scanner.name:<12} {kind:<8} {" ".join(scanner.extensions):<22} {scanner.about}')
+        print('AI scanners and people' if config.readers else
+              'AI scanners and people\n  none configured. Add [[ai_scanners]] or [[people]] entries to evidence.toml')
+        from . import qa_run
+        for reader in config.readers:
+            print(f'  {reader.name:<12} {"AI scanner" if reader.kind == "model" else "person":<10} {reader.run:<7} '
+                  f'{reader.model or "-":<22} {qa_run.settings(reader)}')
+        return 0
+    if args.operation == 'scan':
+        from . import qa_config, qa_run
+        config = qa_config.load(args.config)
+        core.require(config.readers, 'Nothing configured. Add [[ai_scanners]] or [[people]] entries to evidence.toml')
+        req = protocol.load(args.request)
+        core.require(projects.local_tag(args.git, req['tag']) == req['commit'] if req['tag'] is not None else True,
+                     'Release tag changed')
+        args.out.mkdir(mode=0o700)
+        status = 0
+        for reader in config.readers:
+            home = qa_run.prepare(req, reader, args.out)
+            if reader.run == 'launch' and args.launch:
+                try:
+                    print(reader.name, 'reply saved', qa_run.launch(req, reader, home, args.git))
+                except ValueError as error:
+                    print(reader.name, 'failed:', error)
+                    status = 2
+            else:
+                print(reader.name, 'prepared', home / 'HOWTO.md')
+        return status
     if args.operation in ('assign', 'reconcile'):
         from . import qa_inventory as inv, qa_readers, qa_desk
         plan, files = inv.assign(protocol.load(args.request), args.git)
@@ -134,8 +182,16 @@ def main(args):
         write(args.out/'index.html', qa_diff.render(result).encode())
         print(args.out/'index.html')
         return 2 if old['counts']['rejected'] or new['counts']['rejected'] else 0
+    chosen = None
+    if args.operation in ('check', 'build'):
+        from . import qa_config
+        config = qa_config.load(args.config)
+        core.require(not (args.static_scanner and args.no_static_scanners), 'Choose static scanners or none, not both')
+        if args.no_static_scanners or args.static_scanner:
+            config = qa_config.Config(tuple(args.static_scanner or ()), config.extra, config.readers)
+        chosen = config.scanners(args.git)
     context = {} if args.operation == 'build' else None
-    report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context)
+    report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context, chosen=chosen)
     if args.operation == 'signoff':
         write(args.out, core.encode(qa_check.template(report, args.reviewer, args.kind)))
         print(args.out, report['counts']['claims'])
@@ -154,7 +210,7 @@ def main(args):
                                         commit=projects.local_tag(args.git, args.latest_tag))
         for path in args.second:
             from . import qa_second
-            qa_second.attach(report, qa_check.check(req, protocol.load(path), args.git))
+            qa_second.attach(report, qa_check.check(req, protocol.load(path), args.git, chosen=chosen))
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
         from .qa_brief import brief

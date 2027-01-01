@@ -1,0 +1,30 @@
+# Settings for one review. Copy next to request.json as evidence.toml and edit.
+# Everything is optional. Without this file every built-in static scanner runs
+# and no AI scanner is configured.
+
+[static_scanners]
+# Leave "use" out to run every known static scanner. List names to run only those. [] runs none.
+use = ["python", "c", "javascript", "typescript", "go-calls"]
+# Further static scanners, by Python module name. See SCANNERS.md.
+extra = ["examples.scanners.go_calls"]
+
+# An AI scanner you run yourself. The tool writes its request and the exact command.
+[[ai_scanners]]
+name = "codex"
+program = "codex"
+model = "gpt-6"
+run = "manual"
+
+# An AI scanner the tool starts for you with `portal qa scan --launch`.
+[[ai_scanners]]
+name = "claude"
+program = "claude"
+model = "opus"
+effort = "high"
+max_turns = 60
+run = "launch"
+timeout = 3600
+
+# A person reading the code.
+[[people]]
+name = "ada"

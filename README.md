@@ -16,7 +16,7 @@ python3 -m portal qa build response.json --git target --out review
 
 It shows where the quoted words are. It never proves absence, runtime behavior or safety. [Read the published source reviews](https://mfat.github.io/software-evidence/reviews/) · [Follow the short path](QA.md#the-short-path) · [Four worked repositories and what the trial found](QA-PRODUCT-TRIAL.md)
 
-[Run a bounded dual-reader review](QA-DUAL.md) · [See the independent discovery trial](QA-DUAL-TRIAL.md)
+[Choose static and AI scanners, start an AI scanner with a chosen model or write your own static scanner](SCANNERS.md) · [Run a bounded dual-reader review](QA-DUAL.md) · [See the independent discovery trial](QA-DUAL-TRIAL.md)
 
 New here? [Read a real report](https://mfat.github.io/software-evidence/guide/reports/) in the browser or [build your first report](https://mfat.github.io/software-evidence/guide/start/) with Python and Git. The [CLI reference](https://mfat.github.io/software-evidence/guide/cli/) and [troubleshooting guide](https://mfat.github.io/software-evidence/guide/troubleshooting/) cover the next steps.
 

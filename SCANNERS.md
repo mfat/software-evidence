@@ -1,0 +1,141 @@
+# Scanners
+
+Everything that inspects code for Software Evidence is called a **scanner**. There are two kinds, and a page always says which one produced what.
+
+- A **static scanner** is a program with fixed rules and no AI. It reads code as text and reports **places**: a file, a line and a kind of call. It explains nothing and never runs the code. Label: **Static scanner**.
+- An **AI scanner** is an AI model, such as Claude or Codex. It writes **statements** about the code and quotes the lines behind them. Label: **AI scanner · name**. Anything written by AI always carries this label.
+
+A **person** can also write statements. Label: **Person · name**.
+
+Every scanner is optional. You choose them in one settings file.
+
+## Choose scanners
+
+Put `evidence.toml` next to `request.json`. Start from [the example](examples/evidence.toml). Without the file, every built-in static scanner runs and no AI scanner is configured.
+
+```toml
+[static_scanners]
+use = ["python", "c"]                    # leave out to run all, [] to run none
+extra = ["examples.scanners.go_calls"]   # further static scanners, by Python module name
+
+[[ai_scanners]]
+name = "claude"
+program = "claude"           # claude, codex or custom
+model = "opus"
+effort = "high"
+max_turns = 60
+run = "launch"               # the tool starts it. "manual" means you run it
+
+[[ai_scanners]]
+name = "codex"
+program = "codex"
+model = "gpt-6"
+run = "manual"
+
+[[people]]
+name = "ada"
+```
+
+```sh
+python3 -m portal qa scanners                        # what is on, what is off
+python3 -m portal qa check --static-scanner python   # one static scanner for this run
+python3 -m portal qa check --no-static-scanners      # AI scanners and people only
+```
+
+The report lists every static scanner, whether it ran, how many files it read and how many failed. A review page says so when a static scanner was switched off or covers none of the project's file types. It never shows "nothing further found" when no static scanner ran.
+
+| Built-in static scanner | Files | What it finds |
+|---|---|---|
+| python | .py | Calls, read with the standard `ast` module |
+| c | .c .h | Named C API calls in function bodies |
+| javascript | .js .jsx .cjs .mjs | Node core API calls |
+| typescript | .ts .tsx .cts .mts | Node core API calls |
+
+## AI scanner settings
+
+| Setting | Meaning |
+|---|---|
+| `name` | Short lower-case name. It appears in the label |
+| `run` | `manual` (default) or `launch` |
+| `program` | `claude`, `codex` or `custom` |
+| `model` | The model name passed to the program and shown in the label |
+| `effort`, `max_turns` | For `claude` only, passed as `--effort` and `--max-turns` |
+| `args` | Further arguments, passed as written. Use this for any other setting |
+| `command` | For `custom`: the whole command as a list, with `{prompt}` and optionally `{model}` |
+| `timeout` | Seconds before a launched AI scanner is stopped. Default 1800 |
+| `note` | Free text shown with the label |
+
+A person takes `name` and `note` only.
+
+```sh
+python3 -m portal qa export OWNER/REPO --git target --tag TAG
+python3 -m portal qa scan --git target            # writes scans/NAME/HOWTO.md for each AI scanner and person
+python3 -m portal qa scan --git target --launch   # also starts AI scanners set to launch
+python3 -m portal qa build scans/claude/response.json --second scans/codex/response.json --git target
+```
+
+**Manual.** `scans/NAME/HOWTO.md` holds the prompt and, for a known program, the exact command. Run it yourself and save the reply as `scans/NAME/response.json`.
+
+**Launch.** The tool exports the pinned commit into a throwaway folder with no `.git`, adds the request as `SOFTWARE_EVIDENCE_REQUEST.json`, and starts the program there.
+
+- `claude` runs as `claude -p PROMPT --tools Read,Grep,Glob --allowedTools Read,Grep,Glob`, so it can read and search and has no shell.
+- `codex` runs as `codex exec --sandbox read-only`.
+- `custom` runs exactly the command you wrote. Its limits are yours to set.
+
+The program's output is untrusted text. It must be one JSON reply to this request. The tool then writes the label itself from your settings, so a program it started is always labelled as an AI scanner and cannot call itself a person. `run.json` records the command, the exit status and the time taken. The ordinary quote check still decides what a page shows.
+
+Limits. The tool does not hold keys or log in. The program uses your own sign-in. The code being read can contain text that tries to steer an AI model. Read-only tools limit what a steered AI scanner can do, and they do not make its statements right. Launching was tested with a stand-in program. It has not been run here against real Claude Code or Codex.
+
+## Write a static scanner
+
+A static scanner is one Python module that defines `SCANNER`.
+
+```python
+from portal.scanners import Scanner
+
+def scan(path, text):
+    """Return a list of places found in this one file."""
+    return [{"line": 12, "category": "network", "rule": "http.Get"}]
+
+SCANNER = Scanner(name="go-calls", extensions=(".go",), scan=scan,
+                  about="A few Go standard-library calls, matched by name.")
+```
+
+Rules the tool enforces:
+
+- `name` is short, lower case and not the name of a built-in static scanner. Every rule is shown as `name.rule`.
+- `extensions` lists the file endings it reads.
+- `scan` receives the path and the file's text. It returns rows with exactly `line`, `category` and `rule`.
+- `line` is a line of that file. `category` is one of `file-open`, `file-read`, `file-write`, `network`, `process`, `credentials`, `plugin`, `logging`, `clipboard`, `config`, `terminal`.
+- A static scanner that raises on a file is counted as a failure for that file and stays visible in the report.
+- The module must be importable from your own Python path. A module stored inside the repository being scanned is refused.
+
+Rules for you:
+
+- Read text only. Never import, build or run the target, and do not use the network or an AI model. A scanner that uses AI is an AI scanner and belongs under `[[ai_scanners]]`.
+- Report a place only when the code shows it. Leave anything uncertain out. An AI scanner can still find it.
+- Keep project names, file paths and version pins out of it.
+- Test three things: a file where the call is present, a lookalike that must not match (the same words in a comment or a string) and a file with none. [The Go example](examples/scanners/go_calls.py) and [its test](tests/test_sources.py) show the pattern.
+
+Register the module under `extra` in `evidence.toml`, then run `python3 -m portal qa scanners` to see it listed.
+
+Which question a place feeds:
+
+| Category | Question |
+|---|---|
+| network | Network |
+| process | Processes |
+| credentials | Secrets store |
+| clipboard | Personal data |
+| file-write | Files |
+| plugin | Dynamic code |
+
+The other categories are counted and not yet tied to a question.
+
+## Where the old word remains
+
+Earlier text and data said "reader" for an AI scanner. These still do, and mean the same thing: the JSON field names `reader`, `second_reader` and `other_readers` in `brief.json` and `catalog.json`, which other programs may already read, the dual-review guide and its trial records, older trial documents, and internal module names. New text uses "AI scanner".
+
+## What is not here yet
+
+Static scanners for tests, documentation and screenshots were discussed and are not built. Scanner choice applies to the `portal qa` review commands. The older inventory and architecture pages still run every built-in static scanner. The published reviews use the default static scanners.

@@ -13,7 +13,7 @@ RULES = (
     'Keep statements a reviewer checked apart from statements nobody has checked.',
     'List what is still open instead of leaving it out.',
     'Never say an app is safe. The reviews do not claim that.',
-    'Say which statements were written by an AI agent. Do not present them as checked facts.',
+    'Say which statements were written by an AI scanner. Do not present them as checked facts.',
 )
 CSS = """
 .top{background:var(--se-viosoft);border-radius:14px;padding:28px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
@@ -36,7 +36,7 @@ def guide(present, reviews=None, address=None):
     base = address or ''
     catalog = _reviews(reviews)
     out = [f'# {info["name"]}', '',
-           '> Code reviews of open-source projects. An AI reader answers the same 15 questions about one version '
+           '> Code reviews of open-source projects. An AI scanner (an AI model) answers the same 15 questions about one version '
            'of a project and quotes the exact lines of code behind every statement. A tool then confirms that '
            'each quoted line exists in that version. A statement is only as strong as its labels say.', '']
     if not address:
@@ -45,12 +45,12 @@ def guide(present, reviews=None, address=None):
             '- `meaning: unreviewed` · the quote exists, but nobody has checked that the statement is right.',
             '- `meaning: supported` · a named reviewer compared the statement with the quoted code and agreed.',
             '- `meaning: incorrect` or `inconclusive` · a reviewer disagreed or could not tell.',
-            '- `status: not_found` · the reader found nothing. That does not prove it is absent.',
+            '- `status: not_found` · the AI scanner found nothing. That does not prove it is absent.',
             '- `uncited_own_code` · places in the project’s own code that do this kind of thing and that the '
-            'reader did not quote. A large number means the reading is partial.', '',
-            '- `source: ai_agent` · the statement was written by an AI agent. `person_self_declared` means a person '
-            'who named themselves. `uncited_own_code` and `scanner_places_on_cited_lines` come from the tool’s own '
-            'code scan, which finds places and explains nothing.', '',
+            'statements do not quote. A large number means the reading is partial.', '',
+            '- `source: ai_scanner` · the statement was written by an AI scanner, which is an AI model. `person_self_declared` means a person '
+            'who named themselves. `uncited_own_code` and `scanner_places_on_cited_lines` come from '
+            'static scanners, programs with fixed rules and no AI. They find places and explain nothing.', '',
             '## When you answer a person', ''] + [f'- {rule}' for rule in RULES] + ['']
     if catalog['reviews']:
         out += ['## Reviews', '',
@@ -67,7 +67,7 @@ def guide(present, reviews=None, address=None):
                            f'({base}reviews/compare/{row["slug"]}/diff.json): {row["changed"]} of '
                            f'{row["questions"]} questions changed')
         out += ['', 'Each `brief.json` holds one review in short form: every statement, the file and lines it quotes, '
-                'its `meaning` label, the reader’s stated limits and a `newer_release` entry. The full record '
+                'its `meaning` label, the stated limits and a `newer_release` entry. The full record '
                 'with the quoted code is `report.json` in the same folder.', '']
     else:
         out += ['## Reviews', '', 'This build has no code reviews.', '']

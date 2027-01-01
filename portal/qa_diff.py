@@ -1,6 +1,6 @@
 """Compare two checked reviews of one repository at different commits.
 
-A reader cites different lines on different days. So every difference is first tested
+An AI scanner cites different lines on different days. So every difference is first tested
 against the source itself: was the quoted text present at the other commit or not?
 """
 from collections import Counter
@@ -153,11 +153,11 @@ def render(diff, home=None):
                     f'<span>{TITLE[key]}</span></div></div>')
     html.append('</div></section>')
     html.append('<nav class="card lead"><h2>How to read this</h2><p class="note">This page compares what was found in two '
-                'versions. Statements carry the label of the reader who wrote them, and scanner findings carry the Scanner label. <strong>Quoted code changed</strong> means a line the reader quoted exists in only '
+                'versions. Statements carry the label of the AI scanner or person who wrote them, and places found without AI carry the Static scanner label. <strong>Quoted code changed</strong> means a quoted line exists in only '
                 'one version. Such lines are shown with + or -. <strong>Same code, described differently</strong> '
-                'means the code is the same and only the reader’s choice of quotes changed. '
-                '<strong>New or removed code of this kind</strong> comes from the tool’s own scan, not from the '
-                'reader, and exists only for languages the tool can analyse. None of this proves that the '
+                'means the code is the same and only the choice of quotes changed. '
+                '<strong>New or removed code of this kind</strong> comes from the static scanners, not from an '
+                'AI scanner, and exists only for languages a static scanner covers. None of this proves that the '
                 'program behaves differently. A renamed file counts as entirely new.</p></nav>')
     def weight(row):
         # Most change first: lines that differ in quoted passages plus new calls nobody quoted.
@@ -179,7 +179,7 @@ def render(diff, home=None):
                 parts.append(f'{_count(calls["added"], "new place")} in the code, {calls["uncited"]} not quoted, '
                              f'{calls["removed"]} removed')
             if row['status'][0] != row['status'][1]:
-                parts.append(f'reader status {row["status"][0]} → {row["status"][1]}')
+                parts.append(f'AI scanner status {row["status"][0]} → {row["status"][1]}')
             if row['change'] == 'reading_differs':
                 parts.append('same code, described differently')
             label = e(row['id'].replace('-', ' ').capitalize())
@@ -193,14 +193,14 @@ def render(diff, home=None):
                     f'<span class="badge{" quiet" if quiet else " warn"}">{TITLE[row["change"]]}</span></div>'
                     f'<h3>{e(row["question"])}</h3>')
         if row['status'][0] != row['status'][1]:
-            html.append(f'<p><b>Reader status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
+            html.append(f'<p><b>AI scanner status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
         if row['static_sites'][0] != row['static_sites'][1] or row.get('calls', {}).get('added'):
             html.append(f'<p class="note">Places in the code that do this kind of thing · {row["static_sites"][0]} → '
                         f'{row["static_sites"][1]}</p>')
         calls = row.get('calls')
         if calls and calls['added']:
-            html.append(f'<section><div class="by">{SCANNER}<small>New in {name(new)} · found by the tool’s scan</small></div><p><b>{_count(calls["added"], "new place")} '
-                        f'in the code, {calls["uncited"]} not quoted by the reader</b> · {calls["removed"]} removed</p><ul>')
+            html.append(f'<section><div class="by">{SCANNER}<small>New in {name(new)} · found by a static scanner</small></div><p><b>{_count(calls["added"], "new place")} '
+                        f'in the code, {calls["uncited"]} not quoted in any statement</b> · {calls["removed"]} removed</p><ul>')
             for r in calls['examples']:
                 mark = '' if not r['cited'] else ' · quoted'
                 html.append(f'<li>{_source(base + "/blob/" + new["commit"] + "/", r["path"], r["line"])} · '
@@ -232,8 +232,8 @@ def render(diff, home=None):
             html.append(f'<p class="note">{_count(kept, "statement")} with the same quoted code in both versions.</p>')
         html.append('</article>')
     html.append('</section><section class="sec method"><h2 id="method">How this was checked</h2><p>Both reviews were first checked again against '
-                'their own versions (pinned commits). This page compares what the reader quoted each time. '
-                'A reader can miss a change, and a change outside the quoted code is invisible here. '
+                'their own versions (pinned commits). This page compares what was quoted each time. '
+                'An AI scanner can miss a change, and a change outside the quoted code is invisible here. '
                 'This is not a security assessment.</p></section>')
     return shell.page('Release comparison · ' + diff['repo'], ''.join(html), home=root, active='reviews',
                       css=REVIEW_STYLE)

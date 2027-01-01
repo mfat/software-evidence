@@ -95,10 +95,12 @@ def validate(req, reply):
     fields(reply, 'request_sha256 agent answers')
     require(reply['request_sha256'] == req['request_sha256'], 'Wrong request digest')
     # A reader is treated as an AI agent unless it declares itself a person.
-    fields(reply['agent'], 'name version' + (' kind' if type(reply['agent']) is dict and 'kind' in reply['agent'] else ''))
-    require(reply['agent'].get('kind', 'model') in ('model', 'human'), 'Reader kind must be model or human')
-    for value in reply['agent'].values():
-        string(value, 100)
+    agent = reply['agent']
+    require(type(agent) is dict and {'name', 'version'} <= agent.keys() <= {'name', 'version', 'kind', 'settings'},
+            'Unexpected or missing fields')
+    require(agent.get('kind', 'model') in ('model', 'human'), 'Reader kind must be model or human')
+    for key, value in agent.items():
+        string(value, 300 if key == 'settings' else 100)
     n = len(req['questions'])
     for q, a in zip(req['questions'], array(reply['answers'], n, n), strict=True):
         fields(a, 'id status claims limits searches')

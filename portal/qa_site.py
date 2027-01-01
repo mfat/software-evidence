@@ -17,7 +17,7 @@ FORMAT = 'software-evidence/qa-reviews/1'
 ROOT = DATA / 'qa/product'
 SLUG = r'[a-z0-9][a-z0-9.-]{0,63}'
 LICENSES = ('LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE', 'COPYING')
-CAUTION = ('Each page records what an AI reader said about one fixed version of a project, with the lines '
+CAUTION = ('Each page records what an AI scanner said about one fixed version of a project, with the lines '
            'of code it quoted. A tool confirmed that every quoted line really exists in that version. '
            'Whether a statement is right was checked only where a reviewer is named. Nothing here is a '
            'security assessment, a statement about safety or an endorsement by the project’s authors.')
@@ -79,7 +79,7 @@ def index(catalog):
             return qa_page.source(dict(zip(('name', 'version'), name.rsplit(' ', 1)), kind=kind))
         who = label(row['reader'], row.get('reader_kind', 'model'))
         for n, other in enumerate(row.get('other_readers', ()), 2):
-            who += (' · second reader ' if n == 2 else f' · reader {n} ') + label(other['name'], other['kind'])
+            who += (' · second ' if n == 2 else f' · number {n} ') + label(other['name'], other['kind'])
         judged = row['claims'] - row['unreviewed']
         total = qa_page._count(row['claims'], 'statement')
         state = (f'{judged} of {total} checked by ' + e(', '.join(
@@ -108,7 +108,7 @@ def index(catalog):
     if catalog['comparisons']:
         html.append('</section>')
     html.append('<section class="sec method"><h2 id="method">How these were made</h2><p>Each review covers one exact version of a project. '
-                'A reader answered the same 15 questions and quoted lines of code. The tool compared every '
+                'An AI scanner answered the same 15 questions and quoted lines of code. The tool compared every '
                 'quote with the code of that version, ran its own searches and rebuilt these pages from the '
                 'stored answers. Quoted code stays under its project’s own licence.</p></section>')
     return _shell('Source reviews', ''.join(html)).encode()
@@ -128,7 +128,7 @@ def assemble(clones, root=None):
             qa_check.adjudicate(report, _reply(name, root))
         if 'latest_tag' in row:
             report['comparison'] = dict(tag=row['latest_tag'], commit=projects.local_tag(clone, row['latest_tag']))
-        # One name or a list of names: further readers of the same request.
+        # One name or a list of names: further AI scanners or people on the same request.
         more = row.get('second', [])
         for name in [more] if isinstance(more, str) else more:
             qa_second.attach(report, qa_check.check(req, _reply(name, root), clone))

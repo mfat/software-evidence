@@ -218,7 +218,7 @@ class Repo(unittest.TestCase):
         page = render(report)
         self.assertIn('That covers 2 questions with more to check.', page)
         self.assertIn('href="#q-7">07 · Processes', page)
-        self.assertIn('did not quote: 1 search and 1 place in the code.', page)
+        self.assertIn('do not quote: 1 search and 1 place in the code.', page)
         self.assertIn('3 citations · 2 repeated uses', page)
         self.assertEqual(page.count('<div class="source"'), 1)
         self.assertEqual(page.count('class="reuse" href="#src-1"'), 2)
@@ -334,7 +334,7 @@ class Product(unittest.TestCase):
         page = render(self.check(reply))
         glance = page[page.index('id="glance"'):page.index('id="questions"')]
         self.assertIn('It starts the echo program. <a href="#claim-7-1">7.1</a>', glance)
-        self.assertIn('AI · fixture 1</span> read this version of the code', glance)
+        self.assertIn('AI scanner · fixture 1</span> read this version of the code', glance)
         self.assertIn('No reviewer has checked yet whether the statements are right.', glance)
         self.assertIn('Searched, nothing found', glance)
         self.assertIn('Telemetry</a>', glance)
@@ -342,7 +342,7 @@ class Product(unittest.TestCase):
         self.assertIn('Network</a> <b>but the tool found related code</b>', glance)
         self.assertNotIn('Telemetry</a> <b>', glance)
         self.assertIn('Not determined', glance)
-        self.assertIn('Shell</a> · reader unsure', glance)
+        self.assertIn('Shell</a> · scanner unsure', glance)
 
     def test_branch_ending_is_stated_in_words(self):
         from portal import core
@@ -383,11 +383,11 @@ class Product(unittest.TestCase):
         (self.root/'b.json').write_bytes(core.encode(second))
         self.cli('build', '--second', 'b.json')
         page = (self.root/'qa-review/index.html').read_text()
-        self.assertIn('Second reader on the same lines</small></div><p>It never starts a program.</p>', page)
-        self.assertIn('AI · other &lt;b&gt; 1</span><small>Second reader on the same lines', page)
-        self.assertIn('Only the second reader', page)
+        self.assertIn('Second AI scanner on the same lines</small></div><p>It never starts a program.</p>', page)
+        self.assertIn('AI scanner · other &lt;b&gt; 1</span><small>Second AI scanner on the same lines', page)
+        self.assertIn('Only the second AI scanner', page)
         self.assertIn('It imports subprocess.', page)
-        self.assertIn('Readers differ</b> · the second reader answered not found', page)
+        self.assertIn('Scanners differ</b> · the second AI scanner answered not found', page)
         self.assertIn('other &lt;b&gt;', page)
         self.assertNotIn('agree', page.lower().replace('disagree', ''))
         self.assertEqual(page.count('<div class="source"'), 1)  # the second reader adds links only
@@ -411,18 +411,18 @@ class Product(unittest.TestCase):
         self.assertEqual(len(sections), 2)
         for block in sections:
             self.assertIn('<span class="src ai">', block.split('<p>')[0])
-            self.assertIn('AI · fixture 1</span>', block)
-        self.assertIn('Every statement on this page was written by an AI agent unless its label says otherwise.', page)
+            self.assertIn('AI scanner · fixture 1</span>', block)
+        self.assertIn('Every statement on this page was written by an AI scanner unless its label says otherwise.', page)
         self.assertIn('Short answer · AI-written', page)
         rows = brief(report)['questions'][6]['statements']
-        self.assertEqual({r['source'] for r in rows}, {'ai_agent'})
+        self.assertEqual({r['source'] for r in rows}, {'ai_scanner'})
         self.assertEqual(brief(report)['reader']['kind'], 'model')
         # Positive: the scanner saw a program start on the quoted line. Lookalike: the import line has none.
         self.assertEqual([c['scanner_places'] for c in report['answers'][6]['claims']], [1, 0])
         self.assertIn('class="src scan"', sections[0])
-        self.assertIn('1 reader and the scanner on these lines', sections[0])
+        self.assertIn('1 AI scanner and a static scanner on these lines', sections[0])
         self.assertNotIn('class="scanrow"', sections[1])
-        self.assertIn('1 reader on these lines', sections[1])
+        self.assertIn('1 AI scanner on these lines', sections[1])
 
     def test_a_declared_person_is_not_labelled_as_ai(self):
         from portal.qa_page import render
@@ -433,7 +433,7 @@ class Product(unittest.TestCase):
         page = render(report)
         self.assertIn('Person · fixture 1</span>', page)
         self.assertNotIn('class="src ai"', page)
-        self.assertIn('No statement on this page is labelled as written by an AI agent.', page)
+        self.assertIn('No statement on this page is labelled as written by an AI scanner.', page)
         self.assertEqual(brief(report)['questions'][6]['statements'][0]['source'], 'person_self_declared')
         # Negative control: an unknown kind cannot slip through unlabelled.
         for bad in ('robot', '', None):
@@ -453,9 +453,9 @@ class Product(unittest.TestCase):
         (self.root/'response.json').write_bytes(core.encode(first))
         self.cli('build', '--second', 'r2.json', '--second', 'r3.json')
         page = (self.root/'qa-review/index.html').read_text()
-        self.assertIn('AI · reader2 x</span><small>Second reader on the same lines</small></div><p>It runs echo.</p>', page)
-        self.assertIn('AI · reader3 x</span><small>Reader 3 on the same lines</small></div><p>It launches a child process.</p>', page)
-        self.assertIn('3 readers and the scanner on these lines', page)
+        self.assertIn('AI scanner · reader2 x</span><small>Second AI scanner on the same lines</small></div><p>It runs echo.</p>', page)
+        self.assertIn('AI scanner · reader3 x</span><small>AI scanner 3 on the same lines</small></div><p>It launches a child process.</p>', page)
+        self.assertIn('3 AI scanners and a static scanner on these lines', page)
         report = core.read(self.root/'qa-review/report.json')
         self.assertEqual([o['agent']['name'] for o in report['others']], ['reader2', 'reader3'])
         self.assertEqual(report['second'], report['others'][0])
@@ -467,8 +467,8 @@ class Product(unittest.TestCase):
         first, _, _ = self.found()
         report = attach(self.check(first), self.check(empty(self.req)))
         page = render(report)
-        self.assertIn('class="solo">one reader only</span>', page)
-        self.assertIn('Only this reader</b> quoted this code', page)
+        self.assertIn('class="solo">one AI scanner only</span>', page)
+        self.assertIn('Only this AI scanner</b> quoted this code', page)
 
     def test_reviews_stay_separate(self):
         from portal import core
@@ -611,7 +611,7 @@ class Product(unittest.TestCase):
         self.assertEqual((row['calls']['added'], row['calls']['removed'], row['calls']['uncited']), (1, 0, 1))
         self.assertEqual(row['calls']['examples'][0]['path'], 'extra.py')
         page = (self.root/'qa-diff/index.html').read_text()
-        self.assertIn('1 new place in the code, 1 not quoted by the reader', page)
+        self.assertIn('1 new place in the code, 1 not quoted in any statement', page)
         self.assertIn('subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
 
     def test_brief_for_agents_is_small_and_marks_unreviewed_text(self):
@@ -693,8 +693,8 @@ class ReviewSite(unittest.TestCase):
         page = site['index.html'].decode()
         self.assertIn('Nothing here is a security assessment', page)
         self.assertIn('no reviewer has checked its 1 statement', page)
-        self.assertIn('AI · other 1</span>', page)
-        self.assertIn(' · second reader <span class="src ai">', page)
+        self.assertIn('AI scanner · other 1</span>', page)
+        self.assertIn(' · second <span class="src ai">', page)
         self.assertIn('href="../index.html">All source reviews', site['demo/index.html'].decode())
         self.assertIn('A newer version exists: v2.', site['demo/index.html'].decode())
 
