@@ -21,7 +21,8 @@ def declaration(group, name, value):
     try:
         ep = EntryPoint(name=name, value=value.strip(), group=group)
         mod, attr = ep.module, ep.attr
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, AssertionError):
+        # A value that is not MODULE:ATTR. Python 3.13 reports it with an assertion, earlier versions differently.
         return
     if not attr or not all(n.isidentifier() for n in (mod + "." + attr).split(".")):
         return
