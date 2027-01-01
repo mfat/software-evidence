@@ -6,7 +6,9 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 
 **Core release requirement · Generalization.** A reviewer must be able to analyze a previously unseen supported repository with the standard CLI and no application code changes, helper lists or authored workflows. Prove this with unrelated pinned repositories and publish the weak results as well as the strong ones. Separate application evidence from bundled dependencies and tooling. Reference-only scores cannot establish readiness. Keep testable [architecture constraints](AGENTS.md) in CI.
 
-**Next release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
+**First open item · 1 January 2027 · [Claim review trial](QA.md).** Pause new scanner phases, daily-agent changes and publication work through the six-project pilot and multilingual trial. Keep the existing site and scheduled workflows intact. Require measured review time and a known-fact audit before expanding.
+
+**Deferred release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
 
 ### Deterministic discovery · 31 December 2026
 

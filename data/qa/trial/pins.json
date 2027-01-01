@@ -1,0 +1,184 @@
+[
+  {
+    "group": "pilot",
+    "repo": "mfat/sshpilot",
+    "tag": "v6.6.10",
+    "commit": "82532a45b280146a6ce8b776a6fdc1264e6a3da6",
+    "language": "Python"
+  },
+  {
+    "group": "pilot",
+    "repo": "mfat/flickterm",
+    "tag": "v0.1.16",
+    "commit": "c929f518856c4e64c796c62dd1f15f86a2a18e50",
+    "language": "C"
+  },
+  {
+    "group": "pilot",
+    "repo": "mfat/tvhplayer",
+    "tag": "v4.9.1",
+    "commit": "5818ee75733b5bfac6067703a5ca33d0771932ba",
+    "language": "Python"
+  },
+  {
+    "group": "pilot",
+    "repo": "pypa/pip",
+    "tag": "26.3.1",
+    "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+    "language": "Python"
+  },
+  {
+    "group": "pilot",
+    "repo": "redis/redis",
+    "tag": "8.12.2",
+    "commit": "048c952b2e2625af56ed152431a18556804a322d",
+    "language": "C"
+  },
+  {
+    "group": "pilot",
+    "repo": "muesli/termenv",
+    "tag": "v0.16.0",
+    "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+    "language": "Go"
+  },
+  {
+    "group": "fresh",
+    "repo": "BurntSushi/ripgrep",
+    "tag": "14.1.1",
+    "commit": "4649aa9700619f94cf9c66876e9549d83420e16c",
+    "language": "Rust"
+  },
+  {
+    "group": "fresh",
+    "repo": "sharkdp/fd",
+    "tag": "v10.2.0",
+    "commit": "b19136871310b01500b4f09eadd7387b8476be47",
+    "language": "Rust"
+  },
+  {
+    "group": "fresh",
+    "repo": "sharkdp/bat",
+    "tag": "v0.25.0",
+    "commit": "25f4f96ea3afb6fe44552f3b38ed8b1540ffa1b3",
+    "language": "Rust"
+  },
+  {
+    "group": "fresh",
+    "repo": "junegunn/fzf",
+    "tag": "v0.60.3",
+    "commit": "0012183ede3619e2bf52932c196377f8a7befbf6",
+    "language": "Go"
+  },
+  {
+    "group": "fresh",
+    "repo": "jesseduffield/lazygit",
+    "tag": "v0.48.0",
+    "commit": "1b571f9e6b0a9a0040654aaf99333509a74613fc",
+    "language": "Go"
+  },
+  {
+    "group": "fresh",
+    "repo": "charmbracelet/glow",
+    "tag": "v2.0.0",
+    "commit": "67243bb6fbf6d49eddb6ab644e8e2c1395f9cb00",
+    "language": "Go"
+  },
+  {
+    "group": "fresh",
+    "repo": "cli/cli",
+    "tag": "v2.68.1",
+    "commit": "fc19ff321a4b7f4198f788f08da20249c7950fbd",
+    "language": "Go"
+  },
+  {
+    "group": "fresh",
+    "repo": "jqlang/jq",
+    "tag": "jq-1.7.1",
+    "commit": "71c2ab509a8628dbbad4bc7b3f98a64aa90d3297",
+    "language": "C"
+  },
+  {
+    "group": "fresh",
+    "repo": "madler/zlib",
+    "tag": "v1.3.1",
+    "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+    "language": "C"
+  },
+  {
+    "group": "fresh",
+    "repo": "libevent/libevent",
+    "tag": "release-2.1.12-stable",
+    "commit": "5df3037d10556bfcb675bc73e516978b75fc7bc7",
+    "language": "C"
+  },
+  {
+    "group": "fresh",
+    "repo": "fmtlib/fmt",
+    "tag": "11.1.4",
+    "commit": "123913715afeb8a437e6388b4473fcc4753e1c9a",
+    "language": "C++"
+  },
+  {
+    "group": "fresh",
+    "repo": "nlohmann/json",
+    "tag": "v3.11.3",
+    "commit": "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03",
+    "language": "C++"
+  },
+  {
+    "group": "fresh",
+    "repo": "sindresorhus/open",
+    "tag": "v10.1.0",
+    "commit": "2ea66da8e8b20880d235447cf4c94ba275da6a5a",
+    "language": "JavaScript"
+  },
+  {
+    "group": "fresh",
+    "repo": "axios/axios",
+    "tag": "v1.8.4",
+    "commit": "9f6f97bcfb7c510103dfcb05641ae8e8f5c08bcc",
+    "language": "JavaScript"
+  },
+  {
+    "group": "fresh",
+    "repo": "expressjs/express",
+    "tag": "v5.1.0",
+    "commit": "cd7d4397c398a3f3ecadeaf9ef6ac1377bd414c4",
+    "language": "JavaScript"
+  },
+  {
+    "group": "fresh",
+    "repo": "denoland/deno_std",
+    "tag": "0.224.0",
+    "commit": "582a9f2af1d33fc5adb4cc2301f77df444bb4ce7",
+    "language": "TypeScript"
+  },
+  {
+    "group": "fresh",
+    "repo": "sindresorhus/got",
+    "tag": "v14.4.6",
+    "commit": "383a3ff4ff88d4059519efe8b3d6b27e9a6a8066",
+    "language": "TypeScript"
+  },
+  {
+    "group": "fresh",
+    "repo": "ruby/webrick",
+    "tag": "v1.9.1",
+    "commit": "307f24c0e9624e56fdbe8ebbe6df03ee25e9e57b",
+    "language": "Ruby"
+  },
+  {
+    "group": "fresh",
+    "repo": "square/okhttp",
+    "tag": "parent-4.12.0",
+    "commit": "4984568367caaf359b82c452bd28b5e192824d1c",
+    "language": "Kotlin"
+  },
+  {
+    "group": "fresh",
+    "repo": "apache/commons-io",
+    "tag": "rel/commons-io-2.18.0",
+    "commit": "be0b1eaea246aba841510807484a6ddd6ee5fcdb",
+    "language": "Java"
+  }
+]

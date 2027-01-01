@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "features",
+      "question": "Which advertised features have an implementation?",
+      "evidence": "Link a published promise to its implementation.",
+      "patterns": [
+        "features",
+        "usage:"
+      ]
+    },
+    {
+      "id": "implementation",
+      "question": "How does a feature work?",
+      "evidence": "Follow its inputs through decisions to an effect.",
+      "patterns": [
+        "def main",
+        "func main",
+        "fn main",
+        "int main"
+      ]
+    },
+    {
+      "id": "reachability",
+      "question": "Which entry points lead to the behavior?",
+      "evidence": "Show registration, caller and target. Separate static candidates from observed runs.",
+      "patterns": [
+        "entry_points",
+        "__main__",
+        "onclick",
+        "add_command"
+      ]
+    },
+    {
+      "id": "failures",
+      "question": "What happens when an operation fails?",
+      "evidence": "Cite the error path and resulting state or message.",
+      "patterns": [
+        "except ",
+        "catch (",
+        "if err",
+        "return err",
+        "throw "
+      ]
+    },
+    {
+      "id": "tests",
+      "question": "Which behaviors do tests assert?",
+      "evidence": "Link an assertion to the operation under test. Source alone cannot establish a passing run.",
+      "patterns": [
+        "assert",
+        "expect(",
+        "test_",
+        "#[test]"
+      ]
+    },
+    {
+      "id": "gaps",
+      "question": "Which behaviors lack test evidence in the reviewed scope?",
+      "evidence": "Name the behavior, implementation and search scope. A missing match leaves coverage unknown.",
+      "patterns": [
+        "coverage",
+        "skiptest",
+        "xfail",
+        "@disabled",
+        "todo: test"
+      ]
+    }
+  ]
+}

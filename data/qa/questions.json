@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "network",
+      "question": "Does it open network connections, and to which hosts?",
+      "evidence": "Calls that open a connection, fixed URLs and host names",
+      "patterns": [
+        "https://",
+        "http://",
+        "connect(",
+        "urlopen("
+      ]
+    },
+    {
+      "id": "listening",
+      "question": "Does it accept incoming connections or expose a local service?",
+      "evidence": "Opened ports, local sockets, D-Bus or other message services (IPC)",
+      "patterns": [
+        "listen(",
+        "bind(",
+        "dbus",
+        "serve("
+      ]
+    },
+    {
+      "id": "telemetry",
+      "question": "Does it send usage data, crash reports or analytics?",
+      "evidence": "Reporting libraries, upload calls, opt-in or opt-out settings",
+      "patterns": [
+        "telemetry",
+        "analytics",
+        "sentry",
+        "crash_report"
+      ]
+    },
+    {
+      "id": "updates",
+      "question": "Does it download updates or other code while running?",
+      "evidence": "Update checks, downloads that are then executed or imported",
+      "patterns": [
+        "check_for_updates",
+        "autoupdate",
+        "self_update",
+        "auto_update"
+      ]
+    },
+    {
+      "id": "secrets-store",
+      "question": "Where does it keep passwords, keys and tokens?",
+      "evidence": "Keyring calls, config or database writes that hold a secret",
+      "patterns": [
+        "keyring",
+        "set_password",
+        "credential",
+        "secretstorage"
+      ]
+    },
+    {
+      "id": "secrets-flow",
+      "question": "Does it log secrets or pass them to other programs or hosts?",
+      "evidence": "Log calls, command lines or requests that include a secret",
+      "patterns": [
+        "password",
+        "access_token",
+        "authorization",
+        "passphrase"
+      ]
+    },
+    {
+      "id": "processes",
+      "question": "Which external programs does it launch?",
+      "evidence": "Calls that start a process, with the program name",
+      "patterns": [
+        "subprocess",
+        "execvp",
+        "spawn(",
+        "exec.command",
+        "command::new",
+        "popen("
+      ]
+    },
+    {
+      "id": "shell",
+      "question": "Does it build shell commands from user or network input?",
+      "evidence": "Shell calls whose text includes outside input (command injection risk)",
+      "patterns": [
+        "shell=true",
+        "shell = true",
+        "/bin/sh",
+        "system(",
+        "cmd.exe"
+      ]
+    },
+    {
+      "id": "files",
+      "question": "Which files outside its own data does it write or delete?",
+      "evidence": "Write, delete or permission calls with their target paths",
+      "patterns": [
+        "writefile",
+        "write_text(",
+        "unlink(",
+        "removefile",
+        "fopen(",
+        "mkdir("
+      ]
+    },
+    {
+      "id": "install",
+      "question": "What runs at install or build time?",
+      "evidence": "Install scripts, build hooks, package manager scripts",
+      "patterns": [
+        "postinstall",
+        "preinstall",
+        "build-backend",
+        "install(",
+        "build.rs"
+      ]
+    },
+    {
+      "id": "privileges",
+      "question": "Does it ask for elevated rights?",
+      "evidence": "sudo, polkit, setuid, sandbox permission files such as a Flatpak manifest",
+      "patterns": [
+        "sudo",
+        "polkit",
+        "setuid",
+        "finish-args",
+        "runas"
+      ]
+    },
+    {
+      "id": "dynamic-code",
+      "question": "Does it run code created at run time?",
+      "evidence": "eval, exec, plugin loading, unsafe loading of saved objects (deserialization)",
+      "patterns": [
+        "eval(",
+        "exec(",
+        "import_module(",
+        "dlopen(",
+        "load_plugin",
+        "pickle.loads"
+      ]
+    },
+    {
+      "id": "dependencies",
+      "question": "What third-party code ships inside it, and are versions fixed?",
+      "evidence": "Bundled (vendored) folders, lock files, unpinned requirements",
+      "patterns": [
+        "dependencies",
+        "requirement",
+        "vendor/",
+        "lockfile",
+        "requires ="
+      ]
+    },
+    {
+      "id": "weakened-checks",
+      "question": "Does it switch off or weaken a security check?",
+      "evidence": "Certificate or host-key checks disabled, fixed keys in the code",
+      "patterns": [
+        "verify=false",
+        "verify = false",
+        "insecureskipverify",
+        "strictHostKeyChecking",
+        "rejectUnauthorized: false"
+      ]
+    },
+    {
+      "id": "personal-data",
+      "question": "What personal data does it read?",
+      "evidence": "Clipboard, history, contacts, environment variables, home-folder scans",
+      "patterns": [
+        "clipboard",
+        "history",
+        "getenv(",
+        "environ[",
+        "homedir("
+      ]
+    }
+  ]
+}

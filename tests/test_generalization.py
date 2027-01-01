@@ -35,7 +35,7 @@ class Independence(TestCase):
             )
             for p in projects.registry(portal.parent / directory).values()
         )
-        files = set(portal.glob('review*.*')) | set(portal.glob('project*.py'))
+        files = set(portal.glob('qa*.py')) | set(portal.glob('review*.*')) | set(portal.glob('project*.py'))
         files.add(portal / 'compiler' / 'analyze.cjs')
         files.update(
             portal / f'{n}.py'
