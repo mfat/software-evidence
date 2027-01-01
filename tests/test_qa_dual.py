@@ -74,6 +74,61 @@ class Dual(unittest.TestCase):
                 ]
             )
 
+    def _repo(self, name, files):
+        repo = self.root / name
+        repo.mkdir()
+        for path, text in files.items():
+            (repo / path).write_text(text)
+        for cmd in (
+            "init -q",
+            "add .",
+            "-c user.name=Fixture -c user.email=test@example.org commit -qm init",
+        ):
+            subprocess.run(["git", *cmd.split()], cwd=repo, check=True)
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=repo, text=True
+        ).strip()
+        return repo, protocol.request("example/" + name, None, sha, True)
+
+    def test_sensitive_flag_needs_a_hint_on_a_cited_line(self):
+        repo, req = self._repo(
+            "calls",
+            {"job.py": "import subprocess\nsubprocess.run(['true'])\n\n\ndef calm():\n    return 1\n"},
+        )
+        pack = dual.prepare(req, repo, ["job.py"])
+        self.assertTrue(any(h[0] == 2 and h[2] in dual.SENSITIVE for h in pack["tasks"][0]["hits"]))
+
+        def flags(start, end):
+            inputs = []
+            for role in dual.ROLES:
+                draft = {"reader": role, "role": role, "binding": pack["binding"], "units": [
+                    {"id": 0, "status": "found", "limits": "one file", "searches": [],
+                     "ranges": [{"start": start, "end": end, "note": "lines"}]}]}
+                claim = dict(self.inputs[0][1]["claims"][0])
+                inputs.append([draft, {"seal": inv.digest(dual.find(pack, draft)), "claims": [claim],
+                                       "unresolved": {}}])
+            return [row[3] for row in dual.compare(pack, inputs)["queue"] if row[1] == "claim"]
+
+        # Positive: the cited lines include the process call.
+        self.assertEqual(flags(2, 2), [["sensitive candidate"]] * 2)
+        # Lookalike: same window, but the claim cites other lines.
+        self.assertEqual(flags(5, 6), [])
+
+    def test_missing_parser_is_reported_and_windows_stay_assignable(self):
+        import sys
+        from unittest import mock
+
+        repo, req = self._repo("script", {"index.js": "if (x) go()\n"})
+        with mock.patch.dict(sys.modules, {"tree_sitter": None}):
+            pack = dual.prepare(req, repo, ["index.js"])
+        self.assertEqual(pack["parsing"], {"index.js": "parser not installed"})
+        self.assertEqual([t["syntax"] for t in pack["tasks"]], [[]])
+        self.assertEqual(dual.prepare(req, repo, ["index.js"])["parsing"], {"index.js": "parsed"})
+
+    def test_reader_order_is_explained(self):
+        with self.assertRaisesRegex(ValueError, "forward reader first"):
+            dual.compare(self.pack, self.inputs[::-1])
+
     def test_scope(self):
         pack = dual.prepare(self.req, self.repo)
         self.assertEqual(
@@ -213,3 +268,38 @@ class Dual(unittest.TestCase):
         self.assertTrue(
             dual.compare(self.pack, self.inputs, judgments=review)["residual"]
         )
+
+class CrossRecords(unittest.TestCase):
+    """The stored cross-model runs agree with their scoring files. No Git or inference needed."""
+
+    def test_stored_totals_follow_from_the_scoring_files(self):
+        from tools.dual_trial import DATA
+        from tools import score_cross
+
+        blind = core.read(DATA / "audit.json")
+        results = core.read(score_cross.CROSS / "results.json")
+        self.assertEqual(set(results), set(score_cross.RUNS))
+        for run in score_cross.RUNS:
+            audit = core.read(score_cross.CROSS / run / "audit.json")
+            reader = core.read(score_cross.CROSS / run / "reverse.json")
+            self.assertEqual(audit.keys(), blind.keys())
+            alone = pooled = false = unflagged = 0
+            for name, row in audit.items():
+                claims = reader[name]["claims"]
+                for old, idx in zip(blind[name]["matches"], row["matches"], strict=True):
+                    self.assertTrue(idx is None or 0 <= idx < len(claims))
+                    alone += idx is not None
+                    pooled += old[0] is not None or idx is not None
+                false += len(row["flagged_false"])
+                unflagged += sum(claims[i]["counter"] is None for i in row["flagged_false"])
+                # Stored reader files carry no source text.
+                self.assertTrue(all(c["counter"] is None or set(c["counter"]) == {"path", "start", "end"}
+                                    for c in claims))
+            totals = results[run]["totals"]
+            self.assertEqual((totals["cross_reverse"], totals["pooled_cross"], totals["cross_judged_false"],
+                              totals["cross_overclaims"]), (alone, pooled, false, unflagged))
+        # Negative control: the guided run changed two of the scorer's credits and says so.
+        guided = core.read(score_cross.CROSS / "guided" / "audit.json")
+        changed = [n for n, r in guided.items() if r["matches"] != r["auditor_matches"]]
+        self.assertEqual(sorted(changed), ["decamelize", "run-parallel"])
+        self.assertTrue(all("Operator re-read" in guided[n]["notes"] for n in changed))

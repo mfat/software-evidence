@@ -2,6 +2,28 @@
 
 **Experimental, 1 January 2027.** Across 40 preselected facts the forward reader recovered 30 (75%), the reverse reader 28 (70%), both 27 (67.5%) and either 31 (77.5%). Adding the reverse reader to the forward reader recovered one additional fact. Both readers missed nine. Eleven projects had both selected facts recovered by at least one reader. The 95% union and 90% joint targets were missed. Different source and labels prevent a before/after improvement claim.
 
+## A second reader from a different model family
+
+**Added 1 January 2027, after the blind trial.** Replacing the second Codex reader with a Claude reader raised the pooled count from 31 to 35 of the same 40 facts. The same-family second reader had added 1 fact to the forward reader's 30. The different-family reader added 5. The [bar fixed beforehand](data/qa/cross/PROTOCOL.md) was 34.
+
+| Second reader | Statements | Facts alone | Added to the forward reader | Pooled | Judged false, not self-flagged |
+|---|---:|---:|---:|---:|---:|
+| Codex, original instructions | 57 | 28 | 1 | 31 | 0 |
+| Claude, original instructions (control) | 102 | 25 | 5 | 35 | 0 |
+| Claude, guided instructions | 266 | 37 | 8 | 38 | 1 |
+
+- The control reader was weaker alone than either Codex reader and still added more, because it missed different facts. Five facts were missed by all three: decamelize preservation, is-stream duplex, pendingCount in p-limit, the fallback value in p-timeout and argument forwarding in p-try.
+- The control reader marked 13 statements low confidence and attached 12 counterexamples. The scorer, who could not see those, judged 11 statements false. All 11 were ones the reader had itself marked low and refuted with a quoted line. In the blind trial every one of the 119 Codex statements was high confidence with no counterexample and no denial, so that step carried no information there and the contradiction signal could not fire.
+- **The guided run is not a fair comparison.** The operator wrote its instructions after reading which facts the blind trial missed, and named those kinds of behaviour. It shows that more specific instructions and 2.6 times as many statements recover more. It does not isolate the model. The operator struck two of the scorer's 39 credits to match the blind audit's strictness.
+- Limits. One run per reader. Scorer and new readers are both Claude contexts, and the scorer differs from the blind trial's. The 28 and 30 come from that earlier audit. The cohort had been inspected before and is regression data. Isolation of the reader was by instruction only. No human labels. Small JavaScript files.
+
+```bash
+python3 -m tools.score_cross "$CLONES" > replay.json
+cmp replay.json data/qa/cross/results.json
+```
+
+Stored reader files keep counterexample locations without source text. The replay refills it from Git. [Control reader](data/qa/cross/control/reverse.json) · [Control scoring](data/qa/cross/control/audit.json) · [Guided reader](data/qa/cross/guided/reverse.json) · [Guided scoring](data/qa/cross/guided/audit.json) · [Results](data/qa/cross/results.json)
+
 ## Scope and method
 
 [Protocol](data/qa/blind/PROTOCOL.md) · [Frozen implementation](https://github.com/mfat/software-evidence/commit/75dcc962124ff3aa91e2b190c0b7fde3f00047a6) · [Pins](data/qa/blind/pins.txt) · [Workflow](QA-DUAL.md)
@@ -16,7 +38,7 @@ Full-tree context included 299 readable paths outside the assignments. The exist
 
 ## Disagreements
 
-- The auditor found zero incompatible outcomes among 188 natural cross-reader pairs. The matcher proposed 176 pairs (166 shared-line pairs with unmatched structured identities and 10 different conditions). The remaining 12 were outside the matcher. There were no direct contradiction flags or model contradiction verdicts. Natural precision and recall are both undefined. The raw queue had 219 entries including non-pair flags. It is too noisy to use as an automatic verdict.
+- The auditor found zero incompatible outcomes among 188 natural cross-reader pairs. The matcher proposed 176 pairs (166 shared-line pairs with unmatched structured identities and 10 different conditions). The remaining 12 were outside the matcher. There were no direct contradiction flags or model contradiction verdicts. Natural precision and recall are both undefined. The raw queue had 219 entries including non-pair flags. It is too noisy to use as an automatic verdict. Forty of those were a sensitive-candidate flag that fired for any hint in the same 24-line window. It now needs a hint on a cited line, which leaves 12 and a queue of 191. Fact scores are unchanged and the stored results use the corrected flag.
 - The frozen deterministic relation test identified 20/20 polarity flips and flagged 0/60 controls (unchanged, different condition or different subject). These exercise the exact tuple rule in isolation. They do not measure paraphrase understanding or pair retrieval.
 - In a supplementary forced-choice exercise, the reference author wrote a compatible and an incompatible variant of the first observation per project and shuffled them. A separate model selected the incompatible variant in 20/20 cases before opening the answer key. This easier, balanced exercise supplies both alternatives and guarantees a conflict. It measures the model, not end-to-end software accuracy. [Prompts](data/qa/blind/stress.json) · [Choices](data/qa/blind/predictions.json) · [Key](data/qa/blind/key.json)
 - [Model pair judgments](data/qa/blind/judgments.json) are broad compatibility assessments, separate from the reference audit. The residual filter and unquoted line list were added after scoring. They preserve raw signals. Neither was evaluated as a fresh improvement. Next, independently label real disputes, include cases with no conflict and different citations, and time human review. Keep publication unchanged.

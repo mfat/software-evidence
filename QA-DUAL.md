@@ -15,9 +15,9 @@ python3 -m portal qa compare --git target --reader a.json a-claims.json \
   --reader b.json b-claims.json --out comparison.json
 ```
 
-Give each finder the same survey separately. A follows inputs forward. B starts from outcomes and searches for triggers. Inspect adjacent windows, callers, exceptions, error returns and fallback paths. Use read-only Git blob views and literal searches. For example, use `git -C target grep -n -F -e 'needle' "$SHA" --`. Keep any outside-scope leads in limits and expand the survey separately. Never let a reader see its peer's work before both have submitted.
+Give each finder the same survey separately. Use readers from different model families, or a person, where you can. In the [trial](QA-DUAL-TRIAL.md#a-second-reader-from-a-different-model-family) a second reader of the same family added 1 fact in 40 and one of a different family added 5. A follows inputs forward. B starts from outcomes and searches for triggers. Inspect adjacent windows, callers, exceptions, error returns and fallback paths. Use read-only Git blob views and literal searches. For example, use `git -C target grep -n -F -e 'needle' "$SHA" --`. Keep any outside-scope leads in limits and expand the survey separately. Never let a reader see its peer's work before both have submitted.
 
-The survey retains the existing operation and literal inventory, including full-tree exclusions. Python uses ast. C, JavaScript and TypeScript use pinned Tree-sitter grammars. Syntax rows carry one-based line, zero-based byte column and node kind. Generic syntax nodes do not establish call targets, reachability or effects. All nonblank 24-line windows remain assignable on failure or in unsupported languages. The CLI validates one disposition per window. It cannot verify attention to each syntax node. For large inputs split by explicit paths before review. Reader JSON is limited to 2 MiB per file.
+The survey retains the existing operation and literal inventory, including full-tree exclusions. Python uses ast. C, JavaScript and TypeScript use pinned Tree-sitter grammars. Syntax rows carry one-based line, zero-based byte column and node kind. Generic syntax nodes do not establish call targets, reachability or effects. All nonblank 24-line windows remain assignable on failure or in unsupported languages. A file reported as `parser not installed` has no syntax rows until the pinned parsers are installed. The CLI validates one disposition per window. It cannot verify attention to each syntax node. For large inputs split by explicit paths before review. Reader JSON is limited to 2 MiB per file.
 
 ### Finder output
 
@@ -43,7 +43,7 @@ Run seal separately on each finder output. It extracts exact text from Git. Give
 
 ### Compare and adjudicate
 
-Inspect scope, skipped and failed files first. Revisit unquoted syntax or scanner lines and request new findings in fresh survey runs. Keep previous results. Pair IDs use forward/reverse claim indices. Shared evidence or matching subject and property generates candidates. Only an opposite polarity on the same normalized tuple triggers the direct contradiction signal. Whitespace normalization may erase meaningful string differences. Different wording at different locations can escape pairing. Check unpaired claims manually.
+Inspect scope, skipped and failed files first. Revisit unquoted syntax or scanner lines and request new findings in fresh survey runs. Keep previous results. Pass the forward reader first, then the reverse reader. Pair IDs use forward/reverse claim indices. Shared evidence or matching subject and property generates candidates. Only an opposite polarity on the same normalized tuple triggers the direct contradiction signal. Whitespace normalization may erase meaningful string differences. Different wording at different locations can escape pairing. Check unpaired claims manually.
 
 Ask a separate model or person to compare conditions, consequences and limits against pinned source for each proposed pair. Re-run compare with a fresh output and --judgments judgments.json. The binding is from comparison.json. Example input follows.
 

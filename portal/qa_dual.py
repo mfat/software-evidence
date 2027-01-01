@@ -10,6 +10,24 @@ from .language_adapters import adapter
 
 WIDTH = 24
 ROLES = ("forward", "reverse")
+# Call categories and question topics of the existing inventory that touch the network,
+# secrets, other programs or code loaded at run time.
+SENSITIVE = frozenset(
+    (
+        "network",
+        "listening",
+        "credentials",
+        "secrets-store",
+        "secrets-flow",
+        "process",
+        "processes",
+        "shell",
+        "plugin",
+        "dynamic-code",
+        "privileges",
+        "weakened-checks",
+    )
+)
 VERDICTS = (
     "equivalent",
     "complementary",
@@ -84,6 +102,9 @@ def prepare(req, root, paths=()):
             status[path] = "parsed" if rows is not None else "unsupported"
         except (ValueError, SyntaxError, RecursionError, OverflowError):
             rows, status[path] = [], "parse failure"
+        except ImportError:
+            # Keep the windows assignable and say why there are no syntax rows.
+            rows, status[path] = [], "parser not installed"
         for line, col, kind in rows or ():
             buckets.setdefault((line - 1) // WIDTH, []).append([line, col, kind])
         for offset in range(0, len(lines), WIDTH):
@@ -336,7 +357,7 @@ def compare(pack, inputs, coverage=None, judgments=None):
         seal = find(pack, draft)
         require(
             draft["role"] == role and draft["reader"] not in people,
-            "Distinct reader roles required",
+            "Give the forward reader first, then the reverse reader, with different names",
         )
         people.append(draft["reader"])
         claims = interpret(seal, reply, lines)
@@ -362,16 +383,10 @@ def compare(pack, inputs, coverage=None, judgments=None):
             touched = set()
             for idx in c["refs"]:
                 ref = seal["refs"][idx]
+                # Only a hint on a cited line counts. A hint elsewhere in the window says
+                # nothing about this claim.
                 if any(
-                    h[2]
-                    in (
-                        "network",
-                        "credentials",
-                        "process",
-                        "processes",
-                        "secrets-store",
-                        "dynamic-code",
-                    )
+                    h[2] in SENSITIVE and ref["start"] <= h[0] <= ref["end"]
                     for h in pack["tasks"][ref["unit"]]["hits"]
                 ):
                     reasons.append("sensitive candidate")
