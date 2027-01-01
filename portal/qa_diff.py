@@ -166,7 +166,7 @@ def render(diff, home=None):
                     f'<span>{TITLE[key]}</span></div></div>')
     html.append('</div></section>')
     html.append('<nav class="card lead"><h2>How to read this</h2><p class="note">This page compares what was found in two '
-                'versions. Statements carry the label of the AI scanner or person who wrote them, and places found without AI carry the Static scanner label. <strong>Quoted code changed</strong> means a quoted line exists in only '
+                'versions. Statements carry the label of the AI scanner or person who wrote them, and call sites found without AI carry the Static scanner label. <strong>Quoted code changed</strong> means a quoted line exists in only '
                 'one version. Such lines are shown with + or -. <strong>Same code, described differently</strong> '
                 'means the code is the same and only the choice of quotes changed. '
                 '<strong>New or removed code of this kind</strong> comes from the static scanners, not from an '
@@ -189,7 +189,7 @@ def render(diff, home=None):
                 parts.append(f'{_count(lines, "quoted line")} new, {gone} gone')
             calls = row.get('calls')
             if calls and (calls['added'] or calls['removed']):
-                parts.append(f'{_count(calls["added"], "new place")} in the code, {calls["uncited"]} not quoted, '
+                parts.append(f'{_count(calls["added"], "new call site")} in the code, {calls["uncited"]} not quoted, '
                              f'{calls["removed"]} removed')
             if row['status'][0] != row['status'][1]:
                 parts.append(f'AI scanner status {row["status"][0]} → {row["status"][1]}')
@@ -208,11 +208,11 @@ def render(diff, home=None):
         if row['status'][0] != row['status'][1]:
             html.append(f'<p><b>AI scanner status</b> · {e(row["status"][0])} → {e(row["status"][1])}</p>')
         if row['static_sites'][0] != row['static_sites'][1] or row.get('calls', {}).get('added'):
-            html.append(f'<p class="note">Places in the code that do this kind of thing · {row["static_sites"][0]} → '
+            html.append(f'<p class="note">Call sites in the code that do this kind of thing · {row["static_sites"][0]} → '
                         f'{row["static_sites"][1]}</p>')
         calls = row.get('calls')
         if calls and calls['added']:
-            html.append(f'<section><div class="by">{SCANNER}<small>New in {name(new)} · found by a static scanner</small></div><p><b>{_count(calls["added"], "new place")} '
+            html.append(f'<section><div class="by">{SCANNER}<small>New in {name(new)} · found by a static scanner</small></div><p><b>{_count(calls["added"], "new call site")} '
                         f'in the code, {calls["uncited"]} not quoted in any statement</b> · {calls["removed"]} removed</p><ul>')
             for r in calls['examples']:
                 mark = '' if not r['cited'] else ' · quoted'

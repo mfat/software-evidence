@@ -194,7 +194,7 @@ def auto(repo, git, config, out, commit=None, summary=None):
         files['response.json' if n == 0 else f'response-{name}.json'] = core.encode(reply)
     status = dict(schema=STATUS, repo=repo, commit=req['commit'], newest_commit=head,
                   ai_scanners=[name for name, _ in replies if name], not_used=not_used,
-                  static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
+                  static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                                    for r in report['scanners']],
                   counts=report['counts'], tool=report['tool'])
     files['status.json'] = core.encode(status)
@@ -214,7 +214,7 @@ def describe(status):
     off = [s['name'] for s in status['static_scanners'] if not s['enabled']]
     rows = ['## Software Evidence review', '',
             f'Reviewed `{status["repo"]}` at commit `{status["commit"][:12]}`.', '',
-            '- Static scanners on: ' + (', '.join(f'{s["name"]} ({s["files"]} files, {s["places"]} places)' for s in on) or 'none'),
+            '- Static scanners on: ' + (', '.join(f'{s["name"]} ({s["files"]} files, {s["call_sites"]} call sites)' for s in on) or 'none'),
             '- Static scanners off: ' + (', '.join(off) or 'none'),
             '- AI scanners used: ' + (', '.join(status['ai_scanners']) or 'none'),
             f'- Statements shown: {status["counts"]["claims"]} · left out because a quote was not found: '

@@ -1,6 +1,6 @@
-"""Static scanners find places in code. AI scanners and people write statements about it.
+"""Static scanners find call sites in code. AI scanners and people write statements about it.
 
-Every static scanner is optional. A static scanner is a program with fixed rules and no AI. It reads one source file as text and reports places: a line, one of the fixed
+Every static scanner is optional. A static scanner is a program with fixed rules and no AI. It reads one source file as text and reports call sites: a line, one of the fixed
 categories and a rule name. It never runs or imports the code it reads. Built-in scanners
 cover the languages in portal.language_adapters. An operator can register further scanners
 by module name. A scanner is never loaded from the repository being scanned.
@@ -99,14 +99,14 @@ ALL = choose()
 
 
 def rows(scanner, path, text):
-    """Run one registered scanner on one file and accept only well-formed places."""
+    """Run one registered scanner on one file and accept only well-formed call sites."""
     found = scanner.scan(path, text)
-    require(isinstance(found, list) and len(found) <= 20000, 'A scanner returns a list of places')
+    require(isinstance(found, list) and len(found) <= 20000, 'A scanner returns a list of call sites')
     lines = text.count('\n') + 1
     result = []
     for row in found:
-        require(isinstance(row, dict) and set(row) == {'line', 'category', 'rule'}, 'A place has line, category and rule')
-        require(type(row['line']) is int and 1 <= row['line'] <= lines, 'A place names a line of the file')
+        require(isinstance(row, dict) and set(row) == {'line', 'category', 'rule'}, 'A call site has line, category and rule')
+        require(type(row['line']) is int and 1 <= row['line'] <= lines, 'A call site names a line of the file')
         require(row['category'] in CATEGORIES, 'Unknown category. Use one of: ' + ', '.join(CATEGORIES))
         require(isinstance(row['rule'], str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}', row['rule']),
                 'A rule name is short, without spaces')

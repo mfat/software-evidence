@@ -47,7 +47,7 @@ class Choice(unittest.TestCase):
         self.assertEqual([s.name for s in chosen.extra('cmd/main.go')], ['go-calls'])
         self.assertEqual(chosen.extra('main.py'), [])
 
-    def test_rows_reject_malformed_places(self):
+    def test_rows_reject_malformed_call_sites(self):
         def make(rows):
             return scanners.Scanner('demo', ('.x',), 'Demo.', scan=lambda path, text: rows)
         for rows in ([dict(line=0, category='network', rule='a')], [dict(line=9, category='network', rule='a')],
@@ -161,7 +161,7 @@ class Review(unittest.TestCase):
         report = check(self.req, self.reply(), self.git, chosen=chosen)
         row = next(r for r in report['scanners'] if r['name'] == 'broken')
         self.assertGreater(row['failed'], 0)
-        self.assertEqual(row['places'], 0)
+        self.assertEqual(row['call_sites'], 0)
         self.assertGreaterEqual(report['analyzer']['parse_failures'], row['failed'])
 
     def _fake(self, body):
@@ -295,8 +295,8 @@ class Audit(unittest.TestCase):
         result = qa_audit.audit(self.published(chosen=scanners.choose(['c'])), self.git)
         found = self.levels(result)
         self.assertIn('Static scanner "python" was switched off by the publisher', found)
-        # The missing places show up as count differences too.
-        self.assertTrue(any(w.startswith('processes: different number of places found') for w in found))
+        # The missing call sites show up as count differences too.
+        self.assertTrue(any(w.startswith('processes: different number of call sites found') for w in found))
         old = self.published()
         del old['scanners']
         self.assertIn('The published report does not say which static scanners ran',
@@ -339,7 +339,7 @@ class Audit(unittest.TestCase):
         (self.root / 'evidence.toml').write_text('[static_scanners]\nuse = []\n')
         self.cli('build')   # the publisher's build, with static scanners off
         page = (self.root / 'qa-review/index.html').read_text()
-        self.assertIn('Switched off for this review. Its places are missing from this page.', page)
+        self.assertIn('Switched off for this review. Its call sites are missing from this page.', page)
         self.assertIn('What ran and how complete this is', page)
         out = self.cli('audit', 'qa-review', status=2).decode()
         self.assertIn('DIFFERENT: Static scanner "python" was switched off by the publisher', out)

@@ -2,7 +2,7 @@
 
 Hosted models on a free allowance accept short requests only, and a program in a build
 service has no agent installed. So this AI scanner does not explore the code by itself.
-For each question the tool collects candidate lines (places found by static scanners and
+For each question the tool collects candidate lines (call sites found by static scanners and
 word-search hits), shows the model a bounded set of numbered excerpts and asks for short
 statements that name the lines they rest on. The tool then copies the quoted text from
 the pinned version, so a statement can only cite lines the model was shown.
@@ -70,7 +70,7 @@ def _windows(lines, total):
 
 
 def candidates(question, files, signals):
-    """Lines worth showing for one question: static scanner places first, then word-search hits.
+    """Lines worth showing for one question: static scanner call sites first, then word-search hits.
 
     The project's own code comes before documentation, tests and bundled files. Returns
     (excerpts, candidate lines found, candidate lines shown). An excerpt is (path, start, end, text).

@@ -218,7 +218,7 @@ class Repo(unittest.TestCase):
         page = render(report)
         self.assertIn('That covers 2 questions with more to check.', page)
         self.assertIn('href="#q-7">07 · Processes', page)
-        self.assertIn('do not quote: 1 search and 1 place in the code.', page)
+        self.assertIn('do not quote: 1 search and 1 call site in the code.', page)
         self.assertIn('3 citations · 2 repeated uses', page)
         self.assertEqual(page.count('<div class="source"'), 1)
         self.assertEqual(page.count('class="reuse" href="#src-1"'), 2)
@@ -418,7 +418,7 @@ class Product(unittest.TestCase):
         self.assertEqual({r['source'] for r in rows}, {'ai_scanner'})
         self.assertEqual(brief(report)['reader']['kind'], 'model')
         # Positive: the scanner saw a program start on the quoted line. Lookalike: the import line has none.
-        self.assertEqual([c['scanner_places'] for c in report['answers'][6]['claims']], [1, 0])
+        self.assertEqual([c['scanner_call_sites'] for c in report['answers'][6]['claims']], [1, 0])
         self.assertIn('class="src scan"', sections[0])
         self.assertIn('1 AI scanner and a static scanner on these lines', sections[0])
         self.assertNotIn('class="scanrow"', sections[1])
@@ -592,7 +592,7 @@ class Product(unittest.TestCase):
         reply, _, _ = self.found(req)
         page = render(self.check_with(req, reply))
         self.assertIn('The statements draw on 1 of 3 files.', page)
-        self.assertIn('Partial · the tool found 2 more places in the code that do this kind of thing, 2 of them', page)
+        self.assertIn('Partial · the tool found 2 more call sites in the code that do this kind of thing, 2 of them', page)
 
     def test_release_comparison_lists_new_calls_nobody_quoted(self):
         from portal import core
@@ -611,7 +611,7 @@ class Product(unittest.TestCase):
         self.assertEqual((row['calls']['added'], row['calls']['removed'], row['calls']['uncited']), (1, 0, 1))
         self.assertEqual(row['calls']['examples'][0]['path'], 'extra.py')
         page = (self.root/'qa-diff/index.html').read_text()
-        self.assertIn('1 new place in the code, 1 not quoted in any statement', page)
+        self.assertIn('1 new call site in the code, 1 not quoted in any statement', page)
         self.assertIn('subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
 
     def test_brief_for_agents_is_small_and_marks_unreviewed_text(self):

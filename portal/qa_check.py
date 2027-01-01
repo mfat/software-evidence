@@ -13,7 +13,7 @@ TOPICS = {
     'plugin': ('dynamic-code',),
 }
 SAMPLE = 5
-SCANNER = 8  # scanner places listed per statement
+SCANNER = 8  # scanner call sites listed per statement
 
 
 def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
@@ -23,7 +23,7 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
     files, skipped, signals = {}, [], defaultdict(list)
     stats = Counter()
     chosen = chosen or scanners.ALL
-    used = defaultdict(lambda: dict(files=0, places=0, failed=0))
+    used = defaultdict(lambda: dict(files=0, call_sites=0, failed=0))
     for name, oid, raw, reason in inventory_git.selected_files(root, commit, [], lambda p: True):
         if not reason:
             try:
@@ -38,7 +38,7 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
         for scanner in chosen.extra(name):
             # A registered scanner that fails on a file stays visible as a failure.
             try:
-                places = scanners.rows(scanner, name, text)
+                found = scanners.rows(scanner, name, text)
             except Exception:
                 stats['parse_failures'] += 1
                 used[scanner.name]['failed'] += 1
@@ -46,11 +46,11 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
                     failures.append(name)
                 continue
             used[scanner.name]['files'] += 1
-            used[scanner.name]['places'] += len(places)
-            stats['sites'] += len(places)
-            for place in places:
-                for topic in TOPICS.get(place['category'], ()):
-                    signals[topic].append(dict(path=name, line=place['line'], rule=place['rule']))
+            used[scanner.name]['call_sites'] += len(found)
+            stats['sites'] += len(found)
+            for site in found:
+                for topic in TOPICS.get(site['category'], ()):
+                    signals[topic].append(dict(path=name, line=site['line'], rule=site['rule']))
         lang = adapter(name)
         if not lang:
             stats['without_adapter'] += 1
@@ -75,7 +75,7 @@ def _sources(root, req, *, calls=None, failures=None, chosen=None, usage=None):
         stats['parsed'] += 1
         stats['sites'] += len(data['calls'])
         used[lang.name]['files'] += 1
-        used[lang.name]['places'] += len(data['calls'])
+        used[lang.name]['call_sites'] += len(data['calls'])
         if calls is not None:
             calls.extend(data['calls'])
         for call in data['calls']:
@@ -177,7 +177,7 @@ def check(req, reply, root, *, page_context=None, sources=None, sites=None, chos
             span = {(r['path'], i) for r in claim['citations'] for i in range(r['start'], r['end']+1)}
             found = sorted({(s['path'], s['line'], s['rule']) for s in sites if (s['path'], s['line']) in span})
             claim['scanner'] = [dict(path=p, line=n, rule=rule) for p, n, rule in found[:SCANNER]]
-            claim['scanner_places'] = len(found)
+            claim['scanner_call_sites'] = len(found)
         uncovered = sorted((s for s in sites if (s['path'], s['line']) not in cited),
                            key=lambda s: not _own(s['path']))
         own_sites = sum(_own(s['path']) for s in uncovered)

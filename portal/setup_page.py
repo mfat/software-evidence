@@ -296,7 +296,7 @@ your review page rebuilds by itself every time your code changes.</p></div>
 <span class="bad" id="bad-branch" hidden>A branch name has letters, digits, dots, dashes or slashes.</span></label></div>
 </section>
 <section class="card step"><div class="row nw"><span class="num">2</span><div><h3>Static scanners</h3></div></div>
-<p class="mute">A static scanner is a program with fixed rules and no AI. It lists the places in your code that open
+<p class="mute">A static scanner is a program with fixed rules and no AI. It lists the call sites in your code that open
 network connections, start programs, write files and so on. Leave all on unless you have a reason. A scanner you
 switch off is shown as off on your review page.</p>
 <div class="grid g4">{scanners}</div></section>

@@ -139,11 +139,11 @@ Quoted lines are compared by their words in the file of the same path, ignoring 
 
 ## Publish reviews
 
-Everything that inspects code is a **scanner**. A **static scanner** is a program with no AI that finds places. An **AI scanner** is an AI model that writes statements. All are optional and chosen in `evidence.toml`. See [Scanners](SCANNERS.md) for the settings, for starting an AI scanner with a chosen model and for writing a static scanner. Older text on this page says "reader" for an AI scanner.
+Everything that inspects code is a **scanner**. A **static scanner** is a program with no AI that finds call sites. An **AI scanner** is an AI model that writes statements. All are optional and chosen in `evidence.toml`. See [Scanners](SCANNERS.md) for the settings, for starting an AI scanner with a chosen model and for writing a static scanner. Older text on this page says "reader" for an AI scanner.
 
 To check a review someone else published, run `python3 -m portal qa audit report.json --git CLONE`. It repeats the check with every static scanner on and lists the differences. See [Check a published review](SCANNERS.md#check-a-published-review).
 
-Every part of a review page names its source. Statements carry **AI scanner · name**, or **Person · name** when the response's `agent` object declares `"kind": "human"`. Whoever declares nothing is labelled as an AI scanner. Places found without AI carry **Static scanner**, and reviewer verdicts carry **AI reviewer** or **Person**. Nothing is merged. Pass `--second` once per further AI scanner to show several side by side. `brief.json` gives each statement a `source` field.
+Every part of a review page names its source. Statements carry **AI scanner · name**, or **Person · name** when the response's `agent` object declares `"kind": "human"`. Whoever declares nothing is labelled as an AI scanner. Call sites found without AI carry **Static scanner**, and reviewer verdicts carry **AI reviewer** or **Person**. Nothing is merged. Pass `--second` once per further AI scanner to show several side by side. `brief.json` gives each statement a `source` field.
 
 The combined site can carry a **Source reviews** section. Its front page, a page for AI agents and a root `llms.txt` link each review’s `brief.json`. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
 

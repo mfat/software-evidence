@@ -74,12 +74,12 @@ def audit(published, root, reply=None, chosen=None):
         for name in sorted(chosen.enabled):
             if state.get(name) is False:
                 add('difference', f'Static scanner "{name}" was switched off by the publisher',
-                    'This run had it on. Places it finds are missing from the published review.')
+                    'This run had it on. Call sites it finds are missing from the published review.')
             elif name not in state:
                 add('difference', f'Static scanner "{name}" is not in the published list', '')
         for name in sorted(set(state) - set(chosen.available)):
             add('cannot_check', f'The publisher used a static scanner this installation does not have: "{name}"',
-                'Its places cannot be reproduced here.')
+                'Its call sites cannot be reproduced here.')
     # 1b. Which copy of the tool made the report. The statement is the publisher's own.
     add(*tool.judge(published.get('tool')))
     # 2. Quotes.
@@ -94,9 +94,9 @@ def audit(published, root, reply=None, chosen=None):
         add('difference', 'Different number of files that could not be read',
             f'published {len(published.get("skipped", ()))}, this run {len(mine["skipped"])}')
     for theirs_a, mine_a in zip(published['answers'], mine['answers'], strict=True):
-        for key, label in (('static_sites', 'places found by static scanners'),
-                           ('outside_sites', 'places not quoted'),
-                           ('outside_own_sites', 'places in the project’s own code not quoted')):
+        for key, label in (('static_sites', 'call sites found by static scanners'),
+                           ('outside_sites', 'call sites not quoted'),
+                           ('outside_own_sites', 'call sites in the project’s own code not quoted')):
             a, b = theirs_a.get(key), mine_a[key]
             if a != b:
                 add('difference', f'{mine_a["id"]}: different number of {label}', f'published {a}, this run {b}')
@@ -136,7 +136,7 @@ def audit(published, root, reply=None, chosen=None):
         add('cannot_check', f'{reviewed} statements carry a reviewer verdict',
             'Reviewer names are self-reported and are not verified by this check.')
     return dict(schema=SCHEMA, repo=req['repo'], tag=req['tag'], commit=req['commit'], tool_here=dict(tool.current()),
-                scanners_here=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
+                scanners_here=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                                for r in mine['scanners']],
                 differences=sum(r['level'] == 'difference' for r in rows), findings=rows, limit=LIMIT)
 

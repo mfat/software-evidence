@@ -46,13 +46,13 @@ def guide(present, reviews=None, address=None):
             '- `meaning: supported` · a named reviewer compared the statement with the quoted code and agreed.',
             '- `meaning: incorrect` or `inconclusive` · a reviewer disagreed or could not tell.',
             '- `status: not_found` · the AI scanner found nothing. That does not prove it is absent.',
-            '- `uncited_own_code` · places in the project’s own code that do this kind of thing and that the '
+            '- `uncited_own_code` · call sites in the project’s own code that do this kind of thing and that the '
             'statements do not quote. A large number means the reading is partial.', '',
             '- `source: ai_scanner` · the statement was written by an AI scanner, which is an AI model. `person_self_declared` means a person '
-            'who named themselves. `uncited_own_code` and `scanner_places_on_cited_lines` come from '
-            'static scanners, programs with fixed rules and no AI. They find places and explain nothing.', '',
+            'who named themselves. `uncited_own_code` and `scanner_call_sites_on_cited_lines` come from '
+            'static scanners, programs with fixed rules and no AI. They find call sites and explain nothing.', '',
             '- `scanners` · each static scanner with `enabled` true or false. A scanner that was off, or that read no '
-            'file, means places are missing. Say so.', '',
+            'file, means call sites are missing. Say so.', '',
             '## When you answer a person', ''] + [f'- {rule}' for rule in RULES] + ['']
     if catalog['reviews']:
         out += ['## Reviews', '',

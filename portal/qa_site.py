@@ -190,7 +190,7 @@ def _entry(row, report, licence):
                 second_reader=qa_page.who(second['agent']) if second else None,
                 other_readers=[dict(name=qa_page.who(o['agent']), kind=o['agent'].get('kind', 'model'))
                                for o in report.get('others', ())],
-                static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
+                static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                                  for r in report.get('scanners', ())],
                 tool=report.get('tool'), reviewers=names, claims=len(claims),
                 unreviewed=sum(c['meaning'] == 'unreviewed' for c in claims), files=report['files'],

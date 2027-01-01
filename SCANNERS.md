@@ -2,7 +2,7 @@
 
 Everything that inspects code for Software Evidence is called a **scanner**. There are two kinds, and a page always says which one produced what.
 
-- A **static scanner** is a program with fixed rules and no AI. It reads code as text and reports **places**: a file, a line and a kind of call. It explains nothing and never runs the code. Label: **Static scanner**.
+- A **static scanner** is a program with fixed rules and no AI. It reads code as text and reports **call sites**: a file, a line and a kind of call. A call site is a line where the code writes a call, such as opening a network connection. It shows where the call is written, not that it ever runs. It explains nothing and never runs the code. Label: **Static scanner**.
 - An **AI scanner** is an AI model, such as Claude or Codex. It writes **statements** about the code and quotes the lines behind them. Label: **AI scanner · name**. Anything written by AI always carries this label.
 
 A **person** can also write statements. Label: **Person · name**.
@@ -60,13 +60,13 @@ python3 -m portal qa audit report.json --git CLONE
 python3 -m portal qa audit report.json --git CLONE --response response.json
 ```
 
-The check reads no settings file, least of all one from the project. It repeats the review with every built-in static scanner on and lists each difference: a static scanner the publisher switched off, places missing from the published numbers, a quote that is not in that version, a changed question list, and, when you have the original reply, statements that were left out. It also lists later release tags in your clone. It exits with status 2 when anything differs.
+The check reads no settings file, least of all one from the project. It repeats the review with every built-in static scanner on and lists each difference: a static scanner the publisher switched off, call sites missing from the published numbers, a quote that is not in that version, a changed question list, and, when you have the original reply, statements that were left out. It also lists later release tags in your clone. It exits with status 2 when anything differs.
 
 It also checks which version of the tool made the review. See [Which tool made a review](#which-tool-made-a-review).
 
 It cannot tell whether other AI scans were run and left unpublished, and it does not judge whether statements are right. Reviewer names stay self-reported. For both, run your own AI scanner.
 
-Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, places found, places no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, call sites found, call sites no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
 
 ## Which tool made a review
 
@@ -162,7 +162,7 @@ run = "launch"
 It works differently from an agent, and every answer says so under its limits.
 
 - The tool sends one small request per question, about 15 per review, with a pause between them.
-- The model does not explore the code. For each question the tool picks candidate lines (places found by static scanners and word-search hits, the project's own code first) and shows numbered excerpts of at most about 12,000 characters.
+- The model does not explore the code. For each question the tool picks candidate lines (call sites found by static scanners and word-search hits, the project's own code first) and shows numbered excerpts of at most about 12,000 characters.
 - The model names line numbers. The tool copies the quoted text from the pinned version. A statement that names lines the model was not shown is dropped and counted.
 - A question with no candidate line is not sent. It stays open, which is not a finding of absence.
 - The key is read from the environment, sent only to the service and never written to a file or a page. Excerpts of the code are sent to the service.
@@ -178,7 +178,7 @@ This reading is much narrower than an agent that reads the whole tree. Treat its
 python3 -m portal qa auto OWNER/REPO --git CLONE --config evidence.toml --out site
 ```
 
-- With no AI scanner the page is labelled **Static scanners only · no AI scanner ran**. It lists places and states nothing.
+- With no AI scanner the page is labelled **Static scanners only · no AI scanner ran**. It lists call sites and states nothing.
 - AI scanners set to `launch` are started. One that gives no usable reply is listed as **Not used** with the reason.
 - An AI scanner set to `manual` is your own agent. Its reply is read from `.github/software-evidence/reply-NAME.json` in the project. It is used only when the code is unchanged since the commit it read. Otherwise it is listed as **Not used**. It is always labelled as an AI scanner, with the model name marked as self-reported.
 
@@ -199,7 +199,7 @@ A static scanner is one Python module that defines `SCANNER`.
 from portal.scanners import Scanner
 
 def scan(path, text):
-    """Return a list of places found in this one file."""
+    """Return a list of call sites found in this one file."""
     return [{"line": 12, "category": "network", "rule": "http.Get"}]
 
 SCANNER = Scanner(name="go-calls", extensions=(".go",), scan=scan,
@@ -218,13 +218,13 @@ Rules the tool enforces:
 Rules for you:
 
 - Read text only. Never import, build or run the target, and do not use the network or an AI model. A scanner that uses AI is an AI scanner and belongs under `[[ai_scanners]]`.
-- Report a place only when the code shows it. Leave anything uncertain out. An AI scanner can still find it.
+- Report a call site only when the code shows it. Leave anything uncertain out. An AI scanner can still find it.
 - Keep project names, file paths and version pins out of it.
 - Test three things: a file where the call is present, a lookalike that must not match (the same words in a comment or a string) and a file with none. [The Go example](examples/scanners/go_calls.py) and [its test](tests/test_sources.py) show the pattern.
 
 Register the module under `extra` in `evidence.toml`, then run `python3 -m portal qa scanners` to see it listed.
 
-Which question a place feeds:
+Which question a call site feeds:
 
 | Category | Question |
 |---|---|

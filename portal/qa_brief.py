@@ -15,7 +15,7 @@ def brief(report):
         statements = []
         for j, c in enumerate(a['claims']):
             row = dict(text=c['answer'], source=written, meaning=c['meaning'],
-                       scanner_places_on_cited_lines=c.get('scanner_places', 0),
+                       scanner_call_sites_on_cited_lines=c.get('scanner_call_sites', 0),
                        lines=[f'{r["path"]}:{r["start"]}-{r["end"]}' for r in c['citations']])
             if 'reviewer' in c:
                 row['reviews'] = [dict(reviewer=c['reviewer'], verdict=c.get('first_verdict', c['meaning']),
@@ -49,7 +49,7 @@ def brief(report):
     if len(report.get('others', ())) > 1:
         result['other_readers'] = [dict(o['agent'], kind=o['agent'].get('kind', 'model')) for o in report['others']]
     if 'scanners' in report:
-        result['scanners'] = [dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
+        result['scanners'] = [dict(name=r['name'], enabled=r['enabled'], files=r['files'], call_sites=r['call_sites'])
                               for r in report['scanners']]
     if 'tool' in report:
         result['tool'] = report['tool']
