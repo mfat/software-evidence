@@ -1,0 +1,51 @@
+22483ebb29c113f8a74b7a136d01027f3d18817b5c7e54a589d46dfa7fb5a0ad 12b7d5809a2e383ed48e4b42913e06f63f465480019d268c41d494ce152123f0
+G1 auxiliary Find-all test chmods each x.cmd fixture to 0755.
+G2 auxiliary Windows pathExt cases chmod a foo.sh fixture to 0755.
+G3 auxiliary Executable lookup tests chmod a foo.sh fixture to 0755.
+G4 auxiliary The test harness spawns process.execPath with bin/which.js and test arguments, optionally passing a modified PATH.
+G5 auxiliary ESLint configuration reads its own directory for local configs.
+G6 irrelevant Release notes and contributor policy are not the current manifest.
+G7 explained README and changelog describe returning null for missing commands with nothrow.
+G8 explained README advertises node-which with all and silent options.
+G8.1 irrelevant Release history section heading.
+G9 irrelevant Coverage policy and historical targets cannot establish tested branches.
+G10 irrelevant A changelog entry is not a live lifecycle hook.
+G11 irrelevant URLs reference commits, policy, usage and vulnerability reporting.
+G12 dependency Manifest declares isexe ^3.1.1, ranged eslint config and tap, and template-oss 4.23.3.
+G12.3 irrelevant Release notes section configuration.
+G13 explained Both search variants throw an ENOENT error by default on misses. The CLI catches lookup failures and sets exit code 1.
+G14 explained CLI usage describes -a and -s. The parser enables all results or silent output.
+G14.2 irrelevant Release notes section configuration.
+G15 explained Istanbul ignores the separator regex for platform mocking reasons, while tap enables coverage checking. This leaves direct separator coverage uncertain.
+G16 irrelevant Git repository metadata.
+G17 auxiliary CLI error assertions check usage text and the message for illegal option x.
+G18 auxiliary The Windows platform simulation may stub isexe for POSIX expectations to exercise coverage.
+G19 auxiliary CI dependency audit and installation steps span release, testing and dependency workflows, with Dependabot label configuration.
+G20 irrelevant Except Workflows describes files excluded from a push.
+G21 irrelevant A workflow writes a commit message mentioning postinstall, not an npm hook definition.
+G22 auxiliary CI bootstrap downloads npm 7.5.4 from registry.npmjs.org, extracts it and invokes node lib/npm.js to install the archive.
+G22.2 irrelevant Schedule explanations link to crontab.guru.
+G22.3 irrelevant Schedule explanations link to crontab.guru.
+G22.4 irrelevant Schedule explanations link to crontab.guru.
+G22.5 irrelevant Assembling a GitHub Actions run URL alone does not open a connection.
+Q1 cite G22
+Q2 search listen(
+Q3 search telemetry
+Q4 cite G22
+Q5 search keytar
+Q6 search password
+Q7 cite G4,G22
+Q8 search shell:
+Q9 cite G1,G2,G3
+Q10 cite G19,G22
+Q11 search sudo
+Q12 search eval(
+Q13 cite G12
+Q14 search rejectUnauthorized
+Q15 cite D1
+Q16 cite G7,G8,D2,D3
+Q17 cite D1,D2
+Q18 cite D3,G14
+Q19 cite G13
+Q20 cite G17,G1,G2,G3
+Q21 cite G15,G18

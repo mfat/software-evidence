@@ -1,0 +1,5 @@
+2bf8b99d36967a0b2486a77d860b128c3e41079557bef88aa654c388eaf5c140
+reachability index.js:8-35 Platform routing selects macOS, Windows, Termux with a PREFIX check, or Linux, using Windows for WSL in the default branch.
+personal-data index.js:39-57 The public reads request clipboard paste preserving the final newline and string writes pass text as input.
+processes lib/linux.js:7-36 The asynchronous Linux path tries xsel then a packaged fallback, combining errors if both fail.
+processes lib/windows.js:8-21 Windows uses a bitness-specific bundled clipboard executable with copy or paste flags.

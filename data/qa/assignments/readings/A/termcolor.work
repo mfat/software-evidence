@@ -1,0 +1,35 @@
+5cf0d3854e0ae963d8f8849c7109b2388965888f9ae4062ccc35aa474f7d4996 e76882ec1e6b25c232a27562312c35c96084cebe83e16c5feba6e1acc783b546
+G1 irrelevant A README dependency snippet is example consumer configuration.
+G2 explained README describes a writer supporting color via WriteColor. The comparison is not exception handling.
+G3 irrelevant Documentation and crate badges, licenses and API references are links.
+G4 dependency Windows termcolor declares winapi-util 0.1.3. Separate wincolor declares winapi-util 0.1.1 and winapi 0.3. These are Cargo compatibility requirements, with doc-comment commented out.
+G4.3 irrelevant The word requirement is in method documentation.
+G5 irrelevant Comparisons in documentation explain ANSI and buffer options.
+G6 dependency The wincolor manifest enables minwindef and wincon on winapi.
+G7 irrelevant Metadata, license, reference links and comments do not perform requests.
+G7.10 auxiliary The hyperlink test uses example.com as data and compares emitted OSC escape bytes.
+G7.11 auxiliary The hyperlink test uses example.com as data and compares emitted OSC escape bytes.
+G8 auxiliary Tests check Send, plain, indexed and RGB color parsing, invalid formats, ANSI output, reset behavior, clearing and hyperlink encoding.
+G8.1 explained A missing console for a Windows buffer triggers an expect failure.
+G8.2 explained Production ANSI formatting asserts a prefix length bound of seven.
+Q1 search TcpStream
+Q2 search TcpListener
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 search Command::new
+Q8 search sh -c
+Q9 search File::create
+Q10 search build.rs
+Q11 search sudo
+Q12 search libloading
+Q13 cite G4,G6
+Q14 search danger_accept_invalid
+Q15 cite D1
+Q16 cite G2,D2
+Q17 cite D2
+Q18 cite D2,G8
+Q19 cite D3,G8
+Q20 cite D4,G8
+Q21 open Color parsing and ANSI buffer assertions leave actual Windows console failure coverage uncertain.

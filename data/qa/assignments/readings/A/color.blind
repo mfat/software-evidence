@@ -1,0 +1,4 @@
+c6c2eed8ba6542562a21af5b4448f5872b9c8ee6fa579db807c9427a16d322d5
+personal-data color.go:22-41 The global disable flag combines NO_COLOR, TERM and stdout terminal checks.
+implementation color.go:420-445 String wrapping passes text through when disabled and otherwise pairs a format prefix with attribute-specific or general reset codes.
+reachability color.go:257-262 Fprint sets writer formatting before fmt.Fprint and defers UnsetWriter.

@@ -1,0 +1,4 @@
+fc0aea48762f331e1e2525ebcfea406fbffc635a79ec2fced976e8869d9c421a
+files src/file/mod.rs:160-165 TempPath close attempts file removal and returns its result after clearing the path and forgetting self.
+failures src/file/mod.rs:203-218 Failed persistence returns the original temporary path together with the underlying error.
+implementation src/spooled.rs:78-101 Extending past max_size triggers roll, which copies memory contents and cursor position into a temporary file before switching storage.

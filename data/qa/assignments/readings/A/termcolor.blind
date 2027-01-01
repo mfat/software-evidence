@@ -1,0 +1,5 @@
+a60d2efae6f7e3c7ca581c6ec37b46bb9a07e3d3dc317ea02502cba3d9e9e49e
+personal-data src/lib.rs:292-337 Auto color consults TERM and NO_COLOR, rejecting dumb terminals or a present NO_COLOR.
+implementation src/lib.rs:1518-1544 The ANSI path writes requested style codes and foreground and background colors, propagating write errors.
+failures src/lib.rs:2367-2376 The lossy UTF-8 helper handles invalid data by writing a valid prefix or a replacement for an invalid initial byte.
+tests src/lib.rs:2392-2396 A test expects parsing green to yield Color::Green.

@@ -1,0 +1,52 @@
+a2b1801e748f9e164e6fd943447c0007f2d4d5672b1eae4ff3b6bc5dd7c2aea6 cfffb16a2a8a760a5e4a23b24cc5373269a0f8b214e8e891c4cdc3b4712aa246
+G1 explained READMEs distinguish standard library runtime needs from development requirements.
+G1.1 irrelevant Enterprise support copy describes a subscription.
+G1.2 irrelevant Enterprise support copy describes a subscription.
+G1.3 irrelevant Enterprise support copy describes a subscription.
+G1.4 irrelevant Enterprise support copy describes a subscription.
+G1.5 irrelevant Enterprise support copy describes a subscription.
+G2 irrelevant Except introduces a comparison of interfaces.
+G3 explained README presents init as a stream-wrapping alternative to just_fix_windows_console.
+G3.1 irrelevant Guidance to contributors about accepting features.
+G4 irrelevant Links in history, enterprise information, release guidance, badges, donation and security information are references.
+G5 irrelevant Release notes about removed assertions are historical.
+G6 irrelevant Comments label demo scripts.
+G7 auxiliary Demo mains show random styled cursor placement, relative movement and scoped colorama_text output.
+G8 irrelevant A video link is commented out.
+G9 auxiliary Each demo guard invokes its own main when run directly.
+G10 auxiliary Development bootstrap uses pip with both requirement files. Build requires hatchling >=0.25.1.
+G11 explained Stream probes fall back to false for missing isatty, true for inaccessible closed and -1 for unavailable fileno. PYCHARM_HOSTED influences TTY detection. Initialization tolerates missing unregister. Windows imports have stubs and failed VT processing catches OS and type errors.
+G12 irrelevant Ignored coverage data is not evidence about particular test gaps.
+G13 explained The Python build system selects hatchling.build.
+G14 irrelevant ANSI and Python references are comments or documentation, and the repository link is metadata.
+G15 auxiliary Test CI has an installation step and release scripts describe fallback indexes.
+G16 auxiliary Tests accommodate missing standard library imports via backports such as mock and contextlib2.
+G17 auxiliary Release tests invoke pip against test.pypi.org with pypi.org as an additional index.
+G18 auxiliary Test helpers set then remove PYCHARM_HOSTED.
+G19 auxiliary Direct test module invocation guards provide runner entry points.
+G20 auxiliary Assertions cover ANSI foreground, background, intensity and style constants, wrapper delegation, closed streams, conversion, stripping and autoreset.
+G21 auxiliary Tests check Windows dispatch and parameters, title sequences, native ANSI, initialization, invalid wrap arguments, registration and repeated console fixes, plus TTY recognition.
+G22 auxiliary TTY checks cover PyCharm and wrapped streams. WinTerm checks inspect attributes, console calls and color and style changes.
+G23 auxiliary Lint CI installs requirements.txt via pip.
+G24 irrelevant Funding configuration supplies a PayPal address.
+Q1 cite G17
+Q2 search listen(
+Q3 search sentry
+Q4 search self_update
+Q5 search keyring
+Q6 search api_key
+Q7 cite G10,G17
+Q8 search shell=True
+Q9 search os.unlink(
+Q10 cite G10,G13
+Q11 search sudo
+Q12 search exec(
+Q13 cite G1,G10
+Q14 search verify=False
+Q15 cite G11,G18
+Q16 cite G3,D1,D3
+Q17 cite D1,G11
+Q18 cite D3,G7,G9
+Q19 cite D2,G11
+Q20 cite G20,G21,G22
+Q21 open Mock console assertions cannot establish native Windows terminal coverage for actual handle errors.

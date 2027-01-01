@@ -1,0 +1,57 @@
+cf0f935b2c0508daa6ff0d166e54c7eb6a15af6289c6adc0a2397d4e53a10ae3 cfb6639742ec43a9f5c47ad0f2705af4f9378c19ff6d3bb7438bcab64cddad57
+G1 explained The CLI checks each input for existence and raises BadArgumentUsage for a missing path.
+G2 explained process_path reads a named file or walks a directory and opens the selected entries as text.
+G3 explained read_gitignore checks for a regular .gitignore and reads it for filtering.
+G4 explained Directory basenames with a trailing slash are matched against ignore rules.
+G5 explained The output option opens the specified file for UTF-8 writing before input existence checks.
+G6 auxiliary The output-option test reads back the produced file.
+G7 auxiliary Basic CLI fixture makes test_dir and writes two text files.
+G8 auxiliary The warning test builds a binary file alongside readable text.
+G9 auxiliary Ignore handling fixtures write root and nested .gitignore files, ignored and included text, and subdirectories.
+G10 auxiliary Pattern tests create competing text paths and a nested test_subdir file.
+G11 auxiliary Hidden-file fixture writes .hidden.txt inside test_dir.
+G12 auxiliary Numbering fixture writes multiline content under test_dir.
+G13 auxiliary Markdown fixtures include Python with embedded backticks, JS and unknown extensions.
+G14 auxiliary The mixed input fixture combines ignore rules, dotfiles, ordinary text and a standalone file.
+G15 auxiliary Multiple-path tests build two directory trees and one standalone input.
+G16 auxiliary Output tests populate a directory with two source files.
+G17 auxiliary Combined stdin and positional argument tests create separate input trees.
+G18 auxiliary Stdin-list tests build two directories with separate text files.
+G19 auxiliary Extension tests create Python and text data at two levels and a Markdown file.
+G20 auxiliary XML checks create two files under a test directory.
+G21 irrelevant README setup guidance alone does not specify installed versions.
+G22 irrelevant License exceptions are legal language.
+G23 irrelevant License and README URLs are citations, badges and documentation links.
+G24 irrelevant Legal claims language is unrelated to test assertions.
+G25 dependency pyproject declares click and optional test dependency pytest without version constraints. Its project description advertises directory concatenation.
+G26 explained UnicodeDecodeError on a standalone or walked file produces a warning on stderr.
+G27 irrelevant GitHub links in metadata identify project resources.
+G28 explained The package main guard invokes cli, also registered as the files-to-prompt script.
+G29 irrelevant Pytest cache exclusion is an ignore pattern.
+G30 auxiliary Test CI installs the project with its test extra before running pytest.
+G31 auxiliary Fixture and invocation assertions check text concatenation, hidden file inclusion, nested ignore behavior and multiple inputs, then begin ignore pattern cases.
+G32 auxiliary Pattern, extension and mixed-input tests check selected paths and omitted content across flag combinations.
+G33 auxiliary Includes remaining mixed selections, binary warnings, XML text, file output, line numbering and newline or NUL stdin fixtures.
+G34 auxiliary Assertions check both input paths from stdin or mixed sources and exact Markdown formatting across language and fence cases.
+G35 auxiliary Release CI installs the test extra, then build tools in deployment and calls python -m build.
+Q1 search urlopen(
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search api_key
+Q7 search subprocess
+Q8 search shell=True
+Q9 cite G5,D1
+Q10 cite G35
+Q11 search sudo
+Q12 search exec(
+Q13 cite G25
+Q14 search verify=False
+Q15 cite G2,G3,D3
+Q16 cite G25,D3,D4
+Q17 cite D3,D4,G2
+Q18 cite G28,D4
+Q19 cite G1,G26,D2
+Q20 cite G31,G32,G33,G34
+Q21 open The test groups show successful output but do not establish coverage for opening an unwritable destination.

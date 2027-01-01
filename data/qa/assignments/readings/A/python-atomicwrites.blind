@@ -1,0 +1,4 @@
+71324d2ef389be3404ac19382deb9879031e5340a609f117a35047fe3ea53a08
+files atomicwrites/__init__.py:181-194 mkstemp uses the destination directory by default and the temporary path is reopened with the requested mode.
+failures atomicwrites/__init__.py:164-179 The context manager syncs and commits after yielding, attempting rollback on failure and suppressing rollback exceptions.
+implementation atomicwrites/__init__.py:196-211 Sync flushes buffers before file synchronization, commit selects replace or move by overwrite flag and rollback unlinks.

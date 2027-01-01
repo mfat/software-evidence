@@ -1,0 +1,69 @@
+6af7cb9bc6bdaeefc8086030dcec768bd3fc524ccf819e66e9e4cc06c258c8ef 4249ee63593d1a6c8fa19bfd3fdd6bf71894798deef7bc87b39c9216cd0727ea
+G1 dependency README identifies the Linux fallback as bundled xsel. The exact upstream build cannot be inferred here.
+G1.1 irrelevant Security, author, supported environment and browser references are documentation.
+G1.2 irrelevant Security, author, supported environment and browser references are documentation.
+G1.3 irrelevant Security, author, supported environment and browser references are documentation.
+G1.4 irrelevant Security, author, supported environment and browser references are documentation.
+G1.6 irrelevant Related-project URLs in the README.
+G1.7 irrelevant Related-project URLs in the README.
+G2 explained README advertises system clipboard copy and paste via synchronous and asynchronous API examples. Related links are references only.
+G3 dependency Runtime declarations use caret ranges for execa, is-wsl and is64bit. Development tools also use ranges.
+G4 explained Browsers reject synchronous methods. Node rejects non-string writes and unsupported Android setups. Linux combines xsel and fallback failures. Termux reports missing scripts specially and rethrows other errors.
+G5 irrelevant Android installation advice, binary provenance comments, sponsor and author URLs do not issue requests.
+G6 explained Browser methods call navigator.clipboard for text. Node delegates to platform copy and paste adapters with Linux xsel, macOS pbcopy and pbpaste, Termux clipboard-set and clipboard-get scripts, or Windows clipboard executables. Clipboard text may be sensitive, but its actual contents are unspecified.
+G6.8 auxiliary The example writes sample clipboard text and logs a clipboard read.
+G6.9 auxiliary The example writes sample clipboard text and logs a clipboard read.
+G6.10 auxiliary The example writes sample clipboard text and logs a clipboard read.
+G6.11 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.12 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.13 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.14 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.15 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.16 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.17 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.18 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.19 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.20 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.21 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.22 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.23 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.24 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.25 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.26 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.27 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.28 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.29 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.30 irrelevant Type declarations and examples specify the clipboard API without implementing access.
+G6.37 auxiliary Type tests exercise sync and async clipboard signatures.
+G6.38 auxiliary Type tests exercise sync and async clipboard signatures.
+G6.39 auxiliary Type tests exercise sync and async clipboard signatures.
+G6.40 auxiliary Type tests exercise sync and async clipboard signatures.
+G6.41 auxiliary Type tests exercise sync and async clipboard signatures.
+G6.54 dependency A comment attributes the bundled Windows executables to win-clipboard.
+G6.58 irrelevant Package identity, repository and descriptive metadata.
+G6.59 irrelevant Package identity, repository and descriptive metadata.
+G6.60 irrelevant Package identity, repository and descriptive metadata.
+G6.61 irrelevant Package identity, repository and descriptive metadata.
+G7 irrelevant The sudo apt suggestion is an error message.
+G8 auxiliary Async and sync round-trip helpers write then read clipboard values. Assertions compare sample text including ASCII and Unicode.
+Q1 open Packaged native clipboard binaries are outside source-level network review.
+Q2 search listen(
+Q3 search telemetry
+Q4 search update-notifier
+Q5 search keytar
+Q6 cite G6,D2
+Q7 cite D3,D4,G6
+Q8 search shell:
+Q9 search writeFile
+Q10 search postinstall
+Q11 open Linux failure text advises a manual sudo install. Privilege behavior inside the bundled helpers is unknown.
+Q12 search eval(
+Q13 cite G1,G3,G6,D4
+Q14 search rejectUnauthorized
+Q15 cite G6,D2
+Q16 cite G2,D2
+Q17 cite D1,D2,D3,D4
+Q18 cite D1,D2
+Q19 cite G4
+Q20 cite G8
+Q21 open Clipboard round trips do not establish coverage for simultaneous xsel and fallback failures.

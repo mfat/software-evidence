@@ -1,0 +1,4 @@
+abb8fc661029400b8c3675ced5833323ec5376da59fa98fed442d9e7f2749318
+personal-data lib/index.js:18-42 PATH and PATHEXT default from the environment, with slash-containing commands bypassing the PATH list.
+implementation lib/index.js:50-78 The async search checks candidates with isexe and returns one or all matches, null for nothrow misses or a thrown error.
+reachability bin/which.js:43-52 The CLI runs which.sync for parsed commands, printing non-silent results and setting exit code 1 on exception.

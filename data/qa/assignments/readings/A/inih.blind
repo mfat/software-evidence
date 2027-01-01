@@ -1,0 +1,4 @@
+e810bcd6184e590d3a4d252e9f0975654496b0ddc138d02eae3bf4e72717c9bf
+reachability ini.c:250-267 ini_parse opens a filename for reading and routes through ini_parse_file to stream parsing, returning -1 on open failure.
+implementation ini.c:203-221 The assignment parser accepts equals or colon, trims fields, calls the handler and records the first rejected line.
+failures ini.c:136-154 In the reallocation branch a failed line-buffer resize frees the old buffer and returns -2.

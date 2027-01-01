@@ -1,0 +1,37 @@
+f40b37fb85219b519de0dfd41a9612677eee11b84e4a4244bb3c6722c4f60064 672158860281f95a058c906183177a7deb0f7532ba29a404d2c0bc49215ad0c0
+G1 explained runTask calls forced recursive rm in finally on the supplied path, with up to two retries configured.
+G2 explained temporaryDirectory uses mkdirSync on a prefix plus unique string joined to tempDir.
+G3 explained temporaryWriteSync writes supplied content to the temporaryFile result.
+G4 explained Stream inputs use a pipeline into createWriteStream for the selected path.
+G5 auxiliary Buffer write test expects unicorn when read back.
+G6 auxiliary Readable stream write test expects unicorn from the output file.
+G7 auxiliary Synchronous write test reads back unicorn.
+G8 auxiliary String write test checks unicorn and the requested basename test.png.
+G9 irrelevant Contact and author links.
+G10 dependency The package advertises temporary paths and declares caret ranges for is-stream, temp-dir, type-fest, unique-string and development tools.
+G11 explained Combining a nonempty name and a provided non-null extension raises an option conflict.
+G12 explained temporaryWrite selects writeStream for stream input or fsPromises.writeFile for other input.
+G13 irrelevant Author and sponsorship metadata.
+G14 auxiliary A deliberate callback error tests rejection and checks that the directory no longer exists.
+G15 irrelevant Donation link in funding configuration.
+Q1 search fetch(
+Q2 search listen(
+Q3 search analytics
+Q4 search update-notifier
+Q5 search keytar
+Q6 search password
+Q7 search child_process
+Q8 search shell:
+Q9 cite G1,G2,G3,G4,G12
+Q10 search postinstall
+Q11 search sudo
+Q12 search eval(
+Q13 cite G10
+Q14 search rejectUnauthorized
+Q15 open The location of the temporary root is delegated to temp-dir and its environment handling is outside this tree.
+Q16 cite G10,G2,D3
+Q17 cite D1,D3
+Q18 cite D3,G12,G4
+Q19 cite D2,G14
+Q20 cite G5,G6,G7,G8,G14
+Q21 open Cleanup after callback failure is checked, but coverage of rm itself rejecting is unclear.

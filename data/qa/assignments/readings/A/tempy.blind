@@ -1,0 +1,4 @@
+3c10323cc8fc4f0d7aa94c9556f58559535731b00a19e8a0d1d51457bf959196
+files index.js:16-22 Callback completion or failure triggers forced recursive removal of the temporary path with two retries configured.
+failures index.js:24-33 A truthy name combined with a non-null extension throws before directory creation.
+implementation index.js:38-53 Directory creation uses mkdirSync, while temporaryWrite selects a stream pipeline helper or promise write and returns the filename.

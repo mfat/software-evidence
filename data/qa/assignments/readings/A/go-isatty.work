@@ -1,0 +1,28 @@
+0bf8d343b7c65f4c2d2994fbc256b76e8a040ed6fc2a6b14d7f10a49daedc374 29040860ef64d6d5b85984e4ae57fd603d6c01dd25e4bcb312f2a2f3e0def055
+G1 irrelevant A coverage badge cannot identify untested branches.
+G2 explained The usage example illustrates checking stdout first as a regular terminal and then for Cygwin or MSYS2.
+G3 irrelevant Badge targets and an upstream project link are references.
+G4 explained BSD, Solaris and TCGETS checks require a successful ioctl. Plan 9 path lookup failure and Windows fallback name lookup errors yield false.
+G5 irrelevant Source comments cite implementation background.
+G6 auxiliary The test script assembles coverage.txt and CI invokes codecov-action v2 for upload with OS and GO labels. The actual destination host is delegated to the action.
+Q1 cite G6
+Q2 search net.Listen
+Q3 cite G6
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 cite G6
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search golang.org/x/sys v0.6.0
+Q14 search InsecureSkipVerify
+Q15 search os.Getenv
+Q16 cite G2,D1,D2
+Q17 cite D1,D2
+Q18 cite G2,D1
+Q19 cite G4,D2
+Q20 cite D3
+Q21 open The Windows name table does not verify live handle lookup or syscall failure behavior.

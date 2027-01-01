@@ -1,0 +1,27 @@
+ac24d6c25cb2ba44a0d39c039eb896c034c3b293e6665860b9c1ec440c1dc932 730a6181907a9b475d4ca476c526ac877c5e0425c43477c19500ccc1896b153d
+G1 explained Reads /proc/self/cgroup as UTF-8 looking for docker when the marker check fails.
+G2 explained A successful stat of /.dockerenv counts as detection.
+G3 irrelevant The author's personal URL appears in the license.
+G4 dependency Package describes Docker detection and uses caret ranges for ava, sinon, tsd and xo as development dependencies.
+G5 irrelevant Sponsor and author URLs are metadata.
+Q1 search fetch(
+Q2 search listen(
+Q3 search telemetry
+Q4 search checkForUpdates
+Q5 search keytar
+Q6 search password
+Q7 search child_process
+Q8 search shell:
+Q9 search writeFile
+Q10 search postinstall
+Q11 search sudo
+Q12 search eval(
+Q13 cite G4
+Q14 search rejectUnauthorized
+Q15 cite G1,G2
+Q16 cite G4,D1
+Q17 cite G1,G2,D1
+Q18 cite D3
+Q19 cite D2
+Q20 cite D4
+Q21 open The cgroup assertion is explicitly skipped and does not establish active coverage for failed marker lookup.

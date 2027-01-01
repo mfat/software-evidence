@@ -1,0 +1,39 @@
+57861151c82cf8eabc40d3d2779e71791ed47492febf78eb588fa24bfc6e35ce 83654e38ba54410c083ce6ea221141d60dd298e0c8ed8e1813cb48ae837df720
+G1 auxiliary The file-input test writes input.txt for CLI invocation.
+G2 auxiliary Setup reads README.md as UTF-8 for package metadata.
+G3 irrelevant README development instructions are not version pins.
+G4 irrelevant License text contains legal exceptions.
+G5 explained README help generation and the published usage describe a prompt CLI for counting and truncation.
+G6 irrelevant Documentation and license links identify projects, badges and reference material.
+G7 irrelevant Legal claims are unrelated to test assertions.
+G8 explained Model lookup and encoding errors become Click exceptions, with guidance for disallowed special tokens.
+G9 explained Running the package as main invokes cli.
+G10 irrelevant The pytest cache ignore rule is unrelated to assertions.
+G11 auxiliary Test workflow installs test extras, runs pytest and checks README generation.
+G12 irrelevant A commented issue URL documents a test case.
+G13 irrelevant isolated_filesystem contexts manage fixtures rather than executing commands.
+G14 auxiliary Tests assert counts, encodings, round trips, file and stdin cases, and special-token rejection or acceptance with expected token 100257.
+G15 auxiliary Publish CI installs test extras and separately installs setuptools, wheel and build to build the package.
+G16 irrelevant Metadata URLs list project resources.
+G17 auxiliary Setup registers ttok.cli:cli and declares unversioned click, tiktoken, pytest and cogapp requirements across runtime and test extras.
+Q1 open Model encoding resolution delegates to tiktoken whose data retrieval is outside this tree.
+Q2 search listen(
+Q3 search telemetry
+Q4 search update_check
+Q5 search keyring
+Q6 search api_key
+Q7 search subprocess
+Q8 search shell=True
+Q9 cite G1
+Q10 cite G2,G15,G17
+Q11 search sudo
+Q12 search exec(
+Q13 cite G17
+Q14 search verify=False
+Q15 open Prompt and stdin contents may contain personal data, but the CLI cannot establish their contents.
+Q16 cite G5,D3
+Q17 cite D1,D3
+Q18 cite G9,G17
+Q19 cite D2,G8
+Q20 cite G14
+Q21 open The reviewed test assertions do not settle whether unknown model names have a regression test.

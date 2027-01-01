@@ -1,0 +1,40 @@
+9218d23dc22b94e2567af2dd21c3f5d08caa552a63b2fa1b0974ca8b2a392870 0f34bce4d8853d2d0b249689d48eea809a295904678934105ca54ba0f11647f4
+G1 irrelevant Contributor quality requirements do not declare packages.
+G2 explained README examples show callers logging fatal errors for ConfigFile and SearchConfigFile, plus platform notes about user directory config.
+G3 irrelevant References to feature requests and contribution policy.
+G4 irrelevant A coverage badge and policy cannot identify missed operations.
+G5 explained README demonstrates config path creation and search and reading published user directories.
+G6 irrelevant License and project badges, Git commands in contribution examples, platform specifications and contributor links are documentation.
+G7 explained Create tries further parent directories after mkdir failure. Platform existence helpers check error status. Config open and scanner errors propagate to the Unix initializer which falls back to empty directory settings for user-dirs.dirs before considering environment and home defaults.
+G7.1 irrelevant Error branches in package documentation illustrate caller behavior.
+G7.2 irrelevant Error branches in package documentation illustrate caller behavior.
+G8 auxiliary Codecov settings configure reporting without proving specific coverage.
+G9 irrelevant Main functions appear in package documentation examples.
+G10 irrelevant XDG and Windows specification references in package comments.
+G11 explained Reload reads platform home data. Plan 9 uses home, Unix uses HOME and Windows checks the profile known folder with USERPROFILE fallback. Environment paths and lists also feed expansion.
+G12 auxiliary Examples check errors around creation and search APIs with placeholder handling.
+G13 auxiliary Symlink fixture removes a directory and creates inputdir with 0700 before linking and creating a file.
+G14 auxiliary CI configures go test coverage in atomic mode and a coverage step.
+G15 auxiliary Tests read homes on multiple platforms and compare UserHomeDir with environment values or fallbacks, including Windows app and system settings.
+G16 auxiliary Tests set and clear PATHUTIL_TEST_VAR, compare EnvPath and list fallbacks, and create temporary configuration fixtures.
+Q1 search http.Get(
+Q2 search net.Listen
+Q3 search telemetry
+Q4 search selfupdate
+Q5 search keyring
+Q6 search password
+Q7 search exec.Command
+Q8 search sh -c
+Q9 cite G7,D2
+Q10 search go:generate
+Q11 search sudo
+Q12 search plugin.Open
+Q13 search golang.org/x/sys v0.26.0
+Q14 search InsecureSkipVerify
+Q15 cite D4,G7,G11
+Q16 cite G5,D1,D2,D3
+Q17 cite D2,D4
+Q18 cite D1,G11
+Q19 cite G7,D3
+Q20 cite G15,G16
+Q21 open Platform fixtures do not establish coverage for all candidate directories rejecting MkdirAll.

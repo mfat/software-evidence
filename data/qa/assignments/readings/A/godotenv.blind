@@ -1,0 +1,5 @@
+1d5ec78acdfaaa368765852f3294692c6f3e3d1809bc2c7ca8f4c4c608e74f81
+processes godotenv.go:128-142 Exec chooses Load or Overload and on success runs the given command and arguments with inherited standard streams.
+files godotenv.go:145-160 Write creates the selected path, writes marshaled values plus a newline and returns the sync result.
+reachability cmd/godotenv/cmd.go:36-55 The CLI splits the filename list and passes positional command and arguments to Exec, logging fatal errors.
+implementation godotenv.go:164-175 Marshal emits integers or escaped quoted values, sorts lines and joins with newlines.

@@ -1,0 +1,4 @@
+977abf2a78b538e2a60f3b6ba5f76b6879f01735ed6199de9a47a8921c9b9c4a
+implementation isatty_tcgets.go:11-14 IsTerminal returns whether the TCGETS termios ioctl succeeds in this implementation.
+failures isatty_windows.go:100-125 Windows Cygwin detection falls back to handle name lookup if the preferred procedure is unavailable and returns false on lookup errors.
+tests isatty_windows_test.go:10-39 A table compares the pipe name predicate against Windows MSYS and Cygwin names and malformed alternatives.

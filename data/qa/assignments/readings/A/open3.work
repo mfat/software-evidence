@@ -1,0 +1,33 @@
+051042cc2537c063596ef5857ff0742c526ed0cc869562626bab5210f8b05e12 f417d4f088a87933f3635e9f92f4dab0da1c835c054f272deace92dc56103b76
+G1 irrelevant Contributor setup instructions mention installing dependencies.
+G2 irrelevant Release and repository links are documentation.
+G3 irrelevant Documentation qualifies which options are forwarded by capture helpers.
+G4 auxiliary Gemspec evaluation runs a fixed git ls-files -z command via backticks with stderr redirected to IO::NULL and excludes test, spec and features paths.
+G5 irrelevant Ignore rule for coverage outputs.
+G6 auxiliary Gemfile declares rubygems.org as package source and development dependencies including bundler, rake, test-unit and test-unit-ruby-core without fixed versions.
+G6.2 irrelevant Homepage in gem metadata.
+G7 explained popen_run and pipeline_run call spawn with caller-selected commands and options. A single command string can use shell semantics. The separate JRuby Windows popen adapter uses ProcessBuilder and can wrap a single command with the configured shell. Caller arguments, environment and stdin may carry sensitive data.
+G8 auxiliary Rake defines the test file glob under test.
+G9 auxiliary Tests verify statuses, stdin and separate outputs, block lifetime, PID, environment, numeric descriptors, combined streams, IO input, large simultaneous outputs and early stdin closure.
+G10 auxiliary Further checks cover stdin handling, pipeline reader and writer types, output, waiter counts, individual statuses with and without blocks, and integer and symbol option keys.
+Q1 cite G6
+Q2 cite D1,D4
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 cite G7,D3
+Q7 cite G4,G7,D2
+Q8 cite G7,D4
+Q9 open Spawn options and the selected child control any external file redirections and child writes.
+Q10 cite G4
+Q11 search sudo
+Q12 open Callers select the executable and arguments, so use of an interpreter for dynamic code is caller-dependent.
+Q13 cite G6
+Q14 search VERIFY_NONE
+Q15 cite G7,G9
+Q16 cite D1,D2,D3,G9
+Q17 cite D4
+Q18 cite D1,D2
+Q19 cite D3,D4
+Q20 cite G9,G10
+Q21 open The main pipeline checks do not establish JRuby Windows shell-selection coverage.

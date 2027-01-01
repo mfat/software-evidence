@@ -1,0 +1,29 @@
+f005bd4bb7182302d68f56a223207f8ec0a4880e3875b52301c2b859df24b75d ed207cbbb1b773e5ae0b5f567fd6309baaac6594d693b37c5cbcaba25b3267d0
+G1 irrelevant Tidelift promotional copy is unrelated to package versions.
+G2 irrelevant Contact, author and linked path creation guidance and subscription links are documentation.
+G3 dependency Package advertises data and config path generation. Development requirements use caret ranges for ava, tsd and xo.
+G4 explained envPaths throws a TypeError reporting the input type for non-string names.
+G5 irrelevant Specification links and directory creation guidance are comments, plus author and funding metadata.
+G6 explained Module initialization reads os.homedir for platform defaults and the Linux username component.
+G7 irrelevant Donation URL in funding metadata.
+Q1 search fetch(
+Q2 search listen(
+Q3 search telemetry
+Q4 search checkForUpdates
+Q5 search keytar
+Q6 search password
+Q7 search child_process
+Q8 search shell:
+Q9 search mkdir(
+Q10 search postinstall
+Q11 search sudo
+Q12 search eval(
+Q13 cite G3
+Q14 search rejectUnauthorized
+Q15 cite G6,D1,D2
+Q16 cite G3,D1,D2
+Q17 cite D2,D3
+Q18 cite D3
+Q19 cite G4
+Q20 search custom suffix
+Q21 open The suffix examples in test.js leave non-string TypeError coverage uncertain.

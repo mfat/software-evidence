@@ -1,0 +1,5 @@
+bd643af4cb67e71573222216ee8f2b227bb90ba962bf802b677ffcc1159f8e6c
+files files_to_prompt/cli.py:300-310 With an output file the CLI opens it in UTF-8 write mode and redirects its writer there.
+failures files_to_prompt/cli.py:114-122 Explicit file reads feed print_path and decoding errors emit a stderr warning.
+implementation files_to_prompt/cli.py:122-139 Directory walks accumulate .gitignore rules unless disabled, filtering directories and files.
+reachability files_to_prompt/cli.py:313-332 Each path reaches process_path with the chosen writer and XML output can add enclosing tags.
