@@ -123,7 +123,7 @@ WORDS = {'source_added': 'Cites lines that are new', 'newly_cited': 'Lines exist
          'kept': 'Same evidence'}
 
 
-def render(diff):
+def render(diff, home=None):
     base = 'https://github.com/' + diff['repo']
     old, new = diff['old'], diff['new']
 
@@ -149,7 +149,8 @@ def render(diff):
                 'words, ignoring indentation and order. A renamed file reads as entirely new. '
                 '<strong>New or removed calls</strong> comes from the tool’s own scan, independent of either '
                 'reader. It exists only for languages the scanner parses.</p>'
-                '<small><a href="diff.json">JSON</a></small></nav>')
+                '<small><a href="diff.json">JSON</a>' +
+                (f' · <a href="{e(home)}">All source reviews</a>' if home else '') + '</small></nav>')
     def weight(row):
         # Most change first: lines that differ in quoted passages plus new calls nobody quoted.
         lines = sum(r.get('changed', 0) for side in ('before', 'after') for c in row[side] for r in c['citations'])

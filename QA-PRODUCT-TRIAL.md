@@ -1,6 +1,6 @@
 # Product trial · 1 January 2027
 
-**Decision · Keep experimental.** The pieces of the intended product now exist and ran end to end on four repositories in three languages. Quote checking held under every test. Meaning still depends on who reviews it, and no person has timed a review. Do not announce or host these reports yet.
+**Decision · Keep experimental.** The pieces of the intended product now exist and ran end to end on four repositories in three languages. Quote checking held under every test. Meaning still depends on who reviews it, and no person has timed a review. The owner chose to [publish the four reviews and two comparisons](https://mfat.github.io/software-evidence/reviews/) on 1 January 2027, labelled as AI readings without human review. Do not announce them as assessments.
 
 [Use the CLI](QA.md) · [Pins and readings](data/qa/product/pins.json) · [Earlier single-reader trial](QA-TRIAL.md) · [20-repository benchmark](QA-BENCHMARK.md)
 
@@ -16,7 +16,7 @@
 
 ## Repositories
 
-One reader, Claude Fable 5.2, answered all 15 standard questions for each pin. Its helper copied the quoted lines from the pinned commit. An existing private Codex reading of datasette-publish-fly 1.4 served as the first reader there.
+One reader, Claude Fable 5.2, answered all 15 standard questions for each pin. Its helper copied the quoted lines from the pinned commit. An existing Codex reading of datasette-publish-fly 1.4 served as the first reader there. It is stored with the others for the published page.
 
 | Repository | Pin | Language | Readable files | Files quoted | Claims | Citations | Words at a glance | Words on the page |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ A script read only `brief.json`, then replayed `qa check` from the original inpu
 - A reviewer name is self-reported. Nothing signs a review.
 - The release comparison sees quoted lines and recognized calls only.
 - Four repositories cannot estimate recall. Use the [benchmark](QA-BENCHMARK.md) for that question.
-- These reports were not published or hosted.
+- The published section carries no human judgment. Only the datasette-publish-fly review has a named reviewer, and that reviewer is a model.
 
 ## Replay
 

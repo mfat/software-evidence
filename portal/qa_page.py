@@ -392,7 +392,7 @@ def _people(report):
     return ''.join(f'<aside>{row}</aside>' for row in rows)
 
 
-def render(report, context=None):
+def render(report, context=None, home=None):
     req = report['request']
     base = 'https://github.com/' + req['repo']
     commit = req['commit']
@@ -406,6 +406,8 @@ def render(report, context=None):
             '<header id="overview"><small class="eyebrow">Software Evidence / Source review</small>',
             f'<h1>{e(req["repo"])}</h1><a href="{base}/tree/{commit}">{e(tag)} · {commit}</a>',
             _overview(report, evidence), '<div id="questions">']
+    if home:
+        html.insert(len(html)-1, f'<p class="note"><a href="{e(home)}">All source reviews</a></p>')
     group = None
     for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True), 1):
         if group != q['group']:

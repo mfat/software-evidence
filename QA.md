@@ -135,6 +135,20 @@ Both reviews are replayed first. The page opens with **What changed**, most chan
 
 Quoted lines are compared by their words in the file of the same path, ignoring indentation and order. A renamed file reads as entirely new. The call comparison is independent of both readers and exists only for languages the scanner parses. A change outside quoted lines and outside recognized calls is invisible here. Use it to decide where to read, never as a statement that behavior did or did not change.
 
+## Publish reviews
+
+The combined site can carry a **Source reviews** section. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
+
+```sh
+python3 -B -m tools.build_reviews --out reviews
+python3 -m portal build --out public --reviews reviews
+python3 -m portal verify --site public
+```
+
+The first command fetches only the selected release tags and rebuilds every page from Git objects. The site build admits the section only when each report carries the digest of its stored reading, each short JSON reproduces from its report, each comparison page reproduces from its record, the listing matches the catalog and no page holds scripts, frames or forms. Editing a reading after the build invalidates the section. `portal verify` repeats these checks on the published files.
+
+The listing opens with a notice that the statements come from AI readers and says for each review how many statements a named reviewer judged. Each project's license text is copied from the reviewed commit. Publishing statements about another project is your decision and your responsibility. Read the page first, and prefer a named human review before you publish. The hosted workflow omits the section with a warning if a selected tag has moved or vanished, so another project's change cannot block the rest of the site.
+
 ## Reproduction and limits
 
 The digest is SHA-256 of sorted, compact UTF-8 JSON with a final LF, excluding the digest field for requests. It binds the supplied data, without authenticating its author. Keep a trusted copy. Changes to the questions or generator require a new export or replay with the original generator. Increment the question list version for changed standard patterns.

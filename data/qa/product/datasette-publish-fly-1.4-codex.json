@@ -1,0 +1,913 @@
+{
+  "request_sha256": "d689b8f1b8f4cfcfac8443d79810186a08755fc243090c8dea4405ddb6caa821",
+  "agent": {
+    "name": "Codex",
+    "version": "GPT-6"
+  },
+  "answers": [
+    {
+      "id": "network",
+      "status": "found",
+      "limits": "The explicit HTTP request is visible here. Hosts contacted internally by flyctl, the remote builder or the deployed application were not traced.",
+      "claims": [
+        {
+          "answer": "When deploying without a region, the plugin posts a nearestRegion query to https://api.fly.io/graphql using HTTPX.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 179,
+              "end": 179,
+              "text": "        if not generate_dir:"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 206,
+              "end": 215,
+              "text": "            # If they didn't specify a region, use fly_token to find the nearest\n            if not region:\n                response = httpx.post(\n                    \"https://api.fly.io/graphql\",\n                    json={\"query\": \"{ nearestRegion { code } }\"},\n                    headers={\n                        \"accept\": \"application/json\",\n                        \"Authorization\": \"Bearer {}\".format(fly_token),\n                    },\n                )"
+            }
+          ]
+        },
+        {
+          "answer": "The plugin delegates remote deployment of the current directory to flyctl deploy --remote-only.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 421,
+              "end": 432,
+              "text": "            deploy_result = run(\n                [\n                    \"flyctl\",\n                    \"deploy\",\n                    \".\",\n                    \"--app\",\n                    app,\n                    \"--config\",\n                    \"fly.toml\",\n                    \"--remote-only\",\n                ]\n            )"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "listening",
+      "status": "found",
+      "limits": "These ports describe the generated Fly service. They do not establish that the local publishing process listens or that any port was reachable.",
+      "claims": [
+        {
+          "answer": "The generated Fly configuration specifies TCP port 8080 internally, HTTP with forced HTTPS on port 80, and TLS plus HTTP on port 443.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 21,
+              "end": 26,
+              "text": "FLY_TOML = \"\"\"\napp = \"{app}\"\n{mounts}\n[[services]]\n  internal_port = 8080\n  protocol = \"tcp\""
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 32,
+              "end": 39,
+              "text": "  [[services.ports]]\n    handlers = [\"http\"]\n    port = 80\n    force_https = true\n\n  [[services.ports]]\n    handlers = [\"tls\", \"http\"]\n    port = 443"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 388,
+              "end": 388,
+              "text": "            fly_toml = FLY_TOML.format(app=app, mounts=mounts)"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 419,
+              "end": 419,
+              "text": "            pathlib.Path(\"fly.toml\").write_text(fly_toml, \"utf-8\")"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "telemetry",
+      "status": "not_found",
+      "limits": "These searches cover literal reporting terms across the pinned tree. They cannot resolve reporting under different names or inside flyctl, Datasette or installed plugins.",
+      "claims": [],
+      "searches": [
+        {
+          "pattern": "telemetry",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "analytics",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "sentry",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "crash",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "metrics",
+          "paths": [
+            "."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "updates",
+      "status": "found",
+      "limits": "This covers user-selected code for deployment. The external helper and builder determine actual downloads. The options do not establish automatic updates to the publisher.",
+      "claims": [
+        {
+          "answer": "Users can select a GitHub branch of Datasette with --branch and additional packages with --install. The publisher passes both choices to Datasette’s temporary_docker_directory helper.",
+          "citations": [
+            {
+              "path": "README.md",
+              "start": 136,
+              "end": 137,
+              "text": "  --branch TEXT                   Install datasette from a GitHub branch e.g.\n                                  main"
+            },
+            {
+              "path": "README.md",
+              "start": 142,
+              "end": 142,
+              "text": "  --install TEXT                  Additional packages (e.g. plugins) to install"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 7,
+              "end": 8,
+              "text": "from datasette.utils import (\n    temporary_docker_directory,"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 336,
+              "text": "        with temporary_docker_directory(\n            files,\n            app,\n            metadata,\n            extra_options,\n            branch,\n            template_dir,\n            plugins_dir,\n            static,\n            install,"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "secrets-store",
+      "status": "found",
+      "limits": "The source shows the handoff to Fly. It does not establish how flyctl stores login credentials, how Fly persists secrets, or where the separate signing secret ultimately resides.",
+      "claims": [
+        {
+          "answer": "The publisher reads the token from the JSON output of flyctl auth token into the local fly_token variable.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 187,
+              "end": 196,
+              "text": "            token_result = run(\n                [\n                    \"flyctl\",\n                    \"auth\",\n                    \"token\",\n                    \"--json\",\n                ],\n                stderr=PIPE,\n                stdout=PIPE,\n            )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 203,
+              "end": 204,
+              "text": "            else:\n                fly_token = json.loads(token_result.stdout)[\"token\"]"
+            }
+          ]
+        },
+        {
+          "answer": "The plugin holds plugin secret values in a dictionary and puts environment variable references in plugin metadata. Outside generation mode, it sends those values to flyctl secrets set for the selected app.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 314,
+              "end": 326,
+              "text": "        secrets_to_set = {}\n        if plugin_secret:\n            extra_metadata[\"plugins\"] = {}\n            for plugin_name, plugin_setting, setting_value in plugin_secret:\n                environment_variable = (\n                    \"{}_{}\".format(plugin_name, plugin_setting)\n                    .upper()\n                    .replace(\"-\", \"_\")\n                )\n                secrets_to_set[environment_variable] = setting_value\n                extra_metadata[\"plugins\"].setdefault(plugin_name, {})[\n                    plugin_setting\n                ] = {\"$env\": environment_variable}"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 360,
+              "end": 369,
+              "text": "            if secrets_to_set and not generate_dir:\n                secrets_args = [\"flyctl\", \"secrets\", \"set\"]\n                for pair in secrets_to_set.items():\n                    secrets_args.append(\"{}={}\".format(*pair))\n                secrets_args.extend([\"-a\", app])\n                secrets_result = run(\n                    secrets_args,\n                    stderr=PIPE,\n                    stdout=PIPE,\n                )"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "secrets-flow",
+      "status": "found",
+      "limits": "The source establishes the arguments and output paths. Whether error output, generated files or logs contain secret values depends on external tools and inputs.",
+      "claims": [
+        {
+          "answer": "For the nearest-region lookup, the publisher sends the Fly token in the Authorization header as a bearer token to api.fly.io.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 204,
+              "end": 215,
+              "text": "                fly_token = json.loads(token_result.stdout)[\"token\"]\n\n            # If they didn't specify a region, use fly_token to find the nearest\n            if not region:\n                response = httpx.post(\n                    \"https://api.fly.io/graphql\",\n                    json={\"query\": \"{ nearestRegion { code } }\"},\n                    headers={\n                        \"accept\": \"application/json\",\n                        \"Authorization\": \"Bearer {}\".format(fly_token),\n                    },\n                )"
+            }
+          ]
+        },
+        {
+          "answer": "Plugin secret values appear in the argument list to flyctl secrets set as NAME=value pairs when deploying.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 315,
+              "end": 323,
+              "text": "        if plugin_secret:\n            extra_metadata[\"plugins\"] = {}\n            for plugin_name, plugin_setting, setting_value in plugin_secret:\n                environment_variable = (\n                    \"{}_{}\".format(plugin_name, plugin_setting)\n                    .upper()\n                    .replace(\"-\", \"_\")\n                )\n                secrets_to_set[environment_variable] = setting_value"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 360,
+              "end": 369,
+              "text": "            if secrets_to_set and not generate_dir:\n                secrets_args = [\"flyctl\", \"secrets\", \"set\"]\n                for pair in secrets_to_set.items():\n                    secrets_args.append(\"{}={}\".format(*pair))\n                secrets_args.extend([\"-a\", app])\n                secrets_result = run(\n                    secrets_args,\n                    stderr=PIPE,\n                    stdout=PIPE,\n                )"
+            }
+          ]
+        },
+        {
+          "answer": "On failure, the publisher includes stripped stderr from flyctl secrets set in a Click exception unless the message contains “No change detected to secrets”.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 361,
+              "end": 361,
+              "text": "                secrets_args = [\"flyctl\", \"secrets\", \"set\"]"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 365,
+              "end": 378,
+              "text": "                secrets_result = run(\n                    secrets_args,\n                    stderr=PIPE,\n                    stdout=PIPE,\n                )\n                if secrets_result.returncode:\n                    # Ignore \"No change detected to secrets\" but raise anything else\n                    error_message = secrets_result.stderr.decode(\"utf-8\").strip()\n                    if \"No change detected to secrets\" not in error_message:\n                        raise click.ClickException(\n                            \"Error calling 'flyctl secrets set':\\n\\n{}\".format(\n                                error_message\n                            )\n                        )"
+            }
+          ]
+        },
+        {
+          "answer": "The separate --secret signing value goes to Datasette’s Docker directory helper.",
+          "citations": [
+            {
+              "path": "README.md",
+              "start": 147,
+              "end": 148,
+              "text": "  --secret TEXT                   Secret used for signing secure values, such as\n                                  signed cookies"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 7,
+              "end": 8,
+              "text": "from datasette.utils import (\n    temporary_docker_directory,"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 327,
+              "text": "        with temporary_docker_directory("
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 337,
+              "end": 343,
+              "text": "            spatialite,\n            version_note,\n            secret,\n            extra_metadata,\n            environment_variables,\n            port=8080,\n        ):"
+            }
+          ]
+        },
+        {
+          "answer": "The --show-files path prints fly.toml, the Dockerfile and any metadata.json it finds.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 120,
+              "end": 124,
+              "text": "    @click.option(\n        \"--show-files\",\n        is_flag=True,\n        help=\"Output the generated Dockerfile, metadata.json and fly.toml\",\n    )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 404,
+              "end": 416,
+              "text": "            elif show_files:\n                click.echo(\"fly.toml\")\n                click.echo(\"----\")\n                click.echo(fly_toml)\n                click.echo(\"----\")\n                click.echo(\"Dockerfile\")\n                click.echo(\"----\")\n                click.echo(pathlib.Path(\"Dockerfile\").read_text(\"utf-8\"))\n                if os.path.exists(\"metadata.json\"):\n                    click.echo(\"----\")\n                    click.echo(\"metadata.json\")\n                    click.echo(\"----\")\n                    click.echo(pathlib.Path(\"metadata.json\").read_text(\"utf-8\"))"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "processes",
+      "status": "found",
+      "limits": "This covers direct calls and a separate integration-test cleanup routine. Programs started internally by flyctl or the deployed container are outside this list.",
+      "claims": [
+        {
+          "answer": "The publisher uses subprocess.run to invoke flyctl for authentication, app status and conditional app creation.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 12,
+              "end": 12,
+              "text": "from subprocess import run, PIPE"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 187,
+              "end": 196,
+              "text": "            token_result = run(\n                [\n                    \"flyctl\",\n                    \"auth\",\n                    \"token\",\n                    \"--json\",\n                ],\n                stderr=PIPE,\n                stdout=PIPE,\n            )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 437,
+              "end": 441,
+              "text": "def app_exists(app):\n    # App-scoped deploy tokens can access this app but cannot list all apps.\n    process = run(\n        [\"flyctl\", \"status\", \"--app\", app, \"--json\"], stdout=PIPE, stderr=PIPE\n    )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 234,
+              "end": 247,
+              "text": "        if not generate_dir:\n            if not app_exists(app):\n                # Attempt to create the app\n                args = [\n                    \"flyctl\",\n                    \"apps\",\n                    \"create\",\n                    \"--name\",\n                    app,\n                    \"--json\",\n                ]\n                if org:\n                    args.extend([\"--org\", org])\n                result = run(args, stderr=PIPE, stdout=PIPE)"
+            }
+          ]
+        },
+        {
+          "answer": "The volume code calls flyctl volumes list and can invoke flyctl volumes create when a requested volume name is missing.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 450,
+              "end": 453,
+              "text": "def existing_volumes(app):\n    process = run(\n        [\"flyctl\", \"volumes\", \"list\", \"-a\", app, \"--json\"], stdout=PIPE, stderr=PIPE\n    )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 261,
+              "end": 276,
+              "text": "        if create_volume and not generate_dir:\n            # Ensure the volume has not been previousy created\n            if volume_name not in existing_volumes(app):\n                create_volume_result = run(\n                    [\n                        \"flyctl\",\n                        \"volumes\",\n                        \"create\",\n                        volume_name,\n                        \"--region\",\n                        region,\n                        \"--size\",\n                        str(create_volume),\n                        \"-a\",\n                        app,\n                        \"--json\","
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 277,
+              "end": 280,
+              "text": "                    ],\n                    stderr=PIPE,\n                    stdout=PIPE,\n                )"
+            }
+          ]
+        },
+        {
+          "answer": "The publisher invokes flyctl secrets set when deploying with plugin secrets and flyctl deploy for remote deployment.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 314,
+              "end": 317,
+              "text": "        secrets_to_set = {}\n        if plugin_secret:\n            extra_metadata[\"plugins\"] = {}\n            for plugin_name, plugin_setting, setting_value in plugin_secret:"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 323,
+              "end": 323,
+              "text": "                secrets_to_set[environment_variable] = setting_value"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 360,
+              "end": 369,
+              "text": "            if secrets_to_set and not generate_dir:\n                secrets_args = [\"flyctl\", \"secrets\", \"set\"]\n                for pair in secrets_to_set.items():\n                    secrets_args.append(\"{}={}\".format(*pair))\n                secrets_args.extend([\"-a\", app])\n                secrets_result = run(\n                    secrets_args,\n                    stderr=PIPE,\n                    stdout=PIPE,\n                )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 421,
+              "end": 432,
+              "text": "            deploy_result = run(\n                [\n                    \"flyctl\",\n                    \"deploy\",\n                    \".\",\n                    \"--app\",\n                    app,\n                    \"--config\",\n                    \"fly.toml\",\n                    \"--remote-only\",\n                ]\n            )"
+            }
+          ]
+        },
+        {
+          "answer": "Opt-in integration tests call flyctl apps list and target every listed app whose name starts with publish-fly-temp- for flyctl apps destroy --yes before and after each test.",
+          "citations": [
+            {
+              "path": "tests/conftest.py",
+              "start": 20,
+              "end": 27,
+              "text": "def pytest_collection_modifyitems(config, items):\n    if config.getoption(\"--integration\"):\n        # Also run integration tests\n        return\n    skip_integration = pytest.mark.skip(reason=\"use --integration option to run\")\n    for item in items:\n        if \"integration\" in item.keywords:\n            item.add_marker(skip_integration)"
+            },
+            {
+              "path": "tests/test_integration.py",
+              "start": 12,
+              "end": 22,
+              "text": "# Mark all tests in this module with \"integration\":\npytestmark = pytest.mark.integration\n\nAPP_PREFIX = \"publish-fly-temp-\"\n\n\n@pytest.fixture(autouse=True)\ndef cleanup():\n    cleanup_any_resources()\n    yield\n    cleanup_any_resources()"
+            },
+            {
+              "path": "tests/test_integration.py",
+              "start": 100,
+              "end": 114,
+              "text": "def cleanup_any_resources():\n    app_names = [app[\"Name\"] for app in get_apps()]\n    # Delete any starting with publish-fly-temp-\n    to_delete = [app_name for app_name in app_names if app_name.startswith(APP_PREFIX)]\n    for app_name in to_delete:\n        subprocess.run([\"flyctl\", \"apps\", \"destroy\", app_name, \"--yes\", \"--json\"])\n\n\ndef get_apps():\n    process = subprocess.run(\n        [\"flyctl\", \"apps\", \"list\", \"--json\"],\n        stdout=subprocess.PIPE,\n        stderr=subprocess.PIPE,\n    )\n    return json.loads(process.stdout)"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "shell",
+      "status": "found",
+      "limits": "This is shell text for the deployed container. The external helper constructs the original command. The source and test expectation alone cannot establish how arbitrary input is quoted or executed.",
+      "claims": [
+        {
+          "answer": "With a volume, the publisher appends --create-db names as /data paths to the options it passes to the Docker helper. The name validator rejects spaces.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 96,
+              "end": 101,
+              "text": "    @click.option(\n        \"--create-db\",\n        multiple=True,\n        callback=validate_database_name,\n        help=\"Names of read-write database files to create\",\n    )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 465,
+              "end": 469,
+              "text": "def validate_database_name(ctx, param, value):\n    for name in value:\n        if \" \" in name:\n            raise click.BadParameter(\"Database name cannot contain spaces\")\n    return value"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 306,
+              "end": 311,
+              "text": "        if volume_to_mount:\n            for database_name in create_db:\n                if not database_name.endswith(\".db\"):\n                    database_name += \".db\"\n                extra_options += \" /data/{}\".format(database_name)\n            extra_options += \" --create\""
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 331,
+              "text": "        with temporary_docker_directory(\n            files,\n            app,\n            metadata,\n            extra_options,"
+            }
+          ]
+        },
+        {
+          "answer": "For a mounted volume, the publisher takes the generated Dockerfile’s final CMD, adds /data/*.db and wraps the text in /bin/bash -c with nullglob enabled.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 344,
+              "end": 358,
+              "text": "            if volume_to_mount:\n                # Modify CMD line of Dockerfile to use bash and add /data/*.db to end of it\n                dockerfile_content = (\n                    pathlib.Path(\"Dockerfile\").read_text(\"utf-8\").strip()\n                )\n                lines = dockerfile_content.split(\"\\n\")\n                assert lines[-1].startswith(\"CMD \")\n                new_line = lines[-1][len(\"CMD \") :] + \" /data/*.db\"\n                # Convert that to CMD [\"/bin/bash\",\"-c\",\"shopt -s nullglob &&\n                # See https://github.com/simonw/datasette-publish-fly/issues/17\n                new_line = (\n                    'CMD [\"/bin/bash\", \"-c\", \"shopt -s nullglob && ' + new_line + '\"]\\n'\n                )\n                lines[-1] = new_line\n                pathlib.Path(\"Dockerfile\").write_text(\"\\n\".join(lines), \"utf-8\")"
+            }
+          ]
+        },
+        {
+          "answer": "A generation test expects the user-provided database name tiddlywiki to appear as /data/tiddlywiki.db in that Bash command.",
+          "citations": [
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 167,
+              "end": 169,
+              "text": "@pytest.mark.parametrize(\n    \"app_name,opts,expected_cmd,expected_mount,expected_files\",\n    ("
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 198,
+              "end": 203,
+              "text": "        (\n            \"myapp1\",\n            [\"--create-volume\", \"1\", \"--create-db\", \"tiddlywiki\"],\n            'CMD [\"/bin/bash\", \"-c\", \"shopt -s nullglob && datasette serve --host 0.0.0.0 --cors --inspect-file inspect-data.json /data/tiddlywiki.db --create --port $PORT /data/*.db\"]',\n            \"datasette\",\n            None,"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 269,
+              "end": 274,
+              "text": "    result = runner.invoke(\n        cli.cli,\n        [\"publish\", \"fly\", \"-a\", app_name, \"--generate-dir\", str(output_directory)]\n        + opts,\n        catch_exceptions=False,\n    )"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 285,
+              "end": 286,
+              "text": "    dockerfile = (output_directory / \"Dockerfile\").read_text(\"utf-8\")\n    dockerfile_cmd = dockerfile.strip().split(\"\\n\")[-1]"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 316,
+              "end": 316,
+              "text": "    assert dockerfile_cmd == expected_cmd"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "files",
+      "status": "found",
+      "limits": "This covers explicit writes by the publisher. Temporary directory cleanup, effects inside external tools and actual writes to deployed volumes were not verified.",
+      "claims": [
+        {
+          "answer": "With --generate-dir the publisher creates the selected directory if needed, copies the current directory’s files and subdirectories into it, writes fly.toml there and returns.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 115,
+              "end": 119,
+              "text": "    @click.option(\n        \"--generate-dir\",\n        type=click.Path(dir_okay=True, file_okay=False),\n        help=\"Output generated application files and stop without deploying\",\n    )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 390,
+              "end": 402,
+              "text": "            if generate_dir:\n                dir = pathlib.Path(generate_dir)\n                if not dir.exists():\n                    dir.mkdir()\n\n                # Copy files from current directory to dir\n                for file in pathlib.Path(\".\").glob(\"*\"):\n                    if file.is_dir():\n                        shutil.copytree(str(file), str(dir / file.name))\n                    else:\n                        shutil.copy(str(file), str(dir / file.name))\n                (dir / \"fly.toml\").write_text(fly_toml, \"utf-8\")\n                return"
+            }
+          ]
+        },
+        {
+          "answer": "In the Docker staging context, a mounted volume triggers a rewrite of Dockerfile. The deployment path writes fly.toml before calling flyctl.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 327,
+              "text": "        with temporary_docker_directory("
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 343,
+              "end": 348,
+              "text": "        ):\n            if volume_to_mount:\n                # Modify CMD line of Dockerfile to use bash and add /data/*.db to end of it\n                dockerfile_content = (\n                    pathlib.Path(\"Dockerfile\").read_text(\"utf-8\").strip()\n                )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 357,
+              "end": 358,
+              "text": "                lines[-1] = new_line\n                pathlib.Path(\"Dockerfile\").write_text(\"\\n\".join(lines), \"utf-8\")"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 419,
+              "end": 429,
+              "text": "            pathlib.Path(\"fly.toml\").write_text(fly_toml, \"utf-8\")\n            # Now deploy it\n            deploy_result = run(\n                [\n                    \"flyctl\",\n                    \"deploy\",\n                    \".\",\n                    \"--app\",\n                    app,\n                    \"--config\",\n                    \"fly.toml\","
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "install",
+      "status": "found",
+      "limits": "The release job is separate from local installation. Backend and dependency internals were not inspected, and no build was run.",
+      "claims": [
+        {
+          "answer": "The project selects uv_build as the Python build backend and requires version 0.11.0 or later but below 0.12.0.",
+          "citations": [
+            {
+              "path": "pyproject.toml",
+              "start": 26,
+              "end": 28,
+              "text": "[build-system]\nrequires = [\"uv_build>=0.11.0,<0.12.0\"]\nbuild-backend = \"uv_build\""
+            }
+          ]
+        },
+        {
+          "answer": "The package registers datasette_publish_fly as a Datasette entry point named publish_fly.",
+          "citations": [
+            {
+              "path": "pyproject.toml",
+              "start": 20,
+              "end": 21,
+              "text": "[project.entry-points.datasette]\npublish_fly = \"datasette_publish_fly\""
+            }
+          ]
+        },
+        {
+          "answer": "On release creation, the publishing workflow’s deployment job depends on tests, installs setuptools, wheel and build, runs python -m build, then uses the PyPI publishing action.",
+          "citations": [
+            {
+              "path": ".github/workflows/publish.yml",
+              "start": 3,
+              "end": 5,
+              "text": "on:\n  release:\n    types: [created]"
+            },
+            {
+              "path": ".github/workflows/publish.yml",
+              "start": 30,
+              "end": 33,
+              "text": "  deploy:\n    runs-on: ubuntu-latest\n    needs: [test]\n    environment: release"
+            },
+            {
+              "path": ".github/workflows/publish.yml",
+              "start": 44,
+              "end": 51,
+              "text": "    - name: Install dependencies\n      run: |\n        pip install setuptools wheel build\n    - name: Build\n      run: |\n        python -m build\n    - name: Publish\n      uses: pypa/gh-action-pypi-publish@release/v1"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "privileges",
+      "status": "not_found",
+      "limits": "These searches cover common local elevation mechanisms across tracked files. They cannot establish required Fly account permissions, CI permissions or privileges used by dependencies.",
+      "claims": [],
+      "searches": [
+        {
+          "pattern": "sudo",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "polkit",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "setuid",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "finish-args",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "runas",
+          "paths": [
+            "."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dynamic-code",
+      "status": "found",
+      "limits": "The evidence concerns generated container commands and custom plugin inputs. It does not show the publisher evaluating Python source or establish which plugins Datasette actually imports.",
+      "claims": [
+        {
+          "answer": "The publisher generates a Bash command for container startup when mounting a volume, using text from the Dockerfile’s existing CMD.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 344,
+              "end": 358,
+              "text": "            if volume_to_mount:\n                # Modify CMD line of Dockerfile to use bash and add /data/*.db to end of it\n                dockerfile_content = (\n                    pathlib.Path(\"Dockerfile\").read_text(\"utf-8\").strip()\n                )\n                lines = dockerfile_content.split(\"\\n\")\n                assert lines[-1].startswith(\"CMD \")\n                new_line = lines[-1][len(\"CMD \") :] + \" /data/*.db\"\n                # Convert that to CMD [\"/bin/bash\",\"-c\",\"shopt -s nullglob &&\n                # See https://github.com/simonw/datasette-publish-fly/issues/17\n                new_line = (\n                    'CMD [\"/bin/bash\", \"-c\", \"shopt -s nullglob && ' + new_line + '\"]\\n'\n                )\n                lines[-1] = new_line\n                pathlib.Path(\"Dockerfile\").write_text(\"\\n\".join(lines), \"utf-8\")"
+            }
+          ]
+        },
+        {
+          "answer": "The publisher forwards a user-selected plugins directory to Datasette’s Docker helper. A generation test expects a Python file in the output and --plugins-dir in the server command.",
+          "citations": [
+            {
+              "path": "README.md",
+              "start": 139,
+              "end": 139,
+              "text": "  --plugins-dir DIRECTORY         Path to directory containing custom plugins"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 7,
+              "end": 8,
+              "text": "from datasette.utils import (\n    temporary_docker_directory,"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 335,
+              "text": "        with temporary_docker_directory(\n            files,\n            app,\n            metadata,\n            extra_options,\n            branch,\n            template_dir,\n            plugins_dir,\n            static,"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 168,
+              "end": 169,
+              "text": "    \"app_name,opts,expected_cmd,expected_mount,expected_files\",\n    ("
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 219,
+              "end": 225,
+              "text": "        (\n            \"with_plugins_dir\",\n            [\"--plugins-dir\", \"plugins\"],\n            \"CMD datasette serve --host 0.0.0.0 --cors --inspect-file inspect-data.json --plugins-dir plugins/ --port $PORT\",\n            None,\n            [\"plugins/foo.py\"],\n        ),"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 241,
+              "end": 242,
+              "text": "    expected_files = expected_files or []\n    expected_files += [\"fly.toml\", \"Dockerfile\"]"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 269,
+              "end": 274,
+              "text": "    result = runner.invoke(\n        cli.cli,\n        [\"publish\", \"fly\", \"-a\", app_name, \"--generate-dir\", str(output_directory)]\n        + opts,\n        catch_exceptions=False,\n    )"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 277,
+              "end": 282,
+              "text": "    filenames = {\n        str(p.relative_to(output_directory))\n        for p in pathlib.Path(output_directory).glob(\"**/*\")\n        if p.is_file()\n    }\n    assert filenames == set(expected_files)"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 285,
+              "end": 286,
+              "text": "    dockerfile = (output_directory / \"Dockerfile\").read_text(\"utf-8\")\n    dockerfile_cmd = dockerfile.strip().split(\"\\n\")[-1]"
+            },
+            {
+              "path": "tests/test_publish_fly.py",
+              "start": 316,
+              "end": 316,
+              "text": "    assert dockerfile_cmd == expected_cmd"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "dependencies",
+      "status": "found",
+      "limits": "These are source declarations and imports. They do not establish which code is bundled in a built distribution or which transitive versions an installer resolves.",
+      "claims": [
+        {
+          "answer": "The declared runtime dependency is datasette>=0.60.2, a lower bound. The plugin also imports Click and HTTPX directly.",
+          "citations": [
+            {
+              "path": "pyproject.toml",
+              "start": 9,
+              "end": 9,
+              "text": "dependencies = [\"datasette>=0.60.2\"]"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 13,
+              "end": 15,
+              "text": "import click\nfrom click.types import CompositeParamType\nimport httpx"
+            }
+          ]
+        },
+        {
+          "answer": "The test extra and dev group list pytest, pytest-mock and cogapp without version restrictions.",
+          "citations": [
+            {
+              "path": "pyproject.toml",
+              "start": 17,
+              "end": 18,
+              "text": "[project.optional-dependencies]\ntest = [\"pytest\", \"pytest-mock\", \"cogapp\"]"
+            },
+            {
+              "path": "pyproject.toml",
+              "start": 23,
+              "end": 24,
+              "text": "[dependency-groups]\ndev = [\"pytest\", \"pytest-mock\", \"cogapp\"]"
+            }
+          ]
+        },
+        {
+          "answer": "The build requirement allows a range of uv_build versions from 0.11.0 up to, but excluding, 0.12.0.",
+          "citations": [
+            {
+              "path": "pyproject.toml",
+              "start": 26,
+              "end": 28,
+              "text": "[build-system]\nrequires = [\"uv_build>=0.11.0,<0.12.0\"]\nbuild-backend = \"uv_build\""
+            }
+          ]
+        },
+        {
+          "answer": "The repository’s ignore file lists uv.lock.",
+          "citations": [
+            {
+              "path": ".gitignore",
+              "start": 2,
+              "end": 2,
+              "text": "uv.lock"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    },
+    {
+      "id": "weakened-checks",
+      "status": "not_found",
+      "limits": "The search covers literal TLS and host verification settings. It cannot settle the deployed application’s cross-origin policy, other checks or dependency defaults.",
+      "claims": [],
+      "searches": [
+        {
+          "pattern": "verify=false",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "verify = false",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "insecureskipverify",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "strictHostKeyChecking",
+          "paths": [
+            "."
+          ]
+        },
+        {
+          "pattern": "rejectUnauthorized: false",
+          "paths": [
+            "."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal-data",
+      "status": "found",
+      "limits": "The inputs may contain personal information. Their contents and the external helper’s file access were not inspected.",
+      "claims": [
+        {
+          "answer": "The publisher passes user-selected database files, metadata, templates, plugins and static content to the Docker directory helper.",
+          "citations": [
+            {
+              "path": "README.md",
+              "start": 121,
+              "end": 124,
+              "text": "Usage: datasette publish fly [OPTIONS] [FILES]...\n\n  Deploy an application to Fly that runs Datasette against the provided database\n  files."
+            },
+            {
+              "path": "README.md",
+              "start": 133,
+              "end": 134,
+              "text": "  -m, --metadata FILENAME         Path to JSON/YAML file containing metadata to\n                                  publish"
+            },
+            {
+              "path": "README.md",
+              "start": 138,
+              "end": 141,
+              "text": "  --template-dir DIRECTORY        Path to directory containing custom templates\n  --plugins-dir DIRECTORY         Path to directory containing custom plugins\n  --static MOUNT:DIRECTORY        Serve static files from this directory at\n                                  /MOUNT/..."
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 335,
+              "text": "        with temporary_docker_directory(\n            files,\n            app,\n            metadata,\n            extra_options,\n            branch,\n            template_dir,\n            plugins_dir,\n            static,"
+            }
+          ]
+        },
+        {
+          "answer": "The plugin includes user-supplied title, license, source, about text and related URLs in the metadata passed to that helper.",
+          "citations": [
+            {
+              "path": "README.md",
+              "start": 149,
+              "end": 155,
+              "text": "  --title TEXT                    Title for metadata\n  --license TEXT                  License label for metadata\n  --license_url TEXT              License URL for metadata\n  --source TEXT                   Source label for metadata\n  --source_url TEXT               Source URL for metadata\n  --about TEXT                    About label for metadata\n  --about_url TEXT                About URL for metadata"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 224,
+              "end": 232,
+              "text": "        extra_metadata = {\n            \"title\": title,\n            \"license\": license,\n            \"license_url\": license_url,\n            \"source\": source,\n            \"source_url\": source_url,\n            \"about\": about,\n            \"about_url\": about_url,\n        }"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 327,
+              "end": 327,
+              "text": "        with temporary_docker_directory("
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 339,
+              "end": 343,
+              "text": "            secret,\n            extra_metadata,\n            environment_variables,\n            port=8080,\n        ):"
+            }
+          ]
+        },
+        {
+          "answer": "The publisher reads a Fly authentication token from flyctl’s standard output on the deployment path.",
+          "citations": [
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 179,
+              "end": 179,
+              "text": "        if not generate_dir:"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 187,
+              "end": 196,
+              "text": "            token_result = run(\n                [\n                    \"flyctl\",\n                    \"auth\",\n                    \"token\",\n                    \"--json\",\n                ],\n                stderr=PIPE,\n                stdout=PIPE,\n            )"
+            },
+            {
+              "path": "datasette_publish_fly/__init__.py",
+              "start": 203,
+              "end": 204,
+              "text": "            else:\n                fly_token = json.loads(token_result.stdout)[\"token\"]"
+            }
+          ]
+        }
+      ],
+      "searches": []
+    }
+  ]
+}

@@ -586,3 +586,120 @@ class ProductTrial(unittest.TestCase):
                 self.assertEqual(len(claims), pin['claims'])
                 self.assertEqual(sum(len(c['citations']) for c in claims), pin['citations'])
                 self.assertFalse([a['id'] for a in reply['answers'] if a['status'] == 'unsure'])
+
+
+class ReviewSite(unittest.TestCase):
+    """The published section is rebuilt from Git and bound to the stored readings."""
+    setUp, cli, check = Repo.setUp, Repo.cli, Repo.check
+    found, release = Product.found, Product.release
+
+    def section(self):
+        from portal import core, qa_site
+        req2 = self.release('import subprocess\n\nsubprocess.run(["echo"])\n', 'v2')
+        self.store = self.root/'store'
+        self.store.mkdir()
+        first, _, _ = self.found()
+        second, _, _ = self.found(answer='Another reading.')
+        second['agent']['name'] = 'other'
+        later, _, ref = self.found(req2)
+        ref.update(start=3, end=3)
+        for name, body in (('a.json', first), ('b.json', second), ('c.json', later)):
+            (self.store/name).write_bytes(core.encode(body))
+        (self.git/'LICENSE').write_text('Fixture licence\n')
+        plan = dict(version=1, reviews=[dict(slug='demo', repo='outside/demo', tag='v1', response='a.json',
+                                            second='b.json', latest_tag='v2')],
+                    comparisons=[dict(slug='demo-v1-v2', repo='outside/demo', old_tag='v1', tag='v2',
+                                      old_response='a.json', response='c.json')])
+        (self.store/'site.json').write_bytes(core.encode(plan))
+        return qa_site.assemble({'outside/demo': self.git}, self.store)
+
+    def test_section_is_admitted_only_when_it_binds_to_the_stored_readings(self):
+        from portal import core, qa_site
+        site = self.section()
+        files = {}
+        entry = qa_site.publish(files, site, self.store)
+        self.assertEqual(entry['order'], ['demo'])
+        self.assertEqual(set(files), {'reviews/' + name for name in site})
+        self.assertEqual(set(site), {'SHA256SUMS', 'catalog.json', 'index.html', 'demo/index.html',
+                                     'demo/report.json', 'demo/brief.json',
+                                     'compare/demo-v1-v2/index.html', 'compare/demo-v1-v2/diff.json'})
+        page = site['index.html'].decode()
+        self.assertIn('not a vulnerability', page.replace('Nothing here is a', 'not a'))
+        self.assertIn('none of 1 statement judged by a reviewer', page)
+        self.assertIn('second reader other 1', page)
+        self.assertIn('href="../index.html">All source reviews', site['demo/index.html'].decode())
+        self.assertIn('supplied release differs', site['demo/index.html'].decode())
+
+        def changed(name, raw):
+            other = dict(site, **{name: raw})
+            other['SHA256SUMS'] = core.inventory(other)
+            return other
+        report = core.decode(site['demo/report.json'])
+        swapped = dict(report, response_sha256='0'*64)
+        for bad in (dict(site, **{'demo/index.html': site['demo/index.html'] + b' '}),  # stale inventory
+                    changed('demo/report.json', core.encode(swapped)),                    # not the stored reading
+                    changed('demo/brief.json', b'{}\n'),                                   # digest of another report
+                    changed('extra.html', b'<p>extra</p>'),                                # unselected page
+                    changed('demo/index.html', site['demo/index.html'] + b'<script>x()</script>'),
+                    changed('compare/demo-v1-v2/index.html', b'<p>edited</p>'),
+                    changed('index.html', site['index.html'] + b' ')):
+            with self.assertRaises((ValueError, KeyError)):
+                qa_site.publish({}, bad, self.store)
+        # A reading edited after the build no longer matches its published report.
+        (self.store/'a.json').write_bytes(core.encode(self.found(answer='Edited later.')[0]))
+        with self.assertRaises(ValueError):
+            qa_site.publish({}, site, self.store)
+
+    def test_licence_of_quoted_source_travels_with_the_review(self):
+        from portal import core, qa_site
+        (self.git/'LICENSE').write_text('Fixture licence\n')
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm licence', 'tag v9'):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', 'v9', '--out', 'v9.json')
+        reply, _, _ = self.found(protocol.load(self.root/'v9.json'))
+        store = self.root/'store'
+        store.mkdir()
+        (store/'a.json').write_bytes(core.encode(reply))
+        (store/'site.json').write_bytes(core.encode(dict(version=1, comparisons=[], reviews=[
+            dict(slug='demo', repo='outside/demo', tag='v9', response='a.json')])))
+        site = qa_site.assemble({'outside/demo': self.git}, store)
+        self.assertEqual(site['licenses/demo.txt'], b'Fixture licence\n')
+        self.assertIn('href="licenses/demo.txt">Licence of the quoted source', site['index.html'].decode())
+        qa_site.publish({}, site, store)
+        for slug in ('compare', 'licenses', '../up', 'Upper'):
+            (store/'site.json').write_bytes(core.encode(dict(version=1, comparisons=[], reviews=[
+                dict(slug=slug, repo='outside/demo', tag='v9', response='a.json')])))
+            with self.assertRaises(ValueError):
+                qa_site.selection(store)
+
+    def test_combined_site_carries_and_reproduces_the_section(self):
+        from unittest.mock import patch
+        from portal import core, qa_site
+        site = self.section()
+        with patch.object(qa_site, 'ROOT', self.store):
+            digest = core.build(self.root/'public', *core.load(), reviews_site=site)
+            core.verify(self.root/'public', digest)
+            files = core._read_tree(self.root/'public')
+            self.assertIn(b'href="reviews/index.html"', files['index.html'])
+            self.assertEqual({k.removeprefix('reviews/'): v for k, v in files.items()
+                              if k.startswith('reviews/')}, site)
+            self.assertEqual(core.decode(files['catalog.json'])['reviews']['manifest_sha256'],
+                             core.sha(site['SHA256SUMS']))
+            (self.root/'public/reviews/demo/index.html').write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                core.verify(self.root/'public', digest)
+        plain = core.build(self.root/'plain', *core.load())
+        self.assertNotIn(b'reviews/index.html', core._read_tree(self.root/'plain')['index.html'])
+        self.assertNotEqual(plain, digest)
+
+    def test_selected_pages_match_the_stored_pins(self):
+        from portal import core, qa_site
+        plan = qa_site.selection()
+        pins = {(p['repo'], p['tag']): p for p in core.read(qa_site.ROOT/'pins.json')}
+        for row in plan['reviews']:
+            reply = core.read(qa_site.ROOT/row['response'])
+            self.assertEqual(reply['request_sha256'], pins[row['repo'], row['tag']]['request_sha256'])
+        for row in plan['comparisons']:
+            for tag, name in ((row['old_tag'], row['old_response']), (row['tag'], row['response'])):
+                self.assertEqual(core.read(qa_site.ROOT/name)['request_sha256'],
+                                 pins[row['repo'], tag]['request_sha256'])

@@ -1,0 +1,168 @@
+{
+ "decisions": [
+  {
+   "id": "0853cddf4182fb1c5bfe391b7806c60e33681e995829e19b987ecf20a4050dd9",
+   "reason": "Lines 206-215 post the nearestRegion query to api.fly.io inside \"if not region\", under \"if not generate_dir\" at 179.",
+   "verdict": "supported"
+  },
+  {
+   "id": "3b0be2842e71b4996ee43bd7f9ae4bf4ae8b5a15dfb99a31ef2d41ac32a499a5",
+   "reason": "Lines 421-432 run flyctl deploy . with --remote-only.",
+   "verdict": "supported"
+  },
+  {
+   "id": "0e302a65b37b43838fe1921e520fa8903df3e73cd931423362758f598b7cdb38",
+   "reason": "The template lines set internal_port 8080, port 80 with force_https, and port 443 with tls and http handlers.",
+   "verdict": "supported"
+  },
+  {
+   "id": "5e3411fd06a831cd9d78fe76c5e00c2edbe24cd4edb37d44fbb59b3b09d070a6",
+   "reason": "branch and install are arguments 332 and 336 of the helper call. The README lines describe the two options.",
+   "verdict": "supported"
+  },
+  {
+   "id": "faa3cd67f65d478e0a815bfc584c6d69cefd48fd4635ad2fe36292b25619e507",
+   "reason": "Lines 187-196 run flyctl auth token --json and line 204 reads the token field.",
+   "verdict": "supported"
+  },
+  {
+   "id": "dd800d8678b193563c3a6481f7134efeeb0e44fc562daa8435655ca54fe761d8",
+   "reason": "Lines 315-326 fill secrets_to_set and store an $env reference. Lines 360-369 call flyctl secrets set unless generate_dir is set.",
+   "verdict": "supported"
+  },
+  {
+   "id": "c231560b25f0fca5d266dd66bdf0c79a4cc664dafd7ac7edc754c22370a71324",
+   "reason": "Line 213 builds the Authorization header from fly_token for the api.fly.io request.",
+   "verdict": "supported"
+  },
+  {
+   "id": "6fa9bfeb7396f82d338aab53e2fe588dc9b0e061324b61bbf32a8f51beaba94f",
+   "reason": "Lines 362-363 append NAME=value for each secret to the flyctl argument list.",
+   "verdict": "supported"
+  },
+  {
+   "id": "4c09df858ba0364f6745d082e8039a11a463ac9c8dcbd612aa073525284b1c8d",
+   "reason": "Lines 370-378 raise a ClickException with the stripped stderr unless it contains the quoted phrase.",
+   "verdict": "supported"
+  },
+  {
+   "id": "015666aad50d0ba0b4843df87362e2ecca7ff643238e505c5c6a35760c822f92",
+   "reason": "secret is passed to the helper at line 339.",
+   "verdict": "supported"
+  },
+  {
+   "id": "c2c2c5114d581d4de14e55300fda7c6d6a872139f1374329533a2ce4cf624e1a",
+   "reason": "True as stated: lines 404-416 print the three files. The claim leaves out that this branch has no return, so lines 419-432 then write fly.toml and deploy.",
+   "verdict": "supported"
+  },
+  {
+   "id": "302d4cf0d49cca6a11241db228ee534f8e9bc4c832d239038d4ec2639e70d917",
+   "reason": "The cited calls run flyctl auth token, flyctl status and flyctl apps create, the last only when app_exists is false.",
+   "verdict": "supported"
+  },
+  {
+   "id": "a91676368b1be68aed9e18b6cd545a8a397dc240a0a29ee37cd79ea8e3bbede5",
+   "reason": "Lines 450-453 run volumes list. Lines 261-280 run volumes create when the name is not in the list.",
+   "verdict": "supported"
+  },
+  {
+   "id": "90428125a5ffd406e8395671767330aa41f0a8957d5b4abe158eb0b1eda92857",
+   "reason": "Lines 360-369 and 421-432 show both calls.",
+   "verdict": "supported"
+  },
+  {
+   "id": "3102c5d4b063029bd02f211d83a5dc63ebc40402002cd91ed379b21fd9cb0fb4",
+   "reason": "The autouse fixture runs cleanup before and after each test, and cleanup destroys every listed app with the prefix. conftest skips these tests without --integration.",
+   "verdict": "supported"
+  },
+  {
+   "id": "169e0ab5eea79cf00b09bb8b12692f6629b0a3a64e0d93d2a77ba4aaa4ee55aa",
+   "reason": "Lines 306-311 append /data/<name> to the options, and the validator at 465-469 only rejects a space.",
+   "verdict": "supported"
+  },
+  {
+   "id": "f7307fcc0e5ef3f1eebbf9d84056ea23ed561af7329284123aea831138645d1f",
+   "reason": "Lines 350-356 take the last CMD, add /data/*.db and wrap it in /bin/bash -c with shopt -s nullglob.",
+   "verdict": "supported"
+  },
+  {
+   "id": "bc66ec356dd197575a5efaddae242bc7b5c71039231cda280e42d0d1be3d3841",
+   "reason": "Line 201 of the test data contains /data/tiddlywiki.db inside the expected bash command, and line 316 asserts equality.",
+   "verdict": "supported"
+  },
+  {
+   "id": "1c4d83f10d5931deaa68b47f8cb4c15e5642db8770ba8447b47d6eab49679c53",
+   "reason": "Lines 390-402 create the directory, copy entries of the current directory, write fly.toml and return.",
+   "verdict": "supported"
+  },
+  {
+   "id": "f182d3c9dc34b6d488662684fdb76751abc2a4c6929eb2532c795539def48745",
+   "reason": "Lines 344-358 rewrite Dockerfile inside the helper context when a volume is mounted. Line 419 writes fly.toml before the deploy call.",
+   "verdict": "supported"
+  },
+  {
+   "id": "1943142d6b2c581d3bafdf61d7937e7f8b003fdaef03dda50e4279d1a1f2aa7b",
+   "reason": "pyproject.toml lines 26-28 state the backend and range.",
+   "verdict": "supported"
+  },
+  {
+   "id": "383ece18bed59e5a511d36d1679b0aed32b4496bd6c6c7a07a3f8c9a47d2f36b",
+   "reason": "pyproject.toml lines 20-21 declare the entry point.",
+   "verdict": "supported"
+  },
+  {
+   "id": "5380282f1cdc060c050f3b0d98a3f44861c0abcc760b40553f000ae51bc88146",
+   "reason": "The workflow triggers on release created, deploy needs test, and the cited steps install, build and publish.",
+   "verdict": "supported"
+  },
+  {
+   "id": "ba4e32811ea093eac636469c89f24ebe8e16c230b7d26a3d3ffa0b267d3bf135",
+   "reason": "Lines 351-356 build the bash command string from the existing CMD text.",
+   "verdict": "supported"
+  },
+  {
+   "id": "8e22d3276e6b91a3987e63b11b7589a6b718ba9f6399d10fa7bdddb22a92a4b7",
+   "reason": "plugins_dir is argument 334 of the helper call. The test case expects plugins/foo.py and --plugins-dir in the command.",
+   "verdict": "supported"
+  },
+  {
+   "id": "2bc208fedd6492000aa3b676e90a02ee4e2ac6e28d19bc2d5e6ea1ad4c131a5d",
+   "reason": "pyproject.toml line 9 has the lower bound only, and lines 13-15 import click and httpx.",
+   "verdict": "supported"
+  },
+  {
+   "id": "3485feacc3c9a6ff0ba4965d541bab207c8d90a2d1e3d18e5223d3f953fcd1c1",
+   "reason": "Both lists name the three packages with no version specifiers.",
+   "verdict": "supported"
+  },
+  {
+   "id": "b1d79f355aa83c4cf4a789fa91dfe4a610e82aead9aee0d0d95513667ffffec8",
+   "reason": "Line 27 gives >=0.11.0,<0.12.0.",
+   "verdict": "supported"
+  },
+  {
+   "id": "e2cd9c3bc69cfc1a32accf45814f049bfd80b6f3541597b41bcf196a4576b1b0",
+   "reason": ".gitignore line 2 is uv.lock. The claim says nothing about what that implies.",
+   "verdict": "supported"
+  },
+  {
+   "id": "b296278a6881f3fe20959ebc2e56e9d7f22ea7b090b8f6e10cbb953afd936b52",
+   "reason": "files, metadata, template_dir, plugins_dir and static are passed at lines 328-335.",
+   "verdict": "supported"
+  },
+  {
+   "id": "f50081abedab4c076b551fc973ff35f0e8a2ddd7066e9616dddcecfbd7802fe3",
+   "reason": "Lines 224-232 build extra_metadata from those options and line 340 passes it to the helper.",
+   "verdict": "supported"
+  },
+  {
+   "id": "67f44d884721bada3803fab377c94e62015eb3473c8e96b041b89d1f1ae92b9a",
+   "reason": "Under \"if not generate_dir\" the token is read from flyctl output at lines 187-204.",
+   "verdict": "supported"
+  }
+ ],
+ "kind": "model",
+ "request_sha256": "d689b8f1b8f4cfcfac8443d79810186a08755fc243090c8dea4405ddb6caa821",
+ "response_sha256": "3a897193e308198dbf32575fb2bf0a71a9832a3795a4971ad02d1ec8d579550f",
+ "reviewer": "Claude Fable 5.2"
+}

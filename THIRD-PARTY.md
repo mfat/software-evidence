@@ -19,4 +19,15 @@ The [curated questions](data/records.json) and [archive](data/archive/) include 
 
 Both bundled license texts differ from the three upstream files only in their final line ending (LF here, CRLF upstream). The combined site copies both texts to `licenses/` and includes their hashes in `SHA256SUMS`. The standalone repository reports link to upstream sources and contain no application source excerpts.
 
+The [stored source readings](data/qa/product/) and the published [source reviews](QA.md#publish-reviews) quote lines from these releases. Each citation names its path and lines at the pinned commit.
+
+| Project | Upstream license at the reviewed revisions | Bundled text |
+| --- | --- | --- |
+| SSH Pilot | [v6.6.10 LICENSE](https://github.com/mfat/sshpilot/blob/82532a45b280146a6ce8b776a6fdc1264e6a3da6/LICENSE) and [v6.6.11 LICENSE](https://github.com/mfat/sshpilot/blob/5a0032eff1f4b6aa613bfea07dfccbd342cb9328/LICENSE) | [GNU GPL version 3](licenses/sshpilot.txt) |
+| datasette-publish-fly | [1.3.1 LICENSE](https://github.com/simonw/datasette-publish-fly/blob/00706375914175493b4ba136d78ae505c29852c3/LICENSE) and [1.4 LICENSE](https://github.com/simonw/datasette-publish-fly/blob/a14b34ade8965ffeb2afc25026ce77bd9b76f640/LICENSE) | [Apache License 2.0](licenses/datasette-publish-fly.txt) |
+| n | [v12.0.0 LICENSE](https://github.com/tj/n/blob/443f75e6bb425f1a2d6e36c4b2032e6e9b6e1e99/LICENSE) | [MIT License](licenses/n.txt) |
+| hey | [v0.1.5 LICENSE](https://github.com/rakyll/hey/blob/e64ec7a3ad1ef8bc828fe61e1fb324cc2e74c604/LICENSE) | [Apache License 2.0](licenses/hey.txt) |
+
+The review section copies each license text from the reviewed commit to `reviews/licenses/` at build time. The statements beside the quotes were written by AI readers and are not endorsed by these projects.
+
 Run `python3 -B -S -m unittest tests.test_distribution_notices -v` to check the bundled files and site copies offline. When updating an upstream revision, compare its notices again before changing the recorded digests.

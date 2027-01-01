@@ -24,6 +24,7 @@ def main():
     make.add_argument('--projects',type=Path,help='Include a verified standalone repository report site')
     make.add_argument('--with-guide', action='store_true', help='Include the documentation website')
     make.add_argument('--onboarding', type=Path, help='Include the separate independent onboarding site')
+    make.add_argument('--reviews', type=Path, help='Include a rebuilt source review section')
     make.add_argument('--recovery-source', type=Path, help='Source-only site used in the recovery drill')
     make.add_argument('--recovery-report', type=Path, help='Completed recovery drill JSON')
     make.add_argument('--with-releases', action='store_true', help='Include the checked data/releases archive')
@@ -80,6 +81,10 @@ def main():
             if args.onboarding:
                 from . import core, project_site
                 onboarding_site = core._read_tree(args.onboarding, project_site.FORMAT)
+            reviews_site = None
+            if args.reviews:
+                from . import core, qa_site
+                reviews_site = core._read_tree(args.reviews, qa_site.FORMAT)
             recovery_data = None
             if args.recovery_source or args.recovery_report:
                 require(args.recovery_source and args.recovery_report and behavior_tests,
@@ -124,7 +129,7 @@ def main():
                         generated_tests=generated_tests,desktop_tests=desktop_tests,repositories=repositories,
                         behavior_tests=behavior_tests,verification_trials=verification_trials,
                         with_releases=args.with_releases, recovery_data=recovery_data,
-                        onboarding_site=onboarding_site, with_guide=args.with_guide)
+                        onboarding_site=onboarding_site, with_guide=args.with_guide, reviews_site=reviews_site)
             print(f'Built {args.out}/index.html\nSHA-256 of SHA256SUMS  {pin}')
             if profiles is None:
                 print('Declarations omitted. Supply --profiles to export TRUST.md.')

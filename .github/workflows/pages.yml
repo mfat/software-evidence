@@ -316,16 +316,27 @@ jobs:
           python3 -B -S -m tools.check_reader_privacy --site "$RUNNER_TEMP/onboarding"
           digest=$(sha256sum "$RUNNER_TEMP/onboarding/SHA256SUMS" | cut -d ' ' -f1)
           echo "manifest=$digest" | tee -a "$GITHUB_OUTPUT"
+      - name: Rebuild the selected source reviews from fresh Git objects
+        id: reviews
+        # These pins belong to other projects. A moved or deleted tag must not block the evidence site.
+        run: |
+          if python3 -B -m tools.build_reviews --out "$RUNNER_TEMP/reviews"; then
+            echo "dir=$RUNNER_TEMP/reviews" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Source reviews could not be rebuilt. This deployment omits them."
+          fi
       - name: Inventory pinned releases and current branches, then build the combined site
         env:
           DESKTOP_TESTS: ${{ needs.desktop.outputs.report }}
           GENERATED_CASES: ${{ needs.probes.outputs.matrix }}
           EVIDENCE_PROBES: ${{ needs.probes.outputs.report }}
           EVIDENCE_PILOT: ${{ needs.probes.outputs.pilot }}
+          REVIEWS: ${{ steps.reviews.outputs.dir }}
         run: |
           python3 -m portal build --out public --profiles data/publishers.json --fetch-sources --with-probes \
             --with-releases --with-guide --projects "$RUNNER_TEMP/repository-site" --recovery-source "$RUNNER_TEMP/source-site" \
-            --recovery-report "$RUNNER_TEMP/recovery.json" --onboarding "$RUNNER_TEMP/onboarding"
+            --recovery-report "$RUNNER_TEMP/recovery.json" --onboarding "$RUNNER_TEMP/onboarding" \
+            ${REVIEWS:+--reviews "$REVIEWS"}
       - name: Check the generated site
         env:
           ONBOARDING_MANIFEST: ${{ steps.onboarding.outputs.manifest }}
