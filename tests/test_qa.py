@@ -1,4 +1,10 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
+
 from portal import qa_protocol as protocol
 
 
@@ -22,9 +28,6 @@ class Format(unittest.TestCase):
 
 class Repo(unittest.TestCase):
     def setUp(self):
-        import tempfile
-        import subprocess
-        from pathlib import Path
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
@@ -40,11 +43,8 @@ class Repo(unittest.TestCase):
         self.req = protocol.load(self.root/'request.json')
 
     def cli(self, *args, status=0):
-        import subprocess
-        import sys
-        from pathlib import Path
         run = subprocess.run([sys.executable, '-m', 'portal', 'qa', *args, '--git', self.git],
-                             cwd=self.root, env=dict(__import__('os').environ,
+                             cwd=self.root, env=dict(os.environ,
                              PYTHONPATH=str(Path(__file__).resolve().parents[1])), capture_output=True)
         self.assertEqual(run.returncode, status, run.stderr)
         return run.stdout
@@ -161,3 +161,48 @@ class Repo(unittest.TestCase):
     def check_for(self, req):
         from portal.qa_check import check
         return check(req, empty(req), self.git)
+
+    def test_literal_search_and_skip(self):
+        from portal import core
+        (self.git/'binary').write_bytes(b'x\x00y')
+        (self.git/'linked').symlink_to(self.file)
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm change', 'tag v2'):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', 'v2', '--out', 'v2.json')
+        req = protocol.load(self.root/'v2.json')
+        reply = empty(req)
+        reply['answers'][0].update(status='not_found', searches=[dict(pattern='a.*b', paths=['.'])])
+        (self.root/'response.json').write_bytes(core.encode(reply))
+        result = core.decode(self.cli('check', '--request', 'v2.json'))
+        self.assertEqual(len(result['skipped']), 2)
+        self.assertEqual(result['answers'][0]['flags'], ['Files skipped'])
+        (self.root/'response.json').write_bytes(core.encode(empty(self.req)))
+        self.cli('build', '--latest-tag', 'v2')
+        self.assertIn('supplied release differs', (self.root/'qa-review/index.html').read_text())
+        subprocess.run(['git', 'tag', '-f', 'v1'], cwd=self.git, capture_output=True, check=True)
+        self.cli('check', status=1)
+
+    def test_cannot_supply_judgments(self):
+        reply, a, ref = self.response()
+        a['claims'][0]['meaning'] = 'supported'
+        with self.assertRaises(ValueError):
+            self.check(reply)
+        del a['claims'][0]['meaning']
+        ref.update(start=True)
+        with self.assertRaises(ValueError):
+            self.check(reply)
+        (self.root/'response.json').write_text('{"answers":[],"answers":[]}')
+        self.cli('check', status=1)
+
+    def test_agreement_is_not_accuracy(self):
+        from tools.qa_compare import compare
+        a = self.check(self.response()[0])
+        b = self.check(empty(self.req))
+        result = compare(a, b)
+        self.assertEqual(result['same_status'], 14)
+        self.assertEqual(result['both_unsure'], 14)
+        self.assertEqual(result['both_found'], 0)
+        self.assertEqual(compare(a, a)['same_span_questions'], 1)
+        b['request'] = {}
+        with self.assertRaises(ValueError):
+            compare(a, b)

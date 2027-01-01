@@ -1,0 +1,70 @@
+sshpilot	personal-data	src/sshpilot/core/keys/service.py:209-219	With no key comment supplied, the builder reads USER or USERNAME and the node name to compose a user@host comment.
+sshpilot	processes	src/sshpilot/core/keys/service.py:293-304	The key check invokes ssh-keygen with -y, an empty passphrase and the key path.
+sshpilot	implementation	src/sshpilot/core/keys/service.py:201-208	For RSA key generation, the command builder adds -b with the specified size or defaults to 3072.
+sshpilot	files	src/sshpilot/core/keys/service.py:244-244,src/sshpilot/core/keys/service.py:267-278	If an encrypted key request triggers the empty-passphrase check's rejection branch, the code attempts to unlink both the named key in the SSH directory and its .pub file.
+sshpilot	failures	src/sshpilot/core/keys/service.py:246-259	A subprocess timeout during key generation raises a KEY_INVALID CoreError reporting that ssh-keygen timed out.
+flickterm	listening	src/flick-instance.c:225-237,src/flick-instance.c:256-261	The instance listener adds a Unix stream socket, connects an incoming handler and starts the socket service.
+flickterm	failures	src/flick-instance.c:236-253	On an address-in-use error the listener probes the socket and, if that connection fails, unlinks the path and retries adding the address.
+flickterm	personal-data	src/flick-autostart.c:34-39	Linux autostart reads APPIMAGE and uses its value if it is an absolute path.
+flickterm	files	src/flick-autostart.c:84-96,src/flick-autostart.c:151-165	In the non-sandboxed XDG branch, disabling autostart attempts to remove the application ID's .desktop file under the user configuration directory's autostart folder.
+flickterm	implementation	src/flick-autostart.c:129-146,src/flick-autostart.c:151-156	Sandboxed autostart passes the enabled flag to the desktop portal's RequestBackground method with flickterm --background as the command.
+tvhplayer	network	tvhplayer/core/hdhomerun.py:31-31,tvhplayer/core/hdhomerun.py:194-200	Discovery sends a UDP request to an interface broadcast address on port 65001.
+tvhplayer	listening	tvhplayer/app_instance.py:86-98	The activation channel listens under self.name and takes pending local connections with a 16-byte read buffer.
+tvhplayer	processes	tvhplayer/core/cast_convert.py:47-57	The stream inspection function defaults to ffprobe, supplies data via standard input and requests JSON output.
+tvhplayer	failures	tvhplayer/app_instance.py:87-92	Failure to listen on the activation channel releases the lock and raises a RuntimeError.
+tvhplayer	implementation	tvhplayer/core/cast_convert.py:58-69	Stream inspection filters frames to video and sets the interlacing indicator from any flagged frame, using None when no video frames are listed.
+pip	secrets-store	src/pip/_internal/network/auth.py:103-104	The save_auth_info method calls keyring.set_password with the URL, username and password.
+pip	secrets-flow	src/pip/_internal/network/auth.py:165-176	The keyring CLI helper sends the password with a trailing line separator to the set subprocess on standard input.
+pip	processes	src/pip/_internal/network/session.py:154-161	When rustc is discoverable, the session code invokes rustc --version with a half-second timeout.
+pip	weakened-checks	src/pip/_internal/network/session.py:284-292	InsecureHTTPAdapter forwards certificate verification to the superclass with verify=False regardless of the supplied verify argument.
+pip	shell	src/pip/_internal/commands/configuration.py:255-269,src/pip/_internal/commands/configuration.py:288-294	The editor command interpolates the selected editor and quoted configuration filename into a shell command, allowing editor selection through options, VISUAL or EDITOR.
+pip	failures	src/pip/_internal/commands/configuration.py:268-275	An editor subprocess failure reported as CalledProcessError becomes a PipError with the exit code.
+redis	listening	src/server.c:2936-2954	The TCP listener selects the IPv6 or IPv4 server helper for each configured bind address and returns early when there are no addresses.
+redis	secrets-flow	src/redis-cli.c:1650-1658	The CLI sends AUTH with the supplied credential alone or with a username preceding it.
+redis	dynamic-code	src/module.c:14112-14126	The module loader opens a library by path with dlopen and looks up RedisModule_OnLoad for initialization.
+redis	failures	src/module.c:14117-14124	A missing RedisModule_OnLoad symbol causes the loader to close the library, log a warning and return C_ERR.
+redis	personal-data	src/redis-cli.c:3243-3248	The CLI reads the environment variable identified by REDIS_CLI_AUTH_ENV and uses the value only when the connection has no configured authentication value.
+termenv	dependencies	go.mod:5-11	The Go module requires go-osc52/v2 at v2.0.1 and go-colorful at v1.2.0.
+termenv	personal-data	termenv_unix.go:23-33	Unix color profile detection consults GOOGLE_CLOUD_SHELL, TERM and COLORTERM.
+termenv	implementation	copy.go:9-16	Output.Copy builds an OSC 52 sequence, selects Screen mode for TERM values beginning with screen and writes the sequence to the output.
+termenv	tests	style_test.go:7-16	TestStyleWidth expects Hello World to retain width 11 after bold styling.
+ripgrep	install	build.rs:1-4,build.rs:12-28	For Windows MSVC targets the build script emits linker arguments to embed pkg/windows/Manifest.xml.
+ripgrep	processes	build.rs:1-4,build.rs:36-45	The build script invokes git rev-parse --short=10 HEAD to obtain a build revision.
+fd	processes	src/main.rs:405-421	The Windows list-details code probes ls --version with both output streams discarded.
+fd	personal-data	src/filesystem.rs:128-136	The Windows separator helper reads MSYSTEM and chooses a forward slash when it is nonempty.
+bat	install	build/application.rs:30-44	The build helper creates manual and completion directories and renders the bat.1 template under BAT_ASSETS_GEN_DIR or OUT_DIR.
+bat	personal-data	src/bin/bat/config.rs:25-30	The configuration path helper reads BAT_CONFIG_PATH and falls back to config under the project's configuration directory.
+fzf	processes	main.go:83-95	The manual option runs man on the temporary manual file when a file path is available.
+fzf	personal-data	src/options.go:3390-3399	The options parser reads the file named in a nonempty FZF_DEFAULT_OPTS_FILE environment variable.
+lazygit	personal-data	pkg/app/entry_point.go:204-208	The entry point reads GIT_WORK_TREE and GIT_DIR into variables used for command-line flags.
+lazygit	processes	pkg/app/entry_point.go:304-309	The Git version helper executes git --version and trims the version prefix and surrounding whitespace.
+glow	processes	main.go:292-303	In pager mode the code launches the program specified in PAGER or defaults to less -r, supplying the rendered output on standard input.
+glow	personal-data	main.go:392-402	The configuration search reads XDG_CONFIG_HOME and GLOW_CONFIG_HOME to add search directories.
+cli	processes	internal/ghcmd/cmd.go:241-250	The Homebrew check looks up brew and invokes it with --prefix when found.
+cli	updates	internal/update/update.go:49-64	The extension update check skips local extensions and skips a lookup when saved state records a check less than 24 hours ago.
+jq	personal-data	src/main.c:623-625	A nonempty NO_COLOR environment value clears the color flag in this branch.
+jq	failures	src/main.c:634-635	If jq_set_colors rejects the JQ_COLORS value, the code writes a failure message to standard error.
+zlib	files	contrib/minizip/miniunz.c:333-348	With paths preserved, the bundled miniunz utility calls mymkdir on an archive entry name ending in a path separator.
+zlib	failures	compress.c:29-37	The compression code zeroes the destination length before initialization and returns the initialization error if deflateInit fails.
+libevent	listening	listener.c:173-179	The listener calls listen with the supplied positive backlog, substituting 128 for a negative backlog.
+libevent	failures	listener.c:254-266	If bind fails, the error branch closes the socket and returns NULL.
+fmt	install	CMakeLists.txt:448-457	The fmt-core installation rules place the project and version configuration files in FMT_CMAKE_DIR and the pkg-config file in FMT_PKGCONFIG_DIR.
+fmt	tests	test/format-test.cc:57-63	The constructor test checks that uint128_fallback defaults to zero and that the value 42 survives conversion to uint64_t.
+json	install	CMakeLists.txt:175-183	JSON_Install enables CMake installation rules for the include directory and project and version configuration files.
+json	tests	tests/src/unit-class_const_iterator.cpp:69-75	The null JSON iterator test checks that set_begin positions a const iterator at cbegin.
+open	processes	index.js:167-180,index.js:250-250	The Windows branch selects PowerShell with NoProfile and NonInteractive arguments for childProcess.spawn.
+open	dependencies	package.json:56-61	The manifest specifies caret ranges for default-browser (^5.2.1) and is-wsl (^3.1.0).
+axios	secrets-flow	lib/adapters/http.js:92-106	The HTTP adapter encodes proxy username and password as Base64 and places the result in a Basic Proxy-Authorization header.
+axios	dependencies	package.json:149-153	The manifest declares caret ranges for follow-redirects, form-data and proxy-from-env.
+express	listening	lib/application.js:598-606	The app.listen method creates an HTTP server with the application and delegates to the server's listen method.
+express	personal-data	lib/application.js:90-96	Default configuration reads NODE_ENV and sets the environment to development when that value is missing or empty.
+deno_std	listening	http/file_server.ts:807-807,http/file_server.ts:819-833	The file server calls Deno.serve with the selected host and port, supplying TLS credentials when both key and certificate file values are present.
+deno_std	personal-data	http/file_server.ts:63-67	The file server reads DENO_DEPLOYMENT_ID from the environment when the effective permission status is granted.
+got	install	package.json:17-22	The package prepare script runs the build, which invokes del-cli dist followed by tsc on success.
+got	dependencies	package.json:50-58	The package lists cacheable-request (^12.0.1) and http2-wrapper (^2.2.1) as dependencies with caret ranges.
+webrick	listening	lib/webrick/server.rb:125-131	The listen method adds listeners created by Utils.create_listeners for the provided address and port.
+webrick	personal-data	lib/webrick/cgi.rb:107-112	The CGI handler reads REMOTE_USER and QUERY_STRING from the environment into the request.
+okhttp	network	okhttp/src/main/kotlin/okhttp3/internal/connection/RealConnection.kt:283-295	The connection code asks the platform to connect a socket to the route's socket address using the supplied connection timeout.
+okhttp	failures	okhttp/src/main/kotlin/okhttp3/internal/connection/RealConnection.kt:294-300	A ConnectException is wrapped in another ConnectException that names the destination address and retains the original cause.
+commons-io	personal-data	src/main/java/org/apache/commons/io/FileUtils.java:1577-1579	The user directory path helper reads the user.home system property.
+commons-io	files	src/main/java/org/apache/commons/io/FileUtils.java:1236-1240	FileUtils.delete checks its file argument for null and passes the caller's path to Files.delete.
