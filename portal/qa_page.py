@@ -2,7 +2,7 @@
 from collections import defaultdict
 from urllib.parse import quote
 
-from . import shell
+from . import shell, tool
 from .render import e
 
 # Page wording is for a person deciding whether to trust a project, not for its developers.
@@ -549,7 +549,30 @@ def _coverage(report):
             '<th scope="col">State</th><th scope="col">What it did</th></tr></thead><tbody>' + ''.join(rows)
             + '</tbody></table></div><div class="card scroll" style="margin-top:16px"><table class="tbl">'
             '<thead><tr><th scope="col">Measure</th><th scope="col" class="num">Count</th><th scope="col">Meaning</th>'
-            '</tr></thead><tbody>' + table + '</tbody></table></div></section>')
+            '</tr></thead><tbody>' + table + '</tbody></table></div>' + _tool(report) + '</section>')
+
+
+def _tool(report):
+    """Which copy of the tool made this page. It repeats the publisher's statement and verifies nothing."""
+    stated = report.get('tool')
+    label = tool.describe(stated)
+    if stated is None or not tool.valid(stated):
+        chip = shell.chip('Not recorded', 'warn')
+        detail = 'This report does not say which version of the tool made it.'
+    else:
+        if stated['release'] is not None:
+            chip = shell.chip('Official release', '', 'badge-check')
+        elif stated['commit'] is not None:
+            chip = shell.chip('Unreleased version', '', 'info')
+        else:
+            chip = shell.chip('Changed or unreleased copy', 'warn')
+        detail = (f'Software Evidence, {e(label)}. Fingerprint of the tool’s files: '
+                  f'<code>{e(stated["sha256"])}</code>.')
+    return ('<div class="card" id="tool" style="margin-top:16px;padding:14px 18px"><h3>The tool that made this page</h3>'
+            f'<p>{chip} {detail}</p>'
+            '<p class="small mute">The publisher’s copy of the tool reported this about itself. A changed copy '
+            'could report anything, so do not rely on this line alone. The check above, run from your own copy '
+            'of the tool, compares it with the official versions and repeats the review.</p></div>')
 
 
 def _table(report):

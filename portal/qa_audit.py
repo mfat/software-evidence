@@ -5,7 +5,7 @@ reviewer repeats the check from a trusted copy of this tool and a clone they fet
 themselves, with every built-in static scanner on, and lists each difference. The published
 report is untrusted input. Nothing from the target or the publisher configures this run.
 """
-from . import core, inventory_git, qa_check, qa_protocol as protocol, scanners
+from . import core, inventory_git, qa_check, qa_protocol as protocol, scanners, tool
 from .core import require
 
 SCHEMA = 'software-evidence/qa-audit/1'
@@ -80,6 +80,8 @@ def audit(published, root, reply=None, chosen=None):
         for name in sorted(set(state) - set(chosen.available)):
             add('cannot_check', f'The publisher used a static scanner this installation does not have: "{name}"',
                 'Its places cannot be reproduced here.')
+    # 1b. Which copy of the tool made the report. The statement is the publisher's own.
+    add(*tool.judge(published.get('tool')))
     # 2. Quotes.
     if mine['counts']['rejected_claims'] or mine['counts']['dropped_citations']:
         add('difference', f'{mine["counts"]["rejected_claims"]} published statements quote lines that are not in this version',
@@ -133,7 +135,7 @@ def audit(published, root, reply=None, chosen=None):
     if reviewed:
         add('cannot_check', f'{reviewed} statements carry a reviewer verdict',
             'Reviewer names are self-reported and are not verified by this check.')
-    return dict(schema=SCHEMA, repo=req['repo'], tag=req['tag'], commit=req['commit'],
+    return dict(schema=SCHEMA, repo=req['repo'], tag=req['tag'], commit=req['commit'], tool_here=dict(tool.current()),
                 scanners_here=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
                                for r in mine['scanners']],
                 differences=sum(r['level'] == 'difference' for r in rows), findings=rows, limit=LIMIT)
@@ -142,6 +144,8 @@ def audit(published, root, reply=None, chosen=None):
 def summary(result):
     lines = [f'{result["repo"]} {result["tag"] or ""} {result["commit"]}',
              f'{result["differences"]} differences from the published review']
+    if 'tool_here' in result:
+        lines.append('Your copy of the tool: ' + tool.describe(result['tool_here']))
     for level, title in (('difference', 'DIFFERENT'), ('cannot_check', 'CANNOT CHECK'), ('note', 'NOTE')):
         for row in result['findings']:
             if row['level'] == level:

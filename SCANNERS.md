@@ -62,9 +62,41 @@ python3 -m portal qa audit report.json --git CLONE --response response.json
 
 The check reads no settings file, least of all one from the project. It repeats the review with every built-in static scanner on and lists each difference: a static scanner the publisher switched off, places missing from the published numbers, a quote that is not in that version, a changed question list, and, when you have the original reply, statements that were left out. It also lists later release tags in your clone. It exits with status 2 when anything differs.
 
+It also checks which version of the tool made the review. See [Which tool made a review](#which-tool-made-a-review).
+
 It cannot tell whether other AI scans were run and left unpublished, and it does not judge whether statements are right. Reviewer names stay self-reported. For both, run your own AI scanner.
 
 Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, places found, places no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+
+## Which tool made a review
+
+A developer who hosts reviews also holds a copy of this tool and could change it. So every review report, `brief.json` and `catalog.json` carry a `tool` entry, and every review page shows it under **The tool that made this page**.
+
+| Field | Meaning |
+|---|---|
+| `sha256` | Fingerprint of the tool's files: the name and content of every file under `portal/` and `handbook/` |
+| `release` | The official release with exactly these files, or `null` |
+| `commit` | The tool commit that was checked out, given only when no tool file differed from it. Otherwise `null` |
+
+```sh
+python3 -m portal tool show     # fingerprint, release and commit of your own copy
+```
+
+Official releases are listed in [data/tool/releases.json](data/tool/releases.json) and tagged `tool-VERSION` in this repository. Get your copy from [the official repository](https://github.com/mfat/software-evidence), not from the publisher.
+
+The entry is the publisher's own statement. A changed copy could write any value, so a page never calls it verified. `qa audit` checks it from your copy and reports one of these:
+
+| Result | Meaning |
+|---|---|
+| States official release N | The fingerprint is in your copy's release list |
+| States the unreleased tool at commit X | Your copy has that commit and its files have this fingerprint |
+| The tool was changed | The fingerprint does not match the commit or release it names. Counts as a difference |
+| Changed or unknown version | No release and no commit. Counts as a difference |
+| Cannot check | The report has no entry, or names a commit your copy lacks. Fetch the full history and repeat |
+
+The audit also prints which version your own copy is. A matching fingerprint shows only that the publisher named an official version. Whether the published numbers and quotes are right is settled by the rest of the audit, which repeats the review with your copy. A signed statement from the build service that says which tool version produced a site is planned and not built yet.
+
+Maintainers list a release with `python3 -m portal tool release VERSION`, commit the list and push the tag `tool-VERSION`.
 
 ## AI scanner settings
 

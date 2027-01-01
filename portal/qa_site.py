@@ -192,7 +192,7 @@ def _entry(row, report, licence):
                                for o in report.get('others', ())],
                 static_scanners=[dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
                                  for r in report.get('scanners', ())],
-                reviewers=names, claims=len(claims),
+                tool=report.get('tool'), reviewers=names, claims=len(claims),
                 unreviewed=sum(c['meaning'] == 'unreviewed' for c in claims), files=report['files'],
                 quoted_files=len({r['path'] for c in claims for r in c['citations']}),
                 licence=f'licenses/{row["slug"]}.txt' if licence else None)

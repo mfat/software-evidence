@@ -1,7 +1,7 @@
 """Check source identity, literal search results and independent static signals."""
 from collections import Counter, defaultdict
 
-from . import core, inventory_git, projects, project_scan, qa_protocol as protocol, scanners
+from . import core, inventory_git, projects, project_scan, qa_protocol as protocol, scanners, tool
 from .language_adapters import adapter
 
 # Candidate hints only. No effect, reachability or absence follows from a match.
@@ -216,7 +216,7 @@ def check(req, reply, root, *, page_context=None, sources=None, sites=None, chos
         page_context.update(landmarks(files, answers))
     return dict(schema='software-evidence/qa-report/1', request=req, agent=reply['agent'],
                 response_sha256=core.sha(core.encode(reply)), counts=counts, answers=answers,
-                files=len(files), skipped=skipped, analyzer=stats, scanners=usage)
+                files=len(files), skipped=skipped, analyzer=stats, scanners=usage, tool=dict(tool.current()))
 
 
 SEVERITY = ('unreviewed', 'supported', 'inconclusive', 'incorrect')

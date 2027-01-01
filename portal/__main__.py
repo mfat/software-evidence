@@ -13,8 +13,9 @@ from .refresh import refresh
 def main():
     app = argparse.ArgumentParser(prog='python3 -m portal')
     actions = app.add_subparsers(dest='action', required=True)
-    from . import project_cli, release_history, qa_cli
+    from . import project_cli, release_history, qa_cli, tool
     qa_cli.parser(actions)
+    tool.parser(actions)
     release_history.parser(actions)
     project_cli.parser(actions)
     from . import behavior_cli
@@ -65,6 +66,8 @@ def main():
     try:
         if args.action == "qa":
             return qa_cli.main(args)
+        if args.action == 'tool':
+            return tool.main(args)
         if args.action == 'behavior':
             return behavior_cli.main(args)
         if args.action == 'releases':

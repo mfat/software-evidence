@@ -51,6 +51,8 @@ def brief(report):
     if 'scanners' in report:
         result['scanners'] = [dict(name=r['name'], enabled=r['enabled'], files=r['files'], places=r['places'])
                               for r in report['scanners']]
+    if 'tool' in report:
+        result['tool'] = report['tool']
     if 'reviewers' in report:
         result['reviewers'] = report['reviewers']
     if 'comparison' in report:
