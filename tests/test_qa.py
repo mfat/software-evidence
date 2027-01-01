@@ -314,3 +314,179 @@ class Conditions(unittest.TestCase):
                 self.assertEqual(rows[5][0].after, 7)
                 self.assertNotIn(7, rows)
                 self.assertFalse(self.scan(start+' { if (x) a(); else b(); }', path))
+
+
+class Product(unittest.TestCase):
+    """One page a person can read, two readers side by side, separate sign-off and releases."""
+    setUp, cli, check = Repo.setUp, Repo.cli, Repo.check
+
+    def found(self, req=None, answer='It starts the echo program.'):
+        reply = empty(req or self.req)
+        a = next(a for a in reply['answers'] if a['id'] == 'processes')
+        ref = dict(path='entry.py', start=2, end=2, text='subprocess.run(["echo"])')
+        a.update(status='found', claims=[dict(answer=answer, citations=[ref])])
+        return reply, a, ref
+
+    def test_glance_lists_statements_and_gaps(self):
+        from portal.qa_page import render
+        reply, a, _ = self.found()
+        reply['answers'][2].update(status='not_found', searches=[dict(pattern='zzz-absent', paths=['.'])])
+        reply['answers'][0].update(status='not_found', searches=[dict(pattern='subprocess', paths=['.'])])
+        page = render(self.check(reply))
+        glance = page[page.index('id="glance"'):page.index('aria-label="Review priorities"')]
+        self.assertIn('It starts the echo program. <a href="#claim-7-1">7.1</a>', glance)
+        self.assertIn('Nobody has yet judged', glance)
+        self.assertIn('Searched, nothing found', glance)
+        self.assertIn('Telemetry</a>', glance)
+        # A reader that found nothing while the tool did is called out, never listed as clean.
+        self.assertIn('Network</a> <b>but the tool found matches</b>', glance)
+        self.assertNotIn('Telemetry</a> <b>', glance)
+        self.assertIn('Not determined', glance)
+        self.assertIn('Shell</a> · coverage gap', glance)
+
+    def test_branch_ending_is_stated_in_words(self):
+        from portal import core
+        source = 'def f(a, b):\n    if a:\n        return save()\n    elif b:\n        show()\n    deploy()\n'
+        self.file.write_text(source)
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm words', 'tag v2'):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', 'v2', '--out', 'v2.json')
+        req = protocol.load(self.root/'v2.json')
+        reply = empty(req)
+        lines = source.splitlines()
+        reply['answers'][0].update(status='found', claims=[dict(answer='Both arms', citations=[
+            dict(path='entry.py', start=2, end=6, text='\n'.join(lines[1:6]))])])
+        (self.root/'response.json').write_bytes(core.encode(reply))
+        self.cli('build', '--request', 'v2.json')
+        page = (self.root/'qa-review/index.html').read_text()
+        self.assertIn('ends with <a href="#src-1" title="entry.py">Return L3</a>', page)
+        self.assertIn('no return or raise at its end, next statement', page)
+        self.assertEqual(page.count('no return or raise at its end'), 1)
+
+    def test_second_reader_is_set_beside_the_first(self):
+        from portal import core
+        from portal.qa_second import attach
+        first, a, ref = self.found()
+        second, b, _ = self.found(answer='It never starts a program.')
+        second['agent']['name'] = 'other <b>'
+        b['claims'].append(dict(answer='It imports subprocess.', citations=[
+            dict(path='entry.py', start=1, end=1, text='import subprocess')]))
+        second['answers'][0].update(status='not_found', searches=[dict(pattern='zzz', paths=['.'])])
+        report = attach(self.check(first), self.check(second))
+        counts = report['second']['counts']
+        # Shared lines are counted, never called agreement. These two claims contradict.
+        self.assertEqual(counts, dict(status_differs=1, shared_lines=1, only_first=0, only_second=1))
+        (self.root/'response.json').write_bytes(core.encode(first))
+        (self.root/'b.json').write_bytes(core.encode(second))
+        self.cli('build', '--second', 'b.json')
+        page = (self.root/'qa-review/index.html').read_text()
+        self.assertIn('Second reader on the same lines</small><p>It never starts a program.</p>', page)
+        self.assertIn('Only the second reader', page)
+        self.assertIn('It imports subprocess.', page)
+        self.assertIn('Readers differ</b> · the second reader answered not found', page)
+        self.assertIn('other &lt;b&gt;', page)
+        self.assertNotIn('agree', page.lower().replace('disagree', ''))
+        self.assertEqual(page.count('<div class="source"'), 1)  # the second reader adds links only
+        with self.assertRaises(ValueError):
+            attach(self.check(first), self.check(first))
+        other = self.check(second)
+        other['request'] = dict(other['request'], repo='outside/else')
+        with self.assertRaises(ValueError):
+            attach(self.check(first), other)
+
+    def test_only_one_reader_is_marked(self):
+        from portal.qa_page import render
+        from portal.qa_second import attach
+        first, _, _ = self.found()
+        report = attach(self.check(first), self.check(empty(self.req)))
+        page = render(report)
+        self.assertIn('class="solo">one reader</span>', page)
+        self.assertIn('Only this reader</b> cited these lines', page)
+
+    def test_reviews_stay_separate(self):
+        from portal import core
+        from portal.qa_check import adjudicate, template
+        from portal.qa_page import render
+        reply, _, _ = self.found()
+        report = self.check(reply)
+        draft = template(report, 'Ada', 'human')
+        self.assertIn('TODO · 7.1 · It starts the echo program.', draft['decisions'][0]['reason'])
+        with self.assertRaises(ValueError):  # an untouched template is refused
+            adjudicate(self.check(reply), draft)
+        model = dict(draft, reviewer='Model R', kind='model')
+        model['decisions'] = [dict(draft['decisions'][0], verdict='supported', reason='Line 2 runs echo.')]
+        human = dict(draft, decisions=[dict(draft['decisions'][0], verdict='inconclusive',
+                                            reason='The caller is not shown.')])
+        report = adjudicate(adjudicate(report, model), human)
+        claim = report['answers'][6]['claims'][0]
+        self.assertEqual(claim['meaning'], 'inconclusive')  # the most severe verdict wins
+        self.assertEqual(claim['first_verdict'], 'supported')
+        self.assertEqual(report['judgments'], {'inconclusive': 1})
+        self.assertEqual(report['reviewers'], [dict(reviewer='Model R', kind='model'),
+                                               dict(reviewer='Ada', kind='human')])
+        page = render(report)
+        self.assertIn('supported according to Model R (model)</span> · Line 2 runs echo.', page)
+        self.assertIn('<b>inconclusive according to Ada (human)</b> · The caller is not shown.', page)
+        self.assertIn('Reviewer · Ada (human)', page)
+        with self.assertRaises(ValueError):  # one reviewer cannot be counted twice
+            adjudicate(report, human)
+        with self.assertRaises(ValueError):
+            adjudicate(self.check(reply), dict(human, kind='robot'))
+        (self.root/'response.json').write_bytes(core.encode(reply))
+        self.cli('signoff', '--reviewer', 'Ada')
+        saved = core.read(self.root/'review.json')
+        self.assertEqual(saved, draft)
+        self.cli('build', '--review', 'review.json', status=1)
+        for name, review in (('m.json', model), ('h.json', human)):
+            (self.root/name).write_bytes(core.encode(review))
+        self.cli('build', '--review', 'm.json', '--review', 'h.json', '--out', 'signed')
+        self.assertIn('Ada (human)', (self.root/'signed/index.html').read_text())
+
+    def release(self, text, tag):
+        self.file.write_text(text)
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm next', 'tag '+tag):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', tag, '--out', tag+'.json')
+        return protocol.load(self.root/(tag+'.json'))
+
+    def test_release_comparison_tests_quotes_against_both_commits(self):
+        from portal import core
+        old = 'import subprocess\nsubprocess.run(["echo"])\nprint("kept")\n'
+        req1 = self.release(old, 'v2')
+        # Indentation and line numbers move. One call is replaced. One line is untouched.
+        req2 = self.release('import subprocess\n\nif True:\n    subprocess.run(["curl", "example.org"])\n'
+                            '    print("kept")\n', 'v3')
+
+        def reply(req, rows):
+            r = empty(req)
+            a = next(a for a in r['answers'] if a['id'] == 'processes')
+            a.update(status='found', claims=[dict(answer=text, citations=[
+                dict(path='entry.py', start=n, end=n, text=quote)]) for text, n, quote in rows])
+            return r
+        first = reply(req1, [('Starts echo.', 2, 'subprocess.run(["echo"])'), ('Prints.', 3, 'print("kept")')])
+        second = reply(req2, [('Starts curl.', 4, '    subprocess.run(["curl", "example.org"])'),
+                              ('Prints.', 5, '    print("kept")'), ('Imports.', 1, 'import subprocess')])
+        for name, body in (('a.json', first), ('b.json', second)):
+            (self.root/name).write_bytes(core.encode(body))
+        self.cli('diff', 'a.json', 'b.json', '--old-request', 'v2.json', '--request', 'v3.json')
+        diff = core.read(self.root/'qa-diff/diff.json')
+        row = diff['questions'][6]
+        self.assertEqual(row['change'], 'source_changed')
+        self.assertEqual([c['kind'] for c in row['after']], ['source_added', 'kept', 'newly_cited'])
+        self.assertEqual([c['kind'] for c in row['before']], ['source_removed', 'kept'])
+        self.assertEqual(row['after'][0]['citations'][0]['lines'], ['    subprocess.run(["curl", "example.org"])'])
+        self.assertEqual(diff['counts']['unchanged'], 14)
+        page = (self.root/'qa-diff/index.html').read_text()
+        self.assertIn('+ subprocess.run([&quot;curl&quot;, &quot;example.org&quot;])', page)
+        self.assertIn('- subprocess.run([&quot;echo&quot;])', page)
+        self.assertIn('Lines existed before, newly cited', page)
+        self.assertNotIn('<script', page)
+        # The same source read differently is never reported as a source change.
+        again = reply(req2, [('Imports.', 1, 'import subprocess')])
+        (self.root/'c.json').write_bytes(core.encode(again))
+        first_only = reply(req1, [('Prints.', 3, 'print("kept")')])
+        (self.root/'d.json').write_bytes(core.encode(first_only))
+        self.cli('diff', 'd.json', 'c.json', '--old-request', 'v2.json', '--request', 'v3.json', '--out', 'two')
+        self.assertEqual(core.read(self.root/'two/diff.json')['questions'][6]['change'], 'reading_differs')
+        self.cli('diff', 'a.json', 'a.json', '--old-request', 'v2.json', '--request', 'v2.json',
+                 '--out', 'same', status=1)

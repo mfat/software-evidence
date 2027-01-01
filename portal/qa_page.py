@@ -58,6 +58,12 @@ section summary{color:#145aba;font-size:.93rem}
 color:#214844;font-size:.9rem}
 .branch code{font-weight:600}.branch a{color:#0e5a69}
 .note{font-size:.91rem;color:#41596a}
+.glance{padding:1.1rem 1.4rem;border:1px solid #dbe0e8;border-radius:12px;background:#fff;margin:.8rem 0}
+.glance h2{margin:0;font-size:1.18rem}.glance h3{font-size:1rem;margin:1rem 0 .2rem}
+.glance ul{margin:.2rem 0;padding-left:1.2rem}.glance li{margin:.3rem 0}
+.ok,.solo{font-size:.78rem;border-radius:4px;padding:.05rem .35rem;background:#e4f3ea;color:#1c5a33}
+.solo{background:#eef0f6;color:#44506b}
+.second{margin:.5rem 0;padding:.45rem .75rem;border-left:3px solid #6b6fb3;background:#f3f3fb;font-size:.93rem}
 .source{margin:.75em 0;padding:.3em}.source pre{margin:.3em 0}
 .check{border-top:1px solid #dde6ec;padding-top:.9rem}
 .check li{margin:.4rem 0}.check ul{padding-left:1.2rem}
@@ -122,9 +128,12 @@ class Evidence:
                     if match and match[1] and len(match[1]) <= 100:
                         row += ' <code>' + e(match[1]) + '</code>'
                     if b.exit:
-                        row += ' · ' + self._landmark(path, *b.exit)
-                    if b.after:
-                        row += ' · ' + self._landmark(path, b.after, 'After conditional')
+                        row += ' · ends with ' + self._landmark(path, *b.exit)
+                    else:
+                        # Say it in words. A missing Return link is easy to overlook.
+                        row += ' · no return or raise at its end'
+                        if b.after:
+                            row += ', next statement ' + self._landmark(path, b.after, 'After conditional')
                     rows.append(row)
         if not rows:
             return ''
@@ -187,7 +196,20 @@ def _searches(i, q, a, base):
     return ''.join(html)
 
 
-def _card(i, q, a, evidence):
+def _meaning(claim):
+    if 'reviewer' not in claim:
+        return '<div class="note">meaning unreviewed</div>'
+    rows = [(claim.get('first_verdict', claim['meaning']), claim)] + [
+        (r['verdict'], r) for r in claim.get('more_reviews', ())]
+    html = []
+    for verdict, r in rows:
+        who = r['reviewer'] + (f' ({r["reviewer_kind"]})' if 'reviewer_kind' in r else '')
+        mark = 'b' if verdict != 'supported' else 'span'
+        html.append(f'<div class="note"><{mark}>{e(verdict)} according to {e(who)}</{mark}> · {e(r["reason"])}</div>')
+    return ''.join(html)
+
+
+def _card(i, q, a, evidence, second=None):
     anchor = f' id="{q["id"]}"' if q['group'] != 'custom' else ''
     html = [f'<article id="q-{i}"><div class="status"{anchor}><small>QUESTION {i:02}</small>'
             f'<span class="badge">{LABEL[a["result"]]}</span>']
@@ -201,14 +223,32 @@ def _card(i, q, a, evidence):
         html.append('<p>The reader reported no finding. Absence remains unproven.</p>')
     if a['rejected_claims']:
         html.append(f'<p>Withheld {a["rejected_claims"]} claims with missing or mismatched quotes.</p>')
+    other = second['answers'][i-1] if second else None
+    if other and other['status'] != a['status']:
+        html.append(f'<p><b>Readers differ</b> · the second reader answered '
+                    f'{e(other["status"].replace("_", " "))}.</p>')
     for j, claim in enumerate(a['claims'], 1):
-        meaning = 'meaning unreviewed'
-        if 'reviewer' in claim:
-            meaning = f'{claim["meaning"]} according to {claim["reviewer"]} · {claim["reason"]}'
         refs = claim['citations']
         html.append(f'<section id="claim-{i}-{j}"><small>Claim {i}.{j}</small>'
-                    f'<p>{e(claim["answer"])}</p><div class="note">{e(meaning)}</div>'
-                    + evidence.branches(refs) + evidence.excerpts(i, j, refs) + '</section>')
+                    f'<p>{e(claim["answer"])}</p>' + _meaning(claim))
+        if other:
+            same = [other['claims'][k]['answer'] for k in other['overlaps'][j-1]]
+            if same:
+                html.append('<div class="second"><small>Second reader on the same lines</small>' + ''.join(
+                    f'<p>{e(text)}</p>' for text in same) + '</div>')
+            else:
+                html.append('<p class="note"><b>Only this reader</b> cited these lines.</p>')
+        html.append(evidence.branches(refs) + evidence.excerpts(i, j, refs) + '</section>')
+    if other and other['only']:
+        html.append('<div class="second"><small>Only the second reader · quotes matched, shown as links</small>')
+        for k in other['only']:
+            claim = other['claims'][k]
+            links = ', '.join(_source(evidence.base, r['path'], r['start'], r['end']) for r in claim['citations'])
+            html.append(f'<p>{e(claim["answer"])}<br><span class="note">{links}</span></p>')
+        html.append('</div>')
+    if other and other['rejected_claims']:
+        html.append(f'<p class="note">Withheld {other["rejected_claims"]} second-reader claims with '
+                    'missing or mismatched quotes.</p>')
     html.append(f'<p class="note"><strong>Reader limits</strong> · {e(a["limits"])}</p>')
     html.append(_searches(i, q, a, evidence.base))
     html.append('<small><a href="#overview">Back to overview</a> · '
@@ -242,6 +282,7 @@ def _overview(report, evidence):
             f'{n} {e(key)}' for key, n in sorted(report['judgments'].items())) + '</p>')
     html.append(f'<aside>{evidence.total} citations · {evidence.total-len(evidence.refs)} repeated uses · '
                 f'{report["files"]} files searched · {len(report["skipped"])} skipped</aside>')
+    html.append(_people(report))
     if report['analyzer'].get('parse_failures'):
         html.append(f'<em>Parser failures · {report["analyzer"]["parse_failures"]}</em>')
     comparison = report.get('comparison')
@@ -251,7 +292,7 @@ def _overview(report, evidence):
                     ' --out next-request.json</pre>')
     elif not comparison:
         html.append('<aside>Newer releases were not checked.</aside>')
-    html.append('</header><nav aria-label="Review priorities">')
+    html.append('</header>' + _glance(report) + '<nav aria-label="Review priorities">')
 
     def links(numbers):
         return '<div class="jump">' + ''.join(
@@ -267,9 +308,66 @@ def _overview(report, evidence):
         html.append('<h2>No matches outside citations</h2>')
     html.append('<p class="note">Check each interpretation. Matching text alone cannot establish '
                 'meaning, execution or completeness.</p>'
-                '<small><a href="#questions">All questions</a> · <a href="#method">Method</a> · '
+                '<small><a href="#glance">At a glance</a> · <a href="#questions">All questions</a> · <a href="#method">Method</a> · '
                 '<a href="report.json">JSON</a></small></nav>')
     return ''.join(html)
+
+
+def _glance(report):
+    """The reader's statements in one place. Every line links to its evidence below."""
+    req, second = report['request'], report.get('second')
+    found, nothing, open_ = [], [], []
+    for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True), 1):
+        label = f'<a href="#q-{i}">{e(q["id"].replace("-", " ").capitalize())}</a>'
+        if a['claims']:
+            rows = []
+            for j, c in enumerate(a['claims'], 1):
+                mark = ''
+                if c['meaning'] in ('incorrect', 'inconclusive'):
+                    mark = f' <b>{e(c["meaning"])}</b>'
+                elif c['meaning'] == 'supported':
+                    mark = ' <span class="ok">reviewed</span>'
+                if second and not second['answers'][i-1]['overlaps'][j-1]:
+                    mark += ' <span class="solo">one reader</span>'
+                rows.append(f'<li>{e(c["answer"])} <a href="#claim-{i}-{j}">{i}.{j}</a>{mark}</li>')
+            extra = ''
+            if second and second['answers'][i-1]['only']:
+                extra = (f'<li class="note">{_count(len(second["answers"][i-1]["only"]), "more claim")} '
+                         'from the second reader only</li>')
+            found.append(f'<h3>{label}</h3><ul>{"".join(rows)}{extra}</ul>')
+        elif a['result'] in ('no_search_hits', 'needs_review') and a['status'] == 'not_found':
+            hits = any(_outside(a))
+            nothing.append(label + (' <b>but the tool found matches</b>' if hits else ''))
+        else:
+            open_.append(label + ' · ' + e(LABEL[a['result']].lower()))
+    reviewed = any(c['meaning'] != 'unreviewed' for a in report['answers'] for c in a['claims'])
+    state = ('Statements marked reviewed were judged against their lines by a named reviewer.'
+             if reviewed else 'Nobody has yet judged whether the lines support these statements.')
+    html = ['<div class="glance" id="glance"><h2>At a glance</h2>',
+            '<p class="note">What the reader says, in its own words. The tool confirmed that every '
+            f'quoted line exists at this commit. {state}</p>']
+    html.extend(found)
+    if nothing:
+        html.append('<h3>Searched, nothing found</h3><p>' + ' · '.join(nothing) +
+                    '</p><p class="note">Absence remains unproven.</p>')
+    if open_:
+        html.append('<h3>Not determined</h3><p>' + ' · '.join(open_) + '</p>')
+    html.append('</div>')
+    return ''.join(html)
+
+
+def _people(report):
+    rows = []
+    second = report.get('second')
+    if second:
+        c = second['counts']
+        rows.append(f'Second reader · {e(second["agent"]["name"])} {e(second["agent"]["version"])} · '
+                    f'{_count(c["shared_lines"], "claim")} on lines both cited · '
+                    f'{c["only_first"]} only the first · {c["only_second"]} only the second · '
+                    f'{_count(c["status_differs"], "question")} answered differently')
+    for r in report.get('reviewers', ()):
+        rows.append(f'Reviewer · {e(r["reviewer"])}' + (f' ({e(r["kind"])})' if 'kind' in r else ''))
+    return ''.join(f'<aside>{row}</aside>' for row in rows)
 
 
 def render(report, context=None):
@@ -292,7 +390,7 @@ def render(report, context=None):
             group = q['group']
             html.append('<h2>' + {'trust': 'Trust questions', 'behavior': 'Features and tests',
                                    'custom': 'Reviewer questions'}[group] + '</h2>')
-        html.append(_card(i, q, a, evidence))
+        html.append(_card(i, q, a, evidence, report.get('second')))
     html.extend(['</div><h2 id="method">How this was checked</h2>',
                  f'<p>Reader · {e(agent["name"])} {e(agent["version"])} · Question list v1</p>',
                  '<p>Exact lines were compared with Git blobs. Identical ranges share one excerpt. '

@@ -30,12 +30,28 @@ def parser(actions):
         p.add_argument('response', type=Path, nargs='?', default=Path('response.json'))
         p.add_argument('--request', type=Path, default=Path('request.json'))
         p.add_argument('--git', type=Path, required=True)
-        p.add_argument('--review', type=Path, help='Optional separate reviewer decisions')
+        p.add_argument('--review', type=Path, action='append', default=[],
+                       help='Separate reviewer decisions. Repeat for each reviewer')
         if name == 'build':
             p.add_argument('--out', type=Path, default=Path('qa-review'))
             p.add_argument('--latest-tag', help='Explicit comparison with a local release tag')
+            p.add_argument('--second', type=Path, help='A second reader response to the same request')
         else:
             p.add_argument('--out', type=Path, help='New JSON report file, default stdout')
+    sign = commands.add_parser('signoff', help='Write a review to fill in for every checked claim')
+    sign.add_argument('response', type=Path, nargs='?', default=Path('response.json'))
+    sign.add_argument('--request', type=Path, default=Path('request.json'))
+    sign.add_argument('--git', type=Path, required=True)
+    sign.add_argument('--reviewer', required=True)
+    sign.add_argument('--kind', choices=('human', 'model'), default='human')
+    sign.add_argument('--out', type=Path, default=Path('review.json'))
+    diff = commands.add_parser('diff', help='Compare reviews of two commits of one repository')
+    diff.add_argument('old_response', type=Path)
+    diff.add_argument('response', type=Path)
+    diff.add_argument('--old-request', type=Path, required=True)
+    diff.add_argument('--request', type=Path, required=True)
+    diff.add_argument('--git', type=Path, required=True, help='One clone holding both commits')
+    diff.add_argument('--out', type=Path, default=Path('qa-diff'))
 
 
 def write(path, raw):
@@ -80,10 +96,26 @@ def main(args):
         return 0
     from . import qa_check
     req = protocol.load(args.request)
+    if args.operation == 'diff':
+        from . import qa_diff
+        before, after = {}, {}
+        old = qa_check.check(protocol.load(args.old_request), protocol.load(args.old_response),
+                             args.git, sources=before)
+        new = qa_check.check(req, protocol.load(args.response), args.git, sources=after)
+        result = qa_diff.compare(old, new, before, after)
+        args.out.mkdir(mode=0o700)
+        write(args.out/'diff.json', core.encode(result))
+        write(args.out/'index.html', qa_diff.render(result).encode())
+        print(args.out/'index.html')
+        return 2 if old['counts']['rejected'] or new['counts']['rejected'] else 0
     context = {} if args.operation == 'build' else None
     report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context)
-    if args.review:
-        qa_check.adjudicate(report, protocol.load(args.review))
+    if args.operation == 'signoff':
+        write(args.out, core.encode(qa_check.template(report, args.reviewer, args.kind)))
+        print(args.out, report['counts']['claims'])
+        return 0
+    for review in args.review:
+        qa_check.adjudicate(report, protocol.load(review))
     if args.operation == 'check':
         if args.out:
             write(args.out, core.encode(report))
@@ -94,6 +126,9 @@ def main(args):
         if args.latest_tag:
             report['comparison'] = dict(tag=args.latest_tag,
                                         commit=projects.local_tag(args.git, args.latest_tag))
+        if args.second:
+            from . import qa_second
+            qa_second.attach(report, qa_check.check(req, protocol.load(args.second), args.git))
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
         write(args.out/'index.html', qa_page.render(report, context).encode())

@@ -117,9 +117,11 @@ def _search(files, search, origin, cited):
                 outside_citations=outside, examples=examples)
 
 
-def check(req, reply, root, *, page_context=None):
+def check(req, reply, root, *, page_context=None, sources=None):
     protocol.validate(req, reply)
     files, skipped, signals, stats = _sources(root, req)
+    if sources is not None:
+        sources.update(files)
     answers = []
     for q, a in zip(req['questions'], reply['answers'], strict=True):
         claims, rejected, dropped = _claims(a, files, req['request_sha256'])
@@ -167,19 +169,57 @@ def check(req, reply, root, *, page_context=None):
                 files=len(files), skipped=skipped, analyzer=stats)
 
 
+SEVERITY = ('unreviewed', 'supported', 'inconclusive', 'incorrect')
+
+
 def adjudicate(report, review):
-    """Apply a separate operator-supplied assessment only to the exact replay."""
-    protocol.fields(review, 'request_sha256 response_sha256 reviewer decisions')
+    """Apply a separate operator-supplied assessment only to the exact replay.
+
+    The first assessment keeps the original fields. Later ones are listed beside it and
+    never replace it. The claim's meaning is the most severe verdict any reviewer gave.
+    """
+    names = 'request_sha256 response_sha256 reviewer decisions'
+    protocol.fields(review, names + (' kind' if type(review) is dict and 'kind' in review else ''))
     core.require(review['request_sha256'] == report['request']['request_sha256']
                  and review['response_sha256'] == report['response_sha256'], 'Wrong review digest')
     reviewer = protocol.string(review['reviewer'], 100)
+    kind = review.get('kind')
+    core.require(kind in (None, 'human', 'model'), 'Reviewer kind is human or model')
+    every = [c for a in report['answers'] for c in a['claims']]
+    seen = report.get('reviewers')
+    if seen is None:
+        # A single unlabelled review is recorded on its claims only.
+        first = next((c['reviewer'] for c in every if 'reviewer' in c), None)
+        seen = [dict(reviewer=first)] if first is not None else []
+    core.require(reviewer not in [r['reviewer'] for r in seen], 'Repeated reviewer')
     claims = {c['id']: c for a in report['answers'] for c in a['claims']}
-    for decision in protocol.array(review['decisions'], 1, len(claims)):
+    total = len(claims)
+    for decision in protocol.array(review['decisions'], 1, total):
         protocol.fields(decision, 'id verdict reason')
         claim = claims.pop(protocol.string(decision['id'], 64), None)
         verdict = decision['verdict']
         core.require(claim is not None and verdict in ('supported', 'incorrect', 'inconclusive'),
                      'Unknown or repeated claim or verdict')
-        claim.update(meaning=verdict, reviewer=reviewer, reason=protocol.string(decision['reason'], 600))
+        row = dict(reviewer=reviewer, reason=protocol.string(decision['reason'], 600))
+        if kind:
+            row['reviewer_kind'] = kind
+        if 'reviewer' not in claim:
+            claim.update(row, meaning=verdict)
+        else:
+            claim.setdefault('more_reviews', []).append(dict(row, verdict=verdict))
+            claim.setdefault('first_verdict', claim['meaning'])
+            if SEVERITY.index(verdict) > SEVERITY.index(claim['meaning']):
+                claim['meaning'] = verdict
+    seen.append(dict(reviewer=reviewer, kind=kind) if kind else dict(reviewer=reviewer))
+    if len(seen) > 1 or kind:
+        report['reviewers'] = seen
     report['judgments'] = dict(Counter(c['meaning'] for a in report['answers'] for c in a['claims']))
     return report
+
+
+def template(report, reviewer, kind):
+    """A review to fill in. Every verdict starts invalid, so an untouched file is refused."""
+    rows = [dict(id=c['id'], verdict='TODO', reason=f'TODO · {i}.{j} · {c["answer"]}'[:600])
+            for i, a in enumerate(report['answers'], 1) for j, c in enumerate(a['claims'], 1)]
+    return dict(request_sha256=report['request']['request_sha256'],
+                response_sha256=report['response_sha256'], reviewer=reviewer, kind=kind, decisions=rows)
