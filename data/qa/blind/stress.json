@@ -1,0 +1,102 @@
+{
+  "is-number": [
+    "Finite primitive numbers return true.",
+    "A finite number primitive yields false.",
+    "A finite number primitive passes the test."
+  ],
+  "is-odd": [
+    "An accepted magnitude with remainder 1 modulo 2 returns true.",
+    "For a validated magnitude, a remainder of one on division by two passes the test.",
+    "For a validated magnitude, a remainder of one on division by two produces false."
+  ],
+  "is-even": [
+    "The function returns the boolean negation of the isOdd result.",
+    "When isOdd returns true, the caller gets false.",
+    "When isOdd returns true, the caller gets true."
+  ],
+  "repeat-string": [
+    "Count 2 returns the string concatenated with itself.",
+    "Two repetitions of abc produce abcabc.",
+    "Two repetitions of abc produce abc."
+  ],
+  "arr-flatten": [
+    "Nested arrays are recursively flattened into the same result array.",
+    "The recursive call writes the inner array\u2019s contents directly into the outer accumulator.",
+    "The recursive call writes the inner array\u2019s contents exclusively into a fresh, separate accumulator."
+  ],
+  "is-glob": [
+    "A positive isExtglob result returns true.",
+    "A match from the extglob detector gives an immediate false answer.",
+    "A match from the extglob detector suffices for a true answer."
+  ],
+  "queue-microtask": [
+    "When queueMicrotask is a function and window exists the export binds it to window.",
+    "With a callable native scheduler and a window object, the exported scheduler binds its receiver to null.",
+    "With a callable native scheduler and a window object, the exported scheduler uses that window as its receiver."
+  ],
+  "run-parallel": [
+    "Each completion stores the result under the supplied index or key.",
+    "If array task 2 finishes first with value x, the result x goes into slot 2.",
+    "If array task 2 finishes first with value x, the result x goes into slot 0 instead of slot 2."
+  ],
+  "is-stream": [
+    "Duplex detection requires both writable and readable checks to pass.",
+    "An object passing only the writable check passes the duplex test.",
+    "An object passing only the writable check fails the duplex test."
+  ],
+  "is-plain-obj": [
+    "An object with Object.prototype and neither tested symbol passes.",
+    "An ordinary object inheriting directly from Object.prototype with both tested symbols absent gives a false result.",
+    "An ordinary object inheriting directly from Object.prototype with both tested symbols absent qualifies as plain."
+  ],
+  "escape-string-regexp": [
+    "Listed regexp metacharacters receive a backslash prefix.",
+    "A single dot turns into a dot followed by a backslash.",
+    "A single dot turns into a backslash followed by a dot."
+  ],
+  "strip-final-newline": [
+    "For a string ending in CRLF both characters are removed.",
+    "A string consisting of a letter and a trailing CRLF becomes just that letter.",
+    "A string consisting of a letter and a trailing CRLF becomes the letter followed by a carriage return."
+  ],
+  "array-differ": [
+    "Elements present in the flattened exclusions are filtered out.",
+    "If the only input element also occurs in the exclusion list, the result contains that element.",
+    "If the only input element also occurs in the exclusion list, the result is empty."
+  ],
+  "array-union": [
+    "The result contains unique values from the flattened arguments.",
+    "Two copies of the same string across two single-element arrays yield one copy.",
+    "Two copies of the same string across two single-element arrays yield two copies."
+  ],
+  "p-limit": [
+    "Reading pendingCount returns the queue size.",
+    "With three waiting entries and one active job, pendingCount reads 3.",
+    "With three waiting entries and one active job, pendingCount reads 4."
+  ],
+  "p-try": [
+    "The supplied function receives the remaining arguments spread in order.",
+    "For two extra arguments a and b, the callback gets b first and a second.",
+    "For two extra arguments a and b, the callback gets a first and b second."
+  ],
+  "p-defer": [
+    "The returned object exposes the new promise's resolve function.",
+    "The resolve property on the result is the resolver supplied by the Promise constructor.",
+    "The resolve property on the result is the rejection handler supplied by the Promise constructor."
+  ],
+  "p-timeout": [
+    "On timer expiry a returning fallback supplies the resolution value.",
+    "At expiry, a fallback returning 42 gives the wrapper a fulfillment value of 42.",
+    "At expiry, a fallback returning 42 gives the wrapper a fulfillment value of undefined."
+  ],
+  "yocto-queue": [
+    "Draining yields dequeued items while the queue has a head.",
+    "Consuming drain on a one-item queue yields that item and leaves the queue size at one.",
+    "Consuming drain on a one-item queue yields that item and empties the queue."
+  ],
+  "decamelize": [
+    "The words path lowercases the final segment and joins the words with the separator.",
+    "On the words path, an uppercase final segment becomes lowercase before the words are joined.",
+    "On the words path, an uppercase final segment stays uppercase when the words are joined."
+  ]
+}

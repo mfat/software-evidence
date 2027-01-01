@@ -1,0 +1,362 @@
+{
+  "is-number": {
+    "matches": [
+      [
+        0,
+        null
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B tests infinity and strings but never a finite primitive number.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "is-odd": {
+    "matches": [
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B gives concrete instances with magnitudes 3 and 1.5.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "is-even": {
+    "matches": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B explicitly covers the truthy branch of negation.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "repeat-string": {
+    "matches": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "conflicts": [],
+    "notes": "",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "arr-flatten": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both describe flattened output. Neither specifies the shared recursive accumulator.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "is-glob": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Neither reports the positive extglob branch.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "queue-microtask": {
+    "matches": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both cover chain rejection by callback throw.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "run-parallel": {
+    "matches": [
+      [
+        1,
+        2
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both describe the empty-array callback receiving null. Neither explicitly reports calling done(null).",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "is-stream": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Transform checks do not state the duplex predicate itself.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "is-plain-obj": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both positive examples use a null prototype. The iterator examples cover inherited and own properties.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "escape-string-regexp": {
+    "matches": [
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both give the period case for metacharacter escaping.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "strip-final-newline": {
+    "matches": [
+      [
+        null,
+        0
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "conflicts": [],
+    "notes": "A covers CRLF only on binary input. Both give Uint16Array as an invalid view.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "array-differ": {
+    "matches": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B0 explicitly shows both removal of 2 and retention of both 1s.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "array-union": {
+    "matches": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B1 retains the nested array reference as an element.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "p-limit": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Neither states what pendingCount returns.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "p-try": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Neither describes argument forwarding.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "p-defer": {
+    "matches": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Each first claim names both functions.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "p-timeout": {
+    "matches": [
+      [
+        null,
+        null
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Neither states what happens when a fallback returns.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "yocto-queue": {
+    "matches": [
+      [
+        3,
+        null
+      ],
+      [
+        1,
+        null
+      ]
+    ],
+    "conflicts": [],
+    "notes": "B reports size effects alone for drain and empty dequeue, omitting yielded and returned values.",
+    "overclaims": [
+      [],
+      []
+    ]
+  },
+  "decamelize": {
+    "matches": [
+      [
+        2,
+        1
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    "conflicts": [],
+    "notes": "Both show the joined lowercase result for fooBar. A uses default options for combining marks and B tests preservation on an unmarked letter.",
+    "overclaims": [
+      [],
+      []
+    ]
+  }
+}

@@ -16,6 +16,18 @@ def parser(actions):
     export.add_argument('--behavior', action='store_true')
     export.add_argument('--questions', type=Path, help='Additional version 1 questions')
     export.add_argument('--out', type=Path, default=Path('request.json'))
+    for name in ('survey', 'seal', 'compare'):
+        cmd = commands.add_parser(name, help='Bounded dual source review')
+        cmd.add_argument('--request', type=Path, default=Path('request.json'))
+        cmd.add_argument('--git', type=Path, required=True)
+        cmd.add_argument('--path', action='append', default=[])
+        cmd.add_argument('--out', type=Path, required=True)
+        if name == 'seal':
+            cmd.add_argument('draft', type=Path)
+        if name == 'compare':
+            cmd.add_argument('--reader', action='append', nargs=2, type=Path, required=True)
+            cmd.add_argument('--coverage', type=Path)
+            cmd.add_argument('--judgments', type=Path)
     assign = commands.add_parser('assign', help='Create complete assignments for a pinned request')
     assign.add_argument('--request', type=Path, default=Path('request.json'))
     assign.add_argument('--git', type=Path, required=True)
@@ -76,6 +88,19 @@ def export(args):
 def main(args):
     if args.operation == 'export':
         export(args)
+        return 0
+    if args.operation in ('survey', 'seal', 'compare'):
+        from . import qa_dual, qa_inventory
+        pack = qa_dual.prepare(protocol.load(args.request), args.git, args.path)
+        result = pack
+        if args.operation == 'seal':
+            result = qa_dual.find(pack, protocol.load(args.draft))
+        elif args.operation == 'compare':
+            result = qa_dual.compare(pack, [[protocol.load(p) for p in pair] for pair in args.reader],
+                                     protocol.load(args.coverage) if args.coverage else None,
+                                     protocol.load(args.judgments) if args.judgments else None)
+        write(args.out, core.encode(result))
+        print(qa_inventory.digest(result))
         return 0
     if args.operation in ('assign', 'reconcile'):
         from . import qa_inventory as inv, qa_readers, qa_desk

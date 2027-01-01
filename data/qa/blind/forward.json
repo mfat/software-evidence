@@ -1,0 +1,1882 @@
+{
+ "arr-flatten": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 11,
+      "note": "export"
+     },
+     {
+      "start": 14,
+      "end": 21,
+      "note": "flat"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "arr-flatten",
+    "property": "return",
+    "condition": "finite shallow nesting of ordinary dense arrays",
+    "value": "new array of non-array leaves in depth-first left-to-right order",
+    "challenge": "Checked recursive calls share res and only the non-array branch pushes",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "arr-flatten",
+    "property": "hole handling",
+    "condition": "missing index without inherited value",
+    "value": "adds undefined to output",
+    "challenge": "Checked indexed read for a presence test or skip",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "array-differ": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 3,
+      "note": "arrayDiffer"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "array-differ",
+    "property": "return",
+    "condition": "ordinary arrays",
+    "value": "filters first array to elements absent from the one-level flattened remaining arguments",
+    "challenge": "Checked which arguments feed the Set",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "array-differ",
+    "property": "duplicate handling",
+    "condition": "repeated elements absent from exclusions",
+    "value": "retains each occurrence",
+    "challenge": "Checked filter output for additional deduplication",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "array-union": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 3,
+      "note": "arrayUnion"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "array-union",
+    "property": "return",
+    "condition": "ordinary dense arrays",
+    "value": "new array of distinct values in first occurrence order",
+    "challenge": "Checked order of Set construction and spread",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "array-union",
+    "property": "nesting",
+    "condition": "array argument containing a nested array",
+    "value": "retains the nested array as a value",
+    "challenge": "Checked flat depth argument for recursive flattening",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "decamelize": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 9,
+      "end": 16,
+      "note": "uppercaseLetter and parameters"
+     },
+     {
+      "start": 18,
+      "end": 22,
+      "note": "type guard"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 27,
+      "note": "short input"
+     },
+     {
+      "start": 29,
+      "end": 47,
+      "note": "replaceAll callback"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 55,
+      "end": 62,
+      "note": "prefix and flag"
+     },
+     {
+      "start": 65,
+      "end": 66,
+      "note": "join"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     1
+    ],
+    "subject": "decamelize",
+    "property": "error",
+    "condition": "non-string text or separator with ordinary options",
+    "value": "throws TypeError",
+    "challenge": "Checked whether short inputs bypass validation",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "single letter with combining marks and default options",
+    "value": "lowercases the input",
+    "challenge": "Checked flag-dependent alternative",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "input fooBar with default options",
+    "value": "foo_bar",
+    "challenge": "Traced lowercase preceding B through wordStart and final join",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2,
+     3,
+     4
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "input fooURL with preserveConsecutiveUppercase true and default separator",
+    "value": "foo_URL",
+    "challenge": "Checked last uppercase letter with no following lowercase",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "escape-string-regexp": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 4,
+      "note": "type guard"
+     },
+     {
+      "start": 8,
+      "end": 10,
+      "note": "replace chain"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "escape-string-regexp",
+    "property": "error",
+    "condition": "non-string argument",
+    "value": "throws TypeError",
+    "challenge": "Checked for coercion before guard",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1
+    ],
+    "subject": "escape-string-regexp",
+    "property": "hyphen replacement",
+    "condition": "string containing hyphens",
+    "value": "each hyphen becomes the literal sequence \\x2d",
+    "challenge": "Checked whether the first replacement also includes hyphens",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1
+    ],
+    "subject": "escape-string-regexp",
+    "property": "period replacement",
+    "condition": "string containing periods",
+    "value": "prefixes each period with a backslash",
+    "challenge": "Checked global flag and subsequent hyphen replacement",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-even": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 14,
+      "note": "dependency and export"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-even",
+    "property": "return",
+    "condition": "isOdd returns normally",
+    "value": "boolean negation of the dependency result",
+    "challenge": "Checked for local parity calculation or input validation",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-even",
+    "property": "error",
+    "condition": "isOdd throws synchronously",
+    "value": "propagates the exception",
+    "challenge": "Checked for catch or alternate return",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-glob": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 8,
+      "end": 23,
+      "note": "chars and strict loop"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 42,
+      "note": "question and brackets"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 54,
+      "end": 62,
+      "note": "parenthesis expression"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 79,
+      "end": 96,
+      "note": "escape branch"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 97,
+      "end": 109,
+      "note": "strict end and relaxed loop"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 123,
+      "end": 131,
+      "note": "relaxed end"
+     },
+     {
+      "start": 133,
+      "end": 142,
+      "note": "wrapper"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 6,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 145,
+      "end": 149,
+      "note": "options"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     6
+    ],
+    "subject": "is-glob",
+    "property": "return",
+    "condition": "empty string or non-string",
+    "value": "false",
+    "challenge": "Checked ordering against isExtglob",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "subject": "is-glob",
+    "property": "return",
+    "condition": "default options and input ? with falsy isExtglob result",
+    "value": "false",
+    "challenge": "Checked next-character question test and loop exit",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "subject": "is-glob",
+    "property": "return",
+    "condition": "strict false and input ? with falsy isExtglob result",
+    "value": "true",
+    "challenge": "Checked relaxed character class before terminal false",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "subject": "is-glob",
+    "property": "return",
+    "condition": "default options and input consisting of a backslash followed by a star with falsy isExtglob result",
+    "value": "false",
+    "challenge": "Checked escape index increment against star recognition",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-number": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 12,
+      "note": "numeric branch"
+     },
+     {
+      "start": 14,
+      "end": 17,
+      "note": "string branch and final return"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-number",
+    "property": "return",
+    "condition": "primitive number",
+    "value": "true exactly for finite numbers",
+    "challenge": "Checked NaN and infinity self-subtraction",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1
+    ],
+    "subject": "is-number",
+    "property": "return",
+    "condition": "whitespace-only string",
+    "value": "false",
+    "challenge": "Checked trim guard before numeric conversion",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1
+    ],
+    "subject": "is-number",
+    "property": "return",
+    "condition": "nonblank string",
+    "value": "true exactly when unary plus produces a finite number",
+    "challenge": "Checked alternate global isFinite call",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-odd": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 16,
+      "note": "dependency and abs"
+     },
+     {
+      "start": 17,
+      "end": 19,
+      "note": "integer check"
+     },
+     {
+      "start": 20,
+      "end": 23,
+      "note": "safe integer and remainder"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-odd",
+    "property": "error",
+    "condition": "isNumber rejects the result of Math.abs by returning false",
+    "value": "throws TypeError",
+    "challenge": "Checked validation occurs after absolute value conversion",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "is-odd",
+    "property": "error",
+    "condition": "nonintegral absolute value accepted by isNumber",
+    "value": "throws Error with message expected an integer",
+    "challenge": "Checked safe integer branch order",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "is-odd",
+    "property": "error",
+    "condition": "unsafe integer absolute value accepted by isNumber",
+    "value": "throws Error with message value exceeds maximum safe integer",
+    "challenge": "Checked integer branch precedes safety check",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "is-odd",
+    "property": "return",
+    "condition": "safe integer accepted after taking absolute value",
+    "value": "true exactly for odd magnitudes",
+    "challenge": "Checked negative input normalization before remainder",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-plain-obj": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 4,
+      "note": "guard"
+     },
+     {
+      "start": 6,
+      "end": 7,
+      "note": "prototype and symbols"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-plain-obj",
+    "property": "return",
+    "condition": "null or non-object",
+    "value": "false",
+    "challenge": "Checked null separately from typeof",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "is-plain-obj",
+    "property": "return",
+    "condition": "null prototype object without iterator or toStringTag symbols",
+    "value": "true",
+    "challenge": "Checked short circuit avoids prototype lookup on null",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "is-plain-obj",
+    "property": "return",
+    "condition": "object inheriting Symbol.iterator from an otherwise eligible prototype",
+    "value": "false",
+    "challenge": "Checked in operator for inherited keys independent of value",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-stream": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 6,
+      "note": "isStream"
+     },
+     {
+      "start": 8,
+      "end": 17,
+      "note": "writable"
+     },
+     {
+      "start": 19,
+      "end": 24,
+      "note": "readable start"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 27,
+      "note": "readable end"
+     },
+     {
+      "start": 29,
+      "end": 37,
+      "note": "duplex and transform"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "is-stream",
+    "property": "isStream return",
+    "condition": "object with pipe function and both open flags undefined",
+    "value": "true",
+    "challenge": "Checked default checkOpen exception",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "is-stream",
+    "property": "isWritableStream return",
+    "condition": "checkOpen false and missing writable boolean",
+    "value": "false",
+    "challenge": "Checked later typeof despite relaxed open check",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2,
+     3
+    ],
+    "subject": "is-stream",
+    "property": "isReadableStream return",
+    "condition": "otherwise valid readable with destroyed true",
+    "value": "true",
+    "challenge": "Checked whether destroyed must be false or just boolean",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "subject": "is-stream",
+    "property": "isTransformStream return",
+    "condition": "duplex passes but _transform is missing",
+    "value": "false",
+    "challenge": "Checked additional test after duplex",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-defer": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 9,
+      "note": "deferred"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "p-defer",
+    "property": "return",
+    "condition": "normal call",
+    "value": "object with a new promise and its resolve and reject functions",
+    "challenge": "Checked executor assignments target the returned object",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "p-defer",
+    "property": "identity",
+    "condition": "two separate calls",
+    "value": "distinct deferred objects",
+    "challenge": "Checked object creation scope for reuse",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-limit": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 3,
+      "end": 14,
+      "note": "options"
+     },
+     {
+      "start": 19,
+      "end": 24,
+      "note": "resumeNext"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 27,
+      "end": 47,
+      "note": "next and run"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 68,
+      "note": "enqueue and generator"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 77,
+      "end": 89,
+      "note": "clearQueue"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 106,
+      "end": 120,
+      "note": "map and catch"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 122,
+      "end": 130,
+      "note": "map end and return"
+     },
+     {
+      "start": 144,
+      "end": 144,
+      "note": "validator"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 6,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 145,
+      "end": 147,
+      "note": "validator body"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     7,
+     8
+    ],
+    "subject": "p-limit",
+    "property": "error",
+    "condition": "concurrency is zero or a positive fraction",
+    "value": "throws TypeError",
+    "challenge": "Checked integer and positivity requirements against infinity exception",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1,
+     2,
+     3,
+     6
+    ],
+    "subject": "p-limit",
+    "property": "slot release",
+    "condition": "scheduled function rejects",
+    "value": "decrements active count and attempts to resume queued work",
+    "challenge": "Checked catch falls through to next",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     3,
+     4,
+     6
+    ],
+    "subject": "p-limit",
+    "property": "clearQueue",
+    "condition": "rejectOnClear true and pending items",
+    "value": "rejects each queued promise with the same AbortSignal.abort().reason",
+    "challenge": "Checked default clear return and location of reason creation",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     5,
+     6
+    ],
+    "subject": "p-limit",
+    "property": "map rejection",
+    "condition": "iteration throws after scheduling work",
+    "value": "observes earlier promises with catch before rethrowing the iteration error",
+    "challenge": "Checked Promise.all is bypassed on this path",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-timeout": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 13,
+      "end": 15,
+      "note": "aborted reason"
+     },
+     {
+      "start": 18,
+      "end": 23,
+      "note": "delay and options"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 37,
+      "note": "timers and arguments"
+     },
+     {
+      "start": 43,
+      "end": 48,
+      "note": "cancelInput"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 51,
+      "end": 71,
+      "note": "executor"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 74,
+      "end": 80,
+      "note": "then and guard"
+     },
+     {
+      "start": 83,
+      "end": 96,
+      "note": "timer callback"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 97,
+      "end": 104,
+      "note": "reject and cancellation"
+     },
+     {
+      "start": 106,
+      "end": 120,
+      "note": "finally"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 123,
+      "end": 134,
+      "note": "clear"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8,
+     9
+    ],
+    "subject": "p-timeout",
+    "property": "rejection",
+    "condition": "valid options and already aborted signal with null reason",
+    "value": "rejects with null",
+    "challenge": "Checked property presence versus nullish fallback and order against input settlement",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1,
+     2,
+     4,
+     5,
+     8,
+     9
+    ],
+    "subject": "p-timeout",
+    "property": "timer creation",
+    "condition": "valid delay above 2147483647 with no signal",
+    "value": "skips scheduling the timer",
+    "challenge": "Checked upper bound after attaching then",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "subject": "p-timeout",
+    "property": "timeout outcome",
+    "condition": "timer wins with no fallback and message false",
+    "value": "fulfills with undefined",
+    "challenge": "Checked fallback precedence and cancellation catch",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     8,
+     9
+    ],
+    "subject": "p-timeout",
+    "property": "clear",
+    "condition": "undefined timer handle",
+    "value": "returns without calling clearTimeout",
+    "challenge": "Checked explicit guard before custom clear call",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-try": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 5,
+      "note": "pTry"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "p-try",
+    "property": "return",
+    "condition": "callback returns a plain value",
+    "value": "promise fulfills with that value",
+    "challenge": "Checked resolve argument and outer async return",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "p-try",
+    "property": "error",
+    "condition": "callback throws synchronously",
+    "value": "returned promise rejects with that error",
+    "challenge": "Checked invocation lies inside Promise executor",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "queue-microtask": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 2,
+      "end": 5,
+      "note": "binding"
+     },
+     {
+      "start": 7,
+      "end": 9,
+      "note": "promise chain"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "queue-microtask",
+    "property": "export",
+    "condition": "queueMicrotask is a function and window exists",
+    "value": "queueMicrotask function bound to window",
+    "challenge": "Checked global fallback condition",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "queue-microtask",
+    "property": "scheduling",
+    "condition": "no native function",
+    "value": "reuses a lazily created resolved promise for callbacks",
+    "challenge": "Checked assignment scope and short circuit",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "queue-microtask",
+    "property": "error",
+    "condition": "fallback callback throws",
+    "value": "schedules rethrow via zero-delay setTimeout",
+    "challenge": "Checked catch placement after then",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "repeat-string": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 14,
+      "end": 15,
+      "note": "cache variables"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 41,
+      "end": 48,
+      "note": "guard and shortcuts"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 56,
+      "note": "cache branch"
+     },
+     {
+      "start": 58,
+      "end": 69,
+      "note": "loop and return"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     1
+    ],
+    "subject": "repeat-string",
+    "property": "error",
+    "condition": "non-string input even with count one",
+    "value": "throws TypeError",
+    "challenge": "Checked first shortcut order",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     1
+    ],
+    "subject": "repeat-string",
+    "property": "return",
+    "condition": "string with count two",
+    "value": "string concatenated with itself",
+    "challenge": "Checked before cache access",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "subject": "repeat-string",
+    "property": "return",
+    "condition": "same cached string and nonnegative integer count whose requested length fits cache",
+    "value": "returns prefix of cached result of requested length",
+    "challenge": "Checked cache invalidation and early return before loop",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "run-parallel": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 6,
+      "end": 17,
+      "note": "input shape"
+     },
+     {
+      "start": 19,
+      "end": 24,
+      "note": "done start"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 32,
+      "note": "end and each"
+     },
+     {
+      "start": 35,
+      "end": 48,
+      "note": "task dispatch"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 50,
+      "note": "isSync assignment"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "subject": "run-parallel",
+    "property": "callback",
+    "condition": "empty task array",
+    "value": "queues completion with null error and empty array via queueMicrotask",
+    "challenge": "Checked initial sync flag at empty branch",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2,
+     3
+    ],
+    "subject": "run-parallel",
+    "property": "result placement",
+    "condition": "object tasks with ordinary keys",
+    "value": "stores callback results under task keys",
+    "challenge": "Checked array index branch is separate",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "subject": "run-parallel",
+    "property": "completion",
+    "condition": "first truthy error arrives after dispatch returns with no prior completion",
+    "value": "calls final callback inline without waiting for remaining tasks",
+    "challenge": "Checked isSync reset and OR in pending check",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "strip-final-newline": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 11,
+      "note": "dispatch"
+     },
+     {
+      "start": 13,
+      "end": 16,
+      "note": "string"
+     },
+     {
+      "start": 18,
+      "end": 21,
+      "note": "binary"
+     },
+     {
+      "start": 23,
+      "end": 24,
+      "note": "LF constants"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 26,
+      "note": "CR constants"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "subject": "strip-final-newline",
+    "property": "return",
+    "condition": "string ending in two LF characters",
+    "value": "removes only the last LF",
+    "challenge": "Checked single slice and preceding CR comparison",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "subject": "strip-final-newline",
+    "property": "return",
+    "condition": "string ending in lone CR",
+    "value": "returns input unchanged",
+    "challenge": "Checked LF prerequisite",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0,
+     2,
+     3,
+     4
+    ],
+    "subject": "strip-final-newline",
+    "property": "return",
+    "condition": "Uint8Array ending in CRLF",
+    "value": "returns subarray excluding final two bytes",
+    "challenge": "Checked binary branch uses subarray and both code points",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "strip-final-newline",
+    "property": "error",
+    "condition": "ordinary Uint16Array",
+    "value": "throws Error",
+    "challenge": "Checked element width guard despite ArrayBuffer view",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ },
+ "yocto-queue": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 15,
+      "end": 24,
+      "note": "Queue constructor and enqueue"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 35,
+      "note": "node insertion"
+     },
+     {
+      "start": 38,
+      "end": 48,
+      "note": "dequeue start"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 49,
+      "end": 52,
+      "note": "dequeue end"
+     },
+     {
+      "start": 66,
+      "end": 72,
+      "note": "clear and size"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static reading of supplied index.js only",
+    "ranges": [
+     {
+      "start": 73,
+      "end": 73,
+      "note": "size return"
+     },
+     {
+      "start": 76,
+      "end": 83,
+      "note": "iterator"
+     },
+     {
+      "start": 85,
+      "end": 89,
+      "note": "drain"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subject": "yocto-queue",
+    "property": "dequeue",
+    "condition": "nonempty queue",
+    "value": "returns earliest remaining enqueued value",
+    "challenge": "Checked tail insertion versus head removal and last-node cleanup",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     2
+    ],
+    "subject": "yocto-queue",
+    "property": "dequeue",
+    "condition": "empty queue",
+    "value": "returns undefined",
+    "challenge": "Checked return precedes decrement",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     4,
+     6
+    ],
+    "subject": "yocto-queue",
+    "property": "iteration",
+    "condition": "ordinary traversal without concurrent changes",
+    "value": "yields values without removing nodes",
+    "challenge": "Checked local cursor versus head mutation",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   },
+   {
+    "refs": [
+     2,
+     3,
+     7
+    ],
+    "subject": "yocto-queue",
+    "property": "drain",
+    "condition": "advancing generator on nonempty queue",
+    "value": "removes a node before yielding its value",
+    "challenge": "Checked yield expression invokes dequeue",
+    "counter": null,
+    "limits": "Pinned index.js only, assuming standard built-ins and ordinary inputs",
+    "confidence": "high",
+    "polarity": "yes"
+   }
+  ],
+  "unresolved": {}
+ }
+}

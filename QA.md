@@ -1,5 +1,7 @@
 # Review source claims at one commit
 
+For a bounded dual-reader investigation, [start with the two-pass workflow](QA-DUAL.md) and [check its measured limits](QA-DUAL-TRIAL.md).
+
 Use a reader of your choice to investigate a public repository. Compare its statements with exact source text, independent searches and static call sites. The [first trial](QA-TRIAL.md) found that most additional matches still need manual triage. Keep the original request and response. A quote match establishes only where those words appear.
 
 [Give two readers complete investigation assignments](QA-ASSIGNMENTS.md) and compare their independent discoveries, relevance disputes and gaps. See the [20-repository benchmark](QA-BENCHMARK.md).

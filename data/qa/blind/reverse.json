@@ -1,0 +1,1695 @@
+{
+ "arr-flatten": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–23",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 22,
+      "note": "flat call and loop"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "flatten",
+    "property": "return",
+    "condition": "ordinary nested arrays [1,[2,[3]],4]",
+    "value": "[1,2,3,4]",
+    "challenge": "Checked that recursion shares the accumulator and the outer loop resumes after each nested array.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "flatten",
+    "property": "return",
+    "condition": "one sparse slot with no inherited element",
+    "value": "[undefined]",
+    "challenge": "Checked indexed access against a potential hole-skipping membership test.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "array-differ": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–5",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 4,
+      "note": "rest and filter"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "arrayDiffer",
+    "property": "return",
+    "condition": "([1,2,1],[2])",
+    "value": "[1,1]",
+    "challenge": "Checked whether Set deduplicates retained elements. Only exclusions enter the Set.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "arrayDiffer",
+    "property": "return",
+    "condition": "([1],[[1]])",
+    "value": "[1]",
+    "challenge": "Checked flat depth. The nested array remains a Set entry and does not match the number.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "array-union": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–4",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 3,
+      "note": "Set expression and export"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "arrayUnion",
+    "property": "return",
+    "condition": "([2,1],[1,3])",
+    "value": "[2,1,3]",
+    "challenge": "Checked for sorting after Set insertion. The Set is spread directly.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "arrayUnion",
+    "property": "return",
+    "condition": "two arrays each containing the same array reference x",
+    "value": "[x]",
+    "challenge": "Checked for recursive flattening. Default flat leaves x intact.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "decamelize": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 9,
+      "end": 22,
+      "note": "pattern defaults and guard"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 47,
+      "note": "short path and callback"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–68",
+    "ranges": [
+     {
+      "start": 55,
+      "end": 67,
+      "note": "prefix and return paths"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "decamelize",
+    "property": "exception",
+    "condition": "text is a string and separator is a number",
+    "value": "TypeError",
+    "challenge": "Checked whether short strings bypass separator validation. Validation occurs first.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "text is fooBar with default options",
+    "value": "foo_bar",
+    "challenge": "Checked the short-text guard and the alternative uppercase-preservation branch.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "text is userIDs with default options",
+    "value": "user_ids",
+    "challenge": "Checked the lowercase lookahead for D. The terminal s alternative consumes the lookahead match before the lowercase capture.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "decamelize",
+    "property": "return",
+    "condition": "text is A with preserveConsecutiveUppercase true",
+    "value": "A",
+    "challenge": "Checked if the short path always lowercases. Its conditional selects the original text.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "escape-string-regexp": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–12",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 4,
+      "note": "type guard"
+     },
+     {
+      "start": 8,
+      "end": 11,
+      "note": "replacement chain"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "escapeStringRegexp",
+    "property": "exception",
+    "condition": "input is a boxed String",
+    "value": "TypeError",
+    "challenge": "Checked for object coercion before the typeof check.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "escapeStringRegexp",
+    "property": "return",
+    "condition": "input is a-b-c",
+    "value": "a\\x2db\\x2dc",
+    "challenge": "Checked whether the first replacement also escapes hyphens and whether the second replacement is global.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "escapeStringRegexp",
+    "property": "return",
+    "condition": "input is a.b",
+    "value": "a\\.b",
+    "challenge": "Checked if the hyphen pass also rewrites backslashes.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-even": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–15",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 14,
+      "note": "dependency and return"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isEven",
+    "property": "return",
+    "condition": "isOdd returns a truthy value",
+    "value": "false",
+    "challenge": "Checked for preprocessing or a secondary parity test. The result is directly negated.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isEven",
+    "property": "exception",
+    "condition": "isOdd throws synchronously",
+    "value": "same thrown value propagates",
+    "challenge": "Checked for a catch or input guard around the dependency call.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-glob": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 23,
+      "note": "strict entry and star"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 29,
+      "end": 42,
+      "note": "square brackets"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–72",
+    "ranges": [
+     {
+      "start": 54,
+      "end": 62,
+      "note": "parenthesis test"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 73–96",
+    "ranges": [
+     {
+      "start": 79,
+      "end": 96,
+      "note": "escape branch and increment"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 97–120",
+    "ranges": [
+     {
+      "start": 97,
+      "end": 109,
+      "note": "strict exit and relaxed entry"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 121–144",
+    "ranges": [
+     {
+      "start": 133,
+      "end": 142,
+      "note": "exported entry"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 6,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 145–151",
+    "ranges": [
+     {
+      "start": 145,
+      "end": 150,
+      "note": "mode branch"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     5
+    ],
+    "subject": "isGlob",
+    "property": "return",
+    "condition": "empty string",
+    "value": "false",
+    "challenge": "Checked whether isExtglob can override the empty string branch. The guard precedes it.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "subject": "isGlob",
+    "property": "return",
+    "condition": "input [a] with default options and isExtglob false",
+    "value": "true",
+    "challenge": "Checked the exclusions for an immediate closing bracket and for a backslash before the close. Neither applies.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     4,
+     5,
+     6
+    ],
+    "subject": "isGlob",
+    "property": "return",
+    "condition": "input ? with strict false and isExtglob false",
+    "value": "true",
+    "challenge": "Checked that strict must equal boolean false and that the relaxed class includes a question mark.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "subject": "isGlob",
+    "property": "return",
+    "condition": "input consists of a backslash followed by * with default options and isExtglob false",
+    "value": "false",
+    "challenge": "Checked if the strict scan revisits the star. The escape branch advances by two.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-number": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–19",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 18,
+      "note": "numeric and string branches"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isNumber",
+    "property": "return",
+    "condition": "primitive positive infinity",
+    "value": "false",
+    "challenge": "Checked numeric subtraction. Infinity minus itself is NaN.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isNumber",
+    "property": "return",
+    "condition": "string containing only spaces",
+    "value": "false",
+    "challenge": "Checked if unary plus can convert this to zero. The trim guard prevents conversion.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isNumber",
+    "property": "return",
+    "condition": "string 0x10",
+    "value": "true",
+    "challenge": "Checked both finite checks. Each receives the converted numeric value.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-odd": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 10,
+      "end": 24,
+      "note": "magnitude tests and remainder"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isOdd",
+    "property": "return",
+    "condition": "input -3 and isNumber accepts 3",
+    "value": "true",
+    "challenge": "Checked whether a negative remainder can reach comparison. Magnitude is taken first.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isOdd",
+    "property": "exception",
+    "condition": "input 1.5 and isNumber accepts it",
+    "value": "Error with message expected an integer",
+    "challenge": "Checked the safe-integer branch for overlap. The integer check runs first.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isOdd",
+    "property": "exception",
+    "condition": "isNumber rejects the computed magnitude",
+    "value": "TypeError with message expected a number",
+    "challenge": "Checked whether integer validation overrides this error. The type error occurs first.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-plain-obj": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–9",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 8,
+      "note": "prototype and symbol tests"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isPlainObject",
+    "property": "return",
+    "condition": "empty object created with null prototype",
+    "value": "true",
+    "challenge": "Checked the second prototype lookup for a null receiver. The first disjunct short-circuits it.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isPlainObject",
+    "property": "return",
+    "condition": "ordinary object with own Symbol.iterator set to undefined",
+    "value": "false",
+    "challenge": "Checked for a callability test. The in operator tests key presence.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "is-stream": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 6,
+      "note": "base predicate"
+     },
+     {
+      "start": 8,
+      "end": 24,
+      "note": "writable and readable tests"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–38",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 37,
+      "note": "readable tail and combined predicates"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isStream",
+    "property": "return",
+    "condition": "plain object with only a pipe method and default options",
+    "value": "true",
+    "challenge": "Checked the open-state test for missing readable and writable flags. Both undefined is allowed.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "isStream",
+    "property": "return",
+    "condition": "object with pipe method and both readable and writable false by default",
+    "value": "false",
+    "challenge": "Checked whether the undefined-flags exception also covers false.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "isTransformStream",
+    "property": "return",
+    "condition": "object passes both directional predicates but lacks _transform",
+    "value": "false",
+    "challenge": "Checked whether satisfying the duplex predicate alone suffices. A function check follows.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-defer": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–11",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 10,
+      "note": "executor and returned record"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "pDefer",
+    "property": "result",
+    "condition": "call with native Promise",
+    "value": "record containing the promise and its executor resolve and reject functions",
+    "challenge": "Checked whether the executor functions are wrapped or replaced before the return.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "pDefer",
+    "property": "identity",
+    "condition": "two separate calls",
+    "value": "distinct promise instances",
+    "challenge": "Checked for shared state outside the function. Allocation occurs per call.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-limit": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 3,
+      "end": 14,
+      "note": "option parsing and guards"
+     },
+     {
+      "start": 16,
+      "end": 24,
+      "note": "queue setup and resume"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 27,
+      "end": 48,
+      "note": "completion and run"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–72",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 68,
+      "note": "enqueue and generator"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 73–96",
+    "ranges": [
+     {
+      "start": 77,
+      "end": 90,
+      "note": "clearQueue"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 97–120",
+    "ranges": [
+     {
+      "start": 106,
+      "end": 120,
+      "note": "map construction and catch"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 121–144",
+    "ranges": [
+     {
+      "start": 122,
+      "end": 131,
+      "note": "map tail and generator return"
+     },
+     {
+      "start": 144,
+      "end": 144,
+      "note": "validation signature"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 6,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 145–149",
+    "ranges": [
+     {
+      "start": 145,
+      "end": 148,
+      "note": "validation body"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     7,
+     8
+    ],
+    "subject": "pLimit",
+    "property": "exception",
+    "condition": "concurrency is 1.5",
+    "value": "TypeError",
+    "challenge": "Checked the positive infinity exception and positive integer test. Neither admits a fraction.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     1,
+     2,
+     3
+    ],
+    "subject": "pLimit",
+    "property": "active count",
+    "condition": "running function rejects and no pending work remains",
+    "value": "decremented by one",
+    "challenge": "Checked for early exit in catch. next runs after either await outcome and resume cannot start an empty queue.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     3,
+     4
+    ],
+    "subject": "pLimit.clearQueue",
+    "property": "pending promise treatment",
+    "condition": "rejectOnClear true with work still queued",
+    "value": "rejects each queued promise using the same AbortSignal.abort().reason",
+    "challenge": "Checked whether the default clear branch also runs and whether the reason is allocated within the loop.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     3,
+     5,
+     6
+    ],
+    "subject": "pLimit.map",
+    "property": "rejection",
+    "condition": "iteration throws after some promises were scheduled",
+    "value": "original iteration error",
+    "challenge": "Checked whether catch suppresses the iteration error. Only prior promise rejections receive empty handlers.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-timeout": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 18,
+      "end": 23,
+      "note": "delay constant and guard"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 37,
+      "note": "timer test and options"
+     },
+     {
+      "start": 43,
+      "end": 48,
+      "note": "cancellation try block"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–72",
+    "ranges": [
+     {
+      "start": 51,
+      "end": 71,
+      "note": "executor branch order"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 73–96",
+    "ranges": [
+     {
+      "start": 74,
+      "end": 80,
+      "note": "input attachment and timer guard"
+     },
+     {
+      "start": 83,
+      "end": 96,
+      "note": "timer callback"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 4,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 97–120",
+    "ranges": [
+     {
+      "start": 97,
+      "end": 104,
+      "note": "callback tail"
+     },
+     {
+      "start": 106,
+      "end": 120,
+      "note": "finally block"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 5,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 121–136",
+    "ranges": [
+     {
+      "start": 121,
+      "end": 135,
+      "note": "clear and return"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     8
+    ],
+    "subject": "pTimeout",
+    "property": "timer scheduling",
+    "condition": "valid options with milliseconds greater than 2147483647 and no signal",
+    "value": "no timer scheduled",
+    "challenge": "Checked whether input attachment is skipped too. It precedes the delay guard.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7,
+     8
+    ],
+    "subject": "pTimeout",
+    "property": "rejection",
+    "condition": "milliseconds zero with an already aborted signal",
+    "value": "TypeError for invalid delay",
+    "challenge": "Checked precedence of abort and input handlers. Option rejection runs first.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "subject": "pTimeout",
+    "property": "settlement",
+    "condition": "timer wins with message false and no fallback",
+    "value": "fulfills with undefined",
+    "challenge": "Checked for rejection by a later cancellation failure. Cancellation follows resolve and catches errors.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     1,
+     7,
+     8
+    ],
+    "subject": "pTimeout.clear",
+    "property": "timer cleanup",
+    "condition": "a previous clear succeeded and no timer was reassigned",
+    "value": "returns without another clearTimeout call",
+    "challenge": "Checked the assignment order for a throwing clearTimeout. The handle is reset only after success.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "p-try": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–6",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 5,
+      "note": "executor expression"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "pTry",
+    "property": "fulfillment",
+    "condition": "callback returns a plain number",
+    "value": "that number",
+    "challenge": "Checked whether callback result is discarded. It is passed to resolve.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "pTry",
+    "property": "rejection",
+    "condition": "callback throws synchronously",
+    "value": "same thrown value",
+    "challenge": "Checked whether the invocation precedes Promise construction. It occurs in the executor.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "queue-microtask": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–10",
+    "ranges": [
+     {
+      "start": 2,
+      "end": 9,
+      "note": "binding and promise chain"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0
+    ],
+    "subject": "queue-microtask",
+    "property": "export",
+    "condition": "native queueMicrotask callable and window defined",
+    "value": "native function bound to window",
+    "challenge": "Checked if global wins even with a defined window. The ternary selects window.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "queue-microtask",
+    "property": "error handling",
+    "condition": "native function unavailable and callback throws",
+    "value": "schedules a zero-delay timer to rethrow the error",
+    "challenge": "Checked whether catch rethrows in the promise reaction. The throw is inside the timer callback.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "repeat-string": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 14,
+      "end": 21,
+      "note": "module state and export"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 41,
+      "end": 48,
+      "note": "type and count branches"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–71",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 69,
+      "note": "cache loop and slice"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "repeat",
+    "property": "exception",
+    "condition": "non-string input and count 1",
+    "value": "TypeError",
+    "challenge": "Checked the fast path order. Type validation precedes count checks.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1
+    ],
+    "subject": "repeat",
+    "property": "return",
+    "condition": "input ab and count 2",
+    "value": "abab",
+    "challenge": "Checked whether cache contents affect the two-copy branch. It returns immediately.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "repeat",
+    "property": "return",
+    "condition": "input ab and count zero",
+    "value": "empty string",
+    "challenge": "Checked both cache paths. A hit slices to zero and a miss truncates the appended string.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "run-parallel": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 6,
+      "end": 24,
+      "note": "setup and done"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 33,
+      "note": "done tail and each"
+     },
+     {
+      "start": 35,
+      "end": 48,
+      "note": "task dispatch"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–52",
+    "ranges": [
+     {
+      "start": 50,
+      "end": 51,
+      "note": "sync flag assignment"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "runParallel",
+    "property": "completion",
+    "condition": "empty array and supplied callback",
+    "value": "queues callback with null and an empty array via queueMicrotask",
+    "challenge": "Checked whether empty input returns without done. The zero-pending branch calls done while isSync is true.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "subject": "runParallel",
+    "property": "completion",
+    "condition": "first error arrives after dispatch has returned with other tasks outstanding and callback still set",
+    "value": "invokes callback in that error handler without waiting for remaining tasks",
+    "challenge": "Checked whether pending must reach zero. The error condition independently enters done and isSync is false.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "runParallel",
+    "property": "result placement",
+    "condition": "object task at ordinary key k calls back with value v",
+    "value": "stores v at results[k]",
+    "challenge": "Checked whether completion order is used instead of the captured key.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "strip-final-newline": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 1,
+      "end": 11,
+      "note": "dispatch"
+     },
+     {
+      "start": 13,
+      "end": 24,
+      "note": "string and byte paths"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–27",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 26,
+      "note": "CR constants"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "stripFinalNewline",
+    "property": "return",
+    "condition": "string ending in two CRLF pairs",
+    "value": "same string content minus the last CRLF pair",
+    "challenge": "Checked for repetition after slicing. Only one slice runs.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0,
+     1,
+     2
+    ],
+    "subject": "stripFinalNewline",
+    "property": "return",
+    "condition": "Uint8Array ending in CR alone",
+    "value": "same input object",
+    "challenge": "Checked whether CR is tested independently. The final LF test gates subarray creation.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     0
+    ],
+    "subject": "stripFinalNewline",
+    "property": "exception",
+    "condition": "Uint16Array input",
+    "value": "Error",
+    "challenge": "Checked whether any typed view qualifies. Bytes per element must equal one.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ },
+ "yocto-queue": {
+  "units": [
+   {
+    "id": 0,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 1–24",
+    "ranges": [
+     {
+      "start": 6,
+      "end": 24,
+      "note": "node and queue declarations"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 1,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 25–48",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 36,
+      "note": "enqueue body"
+     },
+     {
+      "start": 38,
+      "end": 48,
+      "note": "dequeue start"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 2,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 49–72",
+    "ranges": [
+     {
+      "start": 49,
+      "end": 53,
+      "note": "dequeue tail"
+     },
+     {
+      "start": 55,
+      "end": 72,
+      "note": "peek clear and size"
+     }
+    ],
+    "searches": []
+   },
+   {
+    "id": 3,
+    "status": "found",
+    "limits": "Static inspection of index.js lines 73–91",
+    "ranges": [
+     {
+      "start": 73,
+      "end": 89,
+      "note": "size return and generators"
+     }
+    ],
+    "searches": []
+   }
+  ],
+  "claims": [
+   {
+    "refs": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "subject": "Queue.dequeue",
+    "property": "return",
+    "condition": "two enqueues of A then B on a new queue",
+    "value": "A",
+    "challenge": "Checked the tail assignment for replacement of head. The nonempty enqueue only links and moves tail.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     2,
+     3
+    ],
+    "subject": "Queue.dequeue",
+    "property": "size change",
+    "condition": "empty queue",
+    "value": "none",
+    "challenge": "Checked whether the decrement precedes the empty guard.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "subject": "Queue.drain",
+    "property": "size",
+    "condition": "fully consumed generator without intervening mutations",
+    "value": "zero",
+    "challenge": "Compared normal iteration with drain. Only drain calls dequeue for each yield.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   },
+   {
+    "refs": [
+     4,
+     5
+    ],
+    "subject": "Queue.peek",
+    "property": "state change",
+    "condition": "nonempty queue",
+    "value": "leaves head and size unchanged",
+    "challenge": "Checked for delegation to dequeue. The method directly reads the head value.",
+    "counter": null,
+    "polarity": "yes",
+    "confidence": "high",
+    "limits": "Static index.js analysis assuming standard JavaScript built-ins and ordinary inputs unless specified. External dependency internals excluded."
+   }
+  ],
+  "unresolved": {}
+ }
+}
