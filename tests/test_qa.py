@@ -206,3 +206,111 @@ class Repo(unittest.TestCase):
         b['request'] = {}
         with self.assertRaises(ValueError):
             compare(a, b)
+
+    def test_page_counts_extra_matches_on_accepted_answers(self):
+        from portal.qa_page import render
+        reply, a, ref = self.response()
+        a['claims'].append(dict(answer='Another interpretation', citations=[ref.copy()]))
+        b = reply['answers'][0]
+        b.update(status='found', claims=[dict(answer='Linked evidence', citations=[ref.copy()])])
+        report = self.check(reply)
+        self.assertEqual(report['counts']['needs_review'], 0)
+        page = render(report)
+        self.assertIn('2</strong>Questions with extra matches', page)
+        self.assertIn('href="#q-7">07 · Processes', page)
+        self.assertIn('1 search pattern with additional hits', page)
+        self.assertIn('1 static call outside quoted lines', page)
+        self.assertIn('3 citations · 2 repeated uses', page)
+        self.assertEqual(page.count('<div class="source"'), 1)
+        self.assertEqual(page.count('class="reuse" href="#src-1"'), 2)
+        self.assertIn('href="#claim-7-2"', page)
+        self.assertIn('href="#claim-1-1"', page)
+        self.assertIn('href="#checks-7"', page)
+
+    def test_distinct_ranges_and_paths(self):
+        from portal.qa_page import render
+        from portal.qa_check import check
+        # Even identical blobs at different paths have distinct provenance.
+        (self.git/'copy.py').write_bytes(self.file.read_bytes())
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm copy', 'tag v2'):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', 'v2', '--out', 'v2.json')
+        req = protocol.load(self.root/'v2.json')
+        reply, a, ref = self.response()
+        reply['request_sha256'] = req['request_sha256']
+        a['claims'][0]['citations'].extend([dict(ref, path='copy.py'),
+            dict(ref, start=1, text='import subprocess\n'+ref['text'])])
+        page = render(check(req, reply, self.git))
+        self.assertEqual(page.count('<div class="source"'), 3)
+        self.assertIn('3 citations · 0 repeated uses', page)
+        self.assertIn('copy.py#L2-L2', page)
+
+    def test_branch_links_and_unchanged_json(self):
+        from portal import core
+        source = ('def export(output, display):\n'
+                  '    if output:\n        return save()\n'
+                  '    elif display:\n        show()\n'
+                  '    if private_condition:\n        report()\n'
+                  '    finish()\n')
+        self.file.write_text(source)
+        for argv in ('add .', '-c user.email=a@example.org -c user.name=Test commit -qm branches', 'tag v2'):
+            subprocess.run(['git', *argv.split()], cwd=self.git, check=True)
+        self.cli('export', 'outside/demo', '--tag', 'v2', '--out', 'v2.json')
+        req = protocol.load(self.root/'v2.json')
+        reply = empty(req)
+        lines = source.splitlines()
+        citations = [dict(path='entry.py', start=lo, end=hi, text='\n'.join(lines[lo-1:hi]))
+                     for lo, hi in [(2, 5), (7, 7)]]
+        reply['answers'][0].update(status='found', claims=[dict(answer='An interpretation', citations=citations)])
+        (self.root/'response.json').write_bytes(core.encode(reply))
+        self.file.write_text('raise AssertionError("working tree")')
+        self.cli('build', '--request', 'v2.json')
+        page = (self.root/'qa-review/index.html').read_text()
+        self.assertIn('elif display:', page)
+        self.assertIn('Return L3', page)
+        self.assertIn('After conditional', page)
+        self.assertIn('entry.py#L6', page)
+        self.assertNotIn('private_condition', page)
+        self.assertNotIn('working tree', page)
+        self.assertEqual(self.cli('check', '--request', 'v2.json'),
+                         (self.root/'qa-review/report.json').read_bytes())
+
+
+class Conditions(unittest.TestCase):
+    def scan(self, text, path='file.py'):
+        from portal.qa_context import landmarks
+        files = {path: ('oid', text, text.casefold())}
+        ref = dict(path=path, start=1, end=len(text.splitlines()))
+        result = landmarks(files, [dict(claims=[dict(citations=[ref])])])
+        return {n: branches for (_, n), branches in result.items()}
+
+    def test_unavailable_or_misleading(self):
+        self.assertFalse(self.scan('if x:\n  do()\n', 'sample.txt'))
+        self.assertFalse(self.scan('# if ignored:\ntext = "if fake: return secret"'))
+        self.assertFalse(self.scan('if x:\n'))
+        self.assertFalse(self.scan('if skip:\n    return\n'+'#'*250000))
+        self.assertFalse(self.scan('if x:\r    do()\n'))
+
+    def test_else_and_nested_conditions(self):
+        rows = self.scan('if enabled:\n if flag:\n  save()\n else:\n  raise ValueError\nfinish()')
+        self.assertEqual([b.header for b in rows[3]], [1, 2])
+        self.assertEqual(rows[5][1].arm, 'else')
+        self.assertEqual(rows[5][1].exit, (5, 'Raise'))
+        self.assertIsNone(rows[5][1].after)
+        self.assertEqual(rows[3][0].after, 6)
+        self.assertNotIn(6, rows)
+
+    def test_other_adapters(self):
+        import importlib.util
+        for suffix, package in [('js', 'javascript'), ('ts', 'typescript'), ('c', 'c')]:
+            with self.subTest(suffix=suffix):
+                if not importlib.util.find_spec('tree_sitter_'+package):
+                    continue
+                start = 'int f(int x)' if suffix == 'c' else 'function f(x)'
+                path = 'entry.'+suffix
+                rows = self.scan(start+' {\nif (x) {\nreturn 1;\n} else {\nsave();\n}\nnext();\n}', path)
+                self.assertEqual(rows[3][0].exit, (3, 'Return'))
+                self.assertEqual(rows[5][0].arm, 'else')
+                self.assertEqual(rows[5][0].after, 7)
+                self.assertNotIn(7, rows)
+                self.assertFalse(self.scan(start+' { if (x) a(); else b(); }', path))

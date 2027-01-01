@@ -80,7 +80,8 @@ def main(args):
         return 0
     from . import qa_check
     req = protocol.load(args.request)
-    report = qa_check.check(req, protocol.load(args.response), args.git)
+    context = {} if args.operation == 'build' else None
+    report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context)
     if args.review:
         qa_check.adjudicate(report, protocol.load(args.review))
     if args.operation == 'check':
@@ -95,6 +96,6 @@ def main(args):
                                         commit=projects.local_tag(args.git, args.latest_tag))
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
-        write(args.out/'index.html', qa_page.render(report).encode())
+        write(args.out/'index.html', qa_page.render(report, context).encode())
         print(args.out/'index.html')
     return 2 if report['counts']['rejected'] or report.get('judgments', {}).get('incorrect') else 0
