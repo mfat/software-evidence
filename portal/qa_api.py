@@ -120,6 +120,51 @@ def _post(url, headers, body, timeout, opener):
     return json.loads(raw)
 
 
+class Shape(ValueError):
+    """The service answered, but not with a model reply."""
+
+
+def _words(value, size):
+    return ' '.join(''.join(c if c.isprintable() else ' ' for c in str(value)).split())[:size]
+
+
+def _parts(content):
+    """Text from a reply body that is one string or a list of typed parts."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return ''.join(part.get('text', '') for part in content
+                       if isinstance(part, dict) and part.get('type') in ('text', 'output_text') and isinstance(part.get('text'), str))
+    return None
+
+
+def _text(data, wire):
+    """The model's text from either message format. Otherwise say what came back, by field name only."""
+    text = None
+    if isinstance(data, dict):
+        problem = data.get('error')
+        if problem:
+            detail = problem if not isinstance(problem, dict) else ' '.join(
+                str(problem[k]) for k in ('code', 'type', 'message') if problem.get(k))
+            raise Shape('the service reported an error: ' + _words(detail, 160))
+        if wire == 'anthropic':
+            text = _parts(data.get('content'))
+        else:
+            choices = data.get('choices')
+            first = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+            message = first.get('message') if isinstance(first.get('message'), dict) else {}
+            text = _parts(message.get('content'))
+            if not text and message.get('refusal'):
+                raise Shape('the model declined to answer')
+            if not text and first.get('finish_reason'):
+                raise Shape('the model sent no text (finish reason ' + _words(first['finish_reason'], 40) + ', fields '
+                            + _words(', '.join(sorted(message)), 120) + ')')
+    if not text:
+        fields = ', '.join(sorted(data)) if isinstance(data, dict) else type(data).__name__
+        raise Shape('the service sent a reply without model text (fields: ' + _words(fields, 160) + ')')
+    return text
+
+
 def ask(where, key, model, text, timeout=120, opener=None, sleep=None):
     """One request, repeated after "too many requests". Returns the model's text or raises ValueError."""
     opener, sleep = opener or urllib.request.urlopen, sleep or time.sleep
@@ -132,10 +177,7 @@ def ask(where, key, model, text, timeout=120, opener=None, sleep=None):
                     messages=[dict(role='system', content=SYSTEM), dict(role='user', content=text)])
     for attempt in range(TRIES):
         try:
-            data = _post(where['url'], headers, body, timeout, opener)
-            if where['wire'] == 'anthropic':
-                return ''.join(part['text'] for part in data['content'] if part.get('type') == 'text')
-            return data['choices'][0]['message']['content']
+            return _text(_post(where['url'], headers, body, timeout, opener), where['wire'])
         except urllib.error.HTTPError as error:
             if error.code == 429 and attempt + 1 < TRIES:
                 after = error.headers.get('Retry-After', '') if error.headers else ''
@@ -152,8 +194,10 @@ def ask(where, key, model, text, timeout=120, opener=None, sleep=None):
                                   error.code, f'the service answered with status {error.code}')) from None
         except (urllib.error.URLError, TimeoutError, OSError):
             raise ValueError('the service could not be reached') from None
+        except Shape as error:
+            raise ValueError(str(error)) from None
         except (ValueError, KeyError, TypeError, IndexError):
-            raise ValueError('the service sent a reply in an unknown shape') from None
+            raise ValueError('the service did not send a JSON reply') from None
     raise ValueError('the request limit of the service was reached')
 
 

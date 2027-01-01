@@ -189,6 +189,21 @@ class HostedModel(Project):
                           'key_env="MY_KEY"\nmodel="m"\n')
         self.assertEqual(qa_api.service(own), dict(url='https://ok.invalid/v1/chat/completions', key='MY_KEY', wire='openai'))
 
+    def test_an_answer_without_model_text_says_what_came_back_by_field_name_only(self):
+        for body, want in ((dict(error=dict(code='unknown_model', message='No such model')), 'reported an error: unknown_model No such model'),
+                           (dict(choices=[dict(finish_reason='length', message=dict(content=None, role='assistant'))]),
+                            'finish reason length'),
+                           (dict(output=[dict(secret='value')]), 'fields: output'),
+                           (dict(choices=[dict(message=dict(refusal='no', content=None))]), 'declined')):
+            with self.subTest(want=want):
+                req, reply, *_ = self.scan(lambda b, n, body=body: Reply(body))
+                limits = ' '.join(a['limits'] for a in reply['answers'])
+                self.assertIn(want, limits)
+                self.assertNotIn('value', limits)
+        parts = dict(choices=[dict(message=dict(content=[dict(type='text', text='{"status":"unsure","limits":"y","claims":[]}')]))])
+        req, reply, record, *_ = self.scan(lambda b, n: Reply(parts))
+        self.assertTrue(any(row.get('outcome') == 'used' for row in record['questions']))
+
     def test_anthropic_format(self):
         text = API.replace('github', 'anthropic')
 

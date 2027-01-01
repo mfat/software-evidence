@@ -15,7 +15,7 @@ on:
         default: openai/gpt-4o-mini
   push:
     branches: [main]
-    paths: ['.github/workflows/trial-review.yml']
+    paths: ['.github/workflows/trial-review.yml', 'portal/qa_api.py', 'portal/qa_auto.py']
 
 permissions: {}
 
