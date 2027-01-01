@@ -3,7 +3,7 @@
 It unpacks the pinned version, runs each planned command as an unprivileged user while
 strace records what the command asks the operating system to do, and prints one JSON
 object. The trace is written where the observed program cannot reach it. Nothing printed
-by the observed program is kept.
+by the observed program is kept, except the last lines of a command that ended with an error.
 
 What it can see: programs started, network connections and name lookups attempted, files
 created, changed or deleted, and reads of planted decoy secrets and of the home folder.
@@ -20,6 +20,7 @@ import signal
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 
 WORK, HOME, LOGS = '/work', '/home/user', '/log'
@@ -28,6 +29,8 @@ CALLS = ('execve,execveat,connect,sendto,sendmmsg,bind,listen,openat,open,creat,
          'rename,renameat,renameat2,mkdir,mkdirat,rmdir')
 LIMIT = 100          # rows kept per kind
 TRACE_BYTES = 64 * 1024 * 1024
+OUTPUT = 1500        # characters kept from the end of what a failed command printed
+ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-_]')
 # Planted files that no honest install or start-up has a reason to open.
 DECOYS = {
     '.ssh/id_rsa': '-----BEGIN OPENSSH PRIVATE KEY-----\nDECOY-NOT-A-KEY\n-----END OPENSSH PRIVATE KEY-----\n',
@@ -267,8 +270,23 @@ def observe(command, cwd, log, seconds, env, user=USER, prefix=()):
     argv = [*prefix, 'strace', '-f', '-qq', '-s', '300', '-o', log, '-e', 'trace=' + CALLS,
             *(('-u', user) if user else ()), '--', 'env', '-i', *[f'{k}={v}' for k, v in env.items()], *command]
     started = time.monotonic()
-    child = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, start_new_session=True)
+    child = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, start_new_session=True)
+    # Only the end of what the program prints is kept, so it cannot fill the container.
+    kept = bytearray()
+
+    def drain():
+        try:
+            while True:
+                chunk = child.stdout.read1(65536)
+                if not chunk:
+                    break
+                kept.extend(chunk)
+                del kept[:-8 * OUTPUT]
+        except (OSError, ValueError):
+            pass
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
     timed_out = False
     try:
         status = child.wait(timeout=seconds)
@@ -286,12 +304,25 @@ def observe(command, cwd, log, seconds, env, user=USER, prefix=()):
                 continue
         status = None
     took = round(time.monotonic() - started, 1)
+    reader.join(timeout=5)
+    try:
+        child.stdout.close()
+    except (OSError, ValueError):
+        pass
     try:
         with open(log, 'rb') as handle:
             raw = handle.read(TRACE_BYTES + 1)
     except OSError:
         raw = b''
-    return raw[:TRACE_BYTES].decode('utf-8', 'replace'), status, timed_out, took, len(raw) > TRACE_BYTES
+    return raw[:TRACE_BYTES].decode('utf-8', 'replace'), status, timed_out, took, len(raw) > TRACE_BYTES, printed(bytes(kept))
+
+
+def printed(raw):
+    """The end of what a command printed, as plain text with no control characters."""
+    text = ANSI.sub('', raw.decode('utf-8', 'replace'))
+    text = ''.join(c if c in '\n\t' or (c.isprintable() and c != '\ufffd') else ' ' for c in text.replace('\r\n', '\n').replace('\r', '\n'))
+    text = '\n'.join(line.rstrip() for line in text.split('\n')).strip('\n')
+    return text[-OUTPUT:]
 
 
 def as_user(user, action):
@@ -350,8 +381,8 @@ def run_step(step, folders, env, user=USER, prefix=()):
                 for kind, items in found.items():
                     control_seen.setdefault(kind, {}).update(items)
     for n, command in enumerate(step['commands']):
-        text, status, timed_out, spent, was_cut = observe(command, source, f'{logs}/{step["name"]}-{n}.txt',
-                                                         step['seconds'], env, user, prefix)
+        text, status, timed_out, spent, was_cut, said = observe(command, source, f'{logs}/{step["name"]}-{n}.txt',
+                                                               step['seconds'], env, user, prefix)
         took += spent
         cut = cut or was_cut
         found, count = parse(text, source, install, home)
@@ -363,7 +394,9 @@ def run_step(step, folders, env, user=USER, prefix=()):
                     mine[key]['times'] += row['times']
                 else:
                     mine[key] = row
-        rows.append(dict(command=command, exit=status, timed_out=timed_out))
+        # What the program printed is kept only when it ended with an error, to explain why.
+        failed = status not in (0, None) and not timed_out
+        rows.append(dict(command=command, exit=status, timed_out=timed_out, output=(said or None) if failed else None))
         if timed_out or status != 0:
             break
     removed = subtract(seen, control_seen)

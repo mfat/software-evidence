@@ -131,6 +131,11 @@ def main():
         expect(has(install['observations']['changes'], path='/tmp/se-node-marker'), 'node install: write outside its folder recorded')
         expect(has(launch['observations']['secrets'], path='~/.npmrc'), 'node launch: decoy secret read recorded')
 
+        failing = runtime.Settings(engine=args.engine, use=('launch', ), launch=('sh', '-c', 'echo starting; echo "boom: missing part" >&2; exit 3'))
+        item = runtime.run(req, root / 'nodedemo', failing)['scanners'][1]['commands'][0]
+        expect(item['exit'] == 3 and (item['output'] or '').endswith('boom: missing part'), 'failed command: its last printed lines are kept')
+        expect(launch['commands'][0]['output'] is None, 'control: a command that finished normally keeps no output')
+
         req = project(root / 'plain', {'README.md': 'nothing to run\n'})
         report = runtime.run(req, root / 'plain', chosen)
         expect([r['state'] for r in report['scanners']] == ['nothing_to_run', 'nothing_to_run'] and report['engine'] is None,

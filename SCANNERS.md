@@ -86,7 +86,7 @@ It needs Docker or Podman. Without one it stops and runs nothing. It never runs 
 | install | The project's own install step. For Python, the build of the project itself (`pip install` with no downloads). For Node, the `preinstall`, `install`, `postinstall` and `prepare` scripts in `package.json` |
 | launch | The program, for a short time. For Python: the window program the project declares, else the command named like the project, else the first one it declares. For Node: `bin` or the `start` script in `package.json`. Or the command you set |
 
-**What is recorded.** Programs it started, internet and socket connections it tried, names it tried to look up, ports it opened, files it created, changed or deleted outside its own folders, what it looked for in the home folder, and whether it opened one of the planted decoy secrets (fake SSH keys, cloud and registry passwords). The recorder is `strace`. What the program prints is not kept.
+**What is recorded.** Programs it started, internet and socket connections it tried, names it tried to look up, ports it opened, files it created, changed or deleted outside its own folders, what it looked for in the home folder, and whether it opened one of the planted decoy secrets (fake SSH keys, cloud and registry passwords). The recorder is `strace`. What the program prints is not kept, with one exception: when a command ends with an error, its last printed lines are shown as the program's own words, to explain why it stopped.
 
 **How it is locked down.** The tool chooses every limit and nothing in the project can change them.
 

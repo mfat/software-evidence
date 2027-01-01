@@ -57,7 +57,12 @@ def _command(item):
         end = 'finished normally'
     else:
         end = f'ended with an error (exit {item["exit"]})'
-    return f'<li><code>{e(text)}</code> <span class="small mute">· {end}</span></li>'
+    said = ''
+    if item.get('output'):
+        said = ('<details open><summary>What it printed before it stopped</summary>'
+                f'<pre>{e(item["output"])}</pre><p class="small mute">These are the program’s own last lines, copied as they '
+                'were printed. They explain why it stopped. They are not a finding of the tool.</p></details>')
+    return f'<li><code>{e(text)}</code> <span class="small mute">· {end}</span>{said}</li>'
 
 
 def rows(runtime):
@@ -99,7 +104,7 @@ def section(runtime):
                  + '</p><ul>' + ''.join(_command(c) for c in row['commands']) + '</ul>']
         if any(c['exit'] not in (0, None) for c in row['commands']):
             parts.append('<p class="small"><b>The command ended with an error.</b> Only what happened before that was seen. '
-                         'A common cause is a dependency that is not in the container.</p>')
+                         'Its last printed lines are shown above. A common cause is a dependency that is not in the container.</p>')
         empty = True
         for kind, icon, title, alarming, help_text in KINDS:
             items = seen[kind]

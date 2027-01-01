@@ -412,7 +412,8 @@ def validate(report):
                 and type(row['control']) is bool and type(row['control_removed']) is int and type(row['trace_cut']) is bool,
                 'Malformed runtime scanner row')
         for item in row['commands']:
-            require(type(item) is dict and set(item) == {'command', 'exit', 'timed_out'} and type(item['command']) is list
+            require(type(item) is dict and set(item) == {'command', 'exit', 'timed_out', 'output'}
+                    and (item['output'] is None or _text(item['output'], 2000)) and type(item['command']) is list
                     and 0 < len(item['command']) <= 30 and all(_text(x, 400) for x in item['command'])
                     and (item['exit'] is None or type(item['exit']) is int) and type(item['timed_out']) is bool,
                     'Malformed runtime command')

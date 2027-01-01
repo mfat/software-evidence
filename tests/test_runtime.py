@@ -153,7 +153,7 @@ class Live(unittest.TestCase):
                 if os.path.exists('/tmp/se-runtime-probe'):
                     os.unlink('/tmp/se-runtime-probe')
             seen = row['observations']
-            self.assertEqual(row['commands'], [dict(command=[python, '-I', 'app.py'], exit=0, timed_out=False)])
+            self.assertEqual(row['commands'], [dict(command=[python, '-I', 'app.py'], exit=0, timed_out=False, output=None)])
             self.assertEqual([(r['address'], r['port'], r['result']) for r in seen['network']], [('203.0.113.5', 443, 'ENETUNREACH')])
             self.assertTrue(any(r['program'].endswith('/id') for r in seen['processes']))
             self.assertIn(('/tmp/se-runtime-probe', 'write', 'ok'), {(r['path'], r['action'], r['result']) for r in seen['changes']})
@@ -173,7 +173,16 @@ class Live(unittest.TestCase):
             worker.as_user('nobody', lambda: worker.write_files(work + '/src', {}))
             row = worker.run_step(dict(name='launch', seconds=2, commands=[['sleep', '60']]), (work, home, logs),
                                   dict(HOME=home, PATH='/usr/bin:/bin'), user='nobody', prefix=('unshare', '-n'))
-            self.assertEqual(row['commands'], [dict(command=['sleep', '60'], exit=None, timed_out=True)])
+            self.assertEqual(row['commands'], [dict(command=['sleep', '60'], exit=None, timed_out=True, output=None)])
+            # A command that ends with an error keeps its last printed lines, as plain text and bounded.
+            noisy = 'import sys; print("x" * 100000); sys.stderr.write("\\x1b[31mModuleNotFoundError\\x1b[0m: no gi\\n"); sys.exit(3)'
+            row = worker.run_step(dict(name='launch', seconds=30, commands=[[shutil.which('python3'), '-I', '-c', noisy]]),
+                                  (work, home, logs), dict(HOME=home, PATH='/usr/bin:/bin'), user='nobody', prefix=('unshare', '-n'))
+            said = row['commands'][0]['output']
+            self.assertEqual(row['commands'][0]['exit'], 3)
+            self.assertTrue(said.endswith('ModuleNotFoundError: no gi'))
+            self.assertLessEqual(len(said), worker.OUTPUT)
+            self.assertNotIn('\x1b', said)
 
 
 class Plan(unittest.TestCase):
@@ -293,7 +302,8 @@ def observed(req, **changes):
     seen['secrets'] = [dict(path='~/.ssh/id_rsa', action='read', result='ok', times=1)]
     seen['changes'] = [dict(path='/tmp/<script>alert(1)</script>', action='write', result='ok', times=1)]
     ran = dict(name='install', enabled=True, state='ran', reason=None, origin=None,
-               commands=[dict(command=runtime.PIP, exit=1, timed_out=False)], seconds=3.2, observations=seen, more={},
+               commands=[dict(command=runtime.PIP, exit=1, timed_out=False,
+                              output='ModuleNotFoundError: No module named <b>gi</b>')], seconds=3.2, observations=seen, more={},
                inside_changes=4, control=True, control_removed=7, trace_cut=False)
     report = dict(schema=runtime.SCHEMA, repo=req['repo'], tag=req['tag'], commit=req['commit'],
                   request_sha256=req['request_sha256'], tool=None, observed_at='2027-01-01T00:00:00+00:00', network='blocked',
@@ -331,6 +341,9 @@ class Report(unittest.TestCase):
         self.assertNotIn('id="runtime"', plain)
         report['runtime'] = runtime.bind(observed(self.req), self.req)
         page = qa_page.render(report, {})
+        self.assertIn('What it printed before it stopped', page)
+        self.assertIn('No module named &lt;b&gt;gi&lt;/b&gt;', page)
+        self.assertNotIn('<b>gi</b>', page)
         for text in ('What it did when it was run', 'Runtime scanner · install', '203.0.113.5', 'Planted decoy secrets it opened',
                      'The command ended with an error', 'What this does not show', 'Observed on one run'):
             self.assertIn(text, page)
@@ -341,7 +354,7 @@ class Report(unittest.TestCase):
 
     def test_run_assembles_a_valid_report_from_the_container_reply(self):
         seen = {kind: [] for kind in runtime.KINDS}
-        reply = dict(steps=[dict(name='launch', commands=[dict(command=['demo'], exit=None, timed_out=True)], seconds=20.0,
+        reply = dict(steps=[dict(name='launch', commands=[dict(command=['demo'], exit=None, timed_out=True, output=None)], seconds=20.0,
                                  observations=seen, more={}, inside_changes=0, control_removed=0, control=False, trace_cut=False)],
                      lookup_names=True, decoys=['~/.netrc'], strace=True)
         calls = []
