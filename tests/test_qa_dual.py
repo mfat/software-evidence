@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import subprocess
 import sys
@@ -9,6 +10,12 @@ from portal import core
 from portal import qa_dual as dual
 from portal import qa_inventory as inv
 from portal import qa_protocol as protocol
+
+# The publication build runs the suite without the optional parsers. The portability job installs them.
+PARSERS = all(
+    importlib.util.find_spec(name)
+    for name in ("tree_sitter", "tree_sitter_javascript", "tree_sitter_typescript", "tree_sitter_c")
+)
 
 
 class Dual(unittest.TestCase):
@@ -123,7 +130,8 @@ class Dual(unittest.TestCase):
             pack = dual.prepare(req, repo, ["index.js"])
         self.assertEqual(pack["parsing"], {"index.js": "parser not installed"})
         self.assertEqual([t["syntax"] for t in pack["tasks"]], [[]])
-        self.assertEqual(dual.prepare(req, repo, ["index.js"])["parsing"], {"index.js": "parsed"})
+        if PARSERS:
+            self.assertEqual(dual.prepare(req, repo, ["index.js"])["parsing"], {"index.js": "parsed"})
 
     def test_reader_order_is_explained(self):
         with self.assertRaisesRegex(ValueError, "forward reader first"):
@@ -142,6 +150,9 @@ class Dual(unittest.TestCase):
         self.assertEqual(len(pack["tasks"]), 4)
         self.assertFalse((self.repo / "executed").exists())
         self.assertTrue(any(s[2] == "If" for s in self.pack["tasks"][0]["syntax"]))
+        if not PARSERS:
+            self.assertEqual(dual.prepare(self.req, self.repo, ["notes.go"])["parsing"], {"notes.go": "unsupported"})
+            return
         for path, code in [
             ("a.js", "if(x) go()"),
             ("b.ts", "let n:number=3;"),
