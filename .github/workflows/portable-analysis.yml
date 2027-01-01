@@ -13,6 +13,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Make pinned tools visible to the isolated Python worker
+        run: |
+          python3 -m venv "$RUNNER_TEMP/analysis"
+          echo "$RUNNER_TEMP/analysis/bin" >> "$GITHUB_PATH"
       - run: >-
           python3 -m pip install --only-binary=:all: -r requirements-parsers.txt
           -r requirements-python-analysis.txt -r requirements-python-corroboration.txt
