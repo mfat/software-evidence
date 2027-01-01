@@ -14,6 +14,7 @@ chooses the container, its limits or the recorder.
 """
 from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -257,9 +258,18 @@ def build(program, wanted=()):
     return image
 
 
-def command(program, image, packet):
-    """The exact container command. Every limit here is set by the tool, never by the project."""
+RESOLVER = 'nameserver 127.0.0.1\noptions timeout:1 attempts:1\n'
+
+
+def command(program, image, packet, resolver):
+    """The exact container command. Every limit here is set by the tool, never by the project.
+
+    The only thing shared with this computer is one read-only file the tool wrote itself. It points
+    name lookups at the container's own loopback address, so the name asked for can be recorded
+    while nothing can answer.
+    """
     return [program, 'run', '--rm', '-i', '--pull=never', '--network=none', '--read-only',
+            '-v', f'{resolver}:/etc/resolv.conf:ro',
             '--cap-drop=ALL', '--cap-add=SETUID', '--cap-add=SETGID', '--cap-add=SYS_PTRACE', '--cap-add=KILL',
             '--security-opt=no-new-privileges', '--pids-limit=512', '--memory=2g', '--cpus=2', '--ulimit', 'core=0:0',
             '--tmpfs', '/work:rw,exec,nosuid,nodev,mode=1777,size=1g',
@@ -302,11 +312,16 @@ def run(req, root, chosen=Settings()):
         packet = json.dumps(dict(env=ENV, steps=[{k: v for k, v in s.items() if k != 'origin'} for s in steps]),
                             separators=(',', ':'))
         limit = sum(s['seconds'] * (len(s['commands']) + len(s.get('control', {}).get('commands', ()))) for s in steps) + 120
-        try:
-            done = subprocess.run(command(program, image, packet), input=archive, stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, timeout=limit)
-        except subprocess.TimeoutExpired:
-            raise ValueError('The container did not finish in time and was stopped') from None
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chmod(tmp, 0o755)
+            resolver = Path(tmp) / 'resolv.conf'
+            resolver.write_text(RESOLVER, 'ascii')
+            os.chmod(resolver, 0o644)
+            try:
+                done = subprocess.run(command(program, image, packet, resolver), input=archive, stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE, timeout=limit)
+            except subprocess.TimeoutExpired:
+                raise ValueError('The container did not finish in time and was stopped') from None
         require(done.returncode == 0 and 0 < len(done.stdout) <= 8 * 1024 * 1024,
                 'The container failed: ' + done.stderr.decode('utf-8', 'replace')[-400:])
         result = json.loads(done.stdout)

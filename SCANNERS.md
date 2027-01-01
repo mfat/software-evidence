@@ -91,7 +91,7 @@ It needs Docker or Podman. Without one it stops and runs nothing. It never runs 
 **How it is locked down.** The tool chooses every limit and nothing in the project can change them.
 
 - The internet is cut off (`--network=none`). Attempts are recorded and fail.
-- The container shares no folder with your computer and receives no password or token. The pinned version goes in as an archive of the commit.
+- The container shares no folder with your computer and receives no password or token. The pinned version goes in as an archive of the commit. The one shared file is a read-only resolver setting that the tool writes itself, so a looked-up name can be recorded while nothing answers.
 - The program runs as an ordinary user without special rights. The system folders are read-only. Memory, processes and time are limited.
 - The recording is kept where the program cannot reach it.
 - The same tooling is first run on an empty project. Whatever it does there too is removed, so what remains belongs to this project.

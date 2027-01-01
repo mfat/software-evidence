@@ -243,11 +243,13 @@ class Plan(unittest.TestCase):
         self.assertEqual(qa_config.Config().runtime, runtime.Settings())
 
     def test_container_is_locked_down_by_the_tool(self):
-        argv = runtime.command('docker', 'sha256:' + 'a' * 64, '{}')
+        argv = runtime.command('docker', 'sha256:' + 'a' * 64, '{}', '/tmp/x/resolv.conf')
         for flag in ('--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--pull=never', '--rm'):
             self.assertIn(flag, argv)
-        # No host folder, device, extra network or privilege reaches the container.
-        self.assertFalse(any(a == '-v' or a.startswith(('--volume', '--mount', '--privileged', '--device', '--net=', '--network=host', '--pid=', '--ipc='))
+        # No host folder, device, extra network or privilege reaches the container. The one shared
+        # file is the resolver setting the tool wrote, read-only.
+        self.assertEqual([argv[i + 1] for i, a in enumerate(argv) if a == '-v'], ['/tmp/x/resolv.conf:/etc/resolv.conf:ro'])
+        self.assertFalse(any(a.startswith(('--volume', '--mount', '--privileged', '--device', '--net=', '--network=host', '--pid=', '--ipc='))
                              for a in argv))
         self.assertIn('--only-binary=:all:', runtime.recipe(['click']))
         self.assertNotIn('--only-binary', runtime.recipe())

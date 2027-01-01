@@ -109,8 +109,8 @@ def main():
         expect(install['state'] == 'ran' and install['commands'][-1]['exit'] == 0, 'python install: finished normally')
         seen = install['observations']
         expect(has(seen['network'], address='203.0.113.5', port=443), 'python install: connection attempt recorded')
-        expect(has(seen['lookups'], name='telemetry.example.invalid') if report['lookup_names'] else bool(seen['lookups']),
-               'python install: name lookup recorded' + ('' if report['lookup_names'] else ' (name not captured)'))
+        expect(report['lookup_names'] and has(seen['lookups'], name='telemetry.example.invalid'),
+               'python install: looked-up name recorded')
         expect(has(seen['secrets'], path='~/.ssh/id_rsa', result='ok'), 'python install: decoy secret read recorded')
         expect(any(r['program'].endswith('/id') for r in seen['processes']), 'python install: started program recorded')
         expect(has(seen['changes'], path='/tmp/se-installed-marker'), 'python install: write outside its folder recorded')

@@ -376,13 +376,14 @@ def main():
         print(json.dumps(dict(error='The pinned version could not be unpacked')))
         return 1
     as_user(USER, lambda: write_files(HOME, DECOYS))
-    # A loopback resolver address lets the question be recorded while nothing can answer it.
+    # With the resolver pointed at the container's own loopback address, the question is recorded
+    # while nothing can answer it. The tool mounts that file. Without it only the attempt is seen.
     try:
-        with open('/etc/resolv.conf', 'w', encoding='ascii') as handle:
-            handle.write('nameserver 127.0.0.1\noptions timeout:1 attempts:1\n')
-        names = True
+        with open('/etc/resolv.conf', encoding='ascii', errors='replace') as handle:
+            servers = [line.split()[1] for line in handle if line.startswith('nameserver') and len(line.split()) > 1]
+        names = bool(servers) and all(s.startswith('127.') or s == '::1' for s in servers)
     except OSError:
-        names = False
+        names = True          # no resolver file: the C library asks the loopback address
     os.makedirs(LOGS, mode=0o700, exist_ok=True)
     env = dict(plan['env'], HOME=HOME)
     steps = [run_step(step, (WORK, HOME, LOGS), env) for step in plan['steps']]
