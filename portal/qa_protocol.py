@@ -98,7 +98,11 @@ def validate(req, reply):
     agent = reply['agent']
     require(type(agent) is dict and {'name', 'version'} <= agent.keys() <= {'name', 'version', 'kind', 'settings'},
             'Unexpected or missing fields')
-    require(agent.get('kind', 'model') in ('model', 'human'), 'Reader kind must be model or human')
+    require(agent.get('kind', 'model') in ('model', 'human', 'none'), 'Reader kind must be model, human or none')
+    # Kind none marks a review with static scanners only. It can carry no statement and no finding of absence.
+    require(agent.get('kind') != 'none' or (type(reply['answers']) is list and all(
+        type(a) is dict and a.get('status') == 'unsure' and a.get('claims') == [] for a in reply['answers'])),
+        'A review without an AI scanner or person has no statements')
     for key, value in agent.items():
         string(value, 300 if key == 'settings' else 100)
     n = len(req['questions'])

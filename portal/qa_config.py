@@ -8,7 +8,8 @@ from . import scanners
 from .core import require
 
 NAME = re.compile(r'[a-z][a-z0-9-]{0,30}')
-PROGRAMS = ('claude', 'codex', 'custom')
+PROGRAMS = ('claude', 'codex', 'custom', 'api')
+PROVIDERS = ('github', 'openai', 'anthropic', 'openrouter')
 FILE = 'evidence.toml'
 
 
@@ -26,6 +27,9 @@ class Reader:
     command: tuple = ()          # for program "custom": the whole command, with {prompt} and {model}
     timeout: int = 1800
     note: str | None = None      # free text shown with the reader's label
+    provider: str | None = None  # for program "api": github, openai, anthropic or openrouter
+    base_url: str | None = None  # for program "api": another service that speaks the OpenAI chat format
+    key_env: str | None = None   # for program "api": the environment variable that holds the key
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,19 @@ def _member(row, kind, seen):
     # Only settings with a checked command-line flag are mapped. Everything else goes in "args".
     require(program == 'claude' or ('effort' not in row and 'max_turns' not in row),
             'effort and max_turns apply to the claude program. Pass other settings in "args"')
+    api = {'provider', 'base_url', 'key_env'} & set(row)
+    require(program == 'api' or not api, 'provider, base_url and key_env apply to the api program')
+    if program == 'api':
+        # The tool itself sends the requests, so it needs a model name and exactly one place to send them.
+        require('model' in row and not row.get('args') and ('provider' in row) != ('base_url' in row),
+                'The api program needs "model" and either "provider" or "base_url", and takes no "args"')
+        require(row.get('provider') is None or row['provider'] in PROVIDERS, 'Known providers: ' + ', '.join(PROVIDERS))
+        require('base_url' not in row or (isinstance(row['base_url'], str) and len(row['base_url']) <= 300
+                                          and re.fullmatch(r'https://[A-Za-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~/-]*)?', row['base_url'])),
+                'base_url is an https address without a query')
+        require('key_env' not in row or (isinstance(row['key_env'], str) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,60}', row['key_env'])),
+                'key_env is the name of an environment variable, in capitals')
+        require('base_url' not in row or 'key_env' in row, 'Name the key variable with key_env when you set base_url')
     turns, timeout = row.get('max_turns'), row.get('timeout', 1800)
     require(turns is None or (type(turns) is int and 1 <= turns <= 1000), 'max_turns is a whole number')
     require(type(timeout) is int and 10 <= timeout <= 86400, 'timeout is a number of seconds')
@@ -77,7 +94,8 @@ def _member(row, kind, seen):
         model=_text(row['model'], 100, 'model') if 'model' in row else None,
         effort=_text(row['effort'], 30, 'effort') if 'effort' in row else None,
         max_turns=turns, args=_words(row.get('args', []), 'args'), command=command, timeout=timeout,
-        note=_text(row['note'], 200, 'note') if 'note' in row else None)
+        note=_text(row['note'], 200, 'note') if 'note' in row else None,
+        provider=row.get('provider'), base_url=row.get('base_url'), key_env=row.get('key_env'))
 
 
 def parse(data):

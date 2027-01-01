@@ -138,6 +138,8 @@ def render(present, reviews=None, address=None):
     own = ('python3 -m portal qa export OWNER/REPO --git target --tag TAG\n'
            '# give request.json to your AI assistant, save its reply as response.json\n'
            'python3 -m portal qa build response.json --git target --out review')
+    setup = (f'<p style="margin-top:12px"><a href="{shell.SETUP_PAGE}">Or set it up without a terminal '
+             + icon('arrow-right', 16) + '</a></p>' if present.get('setup') else '')
     docs = ('<a href="guide/index.html">Full guide in the documentation ' + icon('arrow-right', 16) + '</a>'
             if present.get('guide') else '')
     body = f"""<p class="crumb"><a href="index.html">Home</a> / For AI agents</p>
@@ -161,7 +163,7 @@ are the data, in a form a program can read without guessing.</p>
 ask it to.</p><ul class="rules">{''.join(f'<li>{e(rule)}</li>' for rule in RULES)}</ul></div>
 <div class="card pad"><div class="row">{tile('file-check')}<h3>Review your own project</h3></div>
 <p class="mute" style="margin:10px 0 12px">Three commands produce a review page for any public repository.
-Your own AI assistant does the reading.</p>{codebox(own, 'Copy the commands')}
+Your own AI assistant does the reading.</p>{codebox(own, 'Copy the commands')}{setup}
 <p style="margin-top:12px">{docs}</p></div></section>
 """
     return shell.page('For AI agents · ' + info['name'], body, home='', active='agents', css=CSS,

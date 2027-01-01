@@ -50,6 +50,9 @@ def command(reader, prompt=PROMPT):
 def settings(reader):
     """One line recorded with the label."""
     parts = [f'program {reader.program}'] if reader.program else []
+    if reader.program == 'api':
+        from . import qa_api
+        parts += ['service ' + (reader.provider or reader.base_url), qa_api.METHOD]
     parts += [f'{key} {value}' for key, value in (('effort', reader.effort), ('max turns', reader.max_turns)) if value]
     if reader.args:
         parts.append('arguments ' + ' '.join(reader.args))
@@ -82,6 +85,9 @@ def prepare(req, reader, folder):
     else:
         how += ['Give the AI scanner the source at the pinned commit and this prompt:', '', PROMPT.replace(REQUEST, 'request.json'), '',
                 'Save its JSON reply as response.json in this folder.']
+        if reader.program == 'api':
+            how += ['', 'This AI scanner is reached over the network by the tool itself. Set it to run = "launch" and use',
+                    '`python3 -m portal qa scan --launch`. See SCANNERS.md.']
         if argv:
             how += ['', 'From a copy of the pinned commit that also holds request.json as ' + REQUEST + ':', '',
                     '    ' + shlex.join(argv) + ' > response.json']
@@ -108,6 +114,9 @@ def _reply(text):
 def launch(req, reader, home, git):
     """Start the AI scanner's program on a throwaway copy of the pinned commit and keep its reply."""
     require(reader.run == 'launch', 'This AI scanner is not set to launch')
+    if reader.program == 'api':
+        from . import qa_api
+        return qa_api.launch(req, reader, home, git)
     argv = command(reader)
     require(shutil.which(argv[0]) is not None, f'Program not found: {argv[0]}')
     record = dict(identity=identity(reader), command=argv, commit=req['commit'])

@@ -42,6 +42,8 @@ def parser(actions):
     audit.add_argument('--git', type=Path, required=True, help='Your own clone of the project')
     audit.add_argument('--response', type=Path, help='The original reply, to find statements that were left out')
     audit.add_argument('--out', type=Path, help='New JSON file for the result')
+    from . import qa_auto
+    qa_auto.add_parsers(commands)
     sources = commands.add_parser('scanners', help='List the static scanners, AI scanners and people in use')
     sources.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
     sources.add_argument('--git', type=Path, help='The target clone, to refuse scanners stored inside it')
@@ -107,6 +109,9 @@ def main(args):
     if args.operation == 'export':
         export(args)
         return 0
+    if args.operation in ('auto', 'agent-start', 'agent-save'):
+        from . import qa_auto
+        return qa_auto.main(args)
     if args.operation in ('survey', 'seal', 'compare'):
         from . import qa_dual, qa_inventory
         pack = qa_dual.prepare(protocol.load(args.request), args.git, args.path)

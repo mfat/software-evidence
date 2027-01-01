@@ -1,0 +1,72 @@
+# Software Evidence review. Made with the setup page of the tool.
+# To change what runs, edit the SETTINGS block or make the file again on the setup page.
+name: Software Evidence review
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: software-evidence
+  cancel-in-progress: true
+
+env:
+  # The exact version of the review tool. Anyone can compare it with the official repository.
+  TOOL_REPOSITORY: mfat/software-evidence
+  TOOL_VERSION: main
+  SETTINGS: |
+    # Every built-in static scanner runs.
+
+jobs:
+  review:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Get this project with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Get the review tool at one exact version
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.TOOL_REPOSITORY }}
+          ref: ${{ env.TOOL_VERSION }}
+          path: tool
+          persist-credentials: false
+      - name: Install the parsers for JavaScript, TypeScript and C
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python3" -m pip install --only-binary=:all: -r tool/requirements-parsers.txt
+      - name: Review the newest commit. The project's code is read, never run
+        working-directory: tool
+        run: |
+          printf '%s\n' "$SETTINGS" > "$RUNNER_TEMP/evidence.toml"
+          "$RUNNER_TEMP/venv/bin/python3" -B -m portal qa auto "$GITHUB_REPOSITORY" --git ../project \
+            --config "$RUNNER_TEMP/evidence.toml" --out "$RUNNER_TEMP/site" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Hand the review page to GitHub Pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+          include-hidden-files: true
+
+  publish:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the review page
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -91,6 +91,7 @@ border:1px solid var(--se-line)}}
 
 SECTIONS = (('reviews', 'Reviews'), ('evidence', 'Evidence'), ('tests', 'Test results'), ('docs', 'Docs'))
 AGENTS_PAGE = 'for-ai-agents.html'
+SETUP_PAGE = 'setup.html'
 ICON_LICENCE = 'licenses/lucide.txt'
 
 

@@ -30,6 +30,10 @@ New here? [Read a real report](https://mfat.github.io/software-evidence/guide/re
 
 Open **Review features and tests** in a newly built repository report. Search a control or function, follow source locations, inspect matching tests, check design rules and compare duplicate bodies. A report distinguishes source matches, line measurements, isolated tests and unverified workflows. [Try the SFTP upload example, edit criteria or import coverage.py and SARIF](REVIEW.md).
 
+## Add your project without a terminal
+
+[The setup page](https://mfat.github.io/software-evidence/setup.html) builds one workflow file from a few choices and opens GitHub with it filled in. After that a review page rebuilds on every push. AI scanners are optional: GitHub's free models, your own agent, or a paid service with your key. See [One command for a hosted build](SCANNERS.md#one-command-for-a-hosted-build). This path is new and has not yet run on GitHub.
+
 ## Inspect a repository
 
 [Browse repository reports](https://mfat.github.io/software-evidence/projects/) · [TVHplayer](https://mfat.github.io/software-evidence/projects/tvhplayer/) · [Onboard your own repository](PROJECTS.md) · [Standalone Pages workflow](examples/repository-pages.yml)

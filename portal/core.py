@@ -235,7 +235,7 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
         files.update(handbook.render())
         catalog['guide'] = 'guide/index.html'
     files['catalog.json'] = encode(catalog)
-    from . import assistants, home, shell
+    from . import assistants, home, setup_page, shell
     present = dict(answers=bool(cards), explorer=scans is not None, pilot=pilot is not None,
                    agents=agent_inputs is not None, automatic=auto_history is not None,
                    generated=generated_tests is not None, desktop=desktop_tests is not None,
@@ -243,6 +243,7 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
                    releases=with_releases, history='history' in catalog, guide=with_guide,
                    recovery=recovery_data is not None, onboarding=onboarding_site is not None,
                    reviews=reviews_site is not None,
+                   setup=reviews_site is not None,
                    comparison='comparison' in catalog.get('release_history', {}))
     # The public address comes from the publisher profiles, never from the generator.
     address = None
@@ -252,6 +253,9 @@ def compile_files(data, snapshot, profiles=None, no_trust=False, scans=None, exe
     files[shell.ICON_LICENCE] = (BASE / shell.ICON_LICENCE).read_bytes()
     files[assistants.PAGE] = assistants.render(present, reviews_site, address)
     files[assistants.GUIDE] = assistants.guide(present, reviews_site, address)
+    if present['setup']:
+        # Built with the review section only. The fixed release build reads no Git state and stays unchanged.
+        files[setup_page.PAGE] = setup_page.render(address)
     files['answers.html'] = shell.wrap(
         page(cards, snapshot, declarations, mode, explorer=present['explorer'], pilot=present['pilot'],
              agents=present['agents'], automatic=present['automatic'], generated=present['generated'],

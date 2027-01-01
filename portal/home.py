@@ -176,6 +176,11 @@ def render(present, reviews=None, address=None):
     if present.get('guide'):
         docs += _card('Docs', 'warn', 'guide/index.html', 'Documentation', 'book-open',
                       'How to read a report, repeat a check and review your own project.')
+    add = ''
+    if present.get('setup'):
+        add = f'\n<a class="btn" href="{shell.SETUP_PAGE}">{icon("rocket")}Add your project</a>'
+        docs += _card('Your project', 'teal', shell.SETUP_PAGE, 'Add your project', 'rocket',
+                      'Get a review page for your own project with one file. No coding needed.')
     docs += _card('For AI agents', 'vio', shell.AGENTS_PAGE, 'Agent setup and data', 'bot',
                   'One-line prompts and direct data links for AI assistants.')
     if info['repository']:
@@ -188,7 +193,7 @@ def render(present, reviews=None, address=None):
 <p class="lead">Each review answers the same 15 questions about one version of a project: what it connects to,
 where it keeps passwords, which programs it starts. Every answer shows the exact lines of code behind it.</p>
 <div class="row"><a class="btn primary" href="#reviews">{icon('search')}Browse reviewed projects</a>
-<a class="btn" href="{shell.AGENTS_PAGE}">{icon('bot')}Connect your AI agent</a></div></div>
+<a class="btn" href="{shell.AGENTS_PAGE}">{icon('bot')}Connect your AI agent</a>{add}</div></div>
 {_sample(reviews)}</section>
 {stats}
 <section class="sec"><h2>How a review is made</h2>

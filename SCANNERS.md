@@ -104,13 +104,17 @@ Maintainers list a release with `python3 -m portal tool release VERSION` and com
 |---|---|
 | `name` | Short lower-case name. It appears in the label |
 | `run` | `manual` (default) or `launch` |
-| `program` | `claude`, `codex` or `custom` |
+| `program` | `claude`, `codex`, `custom` or `api` |
 | `model` | The model name passed to the program and shown in the label |
 | `effort`, `max_turns` | For `claude` only, passed as `--effort` and `--max-turns` |
 | `args` | Further arguments, passed as written. Use this for any other setting |
 | `command` | For `custom`: the whole command as a list, with `{prompt}` and optionally `{model}` |
 | `timeout` | Seconds before a launched AI scanner is stopped. Default 1800 |
 | `note` | Free text shown with the label |
+
+| `provider` | For `api`: `github`, `openai`, `anthropic` or `openrouter` |
+| `base_url` | For `api`, in place of `provider`: the https address of another service that speaks the OpenAI chat format |
+| `key_env` | For `api`: the environment variable that holds the key. Each provider has a default |
 
 A person takes `name` and `note` only.
 
@@ -131,7 +135,61 @@ python3 -m portal qa build scans/claude/response.json --second scans/codex/respo
 
 The program's output is untrusted text. It must be one JSON reply to this request. The tool then writes the label itself from your settings, so a program it started is always labelled as an AI scanner and cannot call itself a person. `run.json` records the command, the exit status and the time taken. The ordinary quote check still decides what a page shows.
 
-Limits. The tool does not hold keys or log in. The program uses your own sign-in. The code being read can contain text that tries to steer an AI model. Read-only tools limit what a steered AI scanner can do, and they do not make its statements right. Launching was tested with a stand-in program. It has not been run here against real Claude Code or Codex.
+- `api` starts no program. The tool itself sends the requests. See [An AI scanner over the network](#an-ai-scanner-over-the-network).
+
+Limits. For `claude`, `codex` and `custom` the tool does not hold keys or log in. The program uses your own sign-in. The code being read can contain text that tries to steer an AI model. Read-only tools limit what a steered AI scanner can do, and they do not make its statements right. Launching was tested with a stand-in program. It has not been run here against real Claude Code or Codex.
+
+## An AI scanner over the network
+
+`program = "api"` is for places with no agent installed, such as a hosted build, and for models with a small free allowance.
+
+```toml
+[[ai_scanners]]
+name = "github-ai"
+program = "api"
+provider = "github"          # GitHub Models. Inside GitHub Actions no key is needed
+model = "openai/gpt-4o-mini"
+run = "launch"
+```
+
+| Provider | Key is read from | Sent to |
+|---|---|---|
+| `github` | `GITHUB_TOKEN` | models.github.ai |
+| `openai` | `OPENAI_API_KEY` | api.openai.com |
+| `anthropic` | `ANTHROPIC_API_KEY` | api.anthropic.com |
+| `openrouter` | `OPENROUTER_API_KEY` | openrouter.ai |
+
+It works differently from an agent, and every answer says so under its limits.
+
+- The tool sends one small request per question, about 15 per review, with a pause between them.
+- The model does not explore the code. For each question the tool picks candidate lines (places found by static scanners and word-search hits, the project's own code first) and shows numbered excerpts of at most about 12,000 characters.
+- The model names line numbers. The tool copies the quoted text from the pinned version. A statement that names lines the model was not shown is dropped and counted.
+- A question with no candidate line is not sent. It stays open, which is not a finding of absence.
+- The key is read from the environment, sent only to the service and never written to a file or a page. Excerpts of the code are sent to the service.
+- A refused key, an unknown model or a used-up allowance leaves questions open with the reason. When no request is answered the AI scanner is listed as **Not used**.
+
+This reading is much narrower than an agent that reads the whole tree. Treat its statements as a first pass. It was tested with a stand-in service. It has not been run here against GitHub Models or any paid service.
+
+## One command for a hosted build
+
+`portal qa auto` reviews the newest commit with everything in the settings file and writes a folder ready for GitHub Pages: the page, `report.json`, `brief.json`, the request, every reply and `status.json`.
+
+```sh
+python3 -m portal qa auto OWNER/REPO --git CLONE --config evidence.toml --out site
+```
+
+- With no AI scanner the page is labelled **Static scanners only · no AI scanner ran**. It lists places and states nothing.
+- AI scanners set to `launch` are started. One that gives no usable reply is listed as **Not used** with the reason.
+- An AI scanner set to `manual` is your own agent. Its reply is read from `.github/software-evidence/reply-NAME.json` in the project. It is used only when the code is unchanged since the commit it read. Otherwise it is listed as **Not used**. It is always labelled as an AI scanner, with the model name marked as self-reported.
+
+Your own agent makes that file with two commands, run in the project folder:
+
+```sh
+python3 -m portal qa agent-start OWNER/REPO               # writes .git/software-evidence/request.json
+python3 -m portal qa agent-save OWNER/REPO reply.json     # checks the quotes and writes the file to commit
+```
+
+[The setup page](https://mfat.github.io/software-evidence/setup.html) builds the workflow file for this from a few choices, for people who do not program. [The default file](examples/review-pages.yml) is in this repository. The workflow names one exact commit of this tool, runs on pushes to the default branch only and never on pull requests, and gets read access to the code plus permission to publish the page. The review page becomes the project's GitHub Pages site, so it is not for a project that already publishes a site there.
 
 ## Write a static scanner
 

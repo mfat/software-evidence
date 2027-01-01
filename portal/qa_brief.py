@@ -9,7 +9,7 @@ def brief(report):
     req, second = report['request'], report.get('second')
     rows = []
     kind = report['agent'].get('kind', 'model')
-    written = 'ai_scanner' if kind == 'model' else 'person_self_declared'
+    written = {'model': 'ai_scanner', 'none': 'none_static_scanners_only'}.get(kind, 'person_self_declared')
     for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True)):
         other = second['answers'][i] if second else None
         statements = []
