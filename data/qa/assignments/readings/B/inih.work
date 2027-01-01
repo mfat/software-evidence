@@ -1,0 +1,38 @@
+2bea9f3edfefa6f5917081b7eb8c463fe0a4bdcb4057d27b1ae44df48b04403e 1d53438c41aee71dc5078811ecc0b52549870c9154f257b452697f5dfe7ee4c2
+G1 explained ini_parse opens the requested filename in read mode.
+G2 irrelevant Windows filename advice describes read access, not a file mutation.
+G3 auxiliary README main examples illustrate C and C++ parsing.
+G4 irrelevant Documentation contains reference links, badges and package installation examples.
+G5 auxiliary The dump utility prints expected filename syntax for missing arguments.
+G6 auxiliary Demonstrations enter via main for C++ reading, dumping, callback parsing and X-macro usage.
+G7 explained Meson links optional INIReader to the local lib_inih dependency and conditionally installs headers.
+G8 explained Stream and path parsers return the recorded error value to their callers.
+G9 auxiliary Standalone fuzz utility prints usage when a filename is missing.
+G10 irrelevant The fopen mode is read-only and performs no write.
+G11 auxiliary Standalone fuzz entry dispatches argv[1] to parse after checking argument count.
+G12 irrelevant Headers and source comments contain repository and issue links.
+G13 irrelevant Meson checks the target platform and does not invoke a shell here.
+G14 irrelevant Baseline and input text illustrate comment handling using the word except.
+G15 auxiliary Test programs exercise file fixtures including malformed input, custom allocation and string parsing.
+G16 auxiliary Shell and batch harnesses compile parser variants with gcc or tcc. The shell harness saves outputs as baseline files and removes executables for line limits, comments, multiline, allocation, handler and no-value configurations.
+Q1 search connect(
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 search password
+Q6 search api_key
+Q7 cite G16
+Q8 search popen(
+Q9 cite G16
+Q10 cite G7,G16
+Q11 search sudo
+Q12 search dlopen(
+Q13 cite G7
+Q14 search verify_peer
+Q15 search getenv(
+Q16 cite G3,D3
+Q17 cite D1
+Q18 cite D3,G6
+Q19 cite D2,D3,G8
+Q20 cite G15,G16
+Q21 open Harness output redirects alone do not establish automatic verification of parser return values against a reference baseline.

@@ -1,0 +1,4 @@
+e810bcd6184e590d3a4d252e9f0975654496b0ddc138d02eae3bf4e72717c9bf
+implementation ini.c:203-233 The parser splits pairs at equals or colon, trims the value and records the first callback rejection by line number.
+failures ini.c:236-246 A compile-time switch controls early exit on an error before optional buffer cleanup and returning the error.
+reachability ini.c:249-267 ini_parse opens a filename for reading and returns minus one if opening fails, otherwise parsing through the fgets stream adapter before closing.

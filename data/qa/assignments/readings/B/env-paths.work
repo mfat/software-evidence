@@ -1,0 +1,29 @@
+f005bd4bb7182302d68f56a223207f8ec0a4880e3875b52301c2b859df24b75d 6483fe62ceb4d723fd21df220f7ebfb4e7408ec3296ddef1cf114432bbf47099
+G1 irrelevant Promotional dependency management prose only.
+G2 irrelevant Security contact, author and sponsorship references.
+G3 explained ava, tsd and xo are development tools with caret constraints.
+G4 explained Invalid application name types trigger a TypeError.
+G5 irrelevant Type documentation, XDG comments and project metadata provide links.
+G6 explained Module initialization captures the user home via os.homedir.
+G7 irrelevant Custom funding URL only.
+Q1 search fetch(
+Q2 search listen(
+Q3 search telemetry
+Q4 search autoUpdate
+Q5 search keytar
+Q6 search password
+Q7 search execFile(
+Q8 search shell:
+Q9 search mkdirSync(
+Q10 search postinstall
+Q11 search sudo
+Q12 search eval(
+Q13 cite G3
+Q14 search rejectUnauthorized
+Q15 cite G6,D1
+Q16 cite D2,D1
+Q17 cite D1,D2
+Q18 cite D2
+Q19 cite D3
+Q20 open test.js checks suffix behavior but these assertion lines were outside the assignment and discovery references.
+Q21 open The reviewed suffix and XDG tests leave Windows APPDATA fallback behavior unverified.

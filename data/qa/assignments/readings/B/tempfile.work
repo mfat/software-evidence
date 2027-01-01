@@ -1,0 +1,56 @@
+6b0fa98f3c3cd738e4dd8e72842b22e899b3e13fd076c044ef305d9781277a15 1353504eacad3d620f23d069a80e6e887ad22968b44bfc4879983d1a00ba5ac2
+G1 auxiliary History mentions dependency changes and README provides a consumer manifest example.
+G2 irrelevant Changelog qualifications and license clauses are unrelated to error handling.
+G3 irrelevant Historical feature headings and standard-library notes do not establish current behavior.
+G4 auxiliary README main demonstrates temporary file use.
+G5 irrelevant Changelog links, license references, badges and documentation URLs are static.
+G6 auxiliary README shows a Hello World readback assertion.
+G6.1 irrelevant Legal terminology about asserted claims.
+G7 explained Manifest includes cfg-if, fastrand, once_cell, platform-specific getrandom, rustix and windows-sys plus doc-comment for development. Versions include ranges.
+G8 explained Unix reopening rejects replacement or unsupported WASI and persistence propagates selected rename errors. Windows persistence returns the last OS error on failed attribute normalization.
+G8.1 irrelevant License text and documentation qualifications are prose.
+G8.2 irrelevant License text and documentation qualifications are prose.
+G8.7 auxiliary Builder example returns AlreadyExists to illustrate retry signaling.
+G8.8 irrelevant Documentation compares make_in with make.
+G9 explained Features select std for once_cell, fs for rustix and Windows storage and foundation APIs. Optional getrandom is enabled by default.
+G10 explained The no-overwrite fallback ignores unlink errors after linking the new path.
+G11 auxiliary Builder documentation demonstrates caller callbacks binding Unix sockets at temporary paths.
+G12 irrelevant Metadata, rustdoc assets, licensing and comments reference external URLs.
+G12.4 auxiliary Dependency policy allows the crates.io index registry.
+G13 auxiliary Documentation invokes touch tmp inside a temporary directory as an example.
+G14 auxiliary Rustdoc examples check name composition, path cleanup, child status, readback, permissions and spooling transitions.
+G15 irrelevant The test source license contains a legal exception.
+G16 auxiliary A test named main dispatches directory checks through in_tmpdir.
+G17 auxiliary Two named temporary file tests bind Unix listeners in callbacks, checking socket creation and conflicts.
+G18 irrelevant Test source comments include license URLs.
+G19 irrelevant These are test worker threads for lifetime, panic and cleanup scenarios, not child programs.
+G20 auxiliary Tests assert temporary root overrides, names, contents, append, deletion, reopening, conversion and persistence with and without overwrite.
+G21 auxiliary Tests exercise parts, keeping files, custom creation, Unix socket conflicts, reseed attempts and initial spooled reads and writes.
+G22 auxiliary Spooling checks cover automatic and explicit rollover, position, valid and invalid seeks, partial reads and EOF in file and buffer modes.
+G22.32 irrelevant Negative absolute seek checks are commented out.
+G22.33 irrelevant Negative absolute seek checks are commented out.
+G23 auxiliary Tests compare overwrite, extension, rollover and sparse zero-fill behavior across both stores and check exact read failure.
+G24 auxiliary Tests cover sparse content, resizing, cursor retention, overflow, length conversion, directory names and cleanup.
+G25 auxiliary Directory tests exercise close, panic, keep and lifetime behavior. File tests cover content retention, cleanup and concurrent removal attempts.
+G26 auxiliary CI builds wasm32-wasip1 and wasm32-wasip2 targets with the nightly feature.
+Q1 search TcpStream
+Q2 cite G11,G17
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 cite G13
+Q8 search sh -c
+Q9 cite D1,D4,G10
+Q10 cite G26
+Q11 search sudo
+Q12 search libloading
+Q13 cite G7,G9
+Q14 search danger_accept_invalid
+Q15 open Temporary directory environment defaults are delegated to platform code and specific personal values are not established.
+Q16 cite G4,D1
+Q17 cite D2,D4
+Q18 cite D2,D1
+Q19 cite D3,G8
+Q20 cite G20,G21,G22,G23,G24,G25
+Q21 open Persistence tests leave unlink failure after successful hard linking unverified.

@@ -1,0 +1,50 @@
+22483ebb29c113f8a74b7a136d01027f3d18817b5c7e54a589d46dfa7fb5a0ad feaec6c03c15cf631421a7713c217435916c29bb5623d1ac306a775b85a8a07b
+G1 auxiliary All-matches test sets mode 0755 on x.cmd files in two fixture directories.
+G2 auxiliary Extension tests mark fixture foo.sh executable.
+G3 auxiliary Executable lookup tests set mode 0755 on a temporary foo.sh.
+G4 auxiliary CLI tests spawn Node with the bin script and test arguments.
+G5 auxiliary Lint configuration enumerates local files for configuration discovery.
+G6 irrelevant Release notes and contributor policy discuss dependency changes.
+G7 auxiliary Changelog and README describe null on lookup miss with nothrow.
+G8 auxiliary README advertises CLI flags and the changelog has a feature heading.
+G9 auxiliary Contributor and historical coverage goals are not measurements.
+G10 irrelevant Historical commit reference unrelated to executable install hooks.
+G11 irrelevant Release, policy and usage documents supply static links.
+G12 explained The manifest requires isexe ^3.1.1 and development tools including template-oss 4.23.3.
+G12.3 irrelevant Release tooling names a dependency section.
+G13 explained Both lookup APIs can throw not-found errors and the CLI catches errors and signals exit code one.
+G14 explained The CLI prints usage to stderr and exits unsuccessfully.
+G14.2 irrelevant Release tooling labels a feature section.
+G15 auxiliary Coverage configuration requests checking and the slash-regex comment explains an instrumentation exclusion.
+G16 irrelevant The repository URL is metadata.
+G17 auxiliary Tests assert usage and illegal option diagnostics.
+G18 auxiliary The comment explains a Windows-only POSIX mock for coverage.
+G19 auxiliary Dependabot labels and workflow steps identify audit, installation and release dependency handling.
+G20 irrelevant The workflow excludes workflow files from a push.
+G21 irrelevant postinstall is text in a commit message.
+G22 auxiliary CI fetches npm-7.5.4.tgz from registry.npmjs.org, extracts it and runs its installer via Node.
+G22.2 irrelevant Workflow comments link to human-readable cron schedules.
+G22.3 irrelevant Workflow comments link to human-readable cron schedules.
+G22.4 irrelevant Workflow comments link to human-readable cron schedules.
+G22.5 irrelevant Release tooling constructs a run URL without a request here.
+Q1 cite G22
+Q2 search listen(
+Q3 search analytics
+Q4 cite G22
+Q5 search keytar
+Q6 search password
+Q7 cite G4,G22
+Q8 search shell:
+Q9 cite G1,G2,G3
+Q10 cite G22
+Q11 search sudo
+Q12 search eval(
+Q13 cite G12
+Q14 search rejectUnauthorized
+Q15 cite D1
+Q16 cite G7,D2,G8,D3
+Q17 cite D1,D2
+Q18 cite D3
+Q19 cite G13,D2
+Q20 cite G17
+Q21 cite G15,G18

@@ -1,0 +1,4 @@
+e6e2e060bd5e295825c0e7104430c5f8e0293ef27d498f496240483183f89171
+failures colorama/initialise.py:37-40 Initialization rejects disabling wrapping alongside any enabled autoreset, conversion or stripping option.
+reachability colorama/initialise.py:42-62 Initialization wraps available output streams through wrap_stream and registers reset_all once on exit.
+implementation colorama/initialise.py:72-93 The Windows fix skips previously wrapped streams and replaces only streams needing conversion.

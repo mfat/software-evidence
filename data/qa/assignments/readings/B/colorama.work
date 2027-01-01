@@ -1,0 +1,46 @@
+a2b1801e748f9e164e6fd943447c0007f2d4d5672b1eae4ff3b6bc5dd7c2aea6 05126c0249188f08b2424b0fa6d6f74513b73dc6be933ef8c41c3d6e43ff4906
+G1 auxiliary README describes standard-library runtime requirements and separate developer requirements. Enterprise prose markets support.
+G2 irrelevant A comparison of console APIs uses the word except in prose.
+G3 auxiliary README mentions the older initialization interface. Contribution guidance discusses feature submissions.
+G4 irrelevant Release notes, sponsorship, badges and support links are documentation.
+G5 irrelevant Changelog describes removed assertions rather than current tests.
+G6 auxiliary Demo launcher comments state the scripts show library features.
+G7 auxiliary Demo functions print randomly styled characters, cursor motions and context-managed colored output respectively.
+G8 irrelevant A video link appears only in a demo comment.
+G9 auxiliary The three demo main guards invoke their respective demonstration functions.
+G10 explained Development bootstraps invoke pip for requirements files. Packaging requires hatchling at least 0.25.1.
+G11 explained Stream probes fall back to false for missing isatty, true for inaccessible closed and -1 for failed fileno. Compatibility catches cover unregister and Windows imports. VT activation errors can return false.
+G12 irrelevant Ignoring .coverage supplies no evidence about uncovered behavior.
+G13 explained Package builds use hatchling.build.
+G14 irrelevant ANSI documentation, a comment and project metadata provide static links.
+G15 auxiliary Test CI has a dependency setup step and release comments describe the additional package index.
+G16 auxiliary Test files catch missing imports for compatibility during test setup.
+G17 auxiliary Release checks invoke pip against test.pypi.org with pypi.org as an additional index.
+G18 auxiliary Test helpers set and delete PYCHARM_HOSTED to simulate IDE output. The wrapper checks its presence in os.environ.
+G19 auxiliary Direct-execution guards provide entry points for the five test modules.
+G20 auxiliary Assertions compare foreground, background and style sequences and check stream forwarding, closed state, stripping, writing and autoreset.
+G21 auxiliary Tests cover Win32 conversion, title codes, native VT support, initialization flags, stream identity, exit registration and TTY classification.
+G22 auxiliary Tests check TTY and PyCharm overrides and Windows color, style and console updates.
+G23 auxiliary Lint CI invokes pip on requirements.txt.
+G24 irrelevant Funding configuration supplies a donation URL.
+Q1 cite G17
+Q2 search listen(
+Q3 search telemetry
+Q4 search auto_update
+Q5 search keyring
+Q6 search access_token
+Q7 cite G10,G17
+Q8 search shell=True
+Q9 search os.unlink(
+Q10 cite G10,G13
+Q11 search sudo
+Q12 search eval(
+Q13 cite G1,G10
+Q14 search verify=False
+Q15 cite G18
+Q16 cite G3,D2,D3
+Q17 cite D3
+Q18 cite D2
+Q19 cite D1,G11
+Q20 cite G20,G21,G22
+Q21 open The mocked console probes do not establish coverage on an actual Windows terminal with failed VT activation.

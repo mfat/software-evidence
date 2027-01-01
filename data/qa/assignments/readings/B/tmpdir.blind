@@ -1,0 +1,4 @@
+00cc0dc17e8434201357e8d46fefc389a26ff7bbb58ef4d46aaaec6e78d9da51
+personal-data lib/tmpdir.rb:25-45 Temporary directory selection checks environment candidates, rejects world-writable non-sticky paths and raises if none qualify.
+files lib/tmpdir.rb:97-119 mktmpdir requests mode 0700. Block cleanup removes the entry after a conditional parent safety check which can raise before removal.
+failures lib/tmpdir.rb:159-187 Generated names include the date and process ID. Name collisions retry until an optional attempt limit causes an exception.

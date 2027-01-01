@@ -1,0 +1,5 @@
+d8a2f3794b49a9c2c5ad5c9a17ad002e5ff503e71ac20e26427c426aeee8a13e
+reachability lib/open3.rb:164-183 popen3 prepares separate pipes for stdin, stdout and stderr and forwards the command and endpoints to popen_run.
+processes lib/open3.rb:465-480 popen_run spawns the caller-supplied command and detaches the process, closing parent descriptors and joining the waiter after block use.
+failures lib/open3.rb:575-605 capture3 ignores EPIPE during input transfer and returns two reader thread values and process status.
+shell lib/open3.rb:1129-1171 Pipeline strings are passed intact as single arguments to spawn with pipe redirections. This function does not establish their external source.

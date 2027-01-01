@@ -1,0 +1,4 @@
+0dbb51ef3a8a285356c13e33510f07b468b6ecc2d110ecafabb769bd2fd95d59
+implementation source/tinycthread.c:323-353 The thread wrapper frees the startup record before invoking the callback and uses allocated storage for the POSIX return value.
+reachability source/tinycthread.c:355-375 thrd_create passes a callback and argument record to the wrapper via _beginthreadex or pthread_create.
+failures source/tinycthread.c:355-385 Startup allocation failure returns thrd_nomem and a zero thread handle triggers cleanup and thrd_error.

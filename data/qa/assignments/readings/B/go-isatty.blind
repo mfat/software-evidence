@@ -1,0 +1,4 @@
+977abf2a78b538e2a60f3b6ba5f76b6879f01735ed6199de9a47a8921c9b9c4a
+implementation isatty_tcgets.go:1-20 The Linux, AIX and z/OS variant checks TCGETS success and always reports false for Cygwin.
+failures isatty_windows.go:98-124 The Windows Cygwin check returns false on failed fallback name lookup or an unsuccessful pipe information query.
+tests isatty_windows_test.go:10-39 Table assertions compare valid Cygwin and MSYS master pipe names and malformed alternatives against the parser.

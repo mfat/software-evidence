@@ -1,0 +1,39 @@
+bacdf46478f0e453bf6c9529fbc794ddeef0e6ddae14581ddfdea6d6f9847d02 07ef9a69da0b291685df542eb5835977b78b6d1e68e093546bde7ae4bb83f2c2
+G1 explained interactive_exec executes the submitted command through a shell and captures combined output. The executable varies with the edit.
+G2 irrelevant Contributor instructions mention installing dependencies.
+G3 irrelevant License exceptions are unrelated to process errors.
+G4 irrelevant License, badge and LLM documentation links do not establish model traffic.
+G5 auxiliary Prompt documentation describes the expected command string output.
+G6 irrelevant The license discusses legal claims.
+G7 explained Metadata declares llm without a constraint, lower bounds on prompt_toolkit and pygments, optional pytest and a cmd plugin entry.
+G8 explained Generated model text enters interactive_exec for editing before shell dispatch. The helper is application code, not Python exec.
+G9 explained CalledProcessError yields a message with exit status and captured output.
+G10 irrelevant These URLs are project metadata.
+G11 explained The subprocess import supports capture with merged stderr and a caught child failure. The system prompt describes this behavior.
+G11.2 irrelevant This occurrence is explanatory text inside the model instructions.
+G12 explained shell=True interprets the submitted command with merged stderr.
+G13 irrelevant An ignored cache file does not describe assertions.
+G14 auxiliary Test CI requests an editable install with the test extra.
+G15 auxiliary Plugin discovery test asserts llm_cmd appears among names.
+G16 auxiliary Publishing tests an editable install and installs setuptools, wheel and build before invoking python -m build.
+Q1 open The selected model provider controls remote destinations and no specific host is fixed by the command.
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 open The plugin resolves keys through llm.get_key and persistence is outside the reviewed implementation.
+Q6 cite D1
+Q7 cite G1,D2
+Q8 cite D2,G12
+Q9 open The editable shell command can select arbitrary output paths outside plugin source.
+Q10 cite G16
+Q11 search sudo
+Q12 cite G8,D2
+Q13 cite G7
+Q14 search verify=False
+Q15 cite D1
+Q16 cite G5,D2
+Q17 cite D1,D2
+Q18 cite G7,D1,D2
+Q19 cite D3,G9
+Q20 cite G15
+Q21 open Plugin registration is asserted but tests/test_cmd.py leaves shell dispatch and failed command reporting unverified.

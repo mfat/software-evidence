@@ -1,0 +1,34 @@
+d17a617b5b94360983f023c22d4b110fa6c706fbf70ff75f05f5ac24be299d16 77c8f40ed2922a46aa26acf1fb653a41ac1a4d7a73b7d048e26911ff1a3fb299
+G1 irrelevant Project URL in README only.
+G2 irrelevant History is a release heading rather than personal browsing history.
+G3 irrelevant Doxygen comments explain generated dependency graphs.
+G4 irrelevant A documentation configuration comment describes error behavior of tooling.
+G5 explained POSIX configuration resets the features header guard before setting feature macros.
+G5.2 auxiliary Header comment demonstrates thread-local storage use.
+G6 irrelevant Doxygen template comments supply documentation URLs.
+G7 irrelevant Comments describe optional Doxygen filter invocation without showing active popen calls.
+G8 auxiliary Test makefiles label dependency rules for building examples and tests.
+G9 auxiliary The MSVC makefile documents invocation through nmake.
+G10 auxiliary hello starts and joins a thread. The test program checks thread arguments and prints whether child TLS changed the main value.
+G11 auxiliary Both makefiles link test and library object files and remove test and hello outputs via clean rules.
+Q1 search connect(
+Q2 search listen(
+Q3 search telemetry
+Q4 search self_update
+Q5 search password
+Q6 search api_key
+Q7 cite G11
+Q8 search system("
+Q9 cite G11
+Q10 cite G11
+Q11 search sudo
+Q12 search dlopen(
+Q13 search pthread
+Q14 search verify_peer
+Q15 search getenv(
+Q16 cite G10,D2
+Q17 cite D1,D2
+Q18 cite G10,D2,D1
+Q19 cite D3
+Q20 cite G10
+Q21 open The reviewed test program demonstrates successful creation but leaves startup allocation failure unverified.

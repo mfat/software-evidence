@@ -1,0 +1,51 @@
+21df8bbf916bb3df4af4fab10205c836471ff7513c6c46406ae3d1207e6fba64 1bece9f33573498cbe6ac078cc21c719e4476949cfc0c478ba6f2a2b391abbb1
+G1 auxiliary Sphinx configuration reads READTHEDOCS to detect its build environment.
+G2 explained The default temporary prefix comes from tempfile.gettempprefix.
+G3 explained get_fileobject reopens the temporary name with the configured file mode.
+G4 explained Directory sync opens the directory read-only and closes the descriptor after fsync.
+G5 explained mkstemp creates a staged file by default beside the requested destination.
+G6 explained Rollback attempts to unlink the staged name.
+G7 explained The POSIX no-overwrite move links the new destination then unlinks the source and syncs affected directories.
+G8 explained POSIX replacement renames the source onto its destination before directory sync.
+G9 auxiliary The working-directory test saves its original path and checks the written contents.
+G10 irrelevant Changing and restoring the test working directory launches no child.
+G11 auxiliary Packaging reads the module for a version string and README for the description.
+G12 auxiliary README describes atomic-write features and compares alternatives.
+G13 irrelevant These are documentation, project and CI links.
+G14 auxiliary The README advertises a no-existing-target guarantee, not a test result.
+G15 auxiliary Documentation tools catch import or distribution errors and check Windows build exit statuses.
+G16 auxiliary Sphinx config provides docs.python.org for intersphinx. Makefile and batch text point to Sphinx help.
+G16.1 irrelevant Missing-command message refers readers to Sphinx documentation.
+G16.3 irrelevant The batch script echoes a help URL.
+G17 explained Missing fcntl or fspath imports use None and rollback errors are suppressed.
+G18 auxiliary AtomicWriter usage documentation identifies the feature implemented below.
+G19 auxiliary AppVeyor downloads get-pip.py from bootstrap.pypa.io to C:/get-pip.py then executes it with Python and installs tox.
+G19.2 irrelevant Comment links to Darwin fsync discussion.
+G19.3 irrelevant Comment links to Apple documentation.
+G19.4 irrelevant Comment links to a project issue.
+G20 auxiliary AppVeyor invokes tox for py-test.
+G20.1 irrelevant Ignored pytest cache is unrelated to test execution.
+G21 auxiliary Assertions cover EEXIST, cleanup after failure, simultaneous creation with overwrite choices, reraising and relative paths.
+G22 irrelevant Setup parses a literal version via ast.literal_eval without executing the module.
+G23 irrelevant Setup metadata links to the repository.
+Q1 cite G19
+Q2 search listen(
+Q3 search sentry
+Q4 cite G19
+Q5 search keyring
+Q6 search password
+Q7 cite G19
+Q8 search shell=True
+Q9 cite D2,G5,G6,G7,G8
+Q10 cite G11,G19
+Q11 search sudo
+Q12 search exec(
+Q13 cite G19
+Q14 search verify=False
+Q15 cite G1
+Q16 cite G14,G7,D3
+Q17 cite D2,D3
+Q18 cite D1,D3,G7
+Q19 cite D1,G17
+Q20 cite G21
+Q21 open Reviewed tests leave directory sync failure after a successful rename unverified.

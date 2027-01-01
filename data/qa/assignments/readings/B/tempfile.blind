@@ -1,0 +1,5 @@
+fc0aea48762f331e1e2525ebcfea406fbffc635a79ec2fced976e8869d9c421a
+files src/file/imp/unix.rs:21-52 Named creation requests a new read-write file with default mode 0600 outside WASI. The unlinked variant ignores removal failure.
+implementation src/file/imp/unix.rs:54-87 Linux tries TMPFILE first and falls back to creating and unlinking a generated name for three specified errors.
+failures src/file/imp/unix.rs:89-101 Reopen rejects a device or inode mismatch with a NotFound error.
+files src/file/imp/unix.rs:111-144 Persistence can rename with overwrite or use a no-replacement strategy whose hard-link fallback ignores old-name unlink errors.

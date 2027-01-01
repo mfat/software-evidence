@@ -1,0 +1,33 @@
+051042cc2537c063596ef5857ff0742c526ed0cc869562626bab5210f8b05e12 1d9c1a2e5d49b2b3112b51b59fdfc003edca86b636f1debaa258b4f4087a24a3
+G1 auxiliary README describes bin/setup for developer dependencies.
+G2 irrelevant Gem distribution and contribution links are prose.
+G3 irrelevant Documentation distinguishes option handling and contains no error branches.
+G4 auxiliary The gemspec runs git ls-files -z with stderr redirected to the null device and excludes test, spec and features paths.
+G5 irrelevant Ignoring coverage output gives no branch-level evidence.
+G6 auxiliary Gemfile configures rubygems.org and unpinned development dependencies including bundler, rake and test-unit.
+G6.2 irrelevant Gem homepage is descriptive metadata.
+G7 explained popen_run and pipeline_run call spawn on caller-selected command vectors with stream redirections. Program names depend on API arguments.
+G8 auxiliary Rake discovers test/**/test_*.rb files.
+G9 auxiliary Assertions cover exit statuses, input and output pipes, block return values, command strings, PID, environment, numeric descriptors, combined streams and capture behavior including large output.
+G10 auxiliary Tests verify capture input, pipeline IO and wait threads, per-command statuses and mixed option keys.
+Q1 open Caller-supplied commands determine any network destinations.
+Q2 search TCPServer
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 open Callers can supply process environment and stdin but actual sensitive values are unknown.
+Q7 cite D2,G7,G4
+Q8 cite D4
+Q9 open Spawn options and child commands determine any external file destinations.
+Q10 cite G4
+Q11 search sudo
+Q12 search eval(
+Q13 cite G6
+Q14 search verify_mode
+Q15 open The environment test uses synthetic values and actual child input data depends on callers.
+Q16 cite D1,D3
+Q17 cite D3,D4
+Q18 cite D1,D2
+Q19 cite D3
+Q20 cite G9,G10
+Q21 open The reviewed pipeline assertions leave partial pipeline setup after a later command fails to spawn unverified.

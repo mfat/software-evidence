@@ -1,0 +1,37 @@
+5ff42db6e6abf255806591206e8a91d19ef1809e8b69ed9b3cb103ae8c9a3473 4cc3ebc8f7d9d7ea7411d2a3a5b363eba904de72600f9ad9d5b1588bdbcd9503
+G1 auxiliary README points developers to bin/setup.
+G2 irrelevant Gem release and issue links are documentation.
+G3 irrelevant RDoc coverage refers to documentation completeness.
+G4 explained The gemspec sets a Ruby floor of 2.7.0 and declares fileutils without a fixed version.
+G5 explained Packaging excludes development paths including features, test and bin from tracked files.
+G6 explained mktmpdir creates the generated path with mode 0700.
+G7 irrelevant Ignoring the coverage folder says nothing about tested paths.
+G8 auxiliary Bundler is configured for rubygems.org with rake and test libraries declared without fixed versions.
+G8.2 irrelevant Gem homepage URL is metadata.
+G9 auxiliary Evaluating the gemspec invokes git ls-files -z through IO.popen in the gem directory to build the package list.
+G10 auxiliary Rake selects test files matching test/**/test_*.rb.
+G11 auxiliary Test CI invokes bundle install before rake test.
+G12 auxiliary The world-writability test unlinks its temporary fixture file.
+G13 auxiliary Test helpers and assertions cover modifiable paths, directory selection warnings, permissions, cleanup, traversal resistance, parent validation and Ractor use.
+G14 irrelevant The release workflow labels the deployment environment with the gem URL.
+Q1 cite G8
+Q2 search TCPServer
+Q3 search telemetry
+Q4 search self_update
+Q5 search keyring
+Q6 search password
+Q7 cite G9
+Q8 search system(
+Q9 cite D2,G12
+Q10 cite G5,G9,G11
+Q11 search sudo
+Q12 search eval(
+Q13 cite G4,G8
+Q14 open mktmpdir conditionally checks parent permissions for cleanup. The caller's trust in explicit parents is unknown.
+Q15 cite D1
+Q16 cite D1,D2
+Q17 cite D2,D3
+Q18 cite D2
+Q19 cite D1,D3
+Q20 cite G13
+Q21 open test/test_tmpdir.rb assertions leave repeated EEXIST collisions through max_try exhaustion unverified.

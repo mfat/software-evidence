@@ -1,0 +1,5 @@
+1d5ec78acdfaaa368765852f3294692c6f3e3d1809bc2c7ca8f4c4c608e74f81
+processes godotenv.go:128-142 Exec loads or overloads the environment before launching the supplied program and argument vector with inherited standard streams, returning early on load error.
+files godotenv.go:144-175 Write serializes sorted environment entries into the specified file as text, appends a newline and requests a sync.
+personal-data godotenv.go:184-204 The loader enumerates current environment keys, preserves existing values unless overloading and discards Setenv errors.
+reachability cmd/godotenv/cmd.go:34-55 The CLI splits the optional file list and supplies the remaining arguments to Exec, logging fatal errors.
