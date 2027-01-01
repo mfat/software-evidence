@@ -8,7 +8,7 @@ from collections import Counter
 from . import core, shell
 from .qa_check import _own
 from .render import e
-from .qa_page import STYLE, REVIEW_STYLE, _source, _count
+from .qa_page import STYLE, REVIEW_STYLE, SCANNER, _source, _count, source
 
 
 LINES = 12
@@ -141,8 +141,7 @@ def render(diff, home=None):
                 f'<h1>{e(diff["repo"])} <span class="chip">{name(old)} → {name(new)}</span></h1>'
                 f'<p class="small mute">What changed between two reviewed versions · '
                 f'{_count(diff["files_changed"], "file")} differ between the two versions · '
-                f'read by {e(old["agent"]["name"])} {e(old["agent"]["version"])}, then '
-                f'{e(new["agent"]["name"])} {e(new["agent"]["version"])}</p></div></div><div class="row acts">'
+                f'read by {source(old["agent"])}, then {source(new["agent"])}</p></div></div><div class="row acts">'
                 f'<a class="btn" rel="noreferrer" href="{base}/compare/{old["commit"]}...{new["commit"]}">'
                 f'{shell.icon("code")}Source changes</a>'
                 f'<a class="btn primary" href="diff.json">{shell.icon("download")}Full data</a></div></header>'
@@ -154,7 +153,7 @@ def render(diff, home=None):
                     f'<span>{TITLE[key]}</span></div></div>')
     html.append('</div></section>')
     html.append('<nav class="card lead"><h2>How to read this</h2><p class="note">This page compares what was found in two '
-                'versions. <strong>Quoted code changed</strong> means a line the reader quoted exists in only '
+                'versions. Statements carry the label of the reader who wrote them, and scanner findings carry the Scanner label. <strong>Quoted code changed</strong> means a line the reader quoted exists in only '
                 'one version. Such lines are shown with + or -. <strong>Same code, described differently</strong> '
                 'means the code is the same and only the reader’s choice of quotes changed. '
                 '<strong>New or removed code of this kind</strong> comes from the tool’s own scan, not from the '
@@ -200,7 +199,7 @@ def render(diff, home=None):
                         f'{row["static_sites"][1]}</p>')
         calls = row.get('calls')
         if calls and calls['added']:
-            html.append(f'<section><small>New in {name(new)}</small><p><b>{_count(calls["added"], "new place")} '
+            html.append(f'<section><div class="by">{SCANNER}<small>New in {name(new)} · found by the tool’s scan</small></div><p><b>{_count(calls["added"], "new place")} '
                         f'in the code, {calls["uncited"]} not quoted by the reader</b> · {calls["removed"]} removed</p><ul>')
             for r in calls['examples']:
                 mark = '' if not r['cited'] else ' · quoted'
@@ -215,7 +214,7 @@ def render(diff, home=None):
             shown = [c for c in claims if c['kind'] != 'kept']
             if not shown:
                 continue
-            html.append(f'<section><small>{title} · {name(side)}</small>')
+            html.append(f'<section><div class="by">{source(side["agent"])}<small>{title} · {name(side)}</small></div>')
             for c in shown:
                 links = ', '.join(_source(f'{base}/blob/{side["commit"]}/', r['path'], r['start'], r['end'])
                                   for r in c['citations'])

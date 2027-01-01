@@ -334,7 +334,7 @@ class Product(unittest.TestCase):
         page = render(self.check(reply))
         glance = page[page.index('id="glance"'):page.index('id="questions"')]
         self.assertIn('It starts the echo program. <a href="#claim-7-1">7.1</a>', glance)
-        self.assertIn('fixture 1 read this version of the code', glance)
+        self.assertIn('AI · fixture 1</span> read this version of the code', glance)
         self.assertIn('No reviewer has checked yet whether the statements are right.', glance)
         self.assertIn('Searched, nothing found', glance)
         self.assertIn('Telemetry</a>', glance)
@@ -383,7 +383,8 @@ class Product(unittest.TestCase):
         (self.root/'b.json').write_bytes(core.encode(second))
         self.cli('build', '--second', 'b.json')
         page = (self.root/'qa-review/index.html').read_text()
-        self.assertIn('Second reader on the same lines</small><p>It never starts a program.</p>', page)
+        self.assertIn('Second reader on the same lines</small></div><p>It never starts a program.</p>', page)
+        self.assertIn('AI · other &lt;b&gt; 1</span><small>Second reader on the same lines', page)
         self.assertIn('Only the second reader', page)
         self.assertIn('It imports subprocess.', page)
         self.assertIn('Readers differ</b> · the second reader answered not found', page)
@@ -396,6 +397,69 @@ class Product(unittest.TestCase):
         other['request'] = dict(other['request'], repo='outside/else')
         with self.assertRaises(ValueError):
             attach(self.check(first), other)
+
+    def test_every_statement_names_its_source(self):
+        import re
+        from portal.qa_page import render
+        from portal.qa_brief import brief
+        reply, a, ref = self.found()
+        a['claims'].append(dict(answer='It imports a module.', citations=[
+            dict(path='entry.py', start=1, end=1, text='import subprocess')]))
+        report = self.check(reply)
+        page = render(report)
+        sections = re.findall(r'<section id="claim-[^"]+">.*?</section>', page, re.S)
+        self.assertEqual(len(sections), 2)
+        for block in sections:
+            self.assertIn('<span class="src ai">', block.split('<p>')[0])
+            self.assertIn('AI · fixture 1</span>', block)
+        self.assertIn('Every statement on this page was written by an AI agent unless its label says otherwise.', page)
+        self.assertIn('Short answer · AI-written', page)
+        rows = brief(report)['questions'][6]['statements']
+        self.assertEqual({r['source'] for r in rows}, {'ai_agent'})
+        self.assertEqual(brief(report)['reader']['kind'], 'model')
+        # Positive: the scanner saw a program start on the quoted line. Lookalike: the import line has none.
+        self.assertEqual([c['scanner_places'] for c in report['answers'][6]['claims']], [1, 0])
+        self.assertIn('class="src scan"', sections[0])
+        self.assertIn('1 reader and the scanner on these lines', sections[0])
+        self.assertNotIn('class="scanrow"', sections[1])
+        self.assertIn('1 reader on these lines', sections[1])
+
+    def test_a_declared_person_is_not_labelled_as_ai(self):
+        from portal.qa_page import render
+        from portal.qa_brief import brief
+        reply, _, _ = self.found()
+        reply['agent']['kind'] = 'human'
+        report = self.check(reply)
+        page = render(report)
+        self.assertIn('Person · fixture 1</span>', page)
+        self.assertNotIn('class="src ai"', page)
+        self.assertIn('No statement on this page is labelled as written by an AI agent.', page)
+        self.assertEqual(brief(report)['questions'][6]['statements'][0]['source'], 'person_self_declared')
+        # Negative control: an unknown kind cannot slip through unlabelled.
+        for bad in ('robot', '', None):
+            reply['agent']['kind'] = bad
+            with self.subTest(kind=bad), self.assertRaises(ValueError):
+                self.check(reply)
+
+    def test_three_readers_are_all_shown_and_labelled(self):
+        from portal import core
+        first, _, _ = self.found()
+        others = []
+        for n, text in ((2, 'It runs echo.'), (3, 'It launches a child process.')):
+            reply, _, _ = self.found(answer=text)
+            reply['agent'] = dict(name=f'reader{n}', version='x')
+            (self.root/f'r{n}.json').write_bytes(core.encode(reply))
+            others.append(reply)
+        (self.root/'response.json').write_bytes(core.encode(first))
+        self.cli('build', '--second', 'r2.json', '--second', 'r3.json')
+        page = (self.root/'qa-review/index.html').read_text()
+        self.assertIn('AI · reader2 x</span><small>Second reader on the same lines</small></div><p>It runs echo.</p>', page)
+        self.assertIn('AI · reader3 x</span><small>Reader 3 on the same lines</small></div><p>It launches a child process.</p>', page)
+        self.assertIn('3 readers and the scanner on these lines', page)
+        report = core.read(self.root/'qa-review/report.json')
+        self.assertEqual([o['agent']['name'] for o in report['others']], ['reader2', 'reader3'])
+        self.assertEqual(report['second'], report['others'][0])
+        self.cli('build', '--second', 'r2.json', '--second', 'r2.json', '--out', 'twice', status=1)
 
     def test_only_one_reader_is_marked(self):
         from portal.qa_page import render
@@ -629,7 +693,8 @@ class ReviewSite(unittest.TestCase):
         page = site['index.html'].decode()
         self.assertIn('Nothing here is a security assessment', page)
         self.assertIn('no reviewer has checked its 1 statement', page)
-        self.assertIn('second reader other 1', page)
+        self.assertIn('AI · other 1</span>', page)
+        self.assertIn(' · second reader <span class="src ai">', page)
         self.assertIn('href="../index.html">All source reviews', site['demo/index.html'].decode())
         self.assertIn('A newer version exists: v2.', site['demo/index.html'].decode())
 

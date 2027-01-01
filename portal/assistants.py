@@ -13,6 +13,7 @@ RULES = (
     'Keep statements a reviewer checked apart from statements nobody has checked.',
     'List what is still open instead of leaving it out.',
     'Never say an app is safe. The reviews do not claim that.',
+    'Say which statements were written by an AI agent. Do not present them as checked facts.',
 )
 CSS = """
 .top{background:var(--se-viosoft);border-radius:14px;padding:28px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
@@ -47,6 +48,9 @@ def guide(present, reviews=None, address=None):
             '- `status: not_found` · the reader found nothing. That does not prove it is absent.',
             '- `uncited_own_code` · places in the project’s own code that do this kind of thing and that the '
             'reader did not quote. A large number means the reading is partial.', '',
+            '- `source: ai_agent` · the statement was written by an AI agent. `person_self_declared` means a person '
+            'who named themselves. `uncited_own_code` and `scanner_places_on_cited_lines` come from the tool’s own '
+            'code scan, which finds places and explains nothing.', '',
             '## When you answer a person', ''] + [f'- {rule}' for rule in RULES] + ['']
     if catalog['reviews']:
         out += ['## Reviews', '',

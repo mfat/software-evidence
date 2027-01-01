@@ -74,6 +74,17 @@ white-space:pre-wrap;tab-size:4;font-size:.8125rem;line-height:1.55}
 .branch{padding:8px 12px;margin:8px 0;background:var(--se-tealsoft);border-left:3px solid var(--se-teal);
 border-radius:0 6px 6px 0;font-size:.875rem}.branch code{font-weight:600}
 .note{font-size:.9rem;color:var(--se-muted)}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;
+background:var(--se-fill);color:var(--se-muted);white-space:nowrap;vertical-align:middle}
+.src.ai{background:var(--se-viosoft);color:var(--se-vio)}.src.scan{background:var(--se-tealsoft);color:var(--se-teal)}
+.src.person{background:var(--se-greensoft);color:var(--se-green)}.src.tool{background:var(--se-accentsoft);color:var(--se-accent)}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+.by small{color:var(--se-muted);font-weight:600}
+.scanrow{margin:.5rem 0;padding:8px 12px;border-left:3px solid var(--se-teal);background:var(--se-tealsoft);
+border-radius:0 6px 6px 0;font-size:.875rem}.scanrow ul{margin:.3rem 0 0;padding-left:1.1rem}
+.legend{padding:16px 20px;margin-top:16px}.legend dl{display:grid;grid-template-columns:max-content minmax(0,1fr);
+gap:8px 14px;margin:10px 0 0;font-size:.9rem}.legend dd{margin:0;color:var(--se-muted)}
+@media(max-width:650px){.legend dl{grid-template-columns:minmax(0,1fr)}.legend dd{margin-bottom:6px}}
 .glance{padding:6px 20px}.glance>summary{padding:10px 0;font-size:1rem}
 .glance h3{font-size:1rem;margin:1rem 0 .2rem}.glance ul{margin:.2rem 0;padding-left:1.2rem}.glance li{margin:.35rem 0}
 .ok,.solo{font-size:.75rem;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--se-greensoft);color:var(--se-green)}
@@ -102,6 +113,38 @@ TOPIC = {'network': ('globe', ''), 'listening': ('plug', ''), 'telemetry': ('act
          'privileges': ('shield-alert', 'warn'), 'dynamic-code': ('code', 'warn'),
          'dependencies': ('boxes', 'teal'), 'weakened-checks': ('unplug', 'warn'),
          'personal-data': ('eye', 'vio')}
+
+
+def who(agent):
+    return f'{agent["name"]} {agent["version"]}'
+
+
+def is_ai(agent):
+    """A reader is an AI agent unless it declared itself a person."""
+    return agent.get('kind', 'model') != 'human'
+
+
+def source(agent):
+    """The label every statement carries: who wrote it and whether that is an AI agent."""
+    if is_ai(agent):
+        return f'<span class="src ai">{shell.icon("bot", 14)}AI · {e(who(agent))}</span>'
+    return f'<span class="src person">{shell.icon("user-check", 14)}Person · {e(who(agent))}</span>'
+
+
+def reviewer_source(name, kind):
+    if kind == 'model':
+        return f'<span class="src ai">{shell.icon("bot", 14)}AI reviewer · {e(name)}</span>'
+    if kind == 'human':
+        return f'<span class="src person">{shell.icon("user-check", 14)}Person · {e(name)}</span>'
+    return f'<span class="src">{shell.icon("circle-help", 14)}Reviewer, kind not stated · {e(name)}</span>'
+
+
+SCANNER = f'<span class="src scan">{shell.icon("scan-search", 14)}Scanner</span>'
+TOOL = f'<span class="src tool">{shell.icon("circle-check", 14)}Tool check</span>'
+
+
+def _others(report):
+    return report.get('others') or ([report['second']] if report.get('second') else [])
 
 
 def _topic(q):
@@ -183,7 +226,8 @@ class Evidence:
         if len(rows) > 3:
             extra = (f'<details><summary>{_count(len(rows)-3, "more condition")}</summary>'
                      + '<br>'.join(rows[3:]) + '</details>')
-        return '<div class="branch">' + '<br>'.join(rows[:3]) + extra + '</div>'
+        return ('<div class="branch"><div class="by">' + SCANNER + '<small>Conditions the tool found around the '
+                'quoted lines</small></div>' + '<br>'.join(rows[:3]) + extra + '</div>')
 
     def excerpts(self, i, j, refs):
         blocks, shared = [], []
@@ -226,7 +270,8 @@ def _searches(i, q, a, base):
     if patterns or sites:
         title = f'Related code not quoted · {_count(patterns, "search")} · {_count(sites, "place")} in the code'
     html = [f'<details class="check"><summary>{title}</summary>',
-            f'<p id="checks-{i}">The tool looked for: {e(q["evidence"])}</p>']
+            f'<p id="checks-{i}" class="by">{SCANNER}<small>Found by the tool’s own scan and searches, not by a reader</small></p>'
+            f'<p>The tool looked for: {e(q["evidence"])}</p>']
     if a['static_sites']:
         html.append(f'<strong>{_count(a["static_sites"], "place")} in the code of this kind · {sites} not quoted</strong>')
         html.append('<p>Examples not quoted</p>' if sites else '<p>Examples, all quoted</p>')
@@ -253,13 +298,15 @@ def _meaning(claim):
         (r['verdict'], r) for r in claim.get('more_reviews', ())]
     html = []
     for verdict, r in rows:
-        who = r['reviewer'] + (f' ({r["reviewer_kind"]})' if 'reviewer_kind' in r else '')
+        name = r['reviewer'] + (f' ({r["reviewer_kind"]})' if 'reviewer_kind' in r else '')
         mark = 'b' if verdict != 'supported' else 'span'
-        html.append(f'<div class="note"><{mark}>{e(verdict)} according to {e(who)}</{mark}> · {e(r["reason"])}</div>')
+        html.append(f'<div class="note">{reviewer_source(r["reviewer"], r.get("reviewer_kind"))} '
+                    f'<{mark}>{e(verdict)} according to {e(name)}</{mark}> · {e(r["reason"])}</div>')
     return ''.join(html)
 
 
-def _card(i, q, a, evidence, second=None):
+def _card(i, q, a, evidence, agent, others=()):
+    """Everything said about one question, each part labelled with where it comes from."""
     anchor = f' id="{q["id"]}"' if q['group'] != 'custom' else ''
     html = [f'<article id="q-{i}"><div class="status"{anchor}><span class="c-{_topic(q)[1] or "accent"}">'
             f'{shell.icon(_topic(q)[0])}</span><small>QUESTION {i:02}</small>'
@@ -272,40 +319,84 @@ def _card(i, q, a, evidence, second=None):
         if flag != 'Additional candidates outside cited lines' or not any(_outside(a)):
             html.append(f'<b>{e(FLAG.get(flag, flag))}</b> ')
     if a['status'] == 'not_found':
-        html.append('<p>The reader found nothing. That does not prove it is absent.</p>')
+        html.append(f'<p class="by">{source(agent)}</p><p>The reader found nothing. That does not prove it is absent.</p>')
     if a['rejected_claims']:
         html.append(f'<p>Left out {_count(a["rejected_claims"], "statement")} whose quotes were not found in the code.</p>')
-    other = second['answers'][i-1] if second else None
-    if other and other['status'] != a['status']:
-        html.append(f'<p><b>Readers differ</b> · the second reader answered '
-                    f'{e(other["status"].replace("_", " "))}.</p>')
+    rows = [(o, o['answers'][i-1]) for o in others]
+    for n, (o, other) in enumerate(rows, 2):
+        if other['status'] != a['status']:
+            label = 'the second reader' if n == 2 else f'reader {n}'
+            html.append(f'<p>{source(o["agent"])} <b>Readers differ</b> · {label} answered '
+                        f'{e(other["status"].replace("_", " "))}.</p>')
     for j, claim in enumerate(a['claims'], 1):
         refs = claim['citations']
-        html.append(f'<section id="claim-{i}-{j}"><small>Statement {i}.{j}</small>'
-                    f'<p>{e(claim["answer"])}</p>' + _meaning(claim))
-        if other:
+        voices = 1 + sum(bool(other['overlaps'][j-1]) for _, other in rows)
+        places = claim.get('scanner_places', 0)
+        mix = _count(voices, 'reader') + (' and the scanner' if places else '') + ' on these lines'
+        html.append(f'<section id="claim-{i}-{j}"><div class="by">{source(agent)}<small>Statement {i}.{j}</small>'
+                    f'<small>· {mix}</small></div><p>{e(claim["answer"])}</p>' + _meaning(claim))
+        for n, (o, other) in enumerate(rows, 2):
             same = [other['claims'][k]['answer'] for k in other['overlaps'][j-1]]
+            title = 'Second reader on the same lines' if n == 2 else f'Reader {n} on the same lines'
             if same:
-                html.append('<div class="second"><small>Second reader on the same lines</small>' + ''.join(
-                    f'<p>{e(text)}</p>' for text in same) + '</div>')
-            else:
-                html.append('<p class="note"><b>Only this reader</b> quoted this code.</p>')
+                html.append(f'<div class="second"><div class="by">{source(o["agent"])}<small>{title}</small></div>'
+                            + ''.join(f'<p>{e(text)}</p>' for text in same) + '</div>')
+        if rows and voices == 1:
+            html.append('<p class="note"><b>Only this reader</b> quoted this code.</p>')
+        if places:
+            more = f' · {places - len(claim["scanner"])} more' if places > len(claim['scanner']) else ''
+            html.append(f'<div class="scanrow"><div class="by">{SCANNER}<small>{_count(places, "place")} found by the '
+                        f'tool’s scan on the quoted lines. A place is a call, not an explanation{more}</small></div><ul>'
+                        + ''.join(f'<li>{e(x["rule"])} · {_source(evidence.base, x["path"], x["line"])}</li>'
+                                  for x in claim['scanner']) + '</ul></div>')
         html.append(evidence.branches(refs) + evidence.excerpts(i, j, refs) + '</section>')
-    if other and other['only']:
-        html.append('<div class="second"><small>Only the second reader · quotes confirmed, shown as links</small>')
-        for k in other['only']:
-            claim = other['claims'][k]
-            links = ', '.join(_source(evidence.base, r['path'], r['start'], r['end']) for r in claim['citations'])
-            html.append(f'<p>{e(claim["answer"])}<br><span class="note">{links}</span></p>')
-        html.append('</div>')
-    if other and other['rejected_claims']:
-        html.append(f'<p class="note">Left out {_count(other["rejected_claims"], "second-reader statement")} '
-                    'whose quotes were not found in the code.</p>')
-    html.append(f'<p class="note"><strong>What the reader did not check</strong> · {e(a["limits"])}</p>')
+    for n, (o, other) in enumerate(rows, 2):
+        if other['only']:
+            title = 'Only the second reader' if n == 2 else f'Only reader {n}'
+            html.append(f'<div class="second"><div class="by">{source(o["agent"])}<small>{title} · quotes confirmed, '
+                        'shown as links</small></div>')
+            for k in other['only']:
+                claim = other['claims'][k]
+                links = ', '.join(_source(evidence.base, r['path'], r['start'], r['end']) for r in claim['citations'])
+                html.append(f'<p>{e(claim["answer"])}<br><span class="note">{links}</span></p>')
+            html.append('</div>')
+        if other['rejected_claims']:
+            html.append(f'<p class="note">Left out {_count(other["rejected_claims"], "second-reader statement")} '
+                        'whose quotes were not found in the code.</p>')
+    html.append(f'<p class="note">{source(agent)} <strong>What the reader did not check</strong> · {e(a["limits"])}</p>')
     html.append(_searches(i, q, a, evidence.base))
     html.append('<small><a href="#summary">Back to the summary</a> · '
                 '<a href="#method">How to repeat this check</a></small></article>')
     return ''.join(html)
+
+
+def _legend(report):
+    """Say once, before any statement, which labels exist and how much each is worth."""
+    agent = report['agent']
+    claims = [c for a in report['answers'] for c in a['claims']]
+    rows = [(source(agent), f'{_count(len(claims), "statement")}. '
+             + ('Written by an AI agent. It can be wrong, incomplete or overconfident.' if is_ai(agent)
+                else 'Written by a person who named themselves. The name is not verified.'))]
+    for o in _others(report):
+        n = sum(len(x['claims']) for x in o['answers'])
+        rows.append((source(o['agent']), f'{_count(n, "statement")} from a further reader of the same code, '
+                     + ('also an AI agent.' if is_ai(o['agent']) else 'a person who named themselves.')))
+    sites = sum(a['static_sites'] for a in report['answers'])
+    rows.append((SCANNER, f'{_count(sites, "place")} found by the tool’s own code scan, plus word searches. '
+                 'A place says that a kind of call exists on a line. It explains nothing.'))
+    rows.append((TOOL, 'The tool compared every quoted line with this exact version of the code. '
+                 'That confirms the quote, not the statement.'))
+    for r in report.get('reviewers', ()):
+        rows.append((reviewer_source(r['reviewer'], r.get('kind')),
+                     'Compared statements with the quoted code and recorded a verdict. '
+                     + ('This reviewer is an AI model.' if r.get('kind') == 'model' else 'The name is self-reported.')))
+    ai = is_ai(agent) or any(is_ai(o['agent']) for o in _others(report))
+    lead = ('Every statement on this page was written by an AI agent unless its label says otherwise.'
+            if ai else 'No statement on this page is labelled as written by an AI agent.')
+    return (f'<div class="card legend" id="sources"><strong>Where each part of this page comes from</strong>'
+            f'<p class="small mute">{lead} Nothing is merged: when two sources speak about the same lines, '
+            'both are shown.</p><dl>' + ''.join(f'<dt>{label}</dt><dd>{text}</dd>' for label, text in rows)
+            + '</dl></div>')
 
 
 def _rely(report, evidence):
@@ -338,7 +429,7 @@ def _rely(report, evidence):
             '<p class="help">Three checks, from weakest to strongest. Only the last one means someone confirmed '
             'the answers are right.</p><div class="grid g3">'
             f'<div class="card stat">{shell.tile("message-square-text", "vio")}<div><b>{counts["claims"]}</b>'
-            '<strong>Statements written</strong><p>Short facts the AI reader wrote about this version.</p></div></div>'
+            '<strong>Statements written</strong><p>Short facts the ' + ('AI reader' if is_ai(report['agent']) else 'reader') + ' wrote about this version.</p></div></div>'
             f'<div class="card stat">{shell.ring(quoted, "green", "Share of quotes confirmed")}<div>'
             f'<b class="c-ok">{counts["claims"]} of {total}</b><strong>Quotes confirmed</strong>'
             f'<p>Every quoted line of code exists in this exact version.{left}</p></div></div>'
@@ -347,7 +438,7 @@ def _rely(report, evidence):
             f'<strong>Checked by a reviewer</strong><p>{verdicts}</p></div></div></div>'
             '<div class="card cover"><div class="row"><strong>How much of the code was read</strong>'
             f'<span class="small mute">{cited:,} of {_count(report["files"], "file")} quoted · {reading}</span></div>'
-            f'{shell.meter(share)}<div class="people">{"".join(rows)}</div></div></section>')
+            f'{shell.meter(share)}<div class="people">{"".join(rows)}</div></div>{_legend(report)}</section>')
 
 
 def _table(report):
@@ -375,9 +466,11 @@ def _table(report):
                     f'<span class="c-{tone or "accent"}">{shell.icon(mark)}</span>{e(_name(q))}</a></th>'
                     f'<td>{short}</td><td data-l="Still to check">{left}</td></tr>')
     return ('<section class="sec" id="summary"><h2>Summary by question</h2>'
-            '<p class="help">The short answer to each question. Open a question to read every statement and '
+            f'<p class="help">The short answer to each question is the first statement of {source(report["agent"])}. '
+            'The last column comes from the tool’s own scan. Open a question to read every statement and '
             'the code behind it.</p><div class="card"><table class="tbl stack"><thead><tr><th scope="col">Question</th>'
-            '<th scope="col">Short answer</th><th scope="col">Still to check</th></tr></thead><tbody>'
+            f'<th scope="col">Short answer · {"AI-written" if is_ai(report["agent"]) else "written by a person"}</th>'
+            '<th scope="col">Still to check · scanner</th></tr></thead><tbody>'
             + ''.join(rows) + '</tbody></table></div></section>')
 
 
@@ -444,7 +537,7 @@ def _head(report, base, home):
         html.append(f'<p class="crumb"><a href="{e(home)}">All source reviews</a> / {e(req["repo"])} / {e(tag)}</p>')
     html.append(f'<header class="card head" id="overview"><div class="row nw">{shell.tile("package")}<div>'
                 f'<h1>{e(req["repo"])} <span class="chip">{e(tag)}</span></h1>'
-                f'<p class="small mute">Code review of one version · read by {e(agent["name"])} {e(agent["version"])} · '
+                f'<p class="small mute">Code review of one version · read by {source(agent)} · '
                 f'<a rel="noreferrer" href="{base}/tree/{commit}">{e(tag)} · {commit}</a></p></div></div>'
                 f'<div class="row acts">{"".join(acts)}</div>')
     comparison = report.get('comparison')
@@ -462,7 +555,8 @@ def _head(report, base, home):
 
 def _toc(report):
     rows = ['<nav class="card toc" aria-label="On this page"><h2>On this page</h2>'
-            '<a href="#rely">How much to rely on it</a><a href="#summary">Summary by question</a>'
+            '<a href="#rely">How much to rely on it</a><a href="#sources">Where each part comes from</a>'
+            '<a href="#summary">Summary by question</a>'
             '<a href="#more">Where there is more to check</a><a href="#questions">Answers in detail</a>'
             '<a href="#method">How this was checked</a><h2>Questions</h2>']
     for i, (q, a) in enumerate(zip(report['request']['questions'], report['answers'], strict=True), 1):
@@ -472,7 +566,7 @@ def _toc(report):
 
 def _glance(report):
     """The reader's statements in one place. Every line links to its evidence below."""
-    req, second = report['request'], report.get('second')
+    req, others = report['request'], _others(report)
     found, nothing, open_ = [], [], []
     for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True), 1):
         label = f'<a href="#q-{i}">{e(q["id"].replace("-", " ").capitalize())}</a>'
@@ -484,13 +578,14 @@ def _glance(report):
                     mark = f' <b>{e(c["meaning"])}</b>'
                 elif c['meaning'] == 'supported':
                     mark = ' <span class="ok">checked</span>'
-                if second and not second['answers'][i-1]['overlaps'][j-1]:
+                if others and not any(o['answers'][i-1]['overlaps'][j-1] for o in others):
                     mark += ' <span class="solo">one reader only</span>'
                 rows.append(f'<li>{e(c["answer"])} <a href="#claim-{i}-{j}">{i}.{j}</a>{mark}</li>')
             extra = ''
-            if second and second['answers'][i-1]['only']:
-                extra = (f'<li class="note">{_count(len(second["answers"][i-1]["only"]), "more statement")} '
-                         'from the second reader only</li>')
+            only = sum(len(o['answers'][i-1]['only']) for o in others)
+            if only:
+                extra = (f'<li class="note">{_count(only, "more statement")} '
+                         + ('from the second reader only</li>' if len(others) == 1 else 'from other readers only</li>'))
             if a['outside_sites']:
                 # A reading of a large tree is a sample. Say how much the tool saw beyond it.
                 extra += (f'<li class="note">Partial · the tool found {_count(a["outside_sites"], "more place")} '
@@ -510,9 +605,8 @@ def _glance(report):
     state = ('Statements marked “checked” were compared with the quoted code by a named reviewer.'
              if reviewed else 'No reviewer has checked yet whether the statements are right.')
     cited = len({r['path'] for a in report['answers'] for c in a['claims'] for r in c['citations']})
-    who = e(' '.join(report['agent'].values()))
     html = ['<details class="card glance" id="glance"><summary>Every statement in one list</summary>',
-            f'<p class="note">{who} read this version of the code and wrote the statements below. A tool then '
+            f'<p class="note">{source(report["agent"])} read this version of the code and wrote the statements below. A tool then '
             f'confirmed that every line of code it quotes really exists in this version. {state} '
             f'The statements draw on {cited} of {_count(report["files"], "file")}.</p>']
     html.extend(found)
@@ -527,15 +621,15 @@ def _glance(report):
 
 def _people(report):
     rows = []
-    second = report.get('second')
-    if second:
+    for n, second in enumerate(_others(report), 2):
         c = second['counts']
-        rows.append(f'Second reader · {e(second["agent"]["name"])} {e(second["agent"]["version"])} · '
+        rows.append(f'{"Second reader" if n == 2 else f"Reader {n}"} · {source(second["agent"])} · '
                     f'{_count(c["shared_lines"], "statement")} on code both quoted · '
                     f'{c["only_first"]} only the first · {c["only_second"]} only the second · '
                     f'{_count(c["status_differs"], "question")} answered differently')
     for r in report.get('reviewers', ()):
-        rows.append(f'Reviewer · {e(r["reviewer"])}' + (f' ({e(r["kind"])})' if 'kind' in r else ''))
+        rows.append(f'Reviewer · {e(r["reviewer"])}' + (f' ({e(r["kind"])})' if 'kind' in r else '')
+                    + ' ' + reviewer_source(r['reviewer'], r.get('kind')))
     return ''.join(f'<aside>{row}</aside>' for row in rows)
 
 
@@ -558,10 +652,10 @@ def render(report, context=None, home=None):
             html.append('<h3 class="eyebrow mute" style="margin-top:18px">' + {
                 'trust': 'Trust questions', 'behavior': 'Features and tests',
                 'custom': 'Reviewer questions'}[group] + '</h3>')
-        html.append(_card(i, q, a, evidence, report.get('second')))
+        html.append(_card(i, q, a, evidence, agent, _others(report)))
     html.extend(['</section><section class="sec method" id="method"><h2>How this was checked</h2>',
                  '<p class="help">What the tool did, what it cannot see and how to repeat the check yourself.</p>',
-                 f'<p>Reader · {e(agent["name"])} {e(agent["version"])} · Question list v1</p>',
+                 f'<p>Reader · {source(agent)} · Question list v1</p>',
                  f'<p>{evidence.total} citations · {evidence.total-len(evidence.refs)} repeated uses. '
                  'Exact lines were compared with Git blobs. Identical ranges share one excerpt. '
                  'Case-insensitive literal searches cover readable UTF-8 files, including tests, '

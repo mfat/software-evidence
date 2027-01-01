@@ -2,10 +2,13 @@
 import json
 from html import escape as e
 
-from . import shell
+from . import qa_page, shell
 from .shell import chip, codebox, icon, meter, ring, tile
 
 CSS = """
+.src{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;
+background:var(--se-fill);color:var(--se-muted)}.src.ai{background:var(--se-viosoft);color:var(--se-vio)}
+.src.person{background:var(--se-greensoft);color:var(--se-green)}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding:24px 0 8px}
 .hero p.lead{color:var(--se-muted);font-size:1.06rem;max-width:560px;margin:16px 0 22px}
 .sample{padding:18px}.sample pre{margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--se-code);
@@ -80,7 +83,8 @@ def _sample(reviews):
                            else chip('Not yet checked by a reviewer', 'warn'))
                 return (f'<div class="card sample"><div class="row nw">{tile("globe")}<div><div class="small mute">'
                         f'Example answer · {e(row["repo"])} {e(row["tag"] or "")}</div><b>{e(q["question"])}</b></div></div>'
-                        f'<p style="margin-top:12px">{e(claim["answer"])}</p><pre>{e(text)}</pre>'
+                        f'<p style="margin-top:12px">{qa_page.source(report["agent"])}</p>'
+                        f'<p style="margin-top:6px">{e(claim["answer"])}</p><pre>{e(text)}</pre>'
                         f'<div class="row">{chip("Quote confirmed", "ok")}{checked}</div></div>')
     return ''
 
@@ -114,7 +118,8 @@ def _reviews(reviews):
         rows.append(
             f'<tr><th scope="row"><div class="proj">{tile("package")}<div>'
             f'<a href="reviews/{e(row["slug"])}/index.html">{e(row["repo"])}</a>'
-            f'<small>Read by {e(row["reader"])}</small></div></div></th><td data-l="Version">{e(row["tag"] or row["commit"][:10])}</td>'
+            f'<small>Read by {"AI agent " if row.get("reader_kind", "model") == "model" else "a person, "}'
+            f'{e(row["reader"])}</small></div></div></th><td data-l="Version">{e(row["tag"] or row["commit"][:10])}</td>'
             f'<td class="num" data-l="Statements">{row["claims"]}</td><td style="min-width:170px">{meter(share, tone)}'
             f'<div class="small c-{tone}" style="font-weight:600;margin-top:6px">{done} of {row["claims"]}{who}</div></td>'
             f'<td class="small mute">{" · ".join(notes)}</td></tr>')
@@ -124,7 +129,7 @@ def _reviews(reviews):
     stats = ('<div class="grid g4" style="margin-top:24px">'
              f'<div class="card stat">{tile("package")}<div><b>{len(rows)}</b><span>projects reviewed</span></div></div>'
              f'<div class="card stat">{tile("message-square-text", "vio")}<div><b>{claims}</b>'
-             '<span>statements about their code</span></div></div>'
+             '<span>statements about their code, written by AI agents unless labelled otherwise</span></div></div>'
              f'<div class="card stat">{ring(quoted, "green", "Share of quotes confirmed")}<div><b>{quoted:.0f}%</b>'
              '<span>of quotes confirmed by the tool</span></div></div>'
              f'<div class="card stat">{ring(seen, "ambermid", "Share checked by a reviewer")}<div><b>{seen:.0f}%</b>'

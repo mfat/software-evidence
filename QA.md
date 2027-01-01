@@ -139,6 +139,8 @@ Quoted lines are compared by their words in the file of the same path, ignoring 
 
 ## Publish reviews
 
+Every part of a review page names its source. Statements carry **AI · name** for an AI agent or **Person · name** for a reader who declared `"kind": "human"` in the response's `agent` object. A reader that declares nothing is labelled as an AI agent. Places found by the tool's own scan carry **Scanner**, and reviewer verdicts carry **AI reviewer** or **Person**. Nothing is merged. Pass `--second` once per further reader to show several readers side by side. `brief.json` gives each statement a `source` field.
+
 The combined site can carry a **Source reviews** section. Its front page, a page for AI agents and a root `llms.txt` link each review’s `brief.json`. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
 
 ```sh

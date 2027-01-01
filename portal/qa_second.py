@@ -32,6 +32,11 @@ def attach(first, second):
         rows.append(dict(id=b['id'], status=b['status'], result=b['result'], limits=b['limits'],
                          claims=[dict(answer=c['answer'], citations=c['citations']) for c in b['claims']],
                          rejected_claims=b['rejected_claims'], overlaps=overlaps, only=only))
-    first['second'] = dict(agent=second['agent'], response_sha256=second['response_sha256'],
-                           counts=counts, answers=rows)
+    entry = dict(agent=second['agent'], response_sha256=second['response_sha256'],
+                 counts=counts, answers=rows)
+    core.require(all(o['response_sha256'] != entry['response_sha256'] for o in first.get('others', ())),
+                 'Same response twice')
+    # Every further reader is compared with the first. "second" stays for older consumers.
+    first.setdefault('others', []).append(entry)
+    first.setdefault('second', entry)
     return first

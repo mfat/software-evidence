@@ -13,6 +13,7 @@ TOPICS = {
     'plugin': ('dynamic-code',),
 }
 SAMPLE = 5
+SCANNER = 8  # scanner places listed per statement
 
 
 def _sources(root, req, *, calls=None, failures=None):
@@ -141,6 +142,12 @@ def check(req, reply, root, *, page_context=None, sources=None, sites=None):
                     for p in q['patterns']]
         searches.extend(_search(files, s, 'agent', cited) for s in a['searches'])
         sites = signals[q['id']] if q['group'] == 'trust' else []
+        for claim in claims:
+            # What the tool's own scan found on the very lines this statement quotes.
+            span = {(r['path'], i) for r in claim['citations'] for i in range(r['start'], r['end']+1)}
+            found = sorted({(s['path'], s['line'], s['rule']) for s in sites if (s['path'], s['line']) in span})
+            claim['scanner'] = [dict(path=p, line=n, rule=rule) for p, n, rule in found[:SCANNER]]
+            claim['scanner_places'] = len(found)
         uncovered = sorted((s for s in sites if (s['path'], s['line']) not in cited),
                            key=lambda s: not _own(s['path']))
         own_sites = sum(_own(s['path']) for s in uncovered)

@@ -8,11 +8,14 @@ CAUTION = ('Every quoted line was matched to the pinned commit. Meaning is only 
 def brief(report):
     req, second = report['request'], report.get('second')
     rows = []
+    kind = report['agent'].get('kind', 'model')
+    written = 'ai_agent' if kind == 'model' else 'person_self_declared'
     for i, (q, a) in enumerate(zip(req['questions'], report['answers'], strict=True)):
         other = second['answers'][i] if second else None
         statements = []
         for j, c in enumerate(a['claims']):
-            row = dict(text=c['answer'], meaning=c['meaning'],
+            row = dict(text=c['answer'], source=written, meaning=c['meaning'],
+                       scanner_places_on_cited_lines=c.get('scanner_places', 0),
                        lines=[f'{r["path"]}:{r["start"]}-{r["end"]}' for r in c['citations']])
             if 'reviewer' in c:
                 row['reviews'] = [dict(reviewer=c['reviewer'], verdict=c.get('first_verdict', c['meaning']),
@@ -36,11 +39,15 @@ def brief(report):
         rows.append(entry)
     result = dict(schema=SCHEMA, caution=CAUTION, repo=req['repo'], tag=req['tag'], commit=req['commit'],
                   request_sha256=req['request_sha256'], response_sha256=report['response_sha256'],
-                  reader=report['agent'], counts=report['counts'], judgments=report.get('judgments', {}),
+                  reader=dict(report['agent'], kind=kind), counts=report['counts'],
+                  sources=dict(statements=written, uncited_own_code='scanner',
+                               reviews='each review names its reviewer and kind'), judgments=report.get('judgments', {}),
                   files=report['files'], skipped_files=len(report['skipped']), questions=rows,
                   replay='python3 -m portal qa check response.json --request request.json --git CLONE')
     if second:
-        result['second_reader'] = second['agent']
+        result['second_reader'] = dict(second['agent'], kind=second['agent'].get('kind', 'model'))
+    if len(report.get('others', ())) > 1:
+        result['other_readers'] = [dict(o['agent'], kind=o['agent'].get('kind', 'model')) for o in report['others']]
     if 'reviewers' in report:
         result['reviewers'] = report['reviewers']
     if 'comparison' in report:

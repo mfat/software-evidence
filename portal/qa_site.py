@@ -75,12 +75,15 @@ def index(catalog):
             '<section class="sec"><h2>Reviews</h2><p class="help">One card per reviewed version. Each says who read '
             'the code, how many statements a reviewer has checked and how much of the code the statements draw on.</p>']
     for row in catalog['reviews']:
-        who = e(row['reader'])
-        if row.get('second_reader'):
-            who += ' · second reader ' + e(row['second_reader'])
+        def label(name, kind):
+            return qa_page.source(dict(zip(('name', 'version'), name.rsplit(' ', 1)), kind=kind))
+        who = label(row['reader'], row.get('reader_kind', 'model'))
+        for n, other in enumerate(row.get('other_readers', ()), 2):
+            who += (' · second reader ' if n == 2 else f' · reader {n} ') + label(other['name'], other['kind'])
         judged = row['claims'] - row['unreviewed']
         total = qa_page._count(row['claims'], 'statement')
-        state = (f'{judged} of {total} checked by ' + e(', '.join(row['reviewers']))
+        state = (f'{judged} of {total} checked by ' + e(', '.join(
+            ('AI reviewer ' if name.endswith('(model)') else '') + name for name in row['reviewers']))
                  if row['reviewers'] else f'no reviewer has checked its {total}')
         share = 100 * judged / row['claims'] if row['claims'] else 0
         html.append(f'<article id="{row["slug"]}"><div class="status"><small>{e(row["repo"])}</small>'
@@ -125,8 +128,10 @@ def assemble(clones, root=None):
             qa_check.adjudicate(report, _reply(name, root))
         if 'latest_tag' in row:
             report['comparison'] = dict(tag=row['latest_tag'], commit=projects.local_tag(clone, row['latest_tag']))
-        if 'second' in row:
-            qa_second.attach(report, qa_check.check(req, _reply(row['second'], root), clone))
+        # One name or a list of names: further readers of the same request.
+        more = row.get('second', [])
+        for name in [more] if isinstance(more, str) else more:
+            qa_second.attach(report, qa_check.check(req, _reply(name, root), clone))
         require(not report['counts']['rejected'] and not report.get('judgments', {}).get('incorrect'),
                 'A selected review has rejected or incorrect claims')
         slug = row['slug']
@@ -164,8 +169,10 @@ def _entry(row, report, licence):
              ] or sorted({c['reviewer'] for c in claims if 'reviewer' in c})
     return dict(slug=row['slug'], repo=row['repo'], tag=row['tag'], commit=report['request']['commit'],
                 request_sha256=report['request']['request_sha256'], response_sha256=report['response_sha256'],
-                reader=' '.join(report['agent'].values()),
-                second_reader=' '.join(second['agent'].values()) if second else None,
+                reader=qa_page.who(report['agent']), reader_kind=report['agent'].get('kind', 'model'),
+                second_reader=qa_page.who(second['agent']) if second else None,
+                other_readers=[dict(name=qa_page.who(o['agent']), kind=o['agent'].get('kind', 'model'))
+                               for o in report.get('others', ())],
                 reviewers=names, claims=len(claims),
                 unreviewed=sum(c['meaning'] == 'unreviewed' for c in claims), files=report['files'],
                 quoted_files=len({r['path'] for c in claims for r in c['citations']}),

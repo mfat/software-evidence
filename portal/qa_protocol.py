@@ -94,7 +94,9 @@ def validate(req, reply):
         'Request changed. Re-export the trusted request.')
     fields(reply, 'request_sha256 agent answers')
     require(reply['request_sha256'] == req['request_sha256'], 'Wrong request digest')
-    fields(reply['agent'], 'name version')
+    # A reader is treated as an AI agent unless it declares itself a person.
+    fields(reply['agent'], 'name version' + (' kind' if type(reply['agent']) is dict and 'kind' in reply['agent'] else ''))
+    require(reply['agent'].get('kind', 'model') in ('model', 'human'), 'Reader kind must be model or human')
     for value in reply['agent'].values():
         string(value, 100)
     n = len(req['questions'])

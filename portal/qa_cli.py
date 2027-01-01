@@ -47,7 +47,8 @@ def parser(actions):
         if name == 'build':
             p.add_argument('--out', type=Path, default=Path('qa-review'))
             p.add_argument('--latest-tag', help='Explicit comparison with a local release tag')
-            p.add_argument('--second', type=Path, help='A second reader response to the same request')
+            p.add_argument('--second', type=Path, action='append', default=[],
+                           help='A further reader response to the same request. Repeat for more readers')
         else:
             p.add_argument('--out', type=Path, help='New JSON report file, default stdout')
     sign = commands.add_parser('signoff', help='Write a review to fill in for every checked claim')
@@ -151,9 +152,9 @@ def main(args):
         if args.latest_tag:
             report['comparison'] = dict(tag=args.latest_tag,
                                         commit=projects.local_tag(args.git, args.latest_tag))
-        if args.second:
+        for path in args.second:
             from . import qa_second
-            qa_second.attach(report, qa_check.check(req, protocol.load(args.second), args.git))
+            qa_second.attach(report, qa_check.check(req, protocol.load(path), args.git))
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
         from .qa_brief import brief
