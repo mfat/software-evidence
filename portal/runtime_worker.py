@@ -48,6 +48,8 @@ QUIET = ('/dev/null', '/dev/tty', '/dev/urandom', '/dev/random', '/dev/pts/', '/
 RANDOM = (re.compile(r'(?<=/)(pip-[a-z-]+-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(tmp)[A-Za-z0-9_]{6,}'),
           re.compile(r'(?<=/)(npm-|\.npm-|_npx-|build-env-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(pid-)[0-9]+'),
           re.compile(r'(?<=/proc/)()[0-9]+(?=/)'))
+# Temporary build folders of the install tooling itself. Counted, not listed.
+ROUTINE = re.compile(r'/tmp/(pip-[a-z-]+-\*|npm-\*|\.npm-\*|_npx-\*|build-env-\*|tmp\*)(/|$)')
 LINE = re.compile(r'^(\d+) +(.*)$')
 CALL = re.compile(r'^([a-z0-9_]+)\((.*)\) += +(-?\d+|\?)(?: +([A-Z0-9]+))?')
 TEXT = re.compile(r'"((?:[^"\\]|\\.)*)"')
@@ -215,7 +217,7 @@ def parse(text, source=WORK + '/src', prefix=WORK + '/prefix', home=HOME, skip=2
                     if place == 'home' or path.startswith(SENSITIVE):
                         shown = '~' + path[len(home):] if place == 'home' else path
                         add('reads', (tidy(shown), outcome), path=tidy(shown), result=outcome)
-                elif place in ('source', 'install'):
+                elif place in ('source', 'install') or ROUTINE.match(tidy(path)):
                     inside += 1
                 else:
                     shown = '~' + path[len(home):] if place == 'home' else path

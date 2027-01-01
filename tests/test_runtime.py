@@ -81,10 +81,10 @@ class Trace(unittest.TestCase):
         # A call split by another process is joined. Ordinary library reads are not listed.
         self.assertEqual(reads, {('~/.config/app/settings.ini', 'ENOENT'), ('/etc/shadow', 'EACCES')})
         changes = {(r['path'], r['action'], r['result']) for r in self.rows('changes')}
-        self.assertEqual(changes, {('/tmp/pip-req-build-*/out.txt', 'write', 'ok'), ('/usr/bin/evil', 'write', 'EROFS'),
+        self.assertEqual(changes, {('/usr/bin/evil', 'write', 'EROFS'),
                                    ('~/.bashrc', 'delete', 'ENOENT'), ('/tmp/<script>alert(1)</script>', 'create folder', 'ok')})
-        # Changes inside the project and install folders are counted, not listed.
-        self.assertEqual(self.inside, 2)
+        # Changes inside the project folder, the install folder and pip's temporary build folder are counted, not listed.
+        self.assertEqual(self.inside, 3)
 
     def test_name_lookup_without_a_captured_name_is_still_reported(self):
         seen, _ = worker.parse('1 connect(5, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.0.0.1")}, 16) = -1 ENETUNREACH (x)\n', skip=0)
@@ -99,10 +99,11 @@ class Trace(unittest.TestCase):
         self.assertIsNone(worker.lookup_name(question[:12] + b'\x07exa mpl\x03org\x00\x00\x01\x00\x01'))
 
     def test_control_removes_only_identical_actions(self):
-        control, _ = worker.parse('1 openat(AT_FDCWD, "/tmp/pip-req-build-zzzzzzzz/out.txt", O_WRONLY|O_CREAT, 0666) = 4\n', skip=0)
+        control, _ = worker.parse('1 unlink("/home/user/.bashrc") = -1 ENOENT (x)\n'
+                                  '1 openat(AT_FDCWD, "/usr/bin/other", O_WRONLY|O_CREAT, 0755) = -1 EROFS (x)\n', skip=0)
         removed = worker.subtract(self.seen, control)
         self.assertEqual(removed, 1)
-        self.assertNotIn(('/tmp/pip-req-build-*/out.txt', 'write', 'ok'), self.seen['changes'])
+        self.assertNotIn(('~/.bashrc', 'delete', 'ENOENT'), self.seen['changes'])
         self.assertIn(('/usr/bin/evil', 'write', 'EROFS'), self.seen['changes'])
 
 
@@ -110,7 +111,7 @@ class Trace(unittest.TestCase):
 class Live(unittest.TestCase):
     """The recorder on a real process with the network cut off, as the unprivileged user."""
     def test_a_probe_program_is_observed_and_the_trace_is_out_of_its_reach(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix='se-live-') as tmp:
             os.chmod(tmp, 0o755)
             work, home, logs = (os.path.join(tmp, n) for n in ('work', 'home', 'log'))
             for folder, mode in ((work, 0o1777), (home, 0o1777), (logs, 0o700)):
@@ -158,7 +159,7 @@ class Live(unittest.TestCase):
             self.assertTrue(any(r['path'].endswith('/launch-0.txt') and r['result'] == 'EACCES' for r in seen['changes']))
 
     def test_a_program_that_never_ends_is_stopped(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix='se-live-') as tmp:
             os.chmod(tmp, 0o755)
             work, home, logs = (os.path.join(tmp, n) for n in ('work', 'home', 'log'))
             for folder, mode in ((work, 0o1777), (home, 0o1777), (logs, 0o700)):

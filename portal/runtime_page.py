@@ -15,7 +15,7 @@ KINDS = (
     ('listening', 'activity', 'Ports it opened for incoming connections', True, 'The program offered a service on these ports.'),
     ('processes', 'terminal', 'Other programs it started', False, 'Programs started by the command, with how they were called.'),
     ('changes', 'file-text', 'Files it created, changed or deleted outside its own folders', False,
-     'Changes inside the project folder and the install folder are counted below, not listed.'),
+     'Changes inside the project folder, the install folder and temporary build folders are counted below, not listed.'),
     ('reads', 'search', 'What it looked for in the home folder', False,
      'Files it tried to open in the user’s home folder or in protected system places, found or not.'),
 )
@@ -114,7 +114,8 @@ def section(runtime):
                          + (f'<li class="small mute">and {extra:,} more, in the full data</li>' if extra else '') + '</ul></details>')
         if empty:
             parts.append('<p>Nothing outside its own folders was touched on this run, and no connection was tried.</p>')
-        notes = [f'{row["inside_changes"]:,} changes inside the project folder and the install folder are not listed.']
+        notes = [f'{row["inside_changes"]:,} changes inside the project folder, the install folder and the install '
+                 'tool’s temporary build folders are not listed.']
         if row['control']:
             notes.append(f'{row["control_removed"]:,} actions that the same tooling also does on an empty project were removed.')
         if row['trace_cut']:
