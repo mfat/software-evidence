@@ -1,0 +1,74 @@
+sshpilot	secrets-store	src/sshpilot/daemon/connection_secret_provider.py:432-443	The connection provider hands a password to the secret manager with a specification built from the canonical host and user.
+sshpilot	secrets-flow	src/sshpilot/core/interaction/policy.py:172-179	InteractionResponse excludes its secret field from the generated dataclass representation.
+sshpilot	failures	src/sshpilot/daemon/interaction_broker.py:1978-1990	A retry clears pending answers matching the interaction type and key path.
+sshpilot	tests	tests/daemon/test_interaction_broker.py:2351-2366	A broker test expects no saved answer after a corrected passphrase with remembering disabled.
+sshpilot	tests	tests/gui/test_connection_dialog_saved_secrets.py:125-137,tests/gui/test_connection_dialog_saved_secrets.py:154-164	The GUI tests call the config exclusion and prompt-free connection helpers for saved passwords and passphrases.
+sshpilot	processes	src/sshpilot/agent_client.py:244-254	The agent launcher passes its command to Popen with three pipes and a new session.
+sshpilot	implementation	src/sshpilot/daemon/interaction_broker.py:2242-2256	The commit path takes a snapshot of pending answers and clears the context list before processing them.
+flickterm	personal-data	src/flick-window.c:1123-1149	The notification body can include up to 80 characters of command text alongside the tab title and duration.
+flickterm	features	data/io.github.mfat.flickterm.gschema.xml:154-158,src/flick-window.c:1129-1138	The enabled-by-default completion notification skips watched panes and uses a ten-second threshold unless overridden.
+flickterm	tests	tests/diagnostics.py:73-86	The diagnostics test checks for explicit copying and excludes the secret marker and home path from the copied report.
+flickterm	tests	tests/plugin_crash.py:71-79	The crash test checks for disabled loading on restart and permits re-enabling after repair.
+flickterm	failures	src/flick-plugins-guard.c:66-75,src/flick-plugins.c:684-698	With plugins selected, a tripped startup guard pauses loading and registers a handler to resume on a settings change.
+flickterm	dynamic-code	src/flick-plugins.c:733-733	The enabled flag selects a libpeas plugin load or unload call.
+flickterm	files	src/flick-pane.c:1284-1284	The pane attempts to save a directory string to its cd_file path.
+flickterm	implementation	src/flick-plugins-guard.c:77-95	The guard writes a loading marker at the start and empties the file at the end.
+tvhplayer	network	tvhplayer/core/updates.py:14-14,tvhplayer/core/updates.py:58-69	The release lookup defaults to an HTTP GET against the GitHub latest-release endpoint.
+tvhplayer	updates	tvhplayer/core/updates.py:58-70	The update check parses a release metadata response as JSON. This does not establish installation.
+tvhplayer	listening	tvhplayer/app_instance.py:86-92	The activation path attempts to listen on a named local server.
+tvhplayer	failures	tvhplayer/app_instance.py:88-90	Failure to listen on the activation channel releases the lock and raises RuntimeError.
+tvhplayer	processes	tvhplayer/core/recorder.py:188-203	The recording path spawns a command using the configured FFmpeg executable.
+tvhplayer	secrets-flow	tvhplayer/core/recorder.py:188-197	The command builder receives the username and password. The log uses redact_command on the result.
+tvhplayer	tests	tests/test_convert.py:51-54	Encoder tests include a missing FFmpeg executable and a missing libx265 encoder.
+pip	processes	src/pip/_internal/cli/main_parser.py:106-115	The CLI parser launches pip_cmd with a supplied environment and waits for it.
+pip	failures	src/pip/_internal/cli/main_parser.py:106-113	On KeyboardInterrupt during the wait, the CLI kills and reaps the child.
+pip	secrets-store	src/pip/_internal/network/auth.py:104-104	The keyring provider passes URL, username and password to set_password.
+pip	network	src/pip/_internal/network/download.py:384-384	The download path requests a streamed response from target_url.
+redis	listening	src/anet.c:509-523	The listener helper binds a socket and calls listen with the supplied backlog.
+redis	network	src/anet.c:427-430	The network helper calls connect with a resolved socket address.
+redis	files	src/rdb.c:2323-2334	The RDB save path attempts to rename a temporary file to the destination filename.
+redis	failures	src/anet.c:518-522	A listen failure sets an error, closes the socket and returns ANET_ERR.
+termenv	personal-data	termenv.go:69-69	The color preference check reads NO_COLOR and CLICOLOR from the environment.
+termenv	implementation	copy.go:9-16	The clipboard copy method constructs an OSC 52 sequence with a screen-specific branch.
+termenv	reachability	copy.go:28-31,copy.go:9-16	The package Copy function delegates to the output object’s Copy method.
+termenv	tests	color_test.go:48-61	The color tests compare expected validity and the returned color.
+ripgrep	install	build.rs:36-43	The build helper tries to obtain a short revision from Git.
+ripgrep	processes	build.rs:39-41	The build code invokes git rev-parse with HEAD and a ten-character abbreviation request.
+fd	install	build.rs:1-11	The build checks for a minimum Rust version of 1.64.
+fd	processes	src/main.rs:408-414	The ls availability probe invokes ls with the version flag.
+bat	personal-data	src/bin/bat/config.rs:25-30	The config path lookup reads BAT_CONFIG_PATH.
+bat	processes	src/output.rs:73-76	The pager code constructs a process command from a resolved path.
+fzf	processes	main.go:89-95	The manual display path tries to run man on a file.
+fzf	failures	main.go:93-95	If running the manual command fails, the code prints the manual text.
+lazygit	processes	pkg/app/entry_point.go:304-309	The version helper invokes git with the version flag.
+lazygit	personal-data	pkg/app/entry_point.go:204-207	The entry point reads the GIT_WORK_TREE and GIT_DIR environment variables.
+glow	network	github.go:24-30	The README lookup builds an API URL from the hostname and repository coordinates and makes a GET request.
+glow	personal-data	main.go:293-293	The pager setup reads the PAGER environment variable.
+cli	processes	internal/codespaces/ssh.go:80-90	The Codespaces helper looks up ssh and returns a command configured with the resolved executable.
+cli	failures	internal/codespaces/ssh.go:80-83	An ssh lookup failure returns a wrapped error.
+jq	personal-data	src/main.c:623-625	The CLI reads NO_COLOR from the environment.
+zlib	files	gzlib.c:220-236	Non-read modes select write and creation flags when opening the supplied path.
+zlib	failures	gzlib.c:235-240	A failed file open frees the path and state before returning NULL.
+libevent	listening	listener.c:173-179	A negative backlog selects a listen backlog of 128.
+libevent	failures	listener.c:173-179	The shown listen error paths return NULL.
+fmt	failures	src/os.cc:172-178	The buffered file constructor invokes the system error macro path when fopen fails.
+json	failures	include/nlohmann/detail/conversions/from_json.hpp:268-273	The array conversion invokes JSON_THROW with type error 302 for non-array input.
+json	implementation	include/nlohmann/detail/conversions/from_json.hpp:268-273	The conversion dispatches to from_json_array_impl with priority tag 3 after checking the input type.
+open	processes	index.js:250-250	The launcher passes a command, argument array and options to childProcess.spawn.
+open	failures	index.js:272-275	A non-string target causes open to throw a TypeError.
+axios	network	lib/adapters/http.js:464-464	The HTTP adapter delegates the request to the selected transport.
+axios	failures	lib/adapters/http.js:650-664	The timeout callback rejects with an AxiosError and aborts if the request is still pending.
+express	listening	lib/application.js:598-606	The listen method creates an HTTP server and forwards arguments to its listen method.
+express	personal-data	lib/application.js:91-91	The app reads NODE_ENV with a development fallback.
+deno_std	files	fs/empty_dir.ts:23-31	The directory helper requests recursive removal of named entries.
+deno_std	failures	fs/empty_dir.ts:32-39	The catch handler attempts recursive directory creation after a NotFound error.
+got	failures	source/core/index.ts:225-228	Missing URL with an empty prefix triggers a TypeError.
+got	network	source/core/index.ts:990-994	The cache wrapper delegates to the request function on the request options object.
+webrick	listening	lib/webrick/server.rb:111-111	The server calls listen with configured bind address and port.
+webrick	processes	lib/webrick/httpservlet/cgi_runner.rb:47-47	The CGI runner contains an exec call using SCRIPT_FILENAME from the environment.
+okhttp	network	okhttp/src/main/kotlin/okhttp3/internal/connection/RealConnection.kt:295-295	The connection delegates socket connection to the platform with the route address and timeout.
+okhttp	failures	okhttp/src/main/kotlin/okhttp3/internal/connection/RealConnection.kt:476-476	The proxy authentication failure path throws an IOException.
+commons-io	files	src/main/java/org/apache/commons/io/FileDeleteStrategy.java:147-150	The default deletion method delegates to FileUtils.delete.
+commons-io	failures	src/main/java/org/apache/commons/io/FileDeleteStrategy.java:101-105	If an existing file fails the doDelete check, delete raises an IOException.
+jq	failures	src/main.c:326-330	On OpenBSD, failure of pledge causes an error message and a system-error exit.
+fmt	files	src/os.cc:277-282	The file write method passes the file descriptor, buffer and converted count to write.
