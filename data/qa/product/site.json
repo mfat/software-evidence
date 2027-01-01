@@ -1,7 +1,7 @@
 {
  "version": 1,
  "reviews": [
-  {"slug": "sshpilot", "repo": "mfat/sshpilot", "tag": "v6.6.10", "response": "sshpilot-v6.6.10.json", "latest_tag": "v6.6.11"},
+  {"slug": "sshpilot", "repo": "mfat/sshpilot", "tag": "v6.6.10", "response": "sshpilot-v6.6.10.json", "latest_tag": "v6.6.11", "launch": ["python3", "run.py"]},
   {"slug": "datasette-publish-fly", "repo": "simonw/datasette-publish-fly", "tag": "1.4", "response": "datasette-publish-fly-1.4-codex.json", "second": "datasette-publish-fly-1.4.json", "reviews": ["datasette-publish-fly-1.4-review.json"]},
   {"slug": "n", "repo": "tj/n", "tag": "v12.0.0", "response": "n-v12.0.0.json"},
   {"slug": "hey", "repo": "rakyll/hey", "tag": "v0.1.5", "response": "hey-v0.1.5.json"}

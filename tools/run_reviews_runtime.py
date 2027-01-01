@@ -20,13 +20,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     plan = qa_site.selection()
     args.out.mkdir(mode=0o755)
-    chosen = runtime.Settings(engine=args.engine)
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
         for row in plan['reviews']:
             slug = row['slug']
             try:
                 clone = fetch(row['repo'], {row['tag']}, Path(tmp) / slug)
+                chosen = runtime.Settings(engine=args.engine, launch=tuple(row.get('launch', ())))
                 report = runtime.run(qa_site._request(row['repo'], row['tag'], clone), clone, chosen)
             except (ValueError, OSError, KeyError) as error:
                 failed += 1

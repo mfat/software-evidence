@@ -47,9 +47,11 @@ SENSITIVE = ('/etc/shadow', '/etc/sudoers', '/root/')
 QUIET = ('/dev/null', '/dev/tty', '/dev/urandom', '/dev/random', '/dev/pts/', '/proc/self/', '/proc/thread-self/')
 RANDOM = (re.compile(r'(?<=/)(pip-[a-z-]+-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(tmp)[A-Za-z0-9_]{6,}'),
           re.compile(r'(?<=/)(npm-|\.npm-|_npx-|build-env-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(pid-)[0-9]+'),
-          re.compile(r'(?<=/proc/)()[0-9]+(?=/)'))
+          re.compile(r'(?<=/proc/)()[0-9]+(?=/)'),
+          # A name made of eight random letters and digits directly in /tmp, as temporary-file helpers make.
+          re.compile(r'(?<=^/tmp/)()(?=[a-z_]*[0-9])[a-z0-9_]{8}(?=/|$)'))
 # Temporary build folders of the install tooling itself. Counted, not listed.
-ROUTINE = re.compile(r'/tmp/(pip-[a-z-]+-\*|npm-\*|\.npm-\*|_npx-\*|build-env-\*|tmp\*)(/|$)')
+ROUTINE = re.compile(r'/tmp/(pip-[a-z-]+-\*|npm-\*|\.npm-\*|_npx-\*|build-env-\*|tmp\*|\*)(/|$)')
 LINE = re.compile(r'^(\d+) +(.*)$')
 CALL = re.compile(r'^([a-z0-9_]+)\((.*)\) += +(-?\d+|\?)(?: +([A-Z0-9]+))?')
 TEXT = re.compile(r'"((?:[^"\\]|\\.)*)"')

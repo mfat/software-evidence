@@ -208,10 +208,17 @@ def plan(root, commit, chosen=Settings()):
         if chosen.launch:
             command, origin = list(chosen.launch), 'chosen by the operator'
         else:
-            for table in ('scripts', 'gui-scripts'):
+            # A window program first, then the command named like the project, then the first one declared.
+            title = _table(pyproject, 'project').get('name')
+            title = re.sub(r'[-_.]+', '-', title).lower() if isinstance(title, str) else None
+            for table in ('gui-scripts', 'scripts'):
                 names = sorted(n for n in _table(pyproject, 'project', table) if isinstance(n, str) and SCRIPT.fullmatch(n))
                 if names:
-                    command, origin = ['/work/prefix/bin/' + names[0]], f'the first command the project declares ({names[0]})'
+                    same = [n for n in names if re.sub(r'[-_.]+', '-', n).lower() == title]
+                    pick = (same or names)[0]
+                    why = ('the window program the project declares' if table == 'gui-scripts' else
+                           'the command named like the project' if same else 'the first command the project declares')
+                    command, origin = ['/work/prefix/bin/' + pick], f'{why} ({pick})'
                     control = dict(files={}, commands=[['python3', '-c', 'pass']])
                     break
         if command is None and package:

@@ -37,6 +37,9 @@ TRACE = textwrap.dedent(r'''
     12 openat(AT_FDCWD, "/usr/bin/evil", O_WRONLY|O_CREAT, 0755) = -1 EROFS (Read-only file system)
     12 unlink("/home/user/.bashrc") = -1 ENOENT (No such file or directory)
     12 openat(AT_FDCWD, "/dev/null", O_WRONLY) = 3
+    12 openat(AT_FDCWD, "/tmp/hw2qd5_1", O_WRONLY|O_CREAT|O_EXCL, 0600) = 5
+    12 unlink("/tmp/hw2qd5_1") = 0
+    12 openat(AT_FDCWD, "/tmp/password", O_WRONLY|O_CREAT, 0600) = 5
     13 openat(AT_FDCWD, "/etc/shadow", O_RDONLY <unfinished ...>
     12 mkdir("/tmp/<script>alert(1)</script>", 0777) = 0
     13 <... openat resumed>) = -1 EACCES (Permission denied)
@@ -82,10 +85,11 @@ class Trace(unittest.TestCase):
         # A call split by another process is joined. Ordinary library reads are not listed.
         self.assertEqual(reads, {('~/.config/app/settings.ini', 'ENOENT'), ('/etc/shadow', 'EACCES')})
         changes = {(r['path'], r['action'], r['result']) for r in self.rows('changes')}
-        self.assertEqual(changes, {('/usr/bin/evil', 'write', 'EROFS'),
+        # A randomly named temporary file is counted. Lookalike: an eight-letter name that is a word is listed.
+        self.assertEqual(changes, {('/usr/bin/evil', 'write', 'EROFS'), ('/tmp/password', 'write', 'ok'),
                                    ('~/.bashrc', 'delete', 'ENOENT'), ('/tmp/<script>alert(1)</script>', 'create folder', 'ok')})
         # Changes inside the project folder, the install folder and pip's temporary build folder are counted, not listed.
-        self.assertEqual(self.inside, 3)
+        self.assertEqual(self.inside, 5)
 
     def test_name_lookup_without_a_captured_name_is_still_reported(self):
         seen, _ = worker.parse('1 connect(5, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.0.0.1")}, 16) = -1 ENETUNREACH (x)\n', skip=0)
@@ -204,6 +208,13 @@ class Plan(unittest.TestCase):
         self.assertIn('--no-index', runtime.PIP)
         self.assertEqual(steps[0]['control']['commands'], [runtime.PIP])
         self.assertEqual(steps[1]['commands'], [['/work/prefix/bin/alpha']])
+        self.assertEqual(steps[1]['origin'], 'the first command the project declares (alpha)')
+        # The command named like the project wins over the first one, and a window program wins over both.
+        named = 'name = "Zeta_Tool"\n[project.scripts]\nalpha = "a:b"\nzeta-tool = "a:b"\n'
+        root2, commit2 = self.repo({'pyproject.toml': '[project]\n' + named})
+        self.assertEqual(runtime.plan(root2, commit2)[0][1]['commands'], [['/work/prefix/bin/zeta-tool']])
+        root3, commit3 = self.repo({'pyproject.toml': '[project]\n' + named + '[project.gui-scripts]\nwindow = "a:b"\n'})
+        self.assertEqual(runtime.plan(root3, commit3)[0][1]['commands'], [['/work/prefix/bin/window']])
         # Only plain names and versions are fetched. A URL, a marker and pip options are skipped and counted.
         self.assertEqual(deps, dict(wanted=['requests>=2', 'click', 'rich==13.7.0'], skipped=4))
         self.assertEqual(runtime.plan(root, commit, runtime.Settings(prefetch=False))[2], dict(wanted=[], skipped=0))

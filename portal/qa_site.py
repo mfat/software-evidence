@@ -31,7 +31,10 @@ def selection(root=None):
     seen = set()
     for row in protocol.array(plan['reviews'], 1, 50):
         require(type(row) is dict and {'slug', 'repo', 'tag', 'response'} <= row.keys()
-                <= {'slug', 'repo', 'tag', 'response', 'second', 'reviews', 'latest_tag'}, 'Unexpected review fields')
+                <= {'slug', 'repo', 'tag', 'response', 'second', 'reviews', 'latest_tag', 'launch'}, 'Unexpected review fields')
+        # The publisher's own start command for the launch runtime scanner, instead of the detected one.
+        require('launch' not in row or (type(row['launch']) is list and 0 < len(row['launch']) <= 20 and all(
+            isinstance(x, str) and x and x.isprintable() and len(x) <= 300 for x in row['launch'])), 'launch is a command as a list of texts')
         require(re.fullmatch(SLUG, row['slug']) and row['slug'] not in seen | {'compare', 'licenses'}, 'Invalid slug')
         seen.add(row['slug'])
     pairs = set()

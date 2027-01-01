@@ -84,7 +84,7 @@ It needs Docker or Podman. Without one it stops and runs nothing. It never runs 
 | Runtime scanner | What it runs |
 |---|---|
 | install | The project's own install step. For Python, the build of the project itself (`pip install` with no downloads). For Node, the `preinstall`, `install`, `postinstall` and `prepare` scripts in `package.json` |
-| launch | The program, for a short time. The first command the project declares (`[project.scripts]`, or `bin` or the `start` script in `package.json`), or the command you set |
+| launch | The program, for a short time. For Python: the window program the project declares, else the command named like the project, else the first one it declares. For Node: `bin` or the `start` script in `package.json`. Or the command you set |
 
 **What is recorded.** Programs it started, internet and socket connections it tried, names it tried to look up, ports it opened, files it created, changed or deleted outside its own folders, what it looked for in the home folder, and whether it opened one of the planted decoy secrets (fake SSH keys, cloud and registry passwords). The recorder is `strace`. What the program prints is not kept.
 
