@@ -3,7 +3,7 @@ from urllib.parse import quote
 
 from .render import e
 
-LABEL = {'needs_review': 'Needs review', 'citations_matched': 'Quotes match',
+LABEL = {'coverage_gap': 'Coverage gap', 'needs_review': 'Needs review', 'citations_matched': 'Quotes match',
          'rejected': 'Rejected support', 'no_search_hits': 'No literal hits'}
 STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#162840;font:16px/1.55 system-ui}
@@ -29,7 +29,7 @@ def _source(base, path, line, end=None):
 def _card(q, a, base):
     html = [f'<article id="{q["id"]}"><aside>{e(a["status"])} · {LABEL[a["result"]]}</aside>',
             f'<h3>{e(q["question"])}</h3>']
-    if a['flags']:
+    if a['result'] in ('needs_review', 'rejected'):
         html.append('<b>' + e(' · '.join(a['flags'])) + '</b>')
     if a['status'] == 'not_found':
         html.append('<p>The reader reported no finding. Absence remains unproven.</p>')
@@ -47,7 +47,7 @@ def _card(q, a, base):
         html.append('</details>')
     html.append(f'<p><strong>Reader limits</strong> · {e(a["limits"])}</p>')
     html.append(f'<details><summary>Searches and {a["static_sites"]} static candidates</summary>'
-                f'<p>{e(q["evidence"])}</p><ul>')
+                f'<p>{e(q["evidence"])}</p><p>{e(" · ".join(a["flags"]))}</p><ul>')
     for s in a['searches']:
         links = ', '.join(_source(base, x['path'], x['line']) for x in s['examples'])
         html.append(f'<li>{s["origin"]} · <code>{e(s["pattern"])}</code> in '
@@ -73,7 +73,8 @@ def render(report):
             '<p>Compare what the reader says with the code at this revision.</p>',
             f'<a href="{base}/tree/{commit}">{e(tag)} · {commit}</a>',
             f'<p>{counts["claims"]} claims with matching quotes · '
-            f'{counts["needs_review"]} questions flagged · {counts["rejected"]} rejected</p>',
+            f'{counts["needs_review"]} searches to review · {counts["rejected"]} rejected · '
+            f'{counts.get("coverage_gap", 0)} coverage gaps</p>',
             '<strong>Review every interpretation.</strong> Matching lines do not verify meaning, '
             'execution or completeness. This is not a vulnerability assessment.',
             f'<p>{report["files"]} files searched · {len(report["skipped"])} skipped · '
