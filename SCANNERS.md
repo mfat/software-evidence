@@ -96,7 +96,7 @@ The entry is the publisher's own statement. A changed copy could write any value
 
 The audit also prints which version your own copy is. A matching fingerprint shows only that the publisher named an official version. Whether the published numbers and quotes are right is settled by the rest of the audit, which repeats the review with your copy. A signed statement from the build service that says which tool version produced a site is planned and not built yet.
 
-Maintainers list a release with `python3 -m portal tool release VERSION`, commit the list and push the tag `tool-VERSION`.
+Maintainers list a release with `python3 -m portal tool release VERSION` and commit the list. [A workflow](.github/workflows/tool-release-tags.yml) then creates the tag `tool-VERSION` on the first commit that lists the release with exactly those files. It never moves a tag.
 
 ## AI scanner settings
 

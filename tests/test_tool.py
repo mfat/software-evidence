@@ -120,6 +120,36 @@ class Copy(unittest.TestCase):
                 tool.releases(self.list)
 
 
+class Tags(Copy):
+    """A missing release tag belongs on the first commit that lists the release with matching files."""
+    def test_missing_tag_is_placed_and_existing_tag_is_left_alone(self):
+        from tools import tag_releases
+        listed = 'releases.json'
+        mark = self.release()
+        git(self.base, 'add', listed)
+        git(self.base, 'commit', '-qm', 'release 1')
+        first = self.head()
+        (self.base / 'README.md').write_text('later, outside the fingerprint\n')
+        git(self.base, 'commit', '-qam', 'docs')
+        self.assertEqual(tag_releases.find('1', mark, self.base, listed), first)
+        self.assertEqual(tag_releases.missing(self.base, self.list, listed), ([('tool-1', first)], []))
+        git(self.base, 'tag', 'tool-1', first)
+        self.assertEqual(tag_releases.missing(self.base, self.list, listed), ([], []))
+        # Lookalike: the list names a fingerprint that no commit's files have.
+        self.list.write_bytes(core.encode(dict(schema=tool.SCHEMA, releases=[
+            dict(version='1', sha256=mark), dict(version='2', sha256=core.sha(b'never built'))])))
+        git(self.base, 'commit', '-qam', 'release 2 without its files')
+        rows, problems = tag_releases.missing(self.base, self.list, listed)
+        self.assertEqual(rows, [])
+        self.assertEqual(len(problems), 1)
+        self.assertIn('tool-2', problems[0])
+        # A tag on another commit is reported and never moved.
+        git(self.base, 'tag', '-f', 'tool-1', self.head())
+        rows, problems = tag_releases.missing(self.base, self.list, listed)
+        self.assertEqual(rows, [])
+        self.assertTrue(any('Left as it is' in p for p in problems))
+
+
 class Shipped(unittest.TestCase):
     def test_the_shipped_release_list_is_well_formed(self):
         self.assertTrue(all(isinstance(v, str) for v in tool.releases().values()))

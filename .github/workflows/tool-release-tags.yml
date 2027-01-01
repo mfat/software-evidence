@@ -1,0 +1,40 @@
+name: Tag official tool releases
+
+# Creates the tag tool-VERSION for every release in data/tool/releases.json that has none.
+# It never moves or deletes a tag and runs only for the default branch.
+on:
+  push:
+    branches: [main]
+    paths: ['data/tool/releases.json']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tool-release-tags
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Find releases without a tag
+        run: python3 -B -m tools.tag_releases | tee "$RUNNER_TEMP/missing.txt"
+      - name: Create each missing tag on the commit that carries the release files
+        shell: bash
+        run: |
+          while read -r name commit; do
+            [[ "$name" =~ ^tool-[0-9]{1,4}(\.[0-9]{1,4}){0,2}$ && "$commit" =~ ^[a-f0-9]{40}$ ]] || { echo "Unexpected line"; exit 1; }
+            git tag "$name" "$commit"
+            git push origin "refs/tags/$name"
+            echo "Tagged $name at $commit"
+          done < "$RUNNER_TEMP/missing.txt"
