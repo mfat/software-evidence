@@ -13,7 +13,8 @@ from .refresh import refresh
 def main():
     app = argparse.ArgumentParser(prog='python3 -m portal')
     actions = app.add_subparsers(dest='action', required=True)
-    from . import project_cli, release_history
+    from . import project_cli, release_history, qa_cli
+    qa_cli.parser(actions)
     release_history.parser(actions)
     project_cli.parser(actions)
     from . import behavior_cli
@@ -61,6 +62,8 @@ def main():
         p.add_argument('--data', type=Path, default=DATA)
     args = app.parse_args()
     try:
+        if args.action == "qa":
+            return qa_cli.main(args)
         if args.action == 'behavior':
             return behavior_cli.main(args)
         if args.action == 'releases':
@@ -216,7 +219,7 @@ def main():
             print('Snapshot refreshed. Rebuild to display the new observation.')
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError) as exc:
         # Local paths, agent replies and malformed field names can be private.
-        if args.action in ('projects', 'behavior') and isinstance(exc, OSError):
+        if args.action in ('projects', 'behavior', 'qa') and isinstance(exc, OSError):
             message = f'{type(exc).__name__} while accessing a file. Check paths and permissions.'
         elif args.action in ('projects', 'behavior') and args.operation in ('proposal', 'propose'):
             message = 'Proposal rejected. Check the original request, reply format and source selection.'

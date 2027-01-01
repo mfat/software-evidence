@@ -6,7 +6,12 @@ A maintainer of a supported GitHub project should be able to publish a versioned
 
 **Core release requirement · Generalization.** A reviewer must be able to analyze a previously unseen supported repository with the standard CLI and no application code changes, helper lists or authored workflows. Prove this with unrelated pinned repositories and publish the weak results as well as the strong ones. Separate application evidence from bundled dependencies and tooling. Reference-only scores cannot establish readiness. Keep testable [architecture constraints](AGENTS.md) in CI.
 
-**Next release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
+**First open item · 1 January 2027 · [Claim review trial](QA-TRIAL.md).** Hold new scanner phases, daily-agent changes and publication work. Keep the existing site and schedules intact. [Claim review](QA.md) phases 0–4 implemented. The source portion of phase 5 ran on six pilot and twenty additional releases. The human comparison and complete known-fact audit remain open.
+
+- Tested baseline `072df2cf8c860c73bcba02100f7570f6b456c009` with the generator frozen at `3ab4386dd97b40b00ebc9236d4ae0b4606d50462`. See the [frozen inputs](data/qa/trial/freeze.json). Run `python3 -m unittest discover -s tests -t .` and the [trial commands](QA-TRIAL.md#scope-and-replay). Both readers' checked reports replayed. All 159 mechanically copied citations matched. One reader flagged 545 of 546 questions. Only 41 of 101 questions with any finding had findings from both readers.
+- The trial misses a release criterion. Keep the results as regression evidence. Next, separate unresolved questions from extra search hits and disputed claims, then test on fresh sources with independent fact labels and human timing. No safety or completeness verdict.
+
+**Deferred release work · 5C remains open.** Rehearse the current generator through hosted publication and recovery, then reassess the release checklist. The component trial below does not verify a production deployment.
 
 ### Deterministic discovery · 31 December 2026
 

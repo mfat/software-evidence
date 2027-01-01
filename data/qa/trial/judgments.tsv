@@ -1,0 +1,74 @@
+1	supported	manager.store receives password_spec(canonical, user) and the password.
+2	supported	The dataclass field explicitly sets repr=False.
+3	supported	Attempts above one clear matching entries and replace the list with the retained entries.
+4	supported	The retry uses DO_NOT_STORE and the test asserts an empty saved list after authentication.
+5	supported	Both save cases call _assert_not_in_config and _connect_without_prompt.
+6	supported	Popen receives cmd, three PIPE settings and start_new_session=True.
+7	supported	The tuple copy and clear operations precede iteration over the pending answers.
+8	supported	The UTF-8 substring length is capped at 80 and the body formats it with title and duration.
+9	supported	The schema defaults to true and the code checks pane visibility and a configurable 10000 ms threshold.
+10	supported	The test checks clipboard content before and after the key press and excludes SECRET and HOME.
+11	supported	The test checks OFF without LOADED on restart and waits for a plugin load after clicking.
+12	supported	The guard checks marker length and the paused branch connects resume to enabled-plugins changes.
+13	supported	The conditional selects between peas_engine_load_plugin and peas_engine_unload_plugin.
+14	supported	g_file_set_contents receives the cd_file path and directory value.
+15	supported	The begin branch writes the loading marker and the end branch calls empty on the held descriptor.
+16	supported	The API constant names the GitHub releases/latest endpoint and get defaults to requests.get.
+17	supported	The release fetch calls response.json after checking status and shows only metadata retrieval.
+18	supported	The code names a QLocalServer endpoint and calls listen using that same name.
+19	supported	The failed listen branch calls _unlock before raising RuntimeError.
+20	supported	The code sets the executable in cmd before passing it to Popen.
+21	supported	The command builder takes both credentials and the logging call receives redact_command(cmd).
+22	supported	The assertions cover both a simulated absent executable and an unavailable libx265 encoder.
+23	supported	Popen receives pip_cmd and subprocess_env and the code calls proc.wait.
+24	supported	The interrupt handler calls kill and then wait.
+25	supported	The keyring call explicitly lists all three arguments.
+26	supported	The session GET uses target_url and stream=True.
+27	supported	The bind success path calls listen with backlog.
+28	inconclusive	The connect call uses p->ai_addr, but the span does not show how the address was obtained or resolved.
+29	supported	The rename arguments and warning identify the temporary database and destination.
+30	supported	The failed listen branch calls anetSetError and close and returns ANET_ERR.
+31	supported	The expression contains both environment lookups, with the second conditional on the first.
+32	supported	The method builds an osc52 value and selects Screen for a matching TERM prefix.
+33	supported	The package function calls output.Copy and the second span shows the corresponding method.
+34	supported	The assertions check errors against validity and compare the returned color with the expected color.
+35	supported	The helper requests a short Git revision and handles empty output.
+36	supported	The git arguments are rev-parse, --short=10 and HEAD.
+37	supported	The build passes 1.64 to is_min_version and exits on failure.
+38	supported	Command::new selects ls and the status call runs it with --version.
+39	supported	The config_file function reads BAT_CONFIG_PATH via env::var.
+40	supported	Command::new receives resolved_path next to the pager argument and kind handling.
+41	supported	The code constructs a man command with file and invokes Run.
+42	supported	The Run error branch prints the manPage string.
+43	supported	The helper collects the output of git --version.
+44	supported	Both variables appear in explicit os.Getenv calls.
+45	supported	The formatted readme URL includes host, owner and repository and feeds http.Get.
+46	supported	The pagerCmd assignment reads PAGER with os.Getenv.
+47	supported	LookPath resolves ssh and the command returned uses that executable in CommandContext.
+48	supported	The failure branch returns fmt.Errorf using the %w wrapping directive.
+49	supported	The code calls getenv with NO_COLOR.
+50	supported	The mode expression chooses O_WRONLY and O_CREAT outside GZ_READ alongside the path open calls.
+51	supported	The negative descriptor branch frees both allocations before returning NULL.
+52	supported	The negative branch explicitly calls listen with 128.
+53	supported	Both negative listen results lead to return NULL.
+54	supported	The null file branch after the fopen retry calls FMT_THROW with system_error.
+55	supported	The failed is_array condition invokes JSON_THROW with type_error::create code 302.
+56	supported	The array check precedes a call using priority_tag<3>.
+57	inconclusive	The spawn arguments are visible, but the single line does not establish that cliArguments is an array.
+58	supported	The typeof check throws TypeError for a non-string target.
+59	supported	The adapter calls transport.request with options and a response handler.
+60	supported	After the isDone guard, the timeout callback rejects with AxiosError and calls abort.
+61	supported	The method creates the server and invokes server.listen.apply with the argument list.
+62	supported	The expression defaults to development when NODE_ENV is falsy.
+63	supported	For each named entry the code joins its path and requests Deno.remove with recursive enabled.
+64	supported	The handler rethrows other errors and calls recursive mkdir for NotFound.
+65	supported	Both conditions precede an explicit TypeError for the missing URL.
+66	supported	The CacheableRequest callback calls _request on requestOptions.
+67	supported	The listen arguments are the configured BindAddress and Port.
+68	supported	The exec argument is ENV indexed by SCRIPT_FILENAME.
+69	supported	The platform call passes rawSocket, route.socketAddress and connectTimeout.
+70	supported	The throw expression creates an IOException identifying failed proxy authentication.
+71	inconclusive	The cited doDelete implementation calls FileUtils.delete, but its status as the default is not established here.
+72	supported	The condition requires an existing file and false doDelete result before throwing IOException.
+73	supported	The OpenBSD conditional reports pledge failure via perror and exits with JQ_ERROR_SYSTEM.
+74	supported	The wrapped write call supplies fd_, buffer and convert_rwcount(count).
