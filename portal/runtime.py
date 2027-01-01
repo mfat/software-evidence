@@ -33,7 +33,51 @@ ABOUT = {
 }
 ENGINES = ('docker', 'podman')
 BASE_IMAGE = 'python:3.12-slim@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd'
-BACKENDS = ('setuptools', 'wheel', 'hatchling', 'flit-core', 'poetry-core', 'pdm-backend', 'setuptools-scm')
+BACKENDS = ('setuptools', 'wheel', 'hatchling', 'flit-core', 'poetry-core', 'pdm-backend', 'setuptools-scm', 'uv-build')
+# Dependencies that mean the program opens a window, and the ones the desktop part of the image already provides.
+WINDOW = frozenset(('pygobject', 'pycairo', 'pyqt5', 'pyqt6', 'pyside2', 'pyside6', 'wxpython', 'kivy', 'pygame',
+                    'pyglet', 'customtkinter', 'dearpygui'))
+PROVIDED = frozenset(('pygobject', 'pycairo'))
+DESKTOP_CORE = ('xvfb', 'dbus', 'gcc', 'libc6-dev', 'pkg-config', 'libcairo2-dev', 'libffi-dev', 'libglib2.0-dev',
+                'adwaita-icon-theme', 'fonts-dejavu-core')
+# Installed one by one: a name this Debian release lacks is skipped and the rest still installs.
+DESKTOP_EXTRA = ('libgirepository-2.0-dev', 'libgirepository1.0-dev', 'gir1.2-gtk-4.0', 'gir1.2-adw-1', 'gir1.2-gtk-3.0',
+                 'gir1.2-vte-3.91', 'gir1.2-vte-2.91', 'gir1.2-gtksource-5', 'gir1.2-secret-1', 'gir1.2-notify-0.7',
+                 'libgl1', 'libegl1', 'libgl1-mesa-dri', 'libxkbcommon-x11-0', 'libxcb-cursor0', 'libxcb-icccm4',
+                 'libxcb-image0', 'libxcb-keysyms1', 'libxcb-randr0', 'libxcb-render-util0', 'libxcb-shape0',
+                 'libxcb-xinerama0', 'libxcb-xfixes0', 'libdbus-1-3', 'libfontconfig1')
+# Installs each declared dependency on its own, as a ready-made wheel only, and notes which ones worked.
+PREFETCH = ('import json,subprocess,sys;done=dict(installed=[],failed=[])\n'
+            'for d in sys.argv[1:]:\n'
+            ' ok=subprocess.run([sys.executable,"-m","pip","install","--no-cache-dir","--disable-pip-version-check",'
+            '"--only-binary=:all:","--prefix","/deps",d]).returncode==0\n'
+            ' done["installed" if ok else "failed"].append(d)\n'
+            'json.dump(done,open("/deps/prefetch.json","w"))')
+# The same toolkits on an empty window: what every window program does, to subtract from what this one does.
+WINDOW_CONTROL = '''
+try:
+    import gi
+    gi.require_version('Gtk', '4.0')
+    from gi.repository import Gtk, GLib
+    app = Gtk.Application(application_id='org.example.Control')
+    def show(a):
+        Gtk.ApplicationWindow(application=a).present()
+        GLib.timeout_add(1500, a.quit)
+    app.connect('activate', show)
+    app.run(None)
+except Exception:
+    pass
+try:
+    from PyQt6.QtCore import QTimer
+    from PyQt6.QtWidgets import QApplication, QWidget
+    q = QApplication([])
+    w = QWidget()
+    w.show()
+    QTimer.singleShot(1500, q.quit)
+    q.exec()
+except Exception:
+    pass
+'''
 SITE = 'lib/python3.12/site-packages'
 ENV = {
     'PATH': '/work/prefix/bin:/usr/local/bin:/usr/bin:/bin',
@@ -50,13 +94,16 @@ REQUIREMENT = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,80}(\[[A-Za-z0-9,._-]{1,8
 SCRIPT = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,60}')
 RELATIVE = re.compile(r'(\./)?[A-Za-z0-9_][A-Za-z0-9._/-]{0,200}')
 KINDS = ('processes', 'network', 'lookups', 'listening', 'changes', 'secrets', 'reads')
+NO_SCREEN = 'No screen was provided. A program that opens a window stops early, and what would follow was not seen.'
+WITH_SCREEN = ('A pretend screen was provided so a window could open. Nobody clicked or typed anything. Only what the '
+               'program does by itself after starting was seen.')
 LIMITS = (
     'Only what happened on this one run is listed. Code on a path that did not run was not seen.',
     'The internet was cut off. A connection that was attempted is listed as attempted. What the program would '
     'have sent or fetched is unknown.',
     'A program can notice that it is being watched and behave differently.',
-    'Dependencies were not installed from the project’s own instructions. A step that needs a missing '
-    'dependency stops early, and what would follow was not seen.',
+    'Dependencies were not installed from the project’s own instructions. A step that needs a part that is '
+    'not in the container stops early, and what would follow was not seen.',
 )
 CONTROL_PYPROJECT = ('[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n\n'
                      '[project]\nname = "empty-control"\nversion = "0"\n')
@@ -70,11 +117,12 @@ class Settings:
     install_seconds: int = 300
     launch_seconds: int = 20
     prefetch: bool = True            # put declared Python dependencies into the image as ready-made wheels
+    screen: bool | None = None       # a pretend screen for window programs. None decides from the dependencies
 
 
 def settings(section):
     """Read the ``[runtime_scanners]`` section of the operator's settings file."""
-    allowed = {'use', 'engine', 'launch', 'install_seconds', 'launch_seconds', 'prefetch'}
+    allowed = {'use', 'engine', 'launch', 'install_seconds', 'launch_seconds', 'prefetch', 'screen'}
     require(isinstance(section, dict) and set(section) <= allowed,
             'The runtime_scanners section takes: ' + ', '.join(sorted(allowed)))
     use = section.get('use', list(NAMES))
@@ -92,7 +140,9 @@ def settings(section):
         times[key] = value
     prefetch = section.get('prefetch', True)
     require(type(prefetch) is bool, 'prefetch is true or false')
-    return Settings(tuple(n for n in NAMES if n in use), engine, tuple(launch), prefetch=prefetch, **times)
+    screen = section.get('screen')
+    require(screen is None or type(screen) is bool, 'screen is true or false')
+    return Settings(tuple(n for n in NAMES if n in use), engine, tuple(launch), prefetch=prefetch, screen=screen, **times)
 
 
 def _file(root, commit, name, limit=1024 * 1024):
@@ -146,8 +196,16 @@ def _runner(root, commit, name):
     return 'node' if name.endswith(('.js', '.cjs', '.mjs')) else None
 
 
+def _name(requirement):
+    found = re.match(r'[A-Za-z0-9][A-Za-z0-9._-]*', requirement.strip())
+    return re.sub(r'[-_.]+', '-', found.group()).lower() if found else None
+
+
 def dependencies(pyproject, requirements):
-    """Declared Python dependencies that are a plain name and version. Everything else is skipped and counted."""
+    """Declared Python dependencies that are a plain name and version. Everything else is skipped and counted.
+
+    Also returns the name of every declared dependency, plain or not, to tell a window program.
+    """
     rows = []
     listed = pyproject.get('project', {}).get('dependencies') if isinstance(pyproject.get('project'), dict) else None
     if isinstance(listed, list):
@@ -155,8 +213,10 @@ def dependencies(pyproject, requirements):
     if requirements:
         for line in requirements.decode('utf-8', 'replace').split('\n'):
             line = line.split('#', 1)[0].strip()
-            if line:
+            if line and not line.startswith('-'):
                 rows.append(line)
+            elif line:
+                rows.append('')          # a pip option: counted as skipped, never passed on
     kept, skipped = [], 0
     for row in rows[:200]:
         row = row.strip()
@@ -164,7 +224,8 @@ def dependencies(pyproject, requirements):
             kept.append(row)
         else:
             skipped += 1
-    return kept, skipped + max(0, len(rows) - 200)
+    names = {n for n in map(_name, rows[:200]) if n}
+    return kept, skipped + max(0, len(rows) - 200), names
 
 
 def plan(root, commit, chosen=Settings()):
@@ -241,8 +302,18 @@ def plan(root, commit, chosen=Settings()):
             steps.append(step)
         else:
             nothing('launch', 'No start command was found. Set launch in the runtime_scanners section of evidence.toml.')
-    wanted, skipped = dependencies(pyproject, _file(root, commit, 'requirements.txt')) if python and chosen.prefetch else ([], 0)
-    return steps, rows, dict(wanted=wanted, skipped=skipped)
+    wanted, skipped, names = dependencies(pyproject, _file(root, commit, 'requirements.txt')) if python else ([], 0, set())
+    launch = next((step for step in steps if step['name'] == 'launch'), None)
+    screen = launch is not None and (chosen.screen if chosen.screen is not None else bool(
+        names & WINDOW or _table(pyproject, 'project', 'gui-scripts')))
+    if screen:
+        # The window toolkits come with the desktop part of the image. The control is an empty window.
+        wanted = [w for w in wanted if _name(w) not in PROVIDED]
+        if launch['commands'][0][0] != 'node' and launch['commands'][0][:2] != ['npm', 'run']:
+            launch['control'] = dict(files={'se_control.py': WINDOW_CONTROL}, commands=[['python3', 'se_control.py']])
+    if not chosen.prefetch:
+        wanted, skipped = [], 0
+    return steps, rows, dict(wanted=wanted, skipped=skipped, screen=screen)
 
 
 def engine(name=None):
@@ -253,31 +324,39 @@ def engine(name=None):
     raise ValueError('Runtime scanners need Docker or Podman. Neither was found, so nothing was run.')
 
 
-def recipe(wanted=()):
+def recipe(wanted=(), desktop=False):
     lines = [f'FROM {BASE_IMAGE}',
              'RUN apt-get update && apt-get install -y --no-install-recommends strace nodejs npm '
              '&& rm -rf /var/lib/apt/lists/*',
              'RUN ' + json.dumps(['python3', '-m', 'pip', 'install', '--no-cache-dir', '--disable-pip-version-check', *BACKENDS]),
              'RUN mkdir -p /work /home/user /log /deps /worker']
+    if desktop:
+        # A pretend screen, a message bus and the GTK and Qt system parts, for programs that open a window.
+        lines.append('RUN apt-get update && apt-get install -y --no-install-recommends ' + ' '.join(DESKTOP_CORE)
+                     + ' && for p in ' + ' '.join(DESKTOP_EXTRA)
+                     + '; do apt-get install -y --no-install-recommends "$p" || echo "not available: $p"; done'
+                     ' && rm -rf /var/lib/apt/lists/*')
+        lines.append('RUN python3 -m pip install --no-cache-dir --disable-pip-version-check pycairo PyGObject'
+                     ' || python3 -m pip install --no-cache-dir --disable-pip-version-check pycairo "PyGObject<3.51"'
+                     ' || echo "PyGObject could not be built"')
     if wanted:
         # Ready-made wheels only, so no code from a dependency runs while the image is built.
-        lines.append('RUN ' + json.dumps(['python3', '-m', 'pip', 'install', '--no-cache-dir', '--disable-pip-version-check',
-                                          '--only-binary=:all:', '--prefix', '/deps', *wanted]))
+        lines.append('RUN ' + json.dumps(['python3', '-c', PREFETCH, *wanted]))
     lines += ['COPY runtime_worker.py /worker/runtime_worker.py',
               'ENTRYPOINT ["python3","-I","-B","-S","/worker/runtime_worker.py"]', '']
     return '\n'.join(lines)
 
 
-def build(program, wanted=()):
+def build(program, wanted=(), desktop=False):
     """Build the container image from trusted inputs only. Returns its ID."""
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'context'
         folder.mkdir()
-        (folder / 'Dockerfile').write_text(recipe(wanted), 'ascii')
+        (folder / 'Dockerfile').write_text(recipe(wanted, desktop), 'ascii')
         shutil.copyfile(BASE / 'portal' / 'runtime_worker.py', folder / 'runtime_worker.py')
         mark = Path(tmp) / 'image'
         done = subprocess.run([program, 'build', '--iidfile', str(mark), str(folder)], stdin=subprocess.DEVNULL,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=1800)
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=2400)
         if done.returncode:
             raise ValueError('The container image could not be built: ' + done.stderr.decode('utf-8', 'replace')[-400:])
         image = mark.read_text('ascii').strip()
@@ -324,20 +403,13 @@ def run(req, root, chosen=Settings()):
     steps, rows, deps = plan(root, commit, chosen)
     report = dict(schema=SCHEMA, repo=req['repo'], tag=req['tag'], commit=commit, request_sha256=req['request_sha256'],
                   tool=dict(tool.current()), observed_at=project_identity.now(), network='blocked',
-                  engine=None, image=None, decoys=[], lookup_names=False, limits=list(LIMITS))
+                  engine=None, image=None, decoys=[], lookup_names=False, screen=False, limits=list(LIMITS))
     if steps:
         program = engine(chosen.engine)
-        prefetch = 'none'
-        try:
-            image = build(program, deps['wanted'])
-            prefetch = 'installed' if deps['wanted'] else 'none'
-        except ValueError:
-            if not deps['wanted']:
-                raise
-            image, prefetch = build(program), 'failed'
+        image = build(program, deps['wanted'], deps['screen'])
         archive = inventory_git._git(root, 'archive', '--format=tar', commit)
         require(len(archive) <= 512 * 1024 * 1024, 'This version is too large for a runtime scanner')
-        packet = json.dumps(dict(env=ENV, steps=[{k: v for k, v in s.items() if k != 'origin'} for s in steps]),
+        packet = json.dumps(dict(env=ENV, screen=deps['screen'], steps=[{k: v for k, v in s.items() if k != 'origin'} for s in steps]),
                             separators=(',', ':'))
         limit = sum(s['seconds'] * (len(s['commands']) + len(s.get('control', {}).get('commands', ()))) for s in steps) + 120
         with tempfile.TemporaryDirectory() as tmp:
@@ -360,11 +432,16 @@ def run(req, root, chosen=Settings()):
                              commands=step['commands'], seconds=step['seconds'], observations=step['observations'],
                              more=step['more'], inside_changes=step['inside_changes'], control=step['control'],
                              control_removed=step['control_removed'], trace_cut=step['trace_cut']))
+        fetched = result.get('prefetch') if isinstance(result.get('prefetch'), dict) else {}
+        screen = bool(result.get('screen'))
         report.update(engine=dict(name=program, version=_version(program)),
-                      image=dict(base=BASE_IMAGE, id=image, recipe_sha256=sha(recipe(deps['wanted']).encode()),
-                                 prefetch=prefetch, prefetched=deps['wanted'] if prefetch == 'installed' else [],
+                      image=dict(base=BASE_IMAGE, id=image, recipe_sha256=sha(recipe(deps['wanted'], deps['screen']).encode()),
+                                 desktop=deps['screen'],
+                                 prefetched=[str(x)[:200] for x in fetched.get('installed', [])][:60],
+                                 prefetch_failed=[str(x)[:200] for x in fetched.get('failed', [])][:60],
                                  prefetch_skipped=deps['skipped']),
-                      decoys=result.get('decoys', []), lookup_names=bool(result.get('lookup_names')))
+                      decoys=result.get('decoys', []), lookup_names=bool(result.get('lookup_names')), screen=screen,
+                      limits=[*LIMITS, WITH_SCREEN if screen else NO_SCREEN])
     report['scanners'] = sorted(rows, key=lambda r: NAMES.index(r['name']))
     return validate(report)
 
@@ -376,11 +453,12 @@ def _text(value, size):
 def validate(report):
     """Accept only a well-formed runtime report. A published one is untrusted input."""
     keys = {'schema', 'repo', 'tag', 'commit', 'request_sha256', 'tool', 'observed_at', 'network', 'engine', 'image',
-            'decoys', 'lookup_names', 'limits', 'scanners'}
+            'decoys', 'lookup_names', 'screen', 'limits', 'scanners'}
     require(type(report) is dict and set(report) == keys and report['schema'] == SCHEMA, 'Not a runtime report')
     require(_text(report['repo'], 200) and _text(report['commit'], 40) and _text(report['request_sha256'], 64)
             and (report['tag'] is None or _text(report['tag'], 128)) and report['network'] == 'blocked'
-            and _text(report['observed_at'], 40) and type(report['lookup_names']) is bool, 'Malformed runtime report')
+            and _text(report['observed_at'], 40) and type(report['lookup_names']) is bool
+            and type(report['screen']) is bool, 'Malformed runtime report')
     require(report['tool'] is None or tool.valid(report['tool']), 'Malformed runtime report')
     require(type(report['decoys']) is list and len(report['decoys']) <= 40 and all(_text(x, 100) for x in report['decoys'])
             and type(report['limits']) is list and len(report['limits']) <= 10 and all(_text(x, 400) for x in report['limits']),
@@ -389,10 +467,12 @@ def validate(report):
         require(type(report['engine']) is dict and set(report['engine']) == {'name', 'version'}
                 and report['engine']['name'] in ENGINES and _text(report['engine']['version'], 80), 'Malformed runtime report')
         image = report['image']
-        require(type(image) is dict and set(image) == {'base', 'id', 'recipe_sha256', 'prefetch', 'prefetched', 'prefetch_skipped'}
+        require(type(image) is dict and set(image) == {'base', 'id', 'recipe_sha256', 'desktop', 'prefetched', 'prefetch_failed',
+                                                       'prefetch_skipped'}
                 and _text(image['base'], 200) and isinstance(image['id'], str) and re.fullmatch('sha256:[a-f0-9]{64}', image['id'])
-                and image['prefetch'] in ('none', 'installed', 'failed') and type(image['prefetched']) is list
-                and len(image['prefetched']) <= 60 and all(_text(x, 200) for x in image['prefetched'])
+                and type(image['desktop']) is bool and all(
+                    type(image[k]) is list and len(image[k]) <= 60 and all(_text(x, 200) for x in image[k])
+                    for k in ('prefetched', 'prefetch_failed'))
                 and type(image['prefetch_skipped']) is int, 'Malformed runtime report')
     rows = report['scanners']
     require(type(rows) is list and [r.get('name') if type(r) is dict else None for r in rows] == list(NAMES),

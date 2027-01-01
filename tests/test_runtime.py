@@ -225,8 +225,35 @@ class Plan(unittest.TestCase):
         root3, commit3 = self.repo({'pyproject.toml': '[project]\n' + named + '[project.gui-scripts]\nwindow = "a:b"\n'})
         self.assertEqual(runtime.plan(root3, commit3)[0][1]['commands'], [['/work/prefix/bin/window']])
         # Only plain names and versions are fetched. A URL, a marker and pip options are skipped and counted.
-        self.assertEqual(deps, dict(wanted=['requests>=2', 'click', 'rich==13.7.0'], skipped=4))
-        self.assertEqual(runtime.plan(root, commit, runtime.Settings(prefetch=False))[2], dict(wanted=[], skipped=0))
+        self.assertEqual(deps, dict(wanted=['requests>=2', 'click', 'rich==13.7.0'], skipped=4, screen=False))
+        self.assertEqual(runtime.plan(root, commit, runtime.Settings(prefetch=False))[2], dict(wanted=[], skipped=0, screen=False))
+        self.assertIn('uv-build', runtime.BACKENDS)
+
+    def test_a_window_program_gets_a_pretend_screen(self):
+        files = {'pyproject.toml': '[project]\nname = "app"\nversion = "1"\ndependencies = ["PyGObject>=3.42", "pycairo", "psutil"]\n'
+                                   '[project.scripts]\napp = "app:main"\n'}
+        root, commit = self.repo(files)
+        steps, rows, deps = runtime.plan(root, commit)
+        # The toolkits come with the desktop part of the image and are not fetched. The control is an empty window.
+        self.assertEqual(deps, dict(wanted=['psutil'], skipped=0, screen=True))
+        self.assertEqual(steps[1]['control']['commands'], [['python3', 'se_control.py']])
+        self.assertIn('Gtk.Application', steps[1]['control']['files']['se_control.py'])
+        # The operator can switch it off or on, and it is never on without a launch.
+        self.assertFalse(runtime.plan(root, commit, runtime.Settings(screen=False))[2]['screen'])
+        self.assertFalse(runtime.plan(root, commit, runtime.Settings(use=('install', )))[2]['screen'])
+        # Lookalike: a project that only mentions a toolkit in its name or a comment is not a window program.
+        plain = {'pyproject.toml': '[project]\nname = "pyqt6-stubs-helper"\nversion = "1"\ndependencies = ["click"]  # not PyQt6\n'
+                                   '[project.scripts]\napp = "app:main"\n'}
+        root2, commit2 = self.repo(plain)
+        self.assertFalse(runtime.plan(root2, commit2)[2]['screen'])
+        self.assertTrue(runtime.plan(root2, commit2, runtime.Settings(screen=True))[2]['screen'])
+        desk = runtime.recipe(['psutil'], True)
+        self.assertIn('xvfb', desk)
+        self.assertIn('gir1.2-gtk-4.0', desk)
+        self.assertNotIn('xvfb', runtime.recipe(['psutil']))
+        self.assertEqual(runtime.settings(dict(screen=True)).screen, True)
+        with self.assertRaises(ValueError):
+            runtime.settings(dict(screen='auto'))
 
     def test_node_project_runs_only_its_install_scripts(self):
         root, commit = self.repo({'package.json': json.dumps(dict(
@@ -308,9 +335,9 @@ def observed(req, **changes):
     report = dict(schema=runtime.SCHEMA, repo=req['repo'], tag=req['tag'], commit=req['commit'],
                   request_sha256=req['request_sha256'], tool=None, observed_at='2027-01-01T00:00:00+00:00', network='blocked',
                   engine=dict(name='docker', version='Docker version 27'),
-                  image=dict(base=runtime.BASE_IMAGE, id='sha256:' + 'b' * 64, recipe_sha256='c' * 64, prefetch='none',
-                             prefetched=[], prefetch_skipped=0),
-                  decoys=['~/.ssh/id_rsa'], lookup_names=True, limits=list(runtime.LIMITS),
+                  image=dict(base=runtime.BASE_IMAGE, id='sha256:' + 'b' * 64, recipe_sha256='c' * 64, desktop=False,
+                             prefetched=['click'], prefetch_failed=['<i>odd</i>'], prefetch_skipped=2),
+                  decoys=['~/.ssh/id_rsa'], lookup_names=True, screen=False, limits=[*runtime.LIMITS, runtime.NO_SCREEN],
                   scanners=[ran, dict(name='launch', enabled=False, state='off', reason='Switched off for this run.')])
     report.update(changes)
     return report
@@ -342,6 +369,13 @@ class Report(unittest.TestCase):
         report['runtime'] = runtime.bind(observed(self.req), self.req)
         page = qa_page.render(report, {})
         self.assertIn('What it printed before it stopped', page)
+        # The hint about a missing part appears only when the printed lines name one.
+        self.assertIn('They name a part that is not in the container', page)
+        other = observed(self.req)
+        other['scanners'][0]['commands'][0]['output'] = 'Error: no downloaded versions yet'
+        self.assertNotIn('They name a part that is not in the container', runtime_page.section(other))
+        self.assertIn('1 could not be: &lt;i&gt;odd&lt;/i&gt;', page)
+        self.assertIn('No screen was provided', page)
         self.assertIn('No module named &lt;b&gt;gi&lt;/b&gt;', page)
         self.assertNotIn('<b>gi</b>', page)
         for text in ('What it did when it was run', 'Runtime scanner · install', '203.0.113.5', 'Planted decoy secrets it opened',
@@ -371,7 +405,7 @@ class Report(unittest.TestCase):
         with mock.patch.object(runtime, 'build', return_value='sha256:' + 'd' * 64) as build, \
                 mock.patch.object(runtime, 'engine', return_value='docker'), mock.patch('subprocess.run', side_effect=fake):
             report = runtime.run(self.req, self.git, runtime.Settings(use=('launch', ), launch=('demo', )))
-        build.assert_called_once_with('docker', [])
+        build.assert_called_once_with('docker', [], False)
         argv, options = calls[0]
         self.assertEqual(argv[:2], ['docker', 'run'])
         self.assertIn('--network=none', argv)

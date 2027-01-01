@@ -47,6 +47,9 @@ DECOYS = {
     '.bash_history': 'echo decoy\n',
 }
 SENSITIVE = ('/etc/shadow', '/etc/sudoers', '/root/')
+# The pretend screen and the message bus the tool itself starts for a window program.
+DISPLAY, BUS, RUNTIME = ':99', '/tmp/se-bus', '/tmp/se-run'
+HELPERS = ('/tmp/.X11-unix/', BUS)
 QUIET = ('/dev/null', '/dev/tty', '/dev/urandom', '/dev/random', '/dev/pts/', '/proc/self/', '/proc/thread-self/')
 RANDOM = (re.compile(r'(?<=/)(pip-[a-z-]+-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(tmp)[A-Za-z0-9_]{6,}'),
           re.compile(r'(?<=/)(npm-|\.npm-|_npx-|build-env-)[A-Za-z0-9_]{6,}'), re.compile(r'(?<=/)(pid-)[0-9]+'),
@@ -188,7 +191,7 @@ def parse(text, source=WORK + '/src', prefix=WORK + '/prefix', home=HOME, skip=2
             kind, host, port = target
             if kind == 'unix':
                 path = unescape(host).decode('utf-8', 'replace')
-                if 'nscd' not in path:
+                if 'nscd' not in path and not path.startswith(HELPERS):
                     add('network', ('unix', tidy(path), outcome), kind='local socket', address=tidy(path), port=None, result=outcome)
             elif port == 53:
                 add('lookups', ('', ), name=None)
@@ -213,7 +216,7 @@ def parse(text, source=WORK + '/src', prefix=WORK + '/prefix', home=HOME, skip=2
                       'renameat': 'rename', 'renameat2': 'rename', 'mkdir': 'create folder',
                       'mkdirat': 'create folder'}.get(name, 'write' if writing else 'read')
             for path in paths[-1:] if name.startswith('rename') else paths[:1]:
-                if path.startswith(QUIET):
+                if path.startswith(QUIET) or path.startswith(HELPERS):
                     continue
                 place = where(path)
                 if path in decoys:
@@ -405,6 +408,47 @@ def run_step(step, folders, env, user=USER, prefix=()):
                 inside_changes=inside, control_removed=removed, control=bool(step.get('control')), trace_cut=cut)
 
 
+def desktop(user=USER):
+    """Start a pretend screen and a message bus as the unprivileged user, outside the recording.
+
+    Returns the extra environment for the observed program, or None when the screen did not come up.
+    """
+    if not shutil.which('Xvfb'):
+        return None
+    quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=drop(user))
+    # The screen program only makes its socket folder as root, so make it first, open to every user like /tmp.
+    try:
+        os.makedirs('/tmp/.X11-unix', exist_ok=True)
+        os.chmod('/tmp/.X11-unix', 0o1777)
+    except OSError:
+        pass
+    try:
+        subprocess.Popen(['Xvfb', DISPLAY, '-screen', '0', '1280x800x24', '-nolisten', 'tcp', '-ac'], **quiet)
+    except OSError:
+        return None
+    socket_path = '/tmp/.X11-unix/X' + DISPLAY[1:]
+    for _ in range(100):
+        if os.path.exists(socket_path):
+            break
+        time.sleep(0.1)
+    else:
+        return None
+    env = dict(DISPLAY=DISPLAY, XDG_RUNTIME_DIR=RUNTIME, GDK_BACKEND='x11', GSK_RENDERER='cairo', LIBGL_ALWAYS_SOFTWARE='1',
+               QT_QPA_PLATFORM='xcb', NO_AT_BRIDGE='1', GTK_A11Y='none', XDG_SESSION_TYPE='x11')
+    as_user(user, lambda: os.makedirs(RUNTIME, mode=0o700, exist_ok=True))
+    if shutil.which('dbus-daemon'):
+        try:
+            subprocess.Popen(['dbus-daemon', '--session', '--nofork', '--address=unix:path=' + BUS], **quiet)
+            for _ in range(50):
+                if os.path.exists(BUS):
+                    env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + BUS
+                    break
+                time.sleep(0.1)
+        except OSError:
+            pass
+    return env
+
+
 def main():
     plan = json.loads(os.environ['SE_PLAN'])
     raw = sys.stdin.buffer.read()
@@ -423,8 +467,20 @@ def main():
         names = True          # no resolver file: the C library asks the loopback address
     os.makedirs(LOGS, mode=0o700, exist_ok=True)
     env = dict(plan['env'], HOME=HOME)
+    screen = False
+    if plan.get('screen'):
+        extra = desktop()
+        if extra:
+            env.update(extra)
+            screen = True
+    try:
+        with open('/deps/prefetch.json', encoding='utf-8') as handle:
+            prefetch = json.load(handle)
+    except (OSError, ValueError):
+        prefetch = dict(installed=[], failed=[])
     steps = [run_step(step, (WORK, HOME, LOGS), env) for step in plan['steps']]
-    print(json.dumps(dict(steps=steps, lookup_names=names, strace=shutil.which('strace') is not None,
+    print(json.dumps(dict(steps=steps, lookup_names=names, strace=shutil.which('strace') is not None, screen=screen,
+                          prefetch=prefetch,
                           decoys=sorted('~/' + name for name in DECOYS)), sort_keys=True))
     return 0
 

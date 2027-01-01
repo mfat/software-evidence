@@ -3,6 +3,8 @@
 Everything printed here came from a report that may be someone else's. All of it is escaped,
 and every row says it is an observation of one run, never a statement about what the code can do.
 """
+import re
+
 from . import shell
 from .render import e
 
@@ -19,6 +21,11 @@ KINDS = (
     ('reads', 'search', 'What it looked for in the home folder', False,
      'Files it tried to open in the user’s home folder or in protected system places, found or not.'),
 )
+
+
+# Words a program prints when a part it needs is not installed.
+MISSING = re.compile(r'ModuleNotFoundError|ImportError|No module named|Cannot find module|BackendUnavailable|'
+                     r'command not found|cannot open shared object file|Namespace \S+ not available')
 
 
 def label(name):
@@ -102,9 +109,13 @@ def section(runtime):
                  'not read from the code and not written by an AI scanner</small></p>',
                  '<p><strong>What was run</strong>' + (f' <span class="small mute">· {e(row["origin"])}</span>' if row.get('origin') else '')
                  + '</p><ul>' + ''.join(_command(c) for c in row['commands']) + '</ul>']
-        if any(c['exit'] not in (0, None) for c in row['commands']):
-            parts.append('<p class="small"><b>The command ended with an error.</b> Only what happened before that was seen. '
-                         'Its last printed lines are shown above. A common cause is a dependency that is not in the container.</p>')
+        failed = [c for c in row['commands'] if c['exit'] not in (0, None)]
+        if failed:
+            missing = any(MISSING.search(c.get('output') or '') for c in failed)
+            parts.append('<p class="small"><b>The command ended with an error.</b> Only what happened before that was seen.'
+                         + (' Its last printed lines are shown above.' if any(c.get('output') for c in failed) else '')
+                         + (' They name a part that is not in the container, so this says nothing about the program itself.'
+                            if missing else '') + '</p>')
         empty = True
         for kind, icon, title, alarming, help_text in KINDS:
             items = seen[kind]
@@ -132,9 +143,14 @@ def section(runtime):
     setup = []
     if runtime.get('engine'):
         image = runtime['image']
-        ready = {'installed': f'{len(image["prefetched"]):,} declared Python dependencies were put in the container beforehand as ready-made packages',
-                 'failed': 'the declared Python dependencies could not be put in the container',
-                 'none': 'no dependencies were put in the container'}[image['prefetch']]
+        ready = (f'{len(image["prefetched"]):,} declared Python dependencies were put in the container beforehand as ready-made packages'
+                 if image['prefetched'] else 'no dependencies were put in the container beforehand')
+        if image['prefetch_failed']:
+            ready += ', ' + f'{len(image["prefetch_failed"]):,} could not be: ' + ', '.join(e(x) for x in image['prefetch_failed'][:12])
+        if image['prefetch_skipped']:
+            ready += f', {image["prefetch_skipped"]:,} were skipped because they are not a plain name and version'
+        ready += ('. A pretend screen with the GTK and Qt system parts was ' + ('provided' if runtime.get('screen') else 'requested but did not start')
+                  if image['desktop'] else '')
         setup.append(f'Container program: {e(runtime["engine"]["name"])} ({e(runtime["engine"]["version"])}). '
                      f'Image <code>{e(image["id"][:19])}</code>, built from <code>{e(image["base"].split("@")[0])}</code>; {ready}. '
                      f'Observed at {e(runtime["observed_at"])}.')

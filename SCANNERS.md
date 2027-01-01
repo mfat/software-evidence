@@ -168,7 +168,9 @@ It needs Docker or Podman. Without one it stops and runs nothing. It never runs 
 
 **Dependencies.** With the internet cut off, the project's dependencies cannot be downloaded while its code runs. For Python, dependencies declared as a plain name and version are put in the container beforehand as ready-made packages, which runs no code. Anything else (a URL, a condition, a pip option) is skipped and counted. A step that still misses a dependency ends with an error and the page says so.
 
-**What it does not show.** Only this one run was seen. Code on a path that did not run was not seen. A program can notice it is being watched. A window program has no screen in the container and usually stops early. "Nothing recorded" never means "it cannot happen".
+**Window programs.** When the declared dependencies name a window toolkit (PyGObject, PyQt, PySide and a few others), or you set `screen = true`, the container also gets a pretend screen (Xvfb), a message bus and the GTK and Qt system parts. The window can then open. Nobody clicks or types, so only what the program does by itself after starting is seen. An empty window of the same toolkit is the control.
+
+**What it does not show.** Only this one run was seen. Code on a path that did not run was not seen. A program can notice it is being watched. Without a screen, a window program stops early. "Nothing recorded" never means "it cannot happen".
 
 Settings, in `evidence.toml`:
 
@@ -180,6 +182,7 @@ launch = ["myapp", "--help"]    # your own start command instead of the detected
 install_seconds = 300
 launch_seconds = 20
 prefetch = true                 # put plain declared Python dependencies in the container beforehand
+screen = true                   # a pretend screen for a window program. Leave out to decide from the dependencies
 ```
 
 A review page lists each runtime scanner as on, off or on with nothing to run, and says **Not run** when there is no runtime report. Observations appear under **What it did when it was run**, each labelled as seen on one run. `qa audit` does not run the program. It tells the reviewer to repeat `qa runtime` and compare the kinds of behaviour, because runs can differ.
