@@ -1,0 +1,40 @@
+files-to-prompt	files_to_prompt/cli.py:116-120	A decoding failure when reading an individual file warns about skipping it.
+files-to-prompt	files_to_prompt/cli.py:308-310	An explicit output file is opened for UTF-8 writing.
+ttok	ttok/cli.py:76-79	An unknown model lookup raises a Click exception.
+ttok	ttok/cli.py:80-84	Input defaults to standard input when neither a prompt nor input was supplied.
+python-atomicwrites	atomicwrites/__init__.py:54-56	The rename-based replacement syncs the destination directory.
+python-atomicwrites	atomicwrites/__init__.py:174-179	An unsuccessful transaction attempts rollback.
+colorama	colorama/initialise.py:59-62	Initialization registers a reset handler at exit.
+colorama	colorama/initialise.py:65-69	Deinitialization restores the saved output and error streams when available.
+llm-cmd	llm_cmd.py:40-46	The edited command is executed through a shell.
+llm-cmd	llm_cmd.py:48-49	A failed command prints its exit code and output.
+is-docker	index.js:5-10	The marker test checks /.dockerenv with stat.
+is-docker	index.js:14-18	The second check looks for docker in /proc/self/cgroup.
+tempy	index.js:16-21	A finally block requests recursive removal of the temporary path.
+tempy	index.js:46-50	The asynchronous temporary write selects a stream writer or file write operation.
+clipboardy	lib/linux.js:26-36	The Linux async helper retries with a fallback executable when xsel fails.
+clipboardy	lib/linux.js:52-61	The Linux paste operation delegates to the helper with paste arguments.
+env-paths	index.js:22-23	Windows paths consult APPDATA and LOCALAPPDATA.
+env-paths	index.js:40-42	Configuration uses XDG_CONFIG_HOME with a home-based fallback.
+node-which	lib/index.js:18-21	The search defaults read PATH and PATHEXT.
+node-which	lib/index.js:73-77	The async lookup returns null on a miss with nothrow enabled.
+go-isatty	isatty_tcgets.go:11-13	The TCGETS variant uses a termios ioctl to detect a terminal.
+go-isatty	isatty_windows.go:37-40	The Windows check uses GetConsoleMode.
+color	color.go:22-23	TERM set to dumb disables color.
+color	color.go:38-40	The NO_COLOR check requires a nonempty value.
+xdg	internal/pathutil/pathutil.go:58-63	The creation helper attempts recursive directory creation with mode 0700.
+xdg	internal/pathutil/pathutil.go:93-99	EnvPath falls back when the expanded variable is not an absolute path.
+godotenv	godotenv.go:137-141	The external command inherits all three standard streams.
+godotenv	godotenv.go:145-155	Write creates a file for the serialized environment.
+termcolor	src/lib.rs:301-310	Non-Windows color detection returns false for a missing TERM.
+termcolor	src/lib.rs:313-317	The presence of NO_COLOR suppresses automatic color.
+tempfile	src/dir/mod.rs:451-453	Explicit close requests recursive removal of the directory.
+tempfile	src/dir/mod.rs:479-484	Drop skips recursive removal if keep is set.
+inih	ini.c:261-263	Opening a file for reading can fail with a return value of minus one.
+inih	ini.c:264-266	The opened file is closed after the parse call.
+tinycthread	source/tinycthread.c:59-66	The POSIX mutex setup can select a recursive mutex type.
+tinycthread	source/tinycthread.c:114-114	The POSIX trylock path maps a nonzero result to thrd_busy.
+tmpdir	lib/tmpdir.rb:97-102	Temporary directory creation requests mode 0700.
+tmpdir	lib/tmpdir.rb:103-115	The block form includes an ensure path to remove the directory.
+open3	lib/open3.rb:465-468	The helper spawns a process and detaches its PID for waiting.
+open3	lib/open3.rb:470-476	Block cleanup closes the parent streams and joins the wait thread.
