@@ -32,7 +32,7 @@ Open **Review features and tests** in a newly built repository report. Search a 
 
 ## Add your project without a terminal
 
-[The setup page](https://mfat.github.io/software-evidence/setup.html) builds one workflow file from a few choices and opens GitHub with it filled in. After that a review page rebuilds on every push. AI scanners are optional: GitHub's free models, your own agent, or a paid service with your key. See [One command for a hosted build](SCANNERS.md#one-command-for-a-hosted-build). This path is new and has not yet run on GitHub.
+[The setup page](https://mfat.github.io/software-evidence/setup.html) builds one workflow file from a few choices and opens GitHub with it filled in. After that a review page rebuilds on every push. AI scanners are optional: your own agent, or an AI service with your own key, free or paid. See [One command for a hosted build](SCANNERS.md#one-command-for-a-hosted-build). This path is new and has not yet run on GitHub.
 
 ## Inspect a repository
 

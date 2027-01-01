@@ -9,7 +9,7 @@ from .core import require
 
 NAME = re.compile(r'[a-z][a-z0-9-]{0,30}')
 PROGRAMS = ('claude', 'codex', 'custom', 'api')
-PROVIDERS = ('github', 'openai', 'anthropic', 'openrouter')
+PROVIDERS = ('groq', 'openrouter', 'openai', 'anthropic')
 FILE = 'evidence.toml'
 
 
@@ -27,7 +27,7 @@ class Reader:
     command: tuple = ()          # for program "custom": the whole command, with {prompt} and {model}
     timeout: int = 1800
     note: str | None = None      # free text shown with the reader's label
-    provider: str | None = None  # for program "api": github, openai, anthropic or openrouter
+    provider: str | None = None  # for program "api": groq, openrouter, openai or anthropic
     base_url: str | None = None  # for program "api": another service that speaks the OpenAI chat format
     key_env: str | None = None   # for program "api": the environment variable that holds the key
 

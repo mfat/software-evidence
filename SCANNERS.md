@@ -160,7 +160,7 @@ Maintainers list a release with `python3 -m portal tool release VERSION` and com
 | `timeout` | Seconds before a launched AI scanner is stopped. Default 1800 |
 | `note` | Free text shown with the label |
 
-| `provider` | For `api`: `github`, `openai`, `anthropic` or `openrouter` |
+| `provider` | For `api`: `groq`, `openrouter`, `openai` or `anthropic` |
 | `base_url` | For `api`, in place of `provider`: the https address of another service that speaks the OpenAI chat format |
 | `key_env` | For `api`: the environment variable that holds the key. Each provider has a default |
 
@@ -193,16 +193,16 @@ Limits. For `claude`, `codex` and `custom` the tool does not hold keys or log in
 
 ```toml
 [[ai_scanners]]
-name = "github-ai"
+name = "ai-service"
 program = "api"
-provider = "github"          # GitHub Models. Inside GitHub Actions no key is needed
-model = "openai/gpt-4o-mini"
+provider = "groq"            # or openrouter, openai, anthropic
+model = "openai/gpt-oss-120b"
 run = "launch"
 ```
 
 | Provider | Key is read from | Sent to |
 |---|---|---|
-| `github` | `GITHUB_TOKEN` | models.github.ai |
+| `groq` | `GROQ_API_KEY` | api.groq.com |
 | `openai` | `OPENAI_API_KEY` | api.openai.com |
 | `anthropic` | `ANTHROPIC_API_KEY` | api.anthropic.com |
 | `openrouter` | `OPENROUTER_API_KEY` | openrouter.ai |
@@ -216,7 +216,9 @@ It works differently from an agent, and every answer says so under its limits.
 - The key is read from the environment, sent only to the service and never written to a file or a page. Excerpts of the code are sent to the service.
 - A refused key, an unknown model or a used-up allowance leaves questions open with the reason. When no request is answered the AI scanner is listed as **Not used**.
 
-This reading is much narrower than an agent that reads the whole tree. Treat its statements as a first pass. It was tested with a stand-in service. It has not been run here against GitHub Models or any paid service.
+This reading is much narrower than an agent that reads the whole tree. Treat its statements as a first pass.
+
+Groq and OpenRouter have a free allowance without a payment card. Free allowances are small and services change or end them. GitHub Models, which needed no key inside GitHub Actions, was retired on 30 July 2026 and is no longer a known service: the first trial on GitHub Actions on 1 January 2027 found it answering every request with the text `OK`. Every service now needs an account and a key. The request code was tested with a stand-in service only. It has not yet received a real answer from any of the four services. [The trial workflow](.github/workflows/trial-review.yml) runs it for real once the repository secret `TRIAL_AI_KEY` holds a key.
 
 ## One command for a hosted build
 

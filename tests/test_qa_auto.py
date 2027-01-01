@@ -106,7 +106,7 @@ def chat(text):
     return Reply(dict(choices=[dict(message=dict(content=text))]))
 
 
-API = '[[ai_scanners]]\nname = "free"\nprogram = "api"\nprovider = "github"\nmodel = "openai/demo"\nrun = "launch"\n'
+API = '[[ai_scanners]]\nname = "free"\nprogram = "api"\nprovider = "groq"\nmodel = "openai/demo"\nrun = "launch"\n'
 
 
 class HostedModel(Project):
@@ -121,7 +121,7 @@ class HostedModel(Project):
             seen.append(request)
             return respond(json.loads(request.data), len(seen))
         reply, record = qa_api.scan(req, self.reader(text), self.git, opener=opener, sleep=waits.append,
-                                    environ=dict(GITHUB_TOKEN='secret-token') if environ is None else environ)
+                                    environ=dict(GROQ_API_KEY='secret-token') if environ is None else environ)
         return req, reply, record, seen, waits
 
     def test_statements_cite_only_lines_that_were_shown_and_the_tool_copies_the_quote(self):
@@ -149,7 +149,7 @@ class HostedModel(Project):
         self.assertEqual(report['counts']['rejected_claims'], 0)
         self.assertNotIn('secret-token', json.dumps([reply, record]))
         self.assertEqual(seen[0].get_header('Authorization'), 'Bearer secret-token')
-        self.assertEqual(seen[0].full_url, 'https://models.github.ai/inference/chat/completions')
+        self.assertEqual(seen[0].full_url, 'https://api.groq.com/openai/v1/chat/completions')
         self.assertTrue(all(w == qa_api.PAUSE for w in waits))
         # A question with no candidate line is not sent at all.
         silent = [row for row in record['questions'] if not row['asked']]
@@ -175,14 +175,16 @@ class HostedModel(Project):
         self.assertNotIn(86400, waits)
 
     def test_a_missing_key_and_bad_settings_are_refused(self):
-        with self.assertRaisesRegex(ValueError, 'GITHUB_TOKEN'):
+        with self.assertRaisesRegex(ValueError, 'GROQ_API_KEY'):
             self.scan(lambda body, n: chat('{}'), environ={})
         for bad in ('[[ai_scanners]]\nname="a"\nprogram="api"\nmodel="m"\n',
-                    '[[ai_scanners]]\nname="a"\nprogram="api"\nprovider="github"\n',
+                    '[[ai_scanners]]\nname="a"\nprogram="api"\nprovider="groq"\n',
                     '[[ai_scanners]]\nname="a"\nprogram="api"\nprovider="nowhere"\nmodel="m"\n',
+                    # GitHub Models was retired in July 2026 and is no longer a known service.
+                    '[[ai_scanners]]\nname="a"\nprogram="api"\nprovider="github"\nmodel="m"\n',
                     '[[ai_scanners]]\nname="a"\nprogram="api"\nbase_url="http://plain.invalid/v1"\nkey_env="K"\nmodel="m"\n',
                     '[[ai_scanners]]\nname="a"\nprogram="api"\nbase_url="https://ok.invalid/v1"\nmodel="m"\n',
-                    '[[ai_scanners]]\nname="a"\nprogram="claude"\nprovider="github"\n'):
+                    '[[ai_scanners]]\nname="a"\nprogram="claude"\nprovider="groq"\n'):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.config(bad)
         own = self.reader('[[ai_scanners]]\nname="a"\nprogram="api"\nbase_url="https://ok.invalid/v1/chat/completions"\n'
@@ -205,7 +207,7 @@ class HostedModel(Project):
         self.assertTrue(any(row.get('outcome') == 'used' for row in record['questions']))
 
     def test_anthropic_format(self):
-        text = API.replace('github', 'anthropic')
+        text = API.replace('groq', 'anthropic')
 
         def respond(body, n):
             self.assertIn('system', body)
@@ -217,7 +219,7 @@ class HostedModel(Project):
     def test_a_scanner_that_answers_nothing_is_listed_as_not_used(self):
         from unittest import mock
         with mock.patch.dict('os.environ', {}, clear=False) as env:
-            env.pop('GITHUB_TOKEN', None)
+            env.pop('GROQ_API_KEY', None)
             status, text = qa_auto.auto('outside/demo', self.git, self.config(API), self.root / 'site')
         self.assertEqual(status['ai_scanners'], [])
         self.assertEqual([row['name'] for row in status['not_used']], ['free'])
@@ -326,7 +328,7 @@ class Both(OwnAgent):
 
         def opener(request, timeout):
             return chat('{"status":"unsure","limits":"x","claims":[]}')
-        with mock.patch.dict('os.environ', dict(GITHUB_TOKEN='k')), \
+        with mock.patch.dict('os.environ', dict(GROQ_API_KEY='k')), \
                 mock.patch.object(qa_api.urllib.request, 'urlopen', opener), mock.patch.object(qa_api.time, 'sleep', lambda s: None):
             status, _ = qa_auto.auto('outside/demo', self.git, self.config(OWN + API), self.root / 'site')
         self.assertEqual(status['ai_scanners'], ['my-agent', 'free'])

@@ -23,7 +23,7 @@ from .core import require
 
 METHOD = 'one request per question · the tool chose the excerpts and copied the quotes from the line numbers given'
 SERVICES = {
-    'github': dict(url='https://models.github.ai/inference/chat/completions', key='GITHUB_TOKEN', wire='openai'),
+    'groq': dict(url='https://api.groq.com/openai/v1/chat/completions', key='GROQ_API_KEY', wire='openai'),
     'openai': dict(url='https://api.openai.com/v1/chat/completions', key='OPENAI_API_KEY', wire='openai'),
     'openrouter': dict(url='https://openrouter.ai/api/v1/chat/completions', key='OPENROUTER_API_KEY', wire='openai'),
     'anthropic': dict(url='https://api.anthropic.com/v1/messages', key='ANTHROPIC_API_KEY', wire='anthropic'),
@@ -32,7 +32,7 @@ BUDGET = 12000      # characters of code shown per question, about 3,000 tokens
 AROUND = 3          # lines of context on each side of a candidate line
 WINDOW = 40         # longest excerpt, in lines
 PER_FILE = 6        # candidate lines taken from one file per question
-REPLY_TOKENS = 900
+REPLY_TOKENS = 1500  # room for models that think before they answer
 PAUSE = 4.0         # seconds between requests, for per-minute limits
 WAIT = 60           # longest single wait after "too many requests"
 TRIES = 3

@@ -22,8 +22,14 @@ KEY = 'SOFTWARE_EVIDENCE_API_KEY'
 AGENT = 'my-agent'
 SCANNERS = (('python', 'Python', '.py'), ('javascript', 'JavaScript', '.js .jsx .mjs .cjs'),
             ('typescript', 'TypeScript', '.ts .tsx'), ('c', 'C', '.c .h'))
-PROVIDERS = (('openai', 'OpenAI'), ('anthropic', 'Anthropic'), ('openrouter', 'OpenRouter'))
-GITHUB_MODEL = 'openai/gpt-4o-mini'
+# Service, label, where a person gets a key. The first two have a free allowance without a payment card.
+PROVIDERS = (('groq', 'Groq · free allowance', 'https://console.groq.com/keys'),
+             ('openrouter', 'OpenRouter · free and paid models', 'https://openrouter.ai/keys'),
+             ('openai', 'OpenAI · paid', 'https://platform.openai.com/api-keys'),
+             ('anthropic', 'Anthropic · paid', 'https://console.anthropic.com/settings/keys'))
+# What to type as the model name. Names change often, so the page gives the pattern, not a promise.
+HINTS = dict(groq='for example openai/gpt-oss-120b', openrouter='a name ending in :free costs nothing',
+             openai='exactly as OpenAI lists it', anthropic='exactly as Anthropic lists it')
 MODEL = r'[A-Za-z0-9][A-Za-z0-9._/:-]{0,99}'
 REPO = r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]{1,100}'
 BRANCH = r'[A-Za-z0-9][A-Za-z0-9._/-]{0,99}'
@@ -59,7 +65,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-@MODELS@    steps:
+    steps:
       - name: Get this project with its history
         uses: {CHECKOUT}
         with:
@@ -108,48 +114,40 @@ PARTS = dict(
     template=TEMPLATE,
     all='# Every built-in static scanner runs.\n',
     static='[static_scanners]\nuse = [@NAMES@]\n',
-    github=('\n# GitHub Models, the free allowance of this GitHub account. No key needed.\n[[ai_scanners]]\n'
-            'name = "github-ai"\nprogram = "api"\nprovider = "github"\nmodel = "@MODEL@"\nrun = "launch"\n'),
     agent=('\n# Your own AI agent. It saves its reply in .github/software-evidence/ and you commit it.\n'
            f'[[ai_scanners]]\nname = "{AGENT}"\nrun = "manual"\n'),
-    key=('\n# A paid service, with the key stored as the repository secret ' + KEY + '.\n[[ai_scanners]]\n'
-         'name = "paid-ai"\nprogram = "api"\nprovider = "@PROVIDER@"\nkey_env = "' + KEY + '"\nmodel = "@MODEL@"\n'
+    key=('\n# An AI service, with your key stored as the repository secret ' + KEY + '.\n[[ai_scanners]]\n'
+         'name = "ai-service"\nprogram = "api"\nprovider = "@PROVIDER@"\nkey_env = "' + KEY + '"\nmodel = "@MODEL@"\n'
          'run = "launch"\n'),
-    models='      models: read\n',
     env_open='        env:\n',
-    env_github='          GITHUB_TOKEN: ${{ github.token }}\n',
     env_key='          ' + KEY + ': ${{ secrets.' + KEY + ' }}\n',
 )
 
 
-def settings(static=None, github=None, agent=False, key=None):
-    """The settings block. ``static`` None runs all. ``github`` is a model name. ``key`` is (provider, model)."""
+def settings(static=None, agent=False, key=None):
+    """The settings block. ``static`` None runs all. ``key`` is (service, model name)."""
     names = [name for name, _, _ in SCANNERS]
     if static is None or list(static) == names:
         text = PARTS['all']
     else:
         require(all(name in names for name in static), 'Unknown static scanner')
         text = PARTS['static'].replace('@NAMES@', ', '.join(f'"{name}"' for name in static))
-    if github is not None:
-        require(re.fullmatch(MODEL, github), 'A model name has no spaces or quotes')
-        text += PARTS['github'].replace('@MODEL@', github)
     if agent:
         text += PARTS['agent']
     if key is not None:
         provider, model = key
-        require(provider in dict(PROVIDERS) and re.fullmatch(MODEL, model), 'Unknown service or model name')
+        require(provider in [name for name, _, _ in PROVIDERS] and re.fullmatch(MODEL, model),
+                'Unknown service, or a model name with spaces or quotes')
         text += PARTS['key'].replace('@PROVIDER@', provider).replace('@MODEL@', model)
     return text
 
 
-def workflow(tool_repo, version, static=None, github=None, agent=False, key=None):
+def workflow(tool_repo, version, static=None, agent=False, key=None):
     """The complete workflow file for one set of choices."""
-    block = ''.join('    ' + row + '\n' if row else '\n' for row in settings(static, github, agent, key).split('\n')[:-1])
-    env = ''
-    if github or key:
-        env = PARTS['env_open'] + (PARTS['env_github'] if github else '') + (PARTS['env_key'] if key else '')
+    block = ''.join('    ' + row + '\n' if row else '\n' for row in settings(static, agent, key).split('\n')[:-1])
+    env = PARTS['env_open'] + PARTS['env_key'] if key else ''
     return (TEMPLATE.replace('@TOOL@', tool_repo).replace('@VERSION@', version).replace('@SETTINGS@\n', block + '\n')
-            .replace('@MODELS@', PARTS['models'] if github else '').replace('@ENV@', env))
+            .replace('@ENV@', env))
 
 
 def agent_prompt(tool_repo, version, repo='OWNER/REPO'):
@@ -210,27 +208,27 @@ function val(i){return $(i).value.trim()}
 function ok(re,s){return new RegExp('^(?:'+re+')$').test(s)}
 function settings(){var n=P.scanners.filter(function(s){return on('s-'+s)}),t;
 if(n.length===P.scanners.length)t=P.all;else t=P.static.replace('@NAMES@',n.map(function(s){return '"'+s+'"'}).join(', '));
-if(on('ai-github'))t+=P.github.replace('@MODEL@',val('github-model'));
 if(on('ai-agent'))t+=P.agent;
 if(on('ai-key'))t+=P.key.replace('@PROVIDER@',val('key-provider')).replace('@MODEL@',val('key-model'));
 return t}
 function workflow(){var rows=settings().split('\n');rows.pop();
 var block=rows.map(function(r){return r?'    '+r+'\n':'\n'}).join(''),env='';
-if(on('ai-github')||on('ai-key'))env=P.env_open+(on('ai-github')?P.env_github:'')+(on('ai-key')?P.env_key:'');
+if(on('ai-key'))env=P.env_open+P.env_key;
 return P.template.replace('@TOOL@',P.tool).replace('@VERSION@',P.version).replace('@SETTINGS@\n',block+'\n')
-.replace('@MODELS@',on('ai-github')?P.models:'').replace('@ENV@',env)}
+.replace('@ENV@',env)}
 function show(i,yes){$(i).hidden=!yes}
 function update(){var repo=val('repo'),branch=val('branch')||'main',good=ok(P.repo,repo)&&ok(P.branch,branch);
-var models=(!on('ai-github')||ok(P.model,val('github-model')))&&(!on('ai-key')||ok(P.model,val('key-model')));
+var models=!on('ai-key')||ok(P.model,val('key-model'));
 show('bad-repo',repo!==''&&!ok(P.repo,repo));show('bad-branch',!ok(P.branch,branch));
-show('bad-github',on('ai-github')&&!ok(P.model,val('github-model')));
 show('bad-key',on('ai-key')&&!ok(P.model,val('key-model')));
-show('more-github',on('ai-github'));show('more-agent',on('ai-agent'));show('more-key',on('ai-key'));
+show('more-agent',on('ai-agent'));show('more-key',on('ai-key'));
 show('todo-secret',on('ai-key'));show('todo-agent',on('ai-agent'));
 var ready=good&&models;show('need',!ready);$('todo').classList.toggle('off',!ready);
 var text=models?workflow():'';$('file').textContent=text;
 var base='https://github.com/'+repo,owner=repo.split('/')[0],name=repo.split('/')[1]||'';
 var site=owner.toLowerCase()===name.toLowerCase().replace(/\.github\.io$/,'')&&/\.github\.io$/i.test(name)?'https://'+name.toLowerCase()+'/':'https://'+owner.toLowerCase()+'.github.io/'+name+'/';
+var svc=val('key-provider');$('go-key').href=P.keys[svc]||P.keys.groq;$('key-name').textContent=$('key-provider').selectedOptions?$('key-provider').selectedOptions[0].textContent:svc;
+$('key-model').placeholder=P.hints[svc]||'';
 var links={'go-pages':base+'/settings/pages','go-secret':base+'/settings/secrets/actions/new',
 'go-file':base+'/new/'+branch.split('/').map(encodeURIComponent).join('/')+'?filename='+encodeURIComponent(P.file)+'&value='+encodeURIComponent(text),
 'go-runs':base+'/actions','go-site':site,
@@ -268,14 +266,15 @@ def render(address=None):
     commit = tool.current()['commit']
     version = commit or 'main'
     parts = dict(PARTS, scanners=[name for name, _, _ in SCANNERS], tool=tool_repo, version=version, file=FILE,
-                 repo=REPO, branch=BRANCH, model=MODEL, prompt=agent_prompt(tool_repo, version))
+                 repo=REPO, branch=BRANCH, model=MODEL, prompt=agent_prompt(tool_repo, version),
+                 keys={key: link for key, _, link in PROVIDERS}, hints=HINTS)
     # "<" never appears raw inside the data block, so the block cannot end early.
     data = json.dumps(parts, ensure_ascii=True, sort_keys=True).replace('<', '\\u003c')
     pinned = ('' if commit else '<p class="alert" style="margin-top:16px">' + icon('triangle-alert', 16)
               + '<span>This copy of the page was built from a changed or unrecorded version of the tool. The file it '
               'makes follows the newest version instead of one exact version. Prefer the official site.</span></p>')
     scanners = ''.join(_pick('s-' + name, label, 'Files ending in ' + ends, True) for name, label, ends in SCANNERS)
-    providers = ''.join(f'<option value="{key}">{label}</option>' for key, label in PROVIDERS)
+    providers = ''.join(f'<option value="{key}">{label}</option>' for key, label, _ in PROVIDERS)
     default = workflow(tool_repo, version)
     body = f"""{crumb}
 <section class="top"><div><div class="eyebrow c-accent">{icon('rocket', 15)} Add your project</div>
@@ -305,20 +304,17 @@ switch off is shown as off on your review page.</p>
 lines behind them. The tool checks that every quoted line exists. You can pick none, one or several. Each one is
 shown separately on the page, and everything an AI wrote is labelled as AI-written.</p>
 <div class="grid">
-<div>{_pick('ai-github', 'GitHub’s free AI', 'No key and no payment. It uses the free allowance of GitHub Models that comes with a GitHub account. It is limited: it sees short excerpts chosen by the tool, not your whole code.')}
-<div class="more" id="more-github" hidden><label>Model name
-<input type="text" id="github-model" value="{GITHUB_MODEL}" autocomplete="off" autocapitalize="off" spellcheck="false">
-<span class="hint">Copy a name from <a rel="noreferrer" href="https://github.com/marketplace/models">GitHub’s model list</a>
-if this one is no longer offered.</span><span class="bad" id="bad-github" hidden>Enter a model name without spaces.</span></label></div></div>
-<div>{_pick('ai-agent', 'Your own AI agent', 'Claude Code, Codex, Cursor or another coding agent you already use. It reads your whole project on your computer, under your own subscription. You paste one prompt into it.')}
+<div>{_pick('ai-agent', 'Your own AI agent · recommended', 'Claude Code, Codex, Cursor or another coding agent you already use. It reads your whole project on your computer, under your own subscription. No key needed. You paste one prompt into it.')}
 <div class="more" id="more-agent" hidden><p class="small mute">You will get the prompt in the list below. Run it again
 whenever your code has changed: a reply for older code is not used, and the page says so.</p></div></div>
-<div>{_pick('ai-key', 'A paid AI service with your own key', 'For OpenAI, Anthropic or OpenRouter accounts that are billed per use. The key is stored by GitHub as a secret of your project. This page never sees it.')}
+<div>{_pick('ai-key', 'An AI service with your own key', 'Groq and OpenRouter have a free allowance and need no payment card. OpenAI and Anthropic are paid. You make an account there and get a key. GitHub stores the key as a secret of your project. This page never sees it.')}
 <div class="more" id="more-key" hidden><div class="fields"><label>Service <select id="key-provider">{providers}</select></label>
 <label>Model name <input type="text" id="key-model" placeholder="exactly as the service lists it" autocomplete="off"
-autocapitalize="off" spellcheck="false"><span class="bad" id="bad-key" hidden>Enter the model name, without spaces.</span></label></div>
-<p class="small mute">Like GitHub’s free AI, it sees short excerpts chosen by the tool, one request per question.
-That keeps the cost of one review to about 15 small requests.</p></div></div>
+autocapitalize="off" spellcheck="false"><span class="hint">Copy the name exactly from the service’s model list.</span>
+<span class="bad" id="bad-key" hidden>Enter the model name, without spaces.</span></label></div>
+<p class="small mute">This kind of AI scanner is limited. It sees short excerpts of your code chosen by the tool, not
+the whole project, in about 15 small requests per review. Those excerpts are sent to the service you choose. Free
+allowances are small and services change them or end them, so your page says clearly when an AI scanner was not used.</p></div></div>
 </div></section>
 <section class="card step"><div class="row nw"><span class="num">4</span><div><h3>Do these steps on GitHub</h3></div></div>
 <p class="mute">Each button opens the right GitHub screen in your own account. Do them in order.</p>
@@ -330,8 +326,10 @@ That keeps the cost of one review to about 15 small requests.</p></div></div>
 the review page would replace it.</p>
 <a class="btn" id="go-pages" rel="noreferrer" target="_blank">{icon('external-link')}Open Pages settings</a></div></li>
 <li id="todo-secret" hidden><div><b>Store your key</b>
-<p>On the screen that opens, enter the name <code>{KEY}</code>, paste your key as the secret and save.</p>
-<a class="btn" id="go-secret" rel="noreferrer" target="_blank">{icon('key-round')}Open the secret screen</a></div></li>
+<p>First get a key from <span id="key-name">the service</span>. Then, on the GitHub screen, enter the name
+<code>{KEY}</code>, paste your key as the secret and save. Never put a key anywhere else in your project.</p>
+<div class="row"><a class="btn" id="go-key" rel="noreferrer" target="_blank">{icon('external-link')}Get a key</a>
+<a class="btn" id="go-secret" rel="noreferrer" target="_blank">{icon('key-round')}Open the secret screen</a></div></div></li>
 <li><div><b>Add the file</b>
 <p>GitHub opens with the file already filled in. Scroll down and press <b>Commit changes</b>. That is all.</p>
 <a class="btn primary" id="go-file" rel="noreferrer" target="_blank">{icon('rocket')}Open GitHub with the file filled in</a></div></li>
@@ -366,8 +364,8 @@ there would lose it, so do not use this for such a project yet.</li>
 <li><b>The button opens an error page.</b> Check the project name and the branch in step 1.</li>
 <li><b>The run fails at “Publish”.</b> Step 1 of the list was skipped: set the Pages source to GitHub Actions, then
 press <b>Re-run</b> on the failed run.</li>
-<li><b>An AI scanner shows as “Not used”.</b> The page says why: for example the free allowance ran out, a model
-name is no longer offered, or your agent’s reply is for older code.</li>
+<li><b>An AI scanner shows as “Not used”.</b> The page says why: for example the free allowance ran out, the
+service refused the key, a model name is no longer offered, or your agent’s reply is for older code.</li>
 <li><b>You changed your mind.</b> Delete the file from your project. The page stops updating.</li></ul></div></section>
 <script type="application/json" id="parts">{data}</script>
 """
