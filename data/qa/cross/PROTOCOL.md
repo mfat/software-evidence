@@ -7,3 +7,9 @@ Written 1 January 2027 before the new reader ran. Question: on the same 20 pinne
 - **Comparison.** Paired, on the same facts. The original forward reader recovered 30/40. The original reverse reader raised the pooled count to 31/40, adding 1. Report the new reader alone, pooled with the original forward reader, the facts all three missed, confidence labels and counterexamples.
 - **Bar, fixed now.** Pooled 34/40 or more (at least 4 of the 10 facts the forward reader missed) with no clear overclaim counts as worth a second reader. 32 or 33 is a modest gain. 31 or fewer is no gain.
 - **Limits.** This cohort was already inspected and is regression data. Reuse is deliberate for a paired comparison. No scanner, matcher or scoring rule changes before the run. One reader, one run, small JavaScript files, model scoring, no human labels. The three model contexts in the original trial and the two here can share errors within each family.
+
+## Amendment before the control run · 1 January 2027
+
+The first run broke the "same instructions" rule. The operator wrote the reader's instructions after reading the blind trial's report, including which facts both readers had missed, and the instructions named those kinds of behaviour (getters and properties, argument forwarding, default options, edge-case inputs) and asked for one claim per observable behaviour. Its score is kept and labelled as the guided run. It cannot show what a different model family adds by itself.
+
+Control, fixed now: a new fresh Claude context receives the same 48 windows and only the wording of QA-DUAL.md for the reverse role and the two passes, plus the output format. No list of behaviour kinds beyond that wording and no request for completeness. Same scorer rule, a fresh scorer context, and the operator's re-read. The bar above applies to the control run. Report both runs.
