@@ -8,6 +8,8 @@ New here? [Read a real report](https://mfat.github.io/software-evidence/guide/re
 
 ## Start a code review
 
+[Give two readers complete investigation assignments](QA-ASSIGNMENTS.md) and compare their independent discoveries, relevance disputes and gaps. See the [20-repository benchmark](QA-BENCHMARK.md).
+
 [Review individual claims against a pinned Git commit](QA.md). Export standard or custom questions, bring your own reader and inspect the evidence offline. See the [trial and its limitations](QA-TRIAL.md).
 
 [Follow an action to its possible effects or trace an operation back to its triggers](DISCOVERY.md). Explore directory groups, candidate paths and unknown callers offline, even without an authored profile.
