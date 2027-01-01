@@ -1,9 +1,10 @@
 # Scanners
 
-Everything that inspects code for Software Evidence is called a **scanner**. There are two kinds, and a page always says which one produced what.
+Everything that inspects code for Software Evidence is called a **scanner**. There are three kinds, and a page always says which one produced what.
 
 - A **static scanner** is a program with fixed rules and no AI. It reads code as text and reports **call sites**: a file, a line and a kind of call. A call site is a line where the code writes a call, such as opening a network connection. It shows where the call is written, not that it ever runs. It explains nothing and never runs the code. Label: **Static scanner**.
 - An **AI scanner** is an AI model, such as Claude or Codex. It writes **statements** about the code and quotes the lines behind them. Label: **AI scanner · name**. Anything written by AI always carries this label.
+- A **runtime scanner** runs the program in a locked-down container and reports **observations**: what it tried to do on that one run. It is the only scanner that runs the project's code. Label: **Runtime scanner · name**.
 
 A **person** can also write statements. Label: **Person · name**.
 
@@ -67,6 +68,53 @@ It also checks which version of the tool made the review. See [Which tool made a
 It cannot tell whether other AI scans were run and left unpublished, and it does not judge whether statements are right. Reviewer names stay self-reported. For both, run your own AI scanner.
 
 Every review page has a section **What ran and how complete this is**. It lists each scanner as on, off or on with nothing to read, then the counts behind the review: files read, files no static scanner covers, call sites found, call sites no statement quotes, statements shown and left out. The list of reviews, `brief.json`, `catalog.json` and `diff.json` carry the same scanner list.
+
+## Runtime scanners
+
+Reading code shows where something could happen. Running it shows what did happen on one run. Runtime scanners are the only place where this tool runs the code of the project it reviews, and only when you ask:
+
+```sh
+python3 -m portal qa runtime --git CLONE                 # writes runtime.json for the version in request.json
+python3 -m portal qa runtime --git CLONE --only install  # one runtime scanner
+python3 -m portal qa build response.json --git CLONE --runtime runtime.json   # show it on the review page
+```
+
+It needs Docker or Podman. Without one it stops and runs nothing. It never runs the code directly on your computer.
+
+| Runtime scanner | What it runs |
+|---|---|
+| install | The project's own install step. For Python, the build of the project itself (`pip install` with no downloads). For Node, the `preinstall`, `install`, `postinstall` and `prepare` scripts in `package.json` |
+| launch | The program, for a short time. The first command the project declares (`[project.scripts]`, or `bin` or the `start` script in `package.json`), or the command you set |
+
+**What is recorded.** Programs it started, internet and socket connections it tried, names it tried to look up, ports it opened, files it created, changed or deleted outside its own folders, what it looked for in the home folder, and whether it opened one of the planted decoy secrets (fake SSH keys, cloud and registry passwords). The recorder is `strace`. What the program prints is not kept.
+
+**How it is locked down.** The tool chooses every limit and nothing in the project can change them.
+
+- The internet is cut off (`--network=none`). Attempts are recorded and fail.
+- The container shares no folder with your computer and receives no password or token. The pinned version goes in as an archive of the commit.
+- The program runs as an ordinary user without special rights. The system folders are read-only. Memory, processes and time are limited.
+- The recording is kept where the program cannot reach it.
+- The same tooling is first run on an empty project. Whatever it does there too is removed, so what remains belongs to this project.
+
+**Dependencies.** With the internet cut off, the project's dependencies cannot be downloaded while its code runs. For Python, dependencies declared as a plain name and version are put in the container beforehand as ready-made packages, which runs no code. Anything else (a URL, a condition, a pip option) is skipped and counted. A step that still misses a dependency ends with an error and the page says so.
+
+**What it does not show.** Only this one run was seen. Code on a path that did not run was not seen. A program can notice it is being watched. A window program has no screen in the container and usually stops early. "Nothing recorded" never means "it cannot happen".
+
+Settings, in `evidence.toml`:
+
+```toml
+[runtime_scanners]
+use = ["install", "launch"]     # leave out for both, [] for none
+engine = "docker"               # or "podman". Leave out to use the first one installed
+launch = ["myapp", "--help"]    # your own start command instead of the detected one
+install_seconds = 300
+launch_seconds = 20
+prefetch = true                 # put plain declared Python dependencies in the container beforehand
+```
+
+A review page lists each runtime scanner as on, off or on with nothing to run, and says **Not run** when there is no runtime report. Observations appear under **What it did when it was run**, each labelled as seen on one run. `qa audit` does not run the program. It tells the reviewer to repeat `qa runtime` and compare the kinds of behaviour, because runs can differ.
+
+[A workflow](.github/workflows/runtime-scanner.yml) runs both runtime scanners for real on made-up projects that misbehave on purpose and checks that each action is recorded: `python3 -m tools.check_runtime`.
 
 ## Which tool made a review
 

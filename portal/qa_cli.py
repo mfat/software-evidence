@@ -53,6 +53,12 @@ def parser(actions):
     read.add_argument('--git', type=Path, required=True)
     read.add_argument('--out', type=Path, default=Path('scans'))
     read.add_argument('--launch', action='store_true', help='Start AI scanners whose run setting is launch')
+    live = commands.add_parser('runtime', help='Run the pinned version in a locked-down container and record what it does')
+    live.add_argument('--request', type=Path, default=Path('request.json'))
+    live.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
+    live.add_argument('--git', type=Path, required=True)
+    live.add_argument('--only', choices=('install', 'launch'), action='append', help='Run only this runtime scanner. Repeat for more')
+    live.add_argument('--out', type=Path, default=Path('runtime.json'))
     for name in ('check', 'build'):
         p = commands.add_parser(name, help='Replay original inputs against local objects')
         p.add_argument('--config', type=Path, help='Settings file, default evidence.toml when present')
@@ -65,6 +71,7 @@ def parser(actions):
                        help='Separate reviewer decisions. Repeat for each reviewer')
         if name == 'build':
             p.add_argument('--out', type=Path, default=Path('qa-review'))
+            p.add_argument('--runtime', type=Path, help='A runtime report of the same version, from qa runtime')
             p.add_argument('--latest-tag', help='Explicit comparison with a local release tag')
             p.add_argument('--second', type=Path, action='append', default=[],
                            help='A further AI scanner or person response to the same request. Repeat for more')
@@ -171,6 +178,25 @@ def main(args):
             else:
                 print(reader.name, 'prepared', home / 'HOWTO.md')
         return status
+    if args.operation == 'runtime':
+        from dataclasses import replace
+        from . import qa_config, runtime
+        chosen = qa_config.load(args.config).runtime
+        if args.only:
+            chosen = replace(chosen, use=tuple(n for n in runtime.NAMES if n in args.only))
+        req = protocol.load(args.request)
+        core.require(projects.local_tag(args.git, req['tag']) == req['commit'] if req['tag'] is not None else True,
+                     'Release tag changed')
+        report = runtime.run(req, args.git, chosen)
+        write(args.out, core.encode(report))
+        for row in report['scanners']:
+            if row['state'] == 'ran':
+                seen = ', '.join(f'{len(row["observations"][k]) + row["more"].get(k, 0)} {k}' for k in runtime.KINDS)
+                print(f'{row["name"]:<8} ran   {seen}')
+            else:
+                print(f'{row["name"]:<8} {"off" if row["state"] == "off" else "nothing to run"}   {row["reason"]}')
+        print(args.out)
+        return 0
     if args.operation in ('assign', 'reconcile'):
         from . import qa_inventory as inv, qa_readers, qa_desk
         plan, files = inv.assign(protocol.load(args.request), args.git)
@@ -208,7 +234,7 @@ def main(args):
         config = qa_config.load(args.config)
         core.require(not (args.static_scanner and args.no_static_scanners), 'Choose static scanners or none, not both')
         if args.no_static_scanners or args.static_scanner:
-            config = qa_config.Config(tuple(args.static_scanner or ()), config.extra, config.readers)
+            config = qa_config.Config(tuple(args.static_scanner or ()), config.extra, config.readers, config.runtime)
         chosen = config.scanners(args.git)
     context = {} if args.operation == 'build' else None
     report = qa_check.check(req, protocol.load(args.response), args.git, page_context=context, chosen=chosen)
@@ -231,6 +257,9 @@ def main(args):
         for path in args.second:
             from . import qa_second
             qa_second.attach(report, qa_check.check(req, protocol.load(path), args.git, chosen=chosen))
+        if args.runtime:
+            from . import runtime
+            report['runtime'] = runtime.bind(protocol.load(args.runtime), req)
         args.out.mkdir(mode=0o700)
         write(args.out/'report.json', core.encode(report))
         from .qa_brief import brief

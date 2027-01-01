@@ -18,6 +18,14 @@ An unfamiliar supported repository must work through the public onboarding, anal
 - Treat [Phase 19](PHASE19.md) as regression data. Separate source predictions, distribution membership, published registrations, external consumer sites and runtime observations. Use pinned wheel digests with explicit metadata paths. Never install target wheels, invoke entry points or infer an import path from a distribution name alone. Report missed registrations, unmatched candidates, empty denominators and feasibility failures.
 - Run tests.test_phase19, tests.test_phase18, tests.test_phase17, tests.test_phase16, tests.test_phase15, tests.test_phase14, tests.test_phase13, tests.test_phase12, tests.test_generalization, tests.test_benchmark and the full suite. Require the portability CI checks. Keep release rehearsal separate from evidence about generalization.
 
+## Running the reviewed project's code
+
+The owner decided on 1 January 2027 that running the reviewed project's code is allowed and that runtime evidence is required. It is allowed in one place only: a [runtime scanner](SCANNERS.md#runtime-scanners), inside the container built by portal/runtime.py. Wherever this file says application code is never run, read it as: never outside a runtime scanner or the existing isolated behavior workers. Static scanners, AI scanners, the build, the deployment and every job that can write to the site still never run it.
+
+- Keep the container limits in portal/runtime.py: no network, no host folder, no credential, an unprivileged user, a read-only system and a recording the program cannot reach. The project never chooses the image, the limits or the recorder.
+- Label every runtime result as an observation of one run. Never turn "not observed" into "does not happen", and never merge an observation with a call site found by a static scanner or a statement by an AI scanner.
+- For a new kind of observation add a positive example, a lookalike and a control to tests/test_runtime.py, and a misbehaving made-up project to tools/check_runtime.py.
+
 ## Existing evidence obligations
 
 For the [release review](REVIEW.md), use deterministic source and artifact checks first. Keep intended behavior in release-bound profiles. Preserve the distinction between test references, executed lines, observed behavior and a verified workflow. Exercise a misleading lookalike and a negative control for new inference rules. Keep optional model work separate from verification.

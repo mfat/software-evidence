@@ -28,3 +28,9 @@ timeout = 3600
 # A person reading the code.
 [[people]]
 name = "ada"
+
+# Runtime scanners run the program in a locked-down container: `portal qa runtime --git CLONE`.
+# They need Docker or Podman and never run without one.
+[runtime_scanners]
+use = ["install", "launch"]
+launch_seconds = 20

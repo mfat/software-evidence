@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import tomllib
 
-from . import scanners
+from . import runtime as live, scanners
 from .core import require
 
 NAME = re.compile(r'[a-z][a-z0-9-]{0,30}')
@@ -37,6 +37,7 @@ class Config:
     use: tuple | None = None     # None: every known scanner
     extra: tuple = ()
     readers: tuple = ()          # AI scanners and people, in file order
+    runtime: live.Settings = live.Settings()   # runtime scanners, used only by `qa runtime`
 
     def scanners(self, target=None):
         return scanners.choose(None if self.use is None else list(self.use), self.extra, target)
@@ -99,8 +100,8 @@ def _member(row, kind, seen):
 
 
 def parse(data):
-    require(isinstance(data, dict) and set(data) <= {'static_scanners', 'ai_scanners', 'people'},
-            'Unknown section in the settings file. Use static_scanners, ai_scanners and people')
+    require(isinstance(data, dict) and set(data) <= {'static_scanners', 'ai_scanners', 'people', 'runtime_scanners'},
+            'Unknown section in the settings file. Use static_scanners, ai_scanners, runtime_scanners and people')
     scan = data.get('static_scanners', {})
     require(isinstance(scan, dict) and set(scan) <= {'use', 'extra'}, 'The static_scanners section takes "use" and "extra"')
     use = _words(scan['use'], 'static_scanners.use') if 'use' in scan else None
@@ -110,7 +111,7 @@ def parse(data):
         rows = data.get(key, [])
         require(isinstance(rows, list) and len(rows) <= 12, f'List entries as [[{key}]]')
         members.extend(_member(row, kind, seen) for row in rows)
-    return Config(use, extra, tuple(members))
+    return Config(use, extra, tuple(members), live.settings(data.get('runtime_scanners', {})))
 
 
 def load(path=None):

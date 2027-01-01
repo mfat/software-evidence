@@ -82,6 +82,10 @@ def audit(published, root, reply=None, chosen=None):
                 'Its call sites cannot be reproduced here.')
     # 1b. Which copy of the tool made the report. The statement is the publisher's own.
     add(*tool.judge(published.get('tool')))
+    if published.get('runtime') is not None:
+        add('cannot_check', 'The published review shows what the program did when it was run',
+            'This check does not run the program. Repeat it with: python3 -m portal qa runtime --git CLONE, '
+            'then compare. Runs can differ, so compare the kinds of behaviour.')
     # 2. Quotes.
     if mine['counts']['rejected_claims'] or mine['counts']['dropped_citations']:
         add('difference', f'{mine["counts"]["rejected_claims"]} published statements quote lines that are not in this version',

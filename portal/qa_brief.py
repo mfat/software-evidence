@@ -53,6 +53,9 @@ def brief(report):
                               for r in report['scanners']]
     if 'tool' in report:
         result['tool'] = report['tool']
+    if 'runtime' in report:
+        from . import runtime
+        result['runtime_scanners'] = runtime.brief(report['runtime'])
     if 'reviewers' in report:
         result['reviewers'] = report['reviewers']
     if 'comparison' in report:

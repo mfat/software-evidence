@@ -1,0 +1,46 @@
+name: Runtime scanner on made-up projects
+
+# Runs the runtime scanners for real, in a container with the network cut off, on made-up
+# projects that misbehave on purpose. It never runs code from a reviewed project and has no
+# access to the site or to any secret.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portal/runtime.py'
+      - 'portal/runtime_worker.py'
+      - 'tools/check_runtime.py'
+      - '.github/workflows/runtime-scanner.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: runtime-scanner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the runtime scanners with Docker
+        run: python3 -B -m tools.check_runtime --engine docker
+
+  podman:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the runtime scanners with Podman
+        run: python3 -B -m tools.check_runtime --engine podman

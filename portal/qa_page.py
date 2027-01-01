@@ -2,7 +2,7 @@
 from collections import defaultdict
 from urllib.parse import quote
 
-from . import shell, tool
+from . import runtime_page, shell, tool
 from .render import e
 
 # Page wording is for a person deciding whether to trust a project, not for its developers.
@@ -538,6 +538,7 @@ def _coverage(report):
             failed = f', <b>{r["failed"]:,} failed</b>' if r['failed'] else ''
             rows.append(f'<tr><th scope="row">{label}</th><td>{shell.chip("On", "ok")}</td>'
                         f'<td>{_count(r["files"], "file")} read{failed} · {_count(r['call_sites'], "call site")} found</td></tr>')
+    rows.extend(runtime_page.rows(report.get('runtime')))
     stats = report['analyzer']
     scanned = sum(r['files'] for r in listed or ())
     failed = stats.get('parse_failures', 0)
@@ -727,6 +728,7 @@ def _toc(report):
     rows = ['<nav class="card toc" aria-label="On this page"><h2>On this page</h2>'
             '<a href="#rely">How much to rely on it</a><a href="#sources">Where each part comes from</a>'
             '<a href="#coverage">What ran and how complete</a>'
+            + ('<a href="#runtime">What it did when it was run</a>' if report.get('runtime') else '') +
             '<a href="#summary">Summary by question</a>'
             '<a href="#more">Where there is more to check</a><a href="#questions">Answers in detail</a>'
             '<a href="#method">How this was checked</a><h2>Questions</h2>']
@@ -815,7 +817,7 @@ def render(report, context=None, home=None):
     agent = report['agent']
     evidence = Evidence(report['answers'], base + '/blob/' + commit + '/', context or {})
     head, root = _head(report, base, home)
-    html = [head, _rely(report, evidence), _coverage(report), '<div class="cols">', _toc(report), '<div>', _table(report),
+    html = [head, _rely(report, evidence), _coverage(report), runtime_page.section(report.get('runtime')), '<div class="cols">', _toc(report), '<div>', _table(report),
             _more(report), _glance(report),
             '<section class="sec" id="questions"><h2>Answers in detail</h2><p class="help">One card per question. '
             'Each statement shows its labels and the code it rests on.</p>']
