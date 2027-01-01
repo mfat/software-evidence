@@ -1,0 +1,154 @@
+files-to-prompt	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+files-to-prompt	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+files-to-prompt	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+files-to-prompt	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+ttok	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+ttok	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+ttok	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+ttok	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+python-atomicwrites	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+python-atomicwrites	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+python-atomicwrites	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+python-atomicwrites	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+colorama	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+colorama	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+colorama	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+colorama	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+llm-cmd	AD4	supported	The quoted implementation or assertion supports this bounded statement.
+llm-cmd	AD3	inconclusive	The prompt and shell call are present. The origin of the command as generated text is outside this range.
+llm-cmd	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+llm-cmd	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+is-docker	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+is-docker	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+is-docker	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+is-docker	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+tempy	AD3	inconclusive	Selection of writeStream is visible. Its pipeline implementation is outside the excerpt.
+tempy	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+tempy	BD3	inconclusive	The excerpt dispatches to writeStream without showing that it pipes the data.
+tempy	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+clipboardy	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+clipboardy	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+clipboardy	BD4	supported	The quoted implementation or assertion supports this bounded statement.
+clipboardy	BD2	inconclusive	Clipboard arguments are defined but passing them into the helper requires the separate paste or copy caller.
+env-paths	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+env-paths	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+env-paths	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+env-paths	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+node-which	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+node-which	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+node-which	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+node-which	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+go-isatty	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+go-isatty	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+go-isatty	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+go-isatty	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+color	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+color	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+color	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+color	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+xdg	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+xdg	AD4	supported	The quoted implementation or assertion supports this bounded statement.
+xdg	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+xdg	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+godotenv	AD4	supported	The quoted implementation or assertion supports this bounded statement.
+godotenv	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+godotenv	BD4	supported	The quoted implementation or assertion supports this bounded statement.
+godotenv	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+termcolor	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+termcolor	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+termcolor	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+termcolor	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+tempfile	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+tempfile	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+tempfile	BD4	supported	The quoted implementation or assertion supports this bounded statement.
+tempfile	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+inih	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+inih	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+inih	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+inih	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+tinycthread	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+tinycthread	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+tinycthread	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+tinycthread	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+tmpdir	AD3	supported	The quoted implementation or assertion supports this bounded statement.
+tmpdir	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+tmpdir	BD3	supported	The quoted implementation or assertion supports this bounded statement.
+tmpdir	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+open3	AD2	supported	The quoted implementation or assertion supports this bounded statement.
+open3	AD1	supported	The quoted implementation or assertion supports this bounded statement.
+open3	BD2	supported	The quoted implementation or assertion supports this bounded statement.
+open3	BD1	supported	The quoted implementation or assertion supports this bounded statement.
+files-to-prompt	AG2.3	supported	files_to_prompt/cli.py line 121 in context supports the stated file-read observation for this member.
+files-to-prompt	AG3.1	supported	files_to_prompt/cli.py line 38 in context supports the stated file-read observation for this member.
+files-to-prompt	BG2.3	supported	files_to_prompt/cli.py line 121 in context supports the stated file-read observation for this member.
+files-to-prompt	BG3.1	supported	files_to_prompt/cli.py line 38 in context supports the stated file-read observation for this member.
+ttok	AG8.2	supported	ttok/cli.py line 104 in context supports the stated failures observation for this member.
+ttok	AG8.1	supported	ttok/cli.py line 78 in context supports the stated failures observation for this member.
+ttok	BG8.2	supported	ttok/cli.py line 104 in context supports the stated failures observation for this member.
+ttok	BG8.1	supported	ttok/cli.py line 78 in context supports the stated failures observation for this member.
+python-atomicwrites	AG4.1	supported	atomicwrites/__init__.py line 48 in context supports the stated file-open observation for this member.
+python-atomicwrites	AG5.1	supported	atomicwrites/__init__.py line 186 in context supports the stated file-write observation for this member.
+python-atomicwrites	BG4.1	supported	atomicwrites/__init__.py line 48 in context supports the stated file-open observation for this member.
+python-atomicwrites	BG5.1	supported	atomicwrites/__init__.py line 186 in context supports the stated file-write observation for this member.
+colorama	AG11.5	supported	colorama/win32.py line 14 in context supports the stated failures observation for this member.
+colorama	AG1.7	supported	README-hacking.md line 7 in context supports the stated dependencies observation for this member.
+colorama	BG11.5	supported	colorama/win32.py line 14 in context supports the stated failures observation for this member.
+colorama	BG11.3	supported	colorama/ansitowin32.py line 99 in context supports the stated failures observation for this member.
+llm-cmd	AG1.1	supported	llm_cmd.py line 44 in context supports the stated process observation for this member.
+llm-cmd	BG1.1	supported	llm_cmd.py line 44 in context supports the stated process observation for this member.
+is-docker	AG1.1	supported	index.js line 16 in context supports the stated file-read observation for this member.
+is-docker	AG2.1	supported	index.js line 7 in context supports the stated file-read observation for this member.
+is-docker	BG1.1	supported	index.js line 16 in context supports the stated file-read observation for this member.
+is-docker	BG2.1	supported	index.js line 7 in context supports the stated file-read observation for this member.
+tempy	AG1.1	supported	index.js line 20 in context supports the stated file-write observation for this member.
+tempy	AG3.1	supported	index.js line 57 in context supports the stated file-write observation for this member.
+tempy	BG1.1	supported	index.js line 20 in context supports the stated file-write observation for this member.
+tempy	BG3.1	supported	index.js line 57 in context supports the stated file-write observation for this member.
+clipboardy	AG6.57	supported	lib/windows.js line 23 in context supports the stated personal-data observation for this member.
+clipboardy	AG2.15	inconclusive	The binary provenance FAQ does not show the advertised synchronous and asynchronous API use.
+clipboardy	BG6.57	supported	lib/windows.js line 23 in context supports the stated personal-data observation for this member.
+clipboardy	BG6.55	supported	lib/windows.js line 11 in context supports the stated personal-data observation for this member.
+env-paths	AG4.1	supported	index.js line 51 in context supports the stated failures observation for this member.
+env-paths	AG6.1	supported	index.js line 5 in context supports the stated personal-data observation for this member.
+env-paths	BG4.1	supported	index.js line 51 in context supports the stated failures observation for this member.
+env-paths	BG3.1	supported	package.json line 43 in context supports the stated dependencies observation for this member.
+node-which	AG14.1	supported	bin/which.js line 10 in context supports the stated features observation for this member.
+node-which	AG7.2	supported	README.md line 18 in context supports the stated failures observation for this member.
+node-which	BG14.1	supported	bin/which.js line 10 in context supports the stated features observation for this member.
+node-which	BG13.2	supported	lib/index.js line 77 in context supports the stated failures observation for this member.
+go-isatty	AG4.3	supported	isatty_solaris.go line 14 in context supports the stated failures observation for this member.
+go-isatty	AG4.2	supported	isatty_plan9.go line 13 in context supports the stated failures observation for this member.
+go-isatty	BG4.3	supported	isatty_solaris.go line 14 in context supports the stated failures observation for this member.
+go-isatty	BG4.2	supported	isatty_plan9.go line 13 in context supports the stated failures observation for this member.
+color	AG4.1	supported	color.go line 22 in context supports the stated personal-data observation for this member.
+color	AG1.4	inconclusive	The suppression rule is described. The documentation link does not establish network behavior.
+color	BG4.1	supported	color.go line 22 in context supports the stated personal-data observation for this member.
+color	BG2.1	supported	color_windows.go line 14 in context supports the stated failures observation for this member.
+xdg	AG7.8	supported	internal/userdirs/config_unix.go line 77 in context supports the stated failures observation for this member.
+xdg	AG11.9	supported	internal/pathutil/pathutil_windows.go line 14 in context supports the stated personal-data observation for this member.
+xdg	BG7.8	supported	internal/userdirs/config_unix.go line 77 in context supports the stated failures observation for this member.
+xdg	BG11.9	supported	internal/pathutil/pathutil_windows.go line 14 in context supports the stated personal-data observation for this member.
+godotenv	AG1.1	supported	README.md line 58 in context supports the stated failures observation for this member.
+godotenv	AG8.5	supported	godotenv.go line 133 in context supports the stated failures observation for this member.
+godotenv	BG8.5	supported	godotenv.go line 133 in context supports the stated failures observation for this member.
+godotenv	BG8.9	supported	godotenv.go line 151 in context supports the stated failures observation for this member.
+termcolor	AG2.1	inconclusive	The note correctly identifies a prose comparison, but this explains no failure behavior.
+termcolor	AG8.2	inconclusive	The asserted bound is real. It is a production assertion and does not establish a test.
+termcolor	BG4.5	supported	wincolor/Cargo.toml line 20 in context supports the stated dependencies observation for this member.
+termcolor	BG4.4	supported	wincolor/Cargo.toml line 17 in context supports the stated dependencies observation for this member.
+tempfile	AG8.4	supported	src/file/imp/unix.rs line 105 in context supports the stated failures observation for this member.
+tempfile	AG4.1	supported	README.md line 33 in context supports the stated implementation observation for this member.
+tempfile	BG9.4	supported	Cargo.toml line 33 in context supports the stated features observation for this member.
+tempfile	BG8.4	supported	src/file/imp/unix.rs line 105 in context supports the stated failures observation for this member.
+inih	AG1.1	supported	ini.c line 261 in context supports the stated file-read observation for this member.
+inih	BG1.1	supported	ini.c line 261 in context supports the stated file-read observation for this member.
+tinycthread	AG5.2	supported	source/tinycthread.h line 138 in context supports the stated features observation for this member.
+tinycthread	AG5.1	supported	source/tinycthread.h line 62 in context supports the stated features observation for this member.
+tinycthread	BG5.1	supported	source/tinycthread.h line 62 in context supports the stated features observation for this member.
+tmpdir	AG6.1	supported	lib/tmpdir.rb line 101 in context supports the stated files observation for this member.
+tmpdir	BG5.1	inconclusive	The exclusion is real but a packaging filter for a features directory establishes no product feature.
+tmpdir	BG4.1	supported	tmpdir.gemspec line 11 in context supports the stated dependencies observation for this member.
+open3	AG7.2	supported	lib/open3.rb line 1166 in context supports the stated processes observation for this member.
+open3	AG7.1	supported	lib/open3.rb line 466 in context supports the stated processes observation for this member.
+open3	BG7.2	supported	lib/open3.rb line 1166 in context supports the stated processes observation for this member.
+open3	BG7.1	supported	lib/open3.rb line 466 in context supports the stated processes observation for this member.

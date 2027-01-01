@@ -26,7 +26,16 @@ def main():
                 except ValueError:
                     flagged += 1
             page.goto(path.resolve().as_uri())
-            core.require(page.locator('article').count() == len(report['answers']), 'Missing cards')
+            if 'assignment' in report:
+                plan = report['assignment']
+                expected = len(plan['groups']) + len(plan['brief']['request']['questions'])
+                expected += sum(len(r['discovery']['findings']) for r in report['readers'])
+            else:
+                expected = len(report['answers'])
+            core.require(page.locator('article').count() == expected, 'Missing cards')
+            core.require(page.locator('a[href^="#"]').evaluate_all(
+                '(links) => links.every(a => document.getElementById(a.hash.slice(1)))'),
+                'Broken internal link')
             core.require(not page.locator('script,form,iframe,object').count(), 'Active content')
             core.require(page.locator('a[href="report.json"]').count() == 1, 'Missing JSON link')
             for width in (360, 1280):
