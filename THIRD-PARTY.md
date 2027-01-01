@@ -8,6 +8,10 @@ Keep the following files with copies of the materials they describe. Publisher p
 
 The [vendored directory](vendor/trust-md/) includes the reference validator, the default schema and schemas v0.1 through v0.4. All eight files, including the license and citation, match the upstream Git blobs at the linked revision. The [adapter](portal/trust.py) targets v0.4. The [validator’s Python dependencies](requirements-publish.txt) are installed separately.
 
+## Icons
+
+[Lucide 1.98.0](https://github.com/lucide-icons/lucide) · Copyright Lucide Icons and Contributors · [ISC License](licenses/lucide.txt). [portal/lucide.json](portal/lucide.json) holds the drawing paths of the icons the site uses, unchanged. Some Lucide icons derive from Feather under the MIT License, which the same file reproduces.
+
 ## Source excerpts
 
 The [curated questions](data/records.json) and [archive](data/archive/) include source excerpts from the following releases. Each record identifies its upstream commit and source locations.

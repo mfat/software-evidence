@@ -12,7 +12,9 @@ from tools import verify_release_trial
 
 
 LOCK = BASE / 'requirements-rehearsal.txt'
-FIXED = BASE / 'evidence/5b/frozen.sha256'
+# The fixed output of the current generator. The 5B rehearsal keeps its own manifest in evidence/5b,
+# which belongs to the candidate it recorded and is never rewritten.
+FIXED = BASE / 'evidence/frozen.sha256'
 
 
 def dependencies():

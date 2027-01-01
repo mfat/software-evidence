@@ -216,7 +216,7 @@ class Repo(unittest.TestCase):
         report = self.check(reply)
         self.assertEqual(report['counts']['needs_review'], 0)
         page = render(report)
-        self.assertIn('2</strong>Questions with more to check', page)
+        self.assertIn('That covers 2 questions with more to check.', page)
         self.assertIn('href="#q-7">07 · Processes', page)
         self.assertIn('did not quote: 1 search and 1 place in the code.', page)
         self.assertIn('3 citations · 2 repeated uses', page)
@@ -332,7 +332,7 @@ class Product(unittest.TestCase):
         reply['answers'][2].update(status='not_found', searches=[dict(pattern='zzz-absent', paths=['.'])])
         reply['answers'][0].update(status='not_found', searches=[dict(pattern='subprocess', paths=['.'])])
         page = render(self.check(reply))
-        glance = page[page.index('id="glance"'):page.index('aria-label="Review priorities"')]
+        glance = page[page.index('id="glance"'):page.index('id="questions"')]
         self.assertIn('It starts the echo program. <a href="#claim-7-1">7.1</a>', glance)
         self.assertIn('fixture 1 read this version of the code', glance)
         self.assertIn('No reviewer has checked yet whether the statements are right.', glance)

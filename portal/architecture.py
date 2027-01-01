@@ -282,5 +282,7 @@ def add_explorer(files, data, snapshot, inputs, execution=None, pilot=None):
     # Data lives in an inert JSON node, never executable markup.
     html = template.replace('@@CSS@@',(HERE/'explorer.css').read_text(encoding='utf-8'))
     html = html.replace('@@DIGEST@@',digest).replace('@@SCRIPT@@',script)
+    from . import shell
+    html = shell.wrap(html, '../', 'evidence')
     files['architecture/index.html'] = html.replace('@@DATA@@',payload.decode().replace('<','\\u003c')).encode()
     return {**extra,'generated':evidence,'page':'architecture/index.html','inventory':'architecture/inventory.json','sha256':sha(payload)}

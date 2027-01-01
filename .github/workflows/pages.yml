@@ -369,6 +369,7 @@ jobs:
           name: manifests-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             public/SHA256SUMS
+            evidence/frozen.sha256
             evidence/5b/frozen.sha256
             requirements-rehearsal.txt
           if-no-files-found: error

@@ -1,7 +1,7 @@
 """Check the drill as a reader with no JavaScript or assumed site root."""
 from unittest import TestCase
 
-from portal import recovery_page
+from portal import recovery_page, shell
 from portal.core import decode, encode
 from tests.test_release_page import Reader
 
@@ -26,9 +26,10 @@ class RecoveryPage(TestCase):
         page = Reader(raw)
         self.assertNotIn('script', page.tags)
         self.assertIn("default-src 'none'", raw.decode())
-        self.assertEqual(set(page.links), {'../index.html', 'report.json', 'source/index.html',
+        self.assertEqual(set(page.links) - shell.links('../'), {'report.json', 'source/index.html',
                          'behavior/index.html', 'source/SHA256SUMS', 'behavior/SHA256SUMS',
                          'https://github.com/example/evidence/actions/runs/45/attempts/2'})
+        self.assertIn('../index.html', page.links)
         self.assertEqual(page.dates, [s[k] for s in report['sites'].values()
                                      for k in ('checked_at', 'failed_at', 'restored_at')])
         for phrase in ('Controlled drill', 'Last successful check', 'Unknown at failure',

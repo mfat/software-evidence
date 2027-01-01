@@ -137,7 +137,7 @@ Quoted lines are compared by their words in the file of the same path, ignoring 
 
 ## Publish reviews
 
-The combined site can carry a **Source reviews** section. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
+The combined site can carry a **Source reviews** section. Its front page, a page for AI agents and a root `llms.txt` link each review’s `brief.json`. Select the pages in [data/qa/product/site.json](data/qa/product/site.json) and keep each reading beside it. Slugs become public paths.
 
 ```sh
 python3 -B -m tools.build_reviews --out reviews

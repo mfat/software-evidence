@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
+from . import shell
 from .agent_protocol import BOUND_REQUEST
 from .core import DIGEST, OID, encode, require, sha
 from .render import icon
@@ -175,6 +176,7 @@ def _digest(text):
     return b64encode(sha256(text.encode()).digest()).decode()
 
 
+@shell.dressed('../', 'evidence')
 def render(packets, *, daily=False) -> bytes:
     """Render the local JSON download links and a clipboard-only enhancement."""
     css = Path(__file__).with_suffix('.css').read_text(encoding='utf-8')

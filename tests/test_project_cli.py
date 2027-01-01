@@ -86,7 +86,7 @@ class Portable(TestCase):
         result=core.verify(combined,expected=digest,project='example-client',git=self.clone)
         self.assertEqual(result['git'],'match')
         self.assertIn('example-client',result['repositories'])
-        index=(combined/'index.html').read_text()
+        index=(combined/'answers.html').read_text()
         self.assertIn('projects/example-client/index.html',index)
         self.assertIn('3 projects',index)
         self.assertFalse((combined/'example-client/trust.md').exists())

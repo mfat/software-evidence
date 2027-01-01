@@ -13,6 +13,7 @@ import re
 from tempfile import TemporaryDirectory
 from urllib.parse import quote, urlsplit
 
+from . import shell
 from .core import DIGEST, FORMAT, PROJECT, decode, encode, require, sha, unpack_site, validate
 from .trust import check_declaration
 
@@ -205,7 +206,7 @@ def _archived_claim(record, digest, publication, trust_hash):
                        for i, src in enumerate(record['sources'], 1))
     return _page(record['question'], f'''
 <nav><a href="../../../history/index.html#{publication}">← Release history</a> ·
-<a href="../../../index.html">Current questions</a></nav>
+<a href="../../../answers.html">Current questions</a></nav>
 <h1>{question}</h1><span>Archived</span>{escape(p['name'])} · {p['tag']}
 <p>{escape(record['summary'])}</p><h2>Limits</h2><p>{escape(record['limits'])}</p>
 <h2>What to check</h2><p>{escape(record['check'])}</p>
@@ -425,7 +426,7 @@ def add_archive(files: dict[str, bytes], folder: Path) -> None:
             if 'architecture' in item:
                 row['flows'] = len(item['architecture']['flows'])
                 row['architecture'] = f'history/architecture/{digest}.html'
-                put(row['architecture'], _architecture_page(item, digest))
+                put(row['architecture'], shell.wrap(_architecture_page(item, digest), '../../', 'evidence'))
             entries.append((item['date'], n, key, row, index))
             put(f'history/entries/{digest}.json', encode(item))
             put(f'history/declarations/{d}.md', decl)
@@ -436,7 +437,7 @@ def add_archive(files: dict[str, bytes], folder: Path) -> None:
                 put(f'{key}/records/{rec}.json', raw)
                 html = f'{key}/claims/{rec}/index.html'
                 if html not in files:
-                    files[html] = _archived_claim(record, rec, digest, d)
+                    files[html] = shell.wrap(_archived_claim(record, rec, digest, d), '../../../', 'evidence')
     entries.sort(key=lambda item: item[:3], reverse=True)
     tests=_test_history(Path(folder).parent/'probe-history',entries,put)
     put('history/catalog.json', encode(dict(schema=SCHEMA, entries=[x[3] for x in entries],tests=tests)))
@@ -454,4 +455,4 @@ Corrections appear as new entries. Daily status checks do not change past public
         body += ''.join(_test_card(run) for run in tests)
     body += '''<footer>Compare the SHA-256 of a publication’s JSON with a digest saved independently.
 A match identifies the same evidence. It cannot establish whether the claims are complete.</footer>'''
-    put('history/index.html', _page('Release history', body))
+    put('history/index.html', shell.wrap(_page('Release history', body), '../', 'evidence'))
