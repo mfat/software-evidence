@@ -113,11 +113,19 @@ def prompt(question, excerpts):
 
 def _post(url, headers, body, timeout, opener):
     request = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST',
-                                     headers={'Content-Type': 'application/json', 'User-Agent': 'software-evidence', **headers})
+                                     headers={'Content-Type': 'application/json', 'Accept': 'application/json',
+                                              'User-Agent': 'software-evidence', **headers})
     with opener(request, timeout=timeout) as response:
         raw = response.read(2 * 1024 * 1024 + 1)
-    require(len(raw) <= 2 * 1024 * 1024, 'The service sent too much')
-    return json.loads(raw)
+        kind = getattr(response, 'headers', None)
+        kind = kind.get('Content-Type', 'no content type') if kind is not None else 'no content type'
+    if len(raw) > 2 * 1024 * 1024:
+        raise Shape('the service sent more than 2 MiB')
+    try:
+        return json.loads(raw)
+    except ValueError:
+        # Say what kind of thing came back, never its content.
+        raise Shape(f'the service sent {_words(kind, 60)}, {len(raw)} bytes, which is not JSON') from None
 
 
 class Shape(ValueError):
@@ -196,8 +204,8 @@ def ask(where, key, model, text, timeout=120, opener=None, sleep=None):
             raise ValueError('the service could not be reached') from None
         except Shape as error:
             raise ValueError(str(error)) from None
-        except (ValueError, KeyError, TypeError, IndexError):
-            raise ValueError('the service did not send a JSON reply') from None
+        except (ValueError, KeyError, TypeError, IndexError) as error:
+            raise ValueError(f'the reply could not be read ({type(error).__name__})') from None
     raise ValueError('the request limit of the service was reached')
 
 
